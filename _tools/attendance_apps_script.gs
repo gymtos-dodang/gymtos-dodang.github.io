@@ -502,18 +502,23 @@ function allFor_(ms) {
       if (mm && want[mm[1]]) out[mm[1]].kv[k] = all[k];
     });
   } catch (e) {}
-  /* 2026-11-29 선생님 페이지 '기록 현황': 식단 기록·눈바디·인바디 마지막 날짜·개수 (앞 3칸만 읽음) */
+  /* 2026-11-29 선생님 페이지 '기록 현황': 식단 기록·눈바디·인바디 마지막 날짜·개수 (앞 칸만 읽음)
+     2026-11-30 식단은 최근 7일 날마다 md[날짜] = [끼니 수, kcal, 끼니 표시(아침1·점심2·저녁4·간식8)] */
   const t7 = Utilities.formatDate(new Date(Date.now() - 6 * 864e5), 'Asia/Seoul', 'yyyy-MM-dd');
-  function st(m) { return out[m].st || (out[m].st = { ml: '', mlw: 0, mln: 0, eb: '', ebn: 0, ib: '', ibn: 0, _d: {} }); }
-  function scan(sh, f) {
+  const MLB = { '아침': 1, '점심': 2, '저녁': 4, '간식': 8 };
+  function st(m) { return out[m].st || (out[m].st = { ml: '', mlw: 0, mln: 0, md: {}, eb: '', ebn: 0, ib: '', ibn: 0 }); }
+  function scan(sh, w, f) {
     const n = sh.getLastRow(); if (n < 2) return;
-    const v = sh.getRange(2, 1, n - 1, 3).getValues();
-    for (let i = 0; i < v.length; i++) { const m = v[i][0]; if (!want[m]) continue; const d = txt_(v[i][2], 'yyyy-MM-dd').replace(/^'/, ''); if (/^\d{4}-\d{2}-\d{2}$/.test(d)) f(st(m), d); }
+    const v = sh.getRange(2, 1, n - 1, w).getValues();
+    for (let i = 0; i < v.length; i++) { const m = v[i][0]; if (!want[m]) continue; const d = txt_(v[i][2], 'yyyy-MM-dd').replace(/^'/, ''); if (/^\d{4}-\d{2}-\d{2}$/.test(d)) f(st(m), d, v[i]); }
   }
-  try { scan(mlSheet_(), function (o, d) { o.mln++; if (d > o.ml) o.ml = d; if (d >= t7 && !o._d[d]) { o._d[d] = 1; o.mlw++; } }); } catch (e) {}
-  try { scan(ebSheet_(), function (o, d) { o.ebn++; if (d > o.eb) o.eb = d; }); } catch (e) {}
-  try { scan(ibSheet_(), function (o, d) { o.ibn++; if (d > o.ib) o.ib = d; }); } catch (e) {}
-  list.forEach(function (m) { st(m); delete out[m].st._d; });
+  try { scan(mlSheet_(), 6, function (o, d, r) {
+    o.mln++; if (d > o.ml) o.ml = d;
+    if (d >= t7) { const x = o.md[d] || (o.md[d] = [0, 0, 0]); x[0]++; x[1] += Math.round(Number(r[5]) || 0); x[2] |= MLB[String(r[3])] || 0; }
+  }); } catch (e) {}
+  try { scan(ebSheet_(), 3, function (o, d) { o.ebn++; if (d > o.eb) o.eb = d; }); } catch (e) {}
+  try { scan(ibSheet_(), 3, function (o, d) { o.ibn++; if (d > o.ib) o.ib = d; }); } catch (e) {}
+  list.forEach(function (m) { const o = st(m); o.mlw = Object.keys(o.md).length; });
   return out;
 }
 
