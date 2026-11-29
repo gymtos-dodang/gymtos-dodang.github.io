@@ -4711,8 +4711,10 @@
     /* 2026-11-27 "종목을 배우면(자세 복습지) 추천 루틴에도 순환되게": 종목 목록에 없는 이름이라도 복습지가 있으면 그 복습지의 부위(part)로 분류 */
     var fs = M.forms || [], k = fnorm(n0);
     for (i = 0; i < fs.length; i++) if ([fs[i].exercise].concat(fs[i].also || []).some(function (x) { return fnorm(x) === k; })) {
-      var p = String(fs[i].part || "").replace(/힙/g, "엉덩이");
-      for (var j = 0; j < RT_CAT.length; j++) if (RT_CAT[j][0] !== "유산소" && p.indexOf(RT_CAT[j][0]) >= 0) return RT_CAT[j][0];
+      /* 2026-11-30 "가끔 다른 종목이 추천돼": "어깨·등"처럼 부위가 둘이면 RT_CAT 순서(등이 먼저)가 아니라 앞에 적힌 부위로 (리버스 펙덱이 등으로 가던 것) */
+      var p = String(fs[i].part || "").replace(/힙/g, "엉덩이").replace(/삼두|이두/g, "팔"), best = "", bi = 1e9;
+      for (var j = 0; j < RT_CAT.length; j++) { var q = p.indexOf(RT_CAT[j][0]); if (RT_CAT[j][0] !== "유산소" && q >= 0 && q < bi) { bi = q; best = RT_CAT[j][0]; } }
+      if (best) return best;
     }
     return "";
   }
@@ -4774,31 +4776,54 @@
   function w2eKeep(it) { return it.tag === "워밍업" || /이너타이|아웃타이/.test(it.name) || isCardio(it.name); }   /* 워밍업·이너/아웃타이 선행·유산소는 안 바꿈 */
   /* 메인 자리 = 무거운 종목 (2026-11-27 "메인종목은 웬만하면 무거운 종목들로") — 바벨·스미스·프레스 머신·큰 당기기. 고블릿 스쿼트·케이블·스트레이트 암 풀다운·어시스트 친업 같은 가벼운 종목은 뺌 */
   var W2E_BIG = { "가슴": /벤치프레스|스미스|프레스 머신|덤벨\s?프레스/, "등": /^(?!.*스트레이트).*(풀다운|로우)/, "어깨": /프레스/, "하체": /핵스쿼트|스미스 스쿼트|레그프레스|핵프레스/, "엉덩이": /힙쓰러스트/ };
+  /* 2026-11-30 장동욱 "종목을 삭제해도 최소 4종목을 추천 + 가끔 다른 부위 종목이 추천됨" → 본운동(워밍업·유산소 뺀 것)이 4개보다 적으면 이날 부위 종목으로 채움,
+     뽑는 종목은 이날 부위(w2DayCats) 안에서만 · 종목 부위는 w2Cat으로 다시 확인 */
+  var W2E_MIN = 4;
   function w2eShuffle(d) {
-    var m = w2DoneMap(), used = {}, n = 0, noKg = 0;
-    d.items.forEach(function (it) { if (w2eKeep(it)) used[it.name] = 1; });
-    var now = {}; d.items.forEach(function (it) { now[it.name] = 1; });
+    var m = w2DoneMap(), used = {}, n = 0, noKg = 0, add = 0, dc = w2DayCats(d);
+    d.items.forEach(function (it) { used[it.name] = 1; });
     function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
-    d.items.forEach(function (it, i) {
-      if (w2eKeep(it)) return;
-      var c = w2Cat(it.name); if (!c) { used[it.name] = 1; return; }
-      var all = []; RT_CAT.forEach(function (x) { if (x[0] === c) all = x[1].filter(function (nm) { return !used[nm] && !now[nm]; }); });
-      var done = Object.keys(m).filter(function (nm) { return !used[nm] && !now[nm] && w2Cat(nm) === c; });
-      all = all.filter(function (x) { return w2Same(it.name, x); }); done = done.filter(function (x) { return w2Same(it.name, x); });
-      if (it.tag === "메인" && W2E_BIG[c]) {   /* 메인 자리는 큰 종목에서만 (2026-11-27 "ㅇㅋ") — 없으면 아무 종목 */
+    function cand(c, like, main) {
+      var all = []; RT_CAT.forEach(function (x) { if (x[0] === c) all = x[1].filter(function (nm) { return !used[nm] && w2Cat(nm) === c; }); });
+      var done = Object.keys(m).filter(function (nm) { return !used[nm] && !isCardio(nm) && w2Cat(nm) === c; });
+      if (like) { all = all.filter(function (x) { return w2Same(like, x); }); done = done.filter(function (x) { return w2Same(like, x); }); }
+      if (main && W2E_BIG[c]) {   /* 메인 자리는 큰 종목에서만 (2026-11-27 "ㅇㅋ") — 없으면 아무 종목 */
         var bigA = all.filter(function (x) { return W2E_BIG[c].test(x); }), bigD = done.filter(function (x) { return W2E_BIG[c].test(x); });
         if (bigA.length || bigD.length) { all = bigA; done = bigD; }
       }
       var pool = done.slice(); done.forEach(function (x) { if (m[x].form) { pool.push(x); pool.push(x); } });   /* 복습지로 배운 종목은 3배로 자주 뽑힘 */
-      var nm = done.length && (Math.random() < .67 || !all.length) ? pick(pool) : all.length ? pick(all) : null;
-      if (!nm) { used[it.name] = 1; return; }
+      return done.length && (Math.random() < .67 || !all.length) ? pick(pool) : all.length ? pick(all) : null;
+    }
+    function make(nm, sets, tag) {
       used[nm] = 1;
-      var o = m[nm] || {}, src = o.mine, out = { name: nm, en: (src && src.en) || rtEnOf(nm), tip: src ? src.tip || "" : "", sets: clone(it.sets) };
-      if (it.tag) out.tag = it.tag;
+      var o = m[nm] || {}, src = o.mine, out = { name: nm, en: (src && src.en) || rtEnOf(nm), tip: src ? src.tip || "" : "", sets: clone(sets) };
+      if (tag) out.tag = tag;
       if (o.kg) out.sets = out.sets.map(function (x) { return [x[0], x[1] == null ? null : o.kg]; }); else noKg++;
-      d.items[i] = out; n++;
+      return out;
+    }
+    d.items.forEach(function (it, i) {
+      if (w2eKeep(it)) return;
+      var c = w2Cat(it.name); if (!c || (dc.length && dc.indexOf(c) < 0)) return;   /* 이날 부위가 아닌 종목(복근 등)은 그대로 */
+      var nm = cand(c, it.name, it.tag === "메인");
+      if (!nm) return;
+      d.items[i] = make(nm, it.sets, it.tag); n++;
     });
-    return { n: n, noKg: noKg };
+    /* 본운동이 4개보다 적으면 채우기 — 부위를 돌아가며, 팔은 이두·삼두 번갈아 */
+    var body = d.items.filter(function (it) { return !isCardio(it.name) && it.tag !== "워밍업"; });
+    var base = body.length ? body[body.length - 1].sets : [[15, null], [12, null], [10, null]];
+    base = base.map(function (x) { return [typeof x[0] === "number" ? x[0] : 12, null]; });
+    var cnt = {}; body.forEach(function (it) { var c = w2Cat(it.name); cnt[c] = (cnt[c] || 0) + 1; });
+    var tries = 0, arm = 0;
+    while (dc.length && body.length < W2E_MIN && tries++ < 20) {
+      var c = dc.slice().sort(function (a, b) { return (cnt[a] || 0) - (cnt[b] || 0); })[0];
+      var like = c === "팔" ? (arm++ % 2 ? "케이블 푸쉬다운" : "덤벨 컬") : null;
+      var nm = cand(c, like, false) || (like && cand(c, null, false));
+      if (!nm) { dc = dc.filter(function (x) { return x !== c; }); continue; }
+      var it2 = make(nm, base, null), at = d.items.length;
+      while (at > 0 && isCardio(d.items[at - 1].name)) at--;   /* 유산소 앞에 넣기 */
+      d.items.splice(at, 0, it2); body.push(it2); cnt[c] = (cnt[c] || 0) + 1; add++;
+    }
+    return { n: n + add, add: add, noKg: noKg };
   }
   function w2eNum(v) { v = String(v).trim().replace(",", "."); return v === "" || isNaN(+v) ? null : Math.max(0, Math.round(+v * 10) / 10); }
   function w2eMenu(d, dk, i) {
@@ -4850,7 +4875,7 @@
     if (a === "shuffle") {
       var r = w2eShuffle(d); W2E_OPEN = -1;
       if (!r.n) { attToast("바꿀 수 있는 종목이 없어요"); return; }
-      rtDirty(); attToast("종목 " + r.n + "개를 바꿨어요" + (r.noKg ? " · 무게 확인이 필요한 종목 " + r.noKg + "개" : "") + " · 한 번 더 누르면 또 바뀌어요");
+      rtDirty(); attToast("종목 " + (r.n - r.add) + "개를 바꿨어요" + (r.add ? " · " + r.add + "개 채움(최소 " + W2E_MIN + "종목)" : "") + (r.noKg ? " · 무게 확인이 필요한 종목 " + r.noKg + "개" : "") + " · 한 번 더 누르면 또 바뀌어요");
       return;
     }
     var it = d.items[i]; if (!it) return;
