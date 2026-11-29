@@ -387,60 +387,40 @@ body.pad #list.mlist { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .askdone { margin-top: 10px; }
 .askdone > summary { font-size: 13px; color: #8A8F9C; cursor: pointer; padding: 4px 2px; }
 .askdone .askl { margin-top: 8px; }
-/* 2026-11-29 기록 현황 · 2026-11-30 식단 7일 칸·링으로 감성 리메이크 */
-.rp-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
-.rp-ring { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px 9px; border-radius: 16px; background: linear-gradient(160deg, #FFF6F1, #FDEDEE); }
-.rp-ring svg { width: 56px; height: 56px; transform: rotate(-90deg); }
-.rp-ring circle { fill: none; stroke-width: 6; }
-.rp-ring .bg { stroke: rgba(225, 20, 30, .12); }
-.rp-ring .fg { stroke: #E1141E; stroke-linecap: round; transition: stroke-dasharray .6s ease; }
-.rp-ring .ic { position: absolute; top: 27px; left: 50%; transform: translateX(-50%); font-size: 20px; }
-.rp-ring b { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; }
-.rp-ring b i { font-style: normal; font-size: 12px; font-weight: 700; color: var(--faint); }
-.rp-ring small { font-size: 11px; font-weight: 800; color: var(--sub); white-space: nowrap; }
-.rp-seg { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 10px; }
-.rp-seg::-webkit-scrollbar { display: none; }
-.rp-seg button { flex: none; font: inherit; font-size: 12.5px; font-weight: 800; padding: 7px 11px; border-radius: 99px; border: 0; background: #EEF0F4; color: var(--sub); cursor: pointer; white-space: nowrap; }
-.rp-seg button.on { background: var(--primary); color: #fff; }
-.rp-seg button i { font-style: normal; opacity: .75; margin-left: 3px; }
-.rp-list { display: flex; flex-direction: column; gap: 10px; }
-.rp-row { border-radius: 16px; padding: 11px 11px 10px; background: #FAFAFC; border: 1px solid #EEF0F4; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: box-shadow .2s; }
-.rp-row.open { box-shadow: 0 6px 18px rgba(20, 20, 30, .08); background: #fff; }
-.rp-h { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.rp-h .av { width: 30px; height: 30px; font-size: 13px; flex: none; }
-.rp-h b { font-size: 15px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rp-ml { flex: none; font-size: 11.5px; font-weight: 800; padding: 4px 9px; border-radius: 99px; background: #F3F4F7; color: var(--sub); }
-.rp-wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin: 9px 0 8px; }
-.rp-d { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 5px; border-radius: 11px; background: #fff; border: 1.5px dashed #E1E3EA; }
-.rp-d small { font-size: 10px; font-weight: 800; color: var(--faint); }
-.rp-d .dots { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
-.rp-d .dots i { width: 5px; height: 5px; border-radius: 50%; background: #E4E6EC; }
-.rp-d em { font-style: normal; font-size: 12px; font-weight: 900; color: var(--faint); font-variant-numeric: tabular-nums; line-height: 1; }
-.rp-d.l1 { border: 1.5px solid transparent; background: #FFE9E3; }
-.rp-d.l2 { border: 1.5px solid transparent; background: #FFC9BC; }
-.rp-d.l3 { border: 1.5px solid transparent; background: linear-gradient(160deg, #FF7A5C, #E1141E); }
-.rp-d.l1 .dots i.on, .rp-d.l2 .dots i.on { background: #E1141E; }
-.rp-d.l3 .dots i { background: rgba(255, 255, 255, .35); } .rp-d.l3 .dots i.on { background: #fff; }
-.rp-d.l1 em, .rp-d.l2 em { color: #B5121B; } .rp-d.l3 em, .rp-d.l3 small { color: #fff; }
-.rp-d.now { box-shadow: 0 0 0 2px #1A1A1E; }
-.rp-row.F .rp-d.l1 { background: #FFE6EE; } .rp-row.F .rp-d.l2 { background: #FBC2D3; } .rp-row.F .rp-d.l3 { background: linear-gradient(160deg, #F36D93, #D6204F); }
-.rp-row.F .rp-d.l1 .dots i.on, .rp-row.F .rp-d.l2 .dots i.on { background: #D6204F; } .rp-row.F .rp-d.l1 em, .rp-row.F .rp-d.l2 em { color: #B01843; }
-.rp-f { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-.rp-c { font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 99px; background: #F3F4F7; color: var(--sub); white-space: nowrap; }
-.rp-c.ok, .rp-ml.ok { background: #E7F6EC; color: #1E7A3F; }
-.rp-c.warn, .rp-ml.warn { background: #FFF3DC; color: #9A6200; }
-.rp-c.bad, .rp-ml.bad { background: #FDE8EA; color: #C21D2B; }
-.rp-wn { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--faint); white-space: nowrap; }
-.rp-wn b { color: var(--ink); font-size: 12.5px; }
-.rp-gal { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 10px -11px 0; padding: 0 11px 2px; scroll-snap-type: x mandatory; }
+/* 2026-11-29 기록 현황 · 2026-11-30 2차 "너무 난잡하다, 한눈에" — 위 숫자 줄 + 한 줄 표(이름·7일 식단·눈바디·인바디) */
+.rp-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 14px; background: #F6F7F9; margin-bottom: 12px; }
+.rp-sum { padding: 10px 10px 11px; text-align: center; }
+.rp-sum + .rp-sum { border-left: 1px solid #E6E8EE; }
+.rp-sum small { display: block; font-size: 11px; font-weight: 800; color: var(--sub); white-space: nowrap; }
+.rp-sum b { display: block; font-size: 20px; font-weight: 900; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
+.rp-sum b i { font-style: normal; font-size: 12px; font-weight: 700; color: var(--faint); }
+.rp-sum .pg { display: block; height: 4px; border-radius: 99px; background: #E4E6EC; overflow: hidden; }
+.rp-sum .pg i { display: block; height: 100%; border-radius: 99px; background: #E1141E; }
+.rp-tb { display: flex; flex-direction: column; }
+.rp-hd, .rp-row { display: grid; grid-template-columns: minmax(0, 1fr) 112px 40px 46px; align-items: center; gap: 8px; }
+.rp-hd { font-size: 10.5px; font-weight: 800; color: var(--faint); padding: 0 2px 6px; border-bottom: 1px solid #EEF0F4; }
+.rp-hd span:nth-child(n+2) { text-align: center; }
+.rp-row { padding: 9px 2px; border-bottom: 1px solid #F1F2F5; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rp-nm { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.rp-nm .av { width: 26px; height: 26px; font-size: 12px; flex: none; }
+.rp-nm b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-wk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.rp-d { height: 14px; border-radius: 4px; background: #ECEEF2; }
+.rp-d.l1 { background: #FFC2BD; } .rp-d.l2 { background: #FF7466; } .rp-d.l3 { background: #E1141E; }
+.rp-d.now { box-shadow: 0 0 0 1.5px #1A1A1E; }
+.rp-v { text-align: center; font-size: 12px; font-weight: 800; color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rp-v.ok { color: #1E8A47; } .rp-v.warn { color: #B07300; } .rp-v.bad { color: #D42A35; }
+.rp-x { grid-column: 1 / -1; cursor: default; padding: 2px 0 4px; }
+.rp-gal { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
 .rp-gal::-webkit-scrollbar { display: none; }
-.rp-m { flex: none; width: 92px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 2px; }
-.rp-m .ph { width: 92px; height: 92px; border-radius: 14px; overflow: hidden; display: grid; place-items: center; font-size: 28px; background: #F3F4F7; }
+.rp-m { flex: none; width: 84px; display: flex; flex-direction: column; gap: 1px; }
+.rp-m .ph { width: 84px; height: 84px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; font-size: 24px; background: #F3F4F7; }
 .rp-m .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.rp-m b { font-size: 11.5px; margin-top: 3px; }
-.rp-m small { font-size: 10.5px; font-weight: 700; color: var(--faint); }
-.rp-gwait { margin: 0; font-size: 12.5px; color: var(--faint); font-weight: 700; padding: 6px 0; }
-.rp-go { display: block; margin-top: 8px; text-align: right; font-size: 12.5px; font-weight: 800; color: var(--primary); text-decoration: none; }
+.rp-m b { font-size: 11px; margin-top: 3px; } .rp-m small { font-size: 10px; font-weight: 700; color: var(--faint); }
+.rp-gwait { margin: 0; font-size: 12px; color: var(--faint); font-weight: 700; padding: 4px 0; }
+.rp-go { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 800; color: var(--primary); text-decoration: none; }
+.rp-lg { display: flex; justify-content: flex-end; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; color: var(--faint); margin-top: 8px; }
+.rp-lg i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 .rp-load { width: 100%; }
 /* COACH-DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
@@ -508,34 +488,23 @@ body.pad #list.mlist { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 :where(html:not([data-theme="light"])) .askc .ak-b span { color: var(--sub); }
 :where(html:not([data-theme="light"])) .askc .ak-b button.ak-e { color: var(--sub); }
 :where(html:not([data-theme="light"])) .askdone > summary { color: var(--sub); }
-:where(html:not([data-theme="light"])) .rp-ring { background-image: linear-gradient(160deg, color-mix(in srgb, #FFF6F1 16%, var(--paper)), color-mix(in srgb, #FDEDEE 16%, var(--paper))); }
-:where(html:not([data-theme="light"])) .rp-seg button { background: var(--paper); }
-:where(html:not([data-theme="light"])) .rp-seg button.on { background: var(--seal); }
-:where(html:not([data-theme="light"])) .rp-row { background: var(--paper); border-color: var(--line); }
-:where(html:not([data-theme="light"])) .rp-row.open { background: var(--paper); }
-:where(html:not([data-theme="light"])) .rp-ml { background: var(--paper); }
-:where(html:not([data-theme="light"])) .rp-d { background: var(--paper); border-color: var(--line); }
-:where(html:not([data-theme="light"])) .rp-d.l1 { background: color-mix(in srgb, #FFE9E3 14%, var(--paper)); }
-:where(html:not([data-theme="light"])) .rp-d.l2 { background: color-mix(in srgb, #FFC9BC 14%, var(--paper)); }
-:where(html:not([data-theme="light"])) .rp-row.F .rp-d.l1 { background: color-mix(in srgb, #FFE6EE 14%, var(--paper)); }
-:where(html:not([data-theme="light"])) .rp-row.F .rp-d.l2 { background: color-mix(in srgb, #FBC2D3 14%, var(--paper)); }
-:where(html:not([data-theme="light"])) .rp-c { background: var(--paper); }
-:where(html:not([data-theme="light"])) .rp-c.ok, :where(html:not([data-theme="light"])) .rp-ml.ok { background: color-mix(in srgb, #E7F6EC 14%, var(--paper)); }
-:where(html:not([data-theme="light"])) .rp-c.warn, :where(html:not([data-theme="light"])) .rp-ml.warn { background: color-mix(in srgb, #FFF3DC 14%, var(--paper)); }
-:where(html:not([data-theme="light"])) .rp-c.bad, :where(html:not([data-theme="light"])) .rp-ml.bad { background: color-mix(in srgb, #FDE8EA 14%, var(--paper)); }
+:where(html:not([data-theme="light"])) .rp-top { background: var(--paper); }
+:where(html:not([data-theme="light"])) .rp-sum .pg { background: var(--card2); }
+:where(html:not([data-theme="light"])) .rp-hd { border-bottom-color: var(--line); }
+:where(html:not([data-theme="light"])) .rp-row { border-bottom-color: var(--line); }
+:where(html:not([data-theme="light"])) .rp-d { background: var(--paper); }
+:where(html:not([data-theme="light"])) .rp-d.l1 { background: color-mix(in srgb, #FFC2BD 14%, var(--paper)); }
 :where(html:not([data-theme="light"])) .rp-m .ph { background: var(--paper); }
 /* 선생님 페이지(PT통합노트) 다크 손 규칙 — make_dark.py가 coach-tqqnlh/index.html에 끼움. 앞머리 html:not([data-theme="light"]) */
 html:not([data-theme="light"]) .sbar { background: rgba(16, 16, 19, .62); }
 html:not([data-theme="light"]) .msh-p, html:not([data-theme="light"]) .csh-p { background: rgba(26, 26, 31, .84); color: var(--ink); }
-html:not([data-theme="light"]) .rp-c.ok { color: #6FD893; } html:not([data-theme="light"]) .rp-c.warn { color: #F2C14E; } html:not([data-theme="light"]) .rp-c.bad { color: #FF7A85; }
-html:not([data-theme="light"]) .rp-row { border-top-color: rgba(255, 255, 255, .08); }
-html:not([data-theme="light"]) .rp-ring { background: linear-gradient(160deg, rgba(225, 20, 30, .16), rgba(225, 20, 30, .06)); }
-html:not([data-theme="light"]) .rp-row { background: rgba(255, 255, 255, .03); border-color: rgba(255, 255, 255, .07); } html:not([data-theme="light"]) .rp-row.open { background: rgba(255, 255, 255, .06); }
-html:not([data-theme="light"]) .rp-d { background: transparent; border-color: rgba(255, 255, 255, .14); } html:not([data-theme="light"]) .rp-d .dots i { background: rgba(255, 255, 255, .14); }
-html:not([data-theme="light"]) .rp-d.l1 { background: rgba(225, 20, 30, .18); } html:not([data-theme="light"]) .rp-d.l2 { background: rgba(225, 20, 30, .38); } html:not([data-theme="light"]) .rp-d.l1 em, html:not([data-theme="light"]) .rp-d.l2 em { color: #FFB3A8; } html:not([data-theme="light"]) .rp-d.l1 .dots i.on, html:not([data-theme="light"]) .rp-d.l2 .dots i.on { background: #FF6B5E; }
-html:not([data-theme="light"]) .rp-row.F .rp-d.l1 { background: rgba(214, 32, 79, .2); } html:not([data-theme="light"]) .rp-row.F .rp-d.l2 { background: rgba(214, 32, 79, .42); } html:not([data-theme="light"]) .rp-row.F .rp-d.l1 em, html:not([data-theme="light"]) .rp-row.F .rp-d.l2 em { color: #FFB0C6; } html:not([data-theme="light"]) .rp-row.F .rp-d.l1 .dots i.on, html:not([data-theme="light"]) .rp-row.F .rp-d.l2 .dots i.on { background: #FF6F96; }
-html:not([data-theme="light"]) .rp-d.now { box-shadow: 0 0 0 2px #fff; }
-html:not([data-theme="light"]) .rp-ml.ok { color: #6FD893; } html:not([data-theme="light"]) .rp-ml.warn { color: #F2C14E; } html:not([data-theme="light"]) .rp-ml.bad { color: #FF7A85; }
+html:not([data-theme="light"]) .rp-top { background: rgba(255, 255, 255, .05); } html:not([data-theme="light"]) .rp-sum + .rp-sum { border-left-color: rgba(255, 255, 255, .08); }
+html:not([data-theme="light"]) .rp-sum .pg { background: rgba(255, 255, 255, .1); }
+html:not([data-theme="light"]) .rp-hd, html:not([data-theme="light"]) .rp-row { border-bottom-color: rgba(255, 255, 255, .07); }
+html:not([data-theme="light"]) .rp-d { background: rgba(255, 255, 255, .09); } html:not([data-theme="light"]) .rp-d.l1 { background: rgba(225, 20, 30, .35); } html:not([data-theme="light"]) .rp-d.l2 { background: rgba(225, 20, 30, .65); } html:not([data-theme="light"]) .rp-d.l3 { background: #FF3B30; }
+html:not([data-theme="light"]) .rp-d.now { box-shadow: 0 0 0 1.5px #fff; }
+html:not([data-theme="light"]) .rp-v.ok { color: #6FD893; } html:not([data-theme="light"]) .rp-v.warn { color: #F2C14E; } html:not([data-theme="light"]) .rp-v.bad { color: #FF7A85; }
+html:not([data-theme="light"]) .rp-m .ph { background: rgba(255, 255, 255, .06); }
 
 }
 :where(html[data-theme="dark"]) .st { background: var(--paper); }
@@ -602,34 +571,23 @@ html:not([data-theme="light"]) .rp-ml.ok { color: #6FD893; } html:not([data-them
 :where(html[data-theme="dark"]) .askc .ak-b span { color: var(--sub); }
 :where(html[data-theme="dark"]) .askc .ak-b button.ak-e { color: var(--sub); }
 :where(html[data-theme="dark"]) .askdone > summary { color: var(--sub); }
-:where(html[data-theme="dark"]) .rp-ring { background-image: linear-gradient(160deg, color-mix(in srgb, #FFF6F1 16%, var(--paper)), color-mix(in srgb, #FDEDEE 16%, var(--paper))); }
-:where(html[data-theme="dark"]) .rp-seg button { background: var(--paper); }
-:where(html[data-theme="dark"]) .rp-seg button.on { background: var(--seal); }
-:where(html[data-theme="dark"]) .rp-row { background: var(--paper); border-color: var(--line); }
-:where(html[data-theme="dark"]) .rp-row.open { background: var(--paper); }
-:where(html[data-theme="dark"]) .rp-ml { background: var(--paper); }
-:where(html[data-theme="dark"]) .rp-d { background: var(--paper); border-color: var(--line); }
-:where(html[data-theme="dark"]) .rp-d.l1 { background: color-mix(in srgb, #FFE9E3 14%, var(--paper)); }
-:where(html[data-theme="dark"]) .rp-d.l2 { background: color-mix(in srgb, #FFC9BC 14%, var(--paper)); }
-:where(html[data-theme="dark"]) .rp-row.F .rp-d.l1 { background: color-mix(in srgb, #FFE6EE 14%, var(--paper)); }
-:where(html[data-theme="dark"]) .rp-row.F .rp-d.l2 { background: color-mix(in srgb, #FBC2D3 14%, var(--paper)); }
-:where(html[data-theme="dark"]) .rp-c { background: var(--paper); }
-:where(html[data-theme="dark"]) .rp-c.ok, :where(html[data-theme="dark"]) .rp-ml.ok { background: color-mix(in srgb, #E7F6EC 14%, var(--paper)); }
-:where(html[data-theme="dark"]) .rp-c.warn, :where(html[data-theme="dark"]) .rp-ml.warn { background: color-mix(in srgb, #FFF3DC 14%, var(--paper)); }
-:where(html[data-theme="dark"]) .rp-c.bad, :where(html[data-theme="dark"]) .rp-ml.bad { background: color-mix(in srgb, #FDE8EA 14%, var(--paper)); }
+:where(html[data-theme="dark"]) .rp-top { background: var(--paper); }
+:where(html[data-theme="dark"]) .rp-sum .pg { background: var(--card2); }
+:where(html[data-theme="dark"]) .rp-hd { border-bottom-color: var(--line); }
+:where(html[data-theme="dark"]) .rp-row { border-bottom-color: var(--line); }
+:where(html[data-theme="dark"]) .rp-d { background: var(--paper); }
+:where(html[data-theme="dark"]) .rp-d.l1 { background: color-mix(in srgb, #FFC2BD 14%, var(--paper)); }
 :where(html[data-theme="dark"]) .rp-m .ph { background: var(--paper); }
 /* 선생님 페이지(PT통합노트) 다크 손 규칙 — make_dark.py가 coach-tqqnlh/index.html에 끼움. 앞머리 html[data-theme="dark"] */
 html[data-theme="dark"] .sbar { background: rgba(16, 16, 19, .62); }
 html[data-theme="dark"] .msh-p, html[data-theme="dark"] .csh-p { background: rgba(26, 26, 31, .84); color: var(--ink); }
-html[data-theme="dark"] .rp-c.ok { color: #6FD893; } html[data-theme="dark"] .rp-c.warn { color: #F2C14E; } html[data-theme="dark"] .rp-c.bad { color: #FF7A85; }
-html[data-theme="dark"] .rp-row { border-top-color: rgba(255, 255, 255, .08); }
-html[data-theme="dark"] .rp-ring { background: linear-gradient(160deg, rgba(225, 20, 30, .16), rgba(225, 20, 30, .06)); }
-html[data-theme="dark"] .rp-row { background: rgba(255, 255, 255, .03); border-color: rgba(255, 255, 255, .07); } html[data-theme="dark"] .rp-row.open { background: rgba(255, 255, 255, .06); }
-html[data-theme="dark"] .rp-d { background: transparent; border-color: rgba(255, 255, 255, .14); } html[data-theme="dark"] .rp-d .dots i { background: rgba(255, 255, 255, .14); }
-html[data-theme="dark"] .rp-d.l1 { background: rgba(225, 20, 30, .18); } html[data-theme="dark"] .rp-d.l2 { background: rgba(225, 20, 30, .38); } html[data-theme="dark"] .rp-d.l1 em, html[data-theme="dark"] .rp-d.l2 em { color: #FFB3A8; } html[data-theme="dark"] .rp-d.l1 .dots i.on, html[data-theme="dark"] .rp-d.l2 .dots i.on { background: #FF6B5E; }
-html[data-theme="dark"] .rp-row.F .rp-d.l1 { background: rgba(214, 32, 79, .2); } html[data-theme="dark"] .rp-row.F .rp-d.l2 { background: rgba(214, 32, 79, .42); } html[data-theme="dark"] .rp-row.F .rp-d.l1 em, html[data-theme="dark"] .rp-row.F .rp-d.l2 em { color: #FFB0C6; } html[data-theme="dark"] .rp-row.F .rp-d.l1 .dots i.on, html[data-theme="dark"] .rp-row.F .rp-d.l2 .dots i.on { background: #FF6F96; }
-html[data-theme="dark"] .rp-d.now { box-shadow: 0 0 0 2px #fff; }
-html[data-theme="dark"] .rp-ml.ok { color: #6FD893; } html[data-theme="dark"] .rp-ml.warn { color: #F2C14E; } html[data-theme="dark"] .rp-ml.bad { color: #FF7A85; }
+html[data-theme="dark"] .rp-top { background: rgba(255, 255, 255, .05); } html[data-theme="dark"] .rp-sum + .rp-sum { border-left-color: rgba(255, 255, 255, .08); }
+html[data-theme="dark"] .rp-sum .pg { background: rgba(255, 255, 255, .1); }
+html[data-theme="dark"] .rp-hd, html[data-theme="dark"] .rp-row { border-bottom-color: rgba(255, 255, 255, .07); }
+html[data-theme="dark"] .rp-d { background: rgba(255, 255, 255, .09); } html[data-theme="dark"] .rp-d.l1 { background: rgba(225, 20, 30, .35); } html[data-theme="dark"] .rp-d.l2 { background: rgba(225, 20, 30, .65); } html[data-theme="dark"] .rp-d.l3 { background: #FF3B30; }
+html[data-theme="dark"] .rp-d.now { box-shadow: 0 0 0 1.5px #fff; }
+html[data-theme="dark"] .rp-v.ok { color: #6FD893; } html[data-theme="dark"] .rp-v.warn { color: #F2C14E; } html[data-theme="dark"] .rp-v.bad { color: #FF7A85; }
+html[data-theme="dark"] .rp-m .ph { background: rgba(255, 255, 255, .06); }
 
 /* COACH-DARK-END */
 </style>
@@ -691,7 +649,7 @@ html[data-theme="dark"] .rp-ml.ok { color: #6FD893; } html[data-theme="dark"] .r
 
   <section id="repSec" data-fold="rep">
     <div class="head"><h2>기록 현황</h2><p id="repSub">식단 기록 · 눈바디 · 인바디를 누가 했는지</p></div>
-    <div class="panel"><div class="rp-top" id="repTop"></div><div class="rp-seg" id="repSeg"></div><div class="rp-list" id="rep"><p class="bnempty" style="margin:0">불러오는 중…</p></div></div>
+    <div class="panel"><div class="rp-top" id="repTop"></div><div class="rp-tb" id="rep"><p class="bnempty" style="margin:0">불러오는 중…</p></div></div>
   </section>
 
   <section id="rankSec" data-fold="rank">
@@ -1089,55 +1047,43 @@ html[data-theme="dark"] .rp-ml.ok { color: #6FD893; } html[data-theme="dark"] .r
 
   /* ---------------- 이번 달 출석왕 (2026-11-11): 출석 창고 기록으로 이번 달 출석 횟수 순위 + 지난달 같은 날까지와 비교 */
   /* 2026-11-29 "누가 식단 최신화·눈바디 올렸고 인바디 측정했는지 알 수 있게" — 기록 현황
-     2026-11-30 "식단기록 좀 더 감성적이고 직관적이게": 맨 위 링 3개(오늘 식단·이번 달 눈바디·인바디 30일) +
-     회원마다 최근 7일 식단 칸(끼니 점 아침·점심·저녁·간식, 많이 먹은 날일수록 진하게, 오늘 테두리) → 누르면 펼쳐서 식단 사진 줄(a=meal)
-     창고 a=all의 st {ml 마지막 식단·md{날짜:[끼니 수,kcal,끼니 표시]}·eb 마지막 눈바디·ib 마지막 인바디}
-     옛 창고(st 없음)면 '회원마다 불러오기' 버튼 → a=meal·a=eye·a=inbody로 같은 모양을 만듦 */
-  var REP_F = "all", REP_ROWS = [], REP_LOADING = 0, REP_OPEN = "", REP_ML = {};
-  try { REP_F = localStorage.getItem("ptcoach:repf") || "all"; } catch (e) {}
-  var RP_WD = ["일", "월", "화", "수", "목", "금", "토"], RP_SL = [["아침", 1], ["점심", 2], ["저녁", 4], ["간식", 8]];
+     2026-11-30 2차("너무 난잡하다, 한눈에 보기 편하게"): 위 숫자 3칸(+얇은 막대) · 한 줄 표 [이름 | 최근 7일 식단 칸(끼니 수만큼 진하게) | 눈바디 | 인바디]
+     빠진 게 많은 회원이 위로. 줄을 누르면 식단 사진 줄(a=meal). 필터 칩·링은 뺌.
+     창고 a=all의 st {ml·md{날짜:[끼니 수,kcal,끼니 비트]}·eb·ib}, 옛 창고면 '회원마다 불러오기'(rpFallback) */
+  var REP_ROWS = [], REP_LOADING = 0, REP_OPEN = "", REP_ML = {};
   function rpDays(d) { if (!d) return 9999; return Math.round((new Date(today + "T00:00:00") - new Date(d + "T00:00:00")) / 864e5); }
-  function rpAgo(n) { return n <= 0 ? "오늘" : n === 1 ? "어제" : n + "일 전"; }
   function rpMD(d) { return (+d.slice(5, 7)) + "/" + (+d.slice(8)); }
   function rpGroup(M) { return String(M && M.name || "").indexOf("·") >= 0; }
   function rpWeek() { var a = []; for (var i = 6; i >= 0; i--) a.push(ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i))); return a; }
   function rpState(r) {
-    var s = r.st, ym = today.slice(0, 7), pm = new Date(now.getFullYear(), now.getMonth() - 1, 1), pym = pm.getFullYear() + "-" + pad(pm.getMonth() + 1);
-    if (!s) return null;
-    var ml = rpDays(s.ml), ib = rpDays(s.ib), md = s.md || {}, td = md[today];
-    return {
-      ml: !s.ml ? { c: "bad", t: "아직 기록 없음" } : { c: ml <= 1 ? "ok" : ml <= 3 ? "warn" : "bad", t: td ? "오늘 " + td[0] + "끼" : "마지막 " + rpAgo(ml) },
-      eb: !s.eb ? { c: "bad", t: "눈바디 없음" } : s.eb.slice(0, 7) === ym ? { c: "ok", t: "눈바디 " + rpMD(s.eb) + " ✓" }
-          : { c: s.eb.slice(0, 7) === pym ? "warn" : "bad", t: "눈바디 이번 달 아직" },
-      ib: !s.ib ? { c: "bad", t: "인바디 없음" } : { c: ib <= 30 ? "ok" : ib <= 45 ? "warn" : "bad", t: "인바디 " + rpAgo(ib) },
-      md: md, mlw: s.mlw || Object.keys(md).length, _ml: ml, _eb: s.eb.slice(0, 7) === ym, _ib: ib, _td: !!td
-    };
+    var s = r.st; if (!s) return null;
+    var ym = today.slice(0, 7), pm = new Date(now.getFullYear(), now.getMonth() - 1, 1), pym = pm.getFullYear() + "-" + pad(pm.getMonth() + 1);
+    var ml = rpDays(s.ml), ib = rpDays(s.ib), md = s.md || {};
+    var eb = !s.eb ? { c: "bad", t: "–" } : s.eb.slice(0, 7) === ym ? { c: "ok", t: "✓" } : { c: s.eb.slice(0, 7) === pym ? "warn" : "bad", t: "–" };
+    var ibv = !s.ib ? { c: "bad", t: "–" } : { c: ib <= 30 ? "ok" : ib <= 45 ? "warn" : "bad", t: ib <= 0 ? "오늘" : ib + "일" };
+    var mlc = !s.ml ? 2 : ml <= 1 ? 0 : ml <= 3 ? 1 : 2;
+    return { md: md, eb: eb, ib: ibv, score: mlc + (eb.c === "bad" ? 2 : eb.c === "warn" ? 1 : 0) + (ibv.c === "bad" ? 2 : ibv.c === "warn" ? 1 : 0),
+      days: Object.keys(md).length, _td: !!md[today], _eb: eb.c === "ok", _ib: ib <= 30 };
   }
-  var REP_TABS = [["all", "전체"], ["ml", "식단 3일+ 쉼"], ["eb", "눈바디 아직"], ["ib", "인바디 30일+"]];
-  function rpMiss(k, x) { return k === "ml" ? x._ml > 3 : k === "eb" ? !x._eb : k === "ib" ? x._ib > 30 : true; }
-  function rpRing(n, all, lb, ic) {
-    var p = all ? n / all : 0, C = 2 * Math.PI * 22;
-    return '<div class="rp-ring"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" class="bg"/><circle cx="28" cy="28" r="22" class="fg" stroke-dasharray="' + (C * p).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg>' +
-      '<span class="ic">' + ic + '</span><b>' + n + '<i>/' + all + '</i></b><small>' + lb + '</small></div>';
+  function rpSum(n, all, lb) {
+    return '<div class="rp-sum"><small>' + lb + '</small><b>' + n + '<i>/' + all + '</i></b><span class="pg"><i style="width:' + (all ? Math.round(n / all * 100) : 0) + '%"></i></span></div>';
   }
   function rpStrip(x) {
-    return '<div class="rp-wk">' + rpWeek().map(function (d) {
-      var v = x.md[d], n = v ? v[0] : 0, lv = n >= 3 ? 3 : n, wd = new Date(d + "T00:00:00").getDay();
-      return '<span class="rp-d l' + lv + (d === today ? ' now' : '') + '" title="' + rpMD(d) + (v ? ' · ' + n + '끼 · ' + v[1] + 'kcal' : ' · 기록 없음') + '">' +
-        '<small>' + (d === today ? "오늘" : RP_WD[wd]) + '</small><span class="dots">' + RP_SL.map(function (s) { return '<i' + (v && (v[2] & s[1]) ? ' class="on"' : '') + '></i>'; }).join("") + '</span>' +
-        '<em>' + (n ? n : "·") + '</em></span>';
-    }).join("") + '</div>';
+    return '<span class="rp-wk">' + rpWeek().map(function (d) {
+      var v = x.md[d], n = v ? Math.min(3, v[0]) : 0;
+      return '<i class="rp-d' + (n ? ' l' + n : '') + (d === today ? ' now' : '') + '" title="' + rpMD(d) + (v ? ' · ' + v[0] + '끼' : '') + '"></i>';
+    }).join("") + '</span>';
   }
   function rpGal(slug) {
     var L = REP_ML[slug];
-    if (L === 1) return '<div class="rp-gal"><p class="rp-gwait">식단 사진 불러오는 중…</p></div>';
-    if (!L || !L.length) return '<div class="rp-gal"><p class="rp-gwait">최근 14일 식단 기록이 없어요</p></div>';
+    if (L === 1) return '<p class="rp-gwait">식단 사진 불러오는 중…</p>';
+    if (!L || !L.length) return '<p class="rp-gwait">최근 14일 식단 기록이 없어요</p>';
     var T = { "아침": 0, "점심": 1, "저녁": 2, "간식": 3 };
     L = L.slice().sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : (T[b.t] || 0) - (T[a.t] || 0); }).slice(0, 14);
     return '<div class="rp-gal">' + L.map(function (r) {
       var th = r.th && /^[A-Za-z0-9+\/=]+$/.test(r.th) ? r.th : "", k = Math.round(r.k || 0);
       return '<span class="rp-m"><span class="ph">' + (th ? '<img src="data:image/jpeg;base64,' + th + '" alt="">' : '🍽') + '</span>' +
-        '<b>' + rpMD(r.d) + ' ' + esc(r.t) + '</b><small>' + (k ? k.toLocaleString() + 'kcal' : '음식 아직') + (r.by === "c" ? ' · 쌤' : '') + '</small></span>';
+        '<b>' + rpMD(r.d) + ' ' + esc(r.t) + '</b><small>' + (k ? k.toLocaleString() + 'kcal' : '음식 아직') + '</small></span>';
     }).join("") + '</div>';
   }
   function rpToggle(slug) {
@@ -1152,42 +1098,29 @@ html[data-theme="dark"] .rp-ml.ok { color: #6FD893; } html[data-theme="dark"] .r
   }
   function renderRep(rows, final) {
     REP_ROWS = rows;
-    var box = document.getElementById("rep"), seg = document.getElementById("repSeg"), top = document.getElementById("repTop"); if (!box) return;
+    var box = document.getElementById("rep"), top = document.getElementById("repTop"); if (!box) return;
     var list = rows.filter(function (r) { return !rpGroup(r.M); }).map(function (r) { return { r: r, x: rpState(r) }; });
     var have = list.filter(function (o) { return o.x; });
     if (!have.length) {
-      seg.innerHTML = ""; top.innerHTML = "";
+      top.innerHTML = "";
       box.innerHTML = final && !REP_LOADING ? '<p class="bnempty" style="margin:0 0 8px">창고가 옛 버전이라 한 번에 못 받아요</p><button type="button" class="rkmore rp-load" id="repLoad">회원마다 불러오기 (' + list.length + '명)</button>'
         : '<p class="bnempty" style="margin:0">' + (REP_LOADING ? "회원마다 불러오는 중… " + REP_LOADING : "불러오는 중…") + '</p>';
       var lb = document.getElementById("repLoad"); if (lb) lb.addEventListener("click", function () { rpFallback(list.map(function (o) { return o.r; })); });
       fsum("rep", ""); return;
     }
-    var N = have.length, tdN = have.filter(function (o) { return o.x._td; }).length, ebT = have.filter(function (o) { return o.x._eb; }).length, ibT = have.filter(function (o) { return o.x._ib <= 30; }).length;
-    top.innerHTML = rpRing(tdN, N, "오늘 식단", "🍽") + rpRing(ebT, N, "이번 달 눈바디", "📸") + rpRing(ibT, N, "인바디 30일", "📊");
-    var cnt = {}; REP_TABS.forEach(function (t) { cnt[t[0]] = have.filter(function (o) { return rpMiss(t[0], o.x); }).length; });
-    seg.innerHTML = REP_TABS.map(function (t) { return '<button type="button" data-rf="' + t[0] + '"' + (REP_F === t[0] ? ' class="on"' : '') + '>' + t[1] + '<i>' + cnt[t[0]] + '</i></button>'; }).join("");
-    var sc = function (c) { return c === "bad" ? 2 : c === "warn" ? 1 : 0; };
-    var show = have.filter(function (o) { return rpMiss(REP_F, o.x); }).sort(function (a, b) {
-      return (sc(b.x.ml.c) + sc(b.x.eb.c) + sc(b.x.ib.c)) - (sc(a.x.ml.c) + sc(a.x.eb.c) + sc(a.x.ib.c)) || a.x.mlw - b.x.mlw || String(a.r.M.name).localeCompare(String(b.r.M.name), "ko");
-    });
-    box.innerHTML = show.length ? show.map(function (o) {
+    var N = have.length, tdN = have.filter(function (o) { return o.x._td; }).length, ebT = have.filter(function (o) { return o.x._eb; }).length, ibT = have.filter(function (o) { return o.x._ib; }).length;
+    top.innerHTML = rpSum(tdN, N, "🍽 오늘 식단") + rpSum(ebT, N, "📸 이번 달 눈바디") + rpSum(ibT, N, "📊 인바디 30일");
+    var show = have.slice().sort(function (a, b) { return b.x.score - a.x.score || a.x.days - b.x.days || String(a.r.M.name).localeCompare(String(b.r.M.name), "ko"); });
+    box.innerHTML = '<div class="rp-hd"><span>회원</span><span>최근 7일 식단</span><span>눈바디</span><span>인바디</span></div>' + show.map(function (o) {
       var M = o.r.M, sex = M.sex === "F" ? "F" : "M", x = o.x, op = REP_OPEN === o.r.slug;
-      var hash = REP_F === "eb" ? "#log" : REP_F === "ib" ? "#body" : "#diet-log";
-      return '<div class="rp-row ' + sex + (op ? ' open' : '') + '" data-rs="' + o.r.slug + '">' +
-        '<div class="rp-h"><span class="av ' + sex + '">' + esc(M.name.charAt(0)) + '</span><b>' + esc(M.name) + '</b>' +
-        '<span class="rp-ml ' + x.ml.c + '">' + x.ml.t + '</span></div>' +
-        rpStrip(x) +
-        '<div class="rp-f"><span class="rp-c ' + x.eb.c + '">' + x.eb.t + '</span><span class="rp-c ' + x.ib.c + '">' + x.ib.t + '</span>' +
-        '<span class="rp-wn">7일 중 <b>' + x.mlw + '</b>일</span></div>' +
-        (op ? rpGal(o.r.slug) + '<a class="rp-go" href="/m/' + o.r.slug + '/' + hash + '">노트에서 보기 →</a>' : '') + '</div>';
-    }).join("") : '<p class="bnempty" style="margin:0">다 했어요 👏</p>';
-    document.getElementById("repSub").textContent = "회원 " + N + "명 (그룹 PT 빼고) · 줄을 누르면 식단 사진";
+      return '<div class="rp-row" data-rs="' + o.r.slug + '"><span class="rp-nm"><span class="av ' + sex + '">' + esc(M.name.charAt(0)) + '</span><b>' + esc(M.name) + '</b></span>' +
+        rpStrip(x) + '<span class="rp-v ' + x.eb.c + '">' + x.eb.t + '</span><span class="rp-v ' + x.ib.c + '">' + x.ib.t + '</span>' +
+        (op ? '<div class="rp-x">' + rpGal(o.r.slug) + '<a class="rp-go" href="/m/' + o.r.slug + '/#diet-log">노트에서 보기 →</a></div>' : '') + '</div>';
+    }).join("") + '<div class="rp-lg">끼니 <i style="background:#ECEEF2"></i>0 <i style="background:#FFC2BD"></i>1 <i style="background:#FF7466"></i>2 <i style="background:#E1141E"></i>3+</div>';
+    document.getElementById("repSub").textContent = "회원 " + N + "명 · 줄을 누르면 식단 사진";
     fsum("rep", "오늘 식단 " + tdN + " · 눈바디 " + ebT + " · 인바디 " + ibT);
-    Array.prototype.forEach.call(seg.querySelectorAll("button"), function (b) {
-      b.addEventListener("click", function () { REP_F = b.getAttribute("data-rf"); try { localStorage.setItem("ptcoach:repf", REP_F); } catch (e) {} renderRep(REP_ROWS, true); });
-    });
     Array.prototype.forEach.call(box.querySelectorAll(".rp-row"), function (el) {
-      el.addEventListener("click", function (e) { if (e.target.closest("a")) return; rpToggle(el.getAttribute("data-rs")); });
+      el.addEventListener("click", function (e) { if (e.target.closest("a") || e.target.closest(".rp-x")) return; rpToggle(el.getAttribute("data-rs")); });
     });
   }
   function rpFallback(rs) {   /* 옛 창고용: 회원마다 3번씩 받기 (4명씩 동시에) */
