@@ -1,3 +1,5 @@
 /* 선생님 페이지(PT통합노트) 다크 손 규칙 — make_dark.py가 coach-tqqnlh/index.html에 끼움. 앞머리 D */
 D .sbar { background: rgba(16, 16, 19, .62); }
 D .msh-p, D .csh-p { background: rgba(26, 26, 31, .84); color: var(--ink); }
+D .rp-c.ok { color: #6FD893; } D .rp-c.warn { color: #F2C14E; } D .rp-c.bad { color: #FF7A85; }
+D .rp-row { border-top-color: rgba(255, 255, 255, .08); }

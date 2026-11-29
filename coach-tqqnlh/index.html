@@ -18,8 +18,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <script>/* 페이지 넘어갈 때 부드럽게 (2026-11-12) */try{if(localStorage.getItem("ptcoach")||sessionStorage.getItem("ptcoach"))document.documentElement.classList.add("nosp")}catch(e){}addEventListener("pagereveal",function(e){if(!e.viewTransition)return;var d=null;try{d=sessionStorage.getItem("vtdir");sessionStorage.removeItem("vtdir")}catch(x){}var n=window.navigation&&navigation.activation;if(d==="back"||(d!=="fwd"&&n&&n.navigationType==="traverse"))document.documentElement.classList.add("vt-back");e.viewTransition.finished.then(function(){document.documentElement.classList.remove("vt-back")},function(){})});</script>
 <script>try{var _t=localStorage.getItem("ptnote:theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
-<link rel="stylesheet" href="/assets/style.css?v=2611281916">
-<script src="/assets/site.js?v=2611281916"></script>
+<link rel="stylesheet" href="/assets/style.css?v=2611292246">
+<script src="/assets/site.js?v=2611292246"></script>
 <style>
 .wrap { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
 .sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -387,6 +387,27 @@ body.pad #list.mlist { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .askdone { margin-top: 10px; }
 .askdone > summary { font-size: 13px; color: #8A8F9C; cursor: pointer; padding: 4px 2px; }
 .askdone .askl { margin-top: 8px; }
+/* 2026-11-29 기록 현황(누가 식단·눈바디·인바디 했는지) */
+.rp-seg { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 10px; }
+.rp-seg::-webkit-scrollbar { display: none; }
+.rp-seg button { flex: none; font: inherit; font-size: 12.5px; font-weight: 800; padding: 7px 11px; border-radius: 99px; border: 0; background: #EEF0F4; color: var(--sub); cursor: pointer; white-space: nowrap; }
+.rp-seg button.on { background: var(--primary); color: #fff; }
+.rp-seg button i { font-style: normal; opacity: .75; margin-left: 3px; }
+.rp-list { display: flex; flex-direction: column; gap: 8px; }
+.rp-row { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 10px; align-items: center; text-decoration: none; color: inherit; padding: 8px 0; border-top: 1px solid #EEF0F4; }
+.rp-row:first-child { border-top: 0; }
+.rp-row .av { width: 34px; height: 34px; font-size: 14px; grid-row: span 2; }
+.rp-row b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.rp-c { min-width: 0; border-radius: 9px; padding: 5px 6px; font-size: 11px; font-weight: 700; line-height: 1.25; background: #F3F4F7; color: var(--sub); }
+.rp-c small { display: block; font-size: 10px; font-weight: 800; opacity: .8; }
+.rp-c span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-c.ok { background: #E7F6EC; color: #1E7A3F; }
+.rp-c.warn { background: #FFF3DC; color: #9A6200; }
+.rp-c.bad { background: #FDE8EA; color: #C21D2B; }
+.rp-c.na { opacity: .55; }
+.rp-more { margin-top: 10px; }
+.rp-load { width: 100%; }
 /* COACH-DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .st { background: var(--paper); }
@@ -453,9 +474,18 @@ body.pad #list.mlist { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 :where(html:not([data-theme="light"])) .askc .ak-b span { color: var(--sub); }
 :where(html:not([data-theme="light"])) .askc .ak-b button.ak-e { color: var(--sub); }
 :where(html:not([data-theme="light"])) .askdone > summary { color: var(--sub); }
+:where(html:not([data-theme="light"])) .rp-seg button { background: var(--paper); }
+:where(html:not([data-theme="light"])) .rp-seg button.on { background: var(--seal); }
+:where(html:not([data-theme="light"])) .rp-row { border-top-color: var(--line); }
+:where(html:not([data-theme="light"])) .rp-c { background: var(--paper); }
+:where(html:not([data-theme="light"])) .rp-c.ok { background: color-mix(in srgb, #E7F6EC 14%, var(--paper)); }
+:where(html:not([data-theme="light"])) .rp-c.warn { background: color-mix(in srgb, #FFF3DC 14%, var(--paper)); }
+:where(html:not([data-theme="light"])) .rp-c.bad { background: color-mix(in srgb, #FDE8EA 14%, var(--paper)); }
 /* 선생님 페이지(PT통합노트) 다크 손 규칙 — make_dark.py가 coach-tqqnlh/index.html에 끼움. 앞머리 html:not([data-theme="light"]) */
 html:not([data-theme="light"]) .sbar { background: rgba(16, 16, 19, .62); }
 html:not([data-theme="light"]) .msh-p, html:not([data-theme="light"]) .csh-p { background: rgba(26, 26, 31, .84); color: var(--ink); }
+html:not([data-theme="light"]) .rp-c.ok { color: #6FD893; } html:not([data-theme="light"]) .rp-c.warn { color: #F2C14E; } html:not([data-theme="light"]) .rp-c.bad { color: #FF7A85; }
+html:not([data-theme="light"]) .rp-row { border-top-color: rgba(255, 255, 255, .08); }
 
 }
 :where(html[data-theme="dark"]) .st { background: var(--paper); }
@@ -522,9 +552,18 @@ html:not([data-theme="light"]) .msh-p, html:not([data-theme="light"]) .csh-p { b
 :where(html[data-theme="dark"]) .askc .ak-b span { color: var(--sub); }
 :where(html[data-theme="dark"]) .askc .ak-b button.ak-e { color: var(--sub); }
 :where(html[data-theme="dark"]) .askdone > summary { color: var(--sub); }
+:where(html[data-theme="dark"]) .rp-seg button { background: var(--paper); }
+:where(html[data-theme="dark"]) .rp-seg button.on { background: var(--seal); }
+:where(html[data-theme="dark"]) .rp-row { border-top-color: var(--line); }
+:where(html[data-theme="dark"]) .rp-c { background: var(--paper); }
+:where(html[data-theme="dark"]) .rp-c.ok { background: color-mix(in srgb, #E7F6EC 14%, var(--paper)); }
+:where(html[data-theme="dark"]) .rp-c.warn { background: color-mix(in srgb, #FFF3DC 14%, var(--paper)); }
+:where(html[data-theme="dark"]) .rp-c.bad { background: color-mix(in srgb, #FDE8EA 14%, var(--paper)); }
 /* 선생님 페이지(PT통합노트) 다크 손 규칙 — make_dark.py가 coach-tqqnlh/index.html에 끼움. 앞머리 html[data-theme="dark"] */
 html[data-theme="dark"] .sbar { background: rgba(16, 16, 19, .62); }
 html[data-theme="dark"] .msh-p, html[data-theme="dark"] .csh-p { background: rgba(26, 26, 31, .84); color: var(--ink); }
+html[data-theme="dark"] .rp-c.ok { color: #6FD893; } html[data-theme="dark"] .rp-c.warn { color: #F2C14E; } html[data-theme="dark"] .rp-c.bad { color: #FF7A85; }
+html[data-theme="dark"] .rp-row { border-top-color: rgba(255, 255, 255, .08); }
 
 /* COACH-DARK-END */
 </style>
@@ -582,6 +621,11 @@ html[data-theme="dark"] .msh-p, html[data-theme="dark"] .csh-p { background: rgb
     </div>
     <p class="nores" id="nores" hidden>찾는 회원님이 없어요</p>
     <div class="mlist" id="list"><div class="panel empty"><h3>불러오는 중…</h3></div></div>
+  </section>
+
+  <section id="repSec" data-fold="rep">
+    <div class="head"><h2>기록 현황</h2><p id="repSub">식단 기록 · 눈바디 · 인바디를 누가 했는지 · 누르면 그 회원 노트</p></div>
+    <div class="panel"><div class="rp-seg" id="repSeg"></div><div class="rp-list" id="rep"><p class="bnempty" style="margin:0">불러오는 중…</p></div></div>
   </section>
 
   <section id="rankSec" data-fold="rank">
@@ -648,7 +692,7 @@ html[data-theme="dark"] .msh-p, html[data-theme="dark"] .csh-p { background: rgb
   </div>
 </aside>
 <script src="members.js"></script>
-<script src="/assets/memo.js?v=2611281916"></script>
+<script src="/assets/memo.js?v=2611292246"></script>
 <script>
 (function () {
   "use strict";
@@ -708,7 +752,7 @@ html[data-theme="dark"] .msh-p, html[data-theme="dark"] .csh-p { background: rgb
     for (var i = 0; i < R.days.length; i++) if (R.days[i].day === key) return !!R.days[i].rest;
     return false;
   }
-  /* 회원 메모 (2026-11-12): 카드마다 📝 한 줄(고정 또는 최신 메모) — 누르면 메모 창(assets/memo.js?v=2611281916) */
+  /* 회원 메모 (2026-11-12): 카드마다 📝 한 줄(고정 또는 최신 메모) — 누르면 메모 창(assets/memo.js?v=2611292246) */
   var MEMO = null;
   function memoRow(slug, name) {
     if (!window.PTMemo || !bnKey()) return "";
@@ -978,6 +1022,76 @@ html[data-theme="dark"] .msh-p, html[data-theme="dark"] .csh-p { background: rgb
   });
 
   /* ---------------- 이번 달 출석왕 (2026-11-11): 출석 창고 기록으로 이번 달 출석 횟수 순위 + 지난달 같은 날까지와 비교 */
+  /* 2026-11-29 "누가 식단 최신화·눈바디 올렸고 인바디 측정했는지 알 수 있게" — 기록 현황
+     창고 a=all의 st {ml 마지막 식단 기록 날짜, mlw 최근 7일 기록한 날 수, eb 마지막 눈바디, ib 마지막 인바디}
+     옛 창고(st 없음)면 '회원마다 불러오기' 버튼 → a=meal·a=eye·a=inbody를 회원마다 받아 같은 모양으로 만듦 */
+  var REP_F = "all", REP_ROWS = [], REP_LOADING = 0;
+  try { REP_F = localStorage.getItem("ptcoach:repf") || "all"; } catch (e) {}
+  function rpDays(d) { if (!d) return 9999; return Math.round((new Date(today + "T00:00:00") - new Date(d + "T00:00:00")) / 864e5); }
+  function rpAgo(n) { return n <= 0 ? "오늘" : n === 1 ? "어제" : n + "일 전"; }
+  function rpGroup(M) { return String(M && M.name || "").indexOf("·") >= 0; }
+  function rpState(r) {
+    var s = r.st, ym = today.slice(0, 7), pm = new Date(now.getFullYear(), now.getMonth() - 1, 1), pym = pm.getFullYear() + "-" + pad(pm.getMonth() + 1);
+    if (!s) return null;
+    var ml = rpDays(s.ml), ib = rpDays(s.ib);
+    return {
+      ml: !s.ml ? { c: "bad", t: "기록 없음" } : { c: ml <= 1 ? "ok" : ml <= 3 ? "warn" : "bad", t: rpAgo(ml) + (s.mlw ? " · 주 " + s.mlw + "일" : "") },
+      eb: !s.eb ? { c: "bad", t: "올린 적 없음" } : s.eb.slice(0, 7) === ym ? { c: "ok", t: "✓ " + (+s.eb.slice(5, 7)) + "/" + (+s.eb.slice(8)) }
+          : { c: s.eb.slice(0, 7) === pym ? "warn" : "bad", t: "아직 (" + (+s.eb.slice(5, 7)) + "/" + (+s.eb.slice(8)) + ")" },
+      ib: !s.ib ? { c: "bad", t: "측정 없음" } : { c: ib <= 30 ? "ok" : ib <= 45 ? "warn" : "bad", t: rpAgo(ib) + (ib > 30 ? " (30일 지남)" : "") },
+      _ml: ml, _eb: s.eb.slice(0, 7) === ym, _ib: ib
+    };
+  }
+  var REP_TABS = [["all", "전체"], ["ml", "식단 3일+ 안 함"], ["eb", "이번 달 눈바디 안 함"], ["ib", "인바디 30일 지남"]];
+  function rpMiss(k, x) { return k === "ml" ? x._ml > 3 : k === "eb" ? !x._eb : k === "ib" ? x._ib > 30 : true; }
+  function renderRep(rows, final) {
+    REP_ROWS = rows;
+    var box = document.getElementById("rep"), seg = document.getElementById("repSeg"); if (!box) return;
+    var list = rows.filter(function (r) { return !rpGroup(r.M); }).map(function (r) { return { r: r, x: rpState(r) }; });
+    var have = list.filter(function (o) { return o.x; });
+    if (!have.length) {
+      seg.innerHTML = "";
+      box.innerHTML = final && !REP_LOADING ? '<p class="bnempty" style="margin:0 0 8px">창고가 옛 버전이라 한 번에 못 받아요</p><button type="button" class="rkmore rp-load" id="repLoad">회원마다 불러오기 (' + list.length + '명)</button>'
+        : '<p class="bnempty" style="margin:0">' + (REP_LOADING ? "회원마다 불러오는 중… " + REP_LOADING : "불러오는 중…") + '</p>';
+      var lb = document.getElementById("repLoad"); if (lb) lb.addEventListener("click", function () { rpFallback(list.map(function (o) { return o.r; })); });
+      fsum("rep", ""); return;
+    }
+    var cnt = {}; REP_TABS.forEach(function (t) { cnt[t[0]] = have.filter(function (o) { return rpMiss(t[0], o.x); }).length; });
+    seg.innerHTML = REP_TABS.map(function (t) { return '<button type="button" data-rf="' + t[0] + '"' + (REP_F === t[0] ? ' class="on"' : '') + '>' + t[1] + '<i>' + cnt[t[0]] + '</i></button>'; }).join("");
+    var score = function (x) { return (x.ml.c === "bad" ? 2 : x.ml.c === "warn" ? 1 : 0) + (x.eb.c === "bad" ? 2 : x.eb.c === "warn" ? 1 : 0) + (x.ib.c === "bad" ? 2 : x.ib.c === "warn" ? 1 : 0); };
+    var show = have.filter(function (o) { return rpMiss(REP_F, o.x); }).sort(function (a, b) {
+      return score(b.x) - score(a.x) || String(a.r.M.name).localeCompare(String(b.r.M.name), "ko");
+    });
+    box.innerHTML = show.length ? show.map(function (o) {
+      var M = o.r.M, sex = M.sex === "F" ? "F" : "M", x = o.x;
+      var hash = REP_F === "eb" ? "#log" : REP_F === "ib" ? "#body" : "#diet-log";
+      function c(k, lb) { return '<span class="rp-c ' + x[k].c + '"><small>' + lb + '</small><span>' + x[k].t + '</span></span>'; }
+      return '<a class="rp-row" href="/m/' + o.r.slug + '/' + hash + '"><span class="av ' + sex + '">' + esc(M.name.charAt(0)) + '</span><b>' + esc(M.name) + '</b>' +
+        '<span class="rp-chips">' + c("ml", "🍽 식단") + c("eb", "📸 눈바디") + c("ib", "📊 인바디") + '</span></a>';
+    }).join("") : '<p class="bnempty" style="margin:0">다 했어요 👏</p>';
+    var mlT = have.filter(function (o) { return o.x._ml <= 1; }).length, ebT = have.filter(function (o) { return o.x._eb; }).length, ibT = have.filter(function (o) { return o.x._ib <= 30; }).length;
+    document.getElementById("repSub").textContent = "식단 어제·오늘 " + mlT + "명 · 이번 달 눈바디 " + ebT + "명 · 인바디 30일 안 " + ibT + "명 (총 " + have.length + "명, 그룹 PT 빼고)";
+    fsum("rep", "식단 " + mlT + " · 눈바디 " + ebT + " · 인바디 " + ibT);
+    Array.prototype.forEach.call(seg.querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () { REP_F = b.getAttribute("data-rf"); try { localStorage.setItem("ptcoach:repf", REP_F); } catch (e) {} renderRep(REP_ROWS, true); });
+    });
+  }
+  function rpFallback(rs) {   /* 옛 창고용: 회원마다 3번씩 받기 (4명씩 동시에) */
+    var q = rs.slice(), run = 0; REP_LOADING = q.length; renderRep(REP_ROWS, true);
+    function get(a, slug) { return fetch(API + "?m=" + encodeURIComponent(slug) + "&a=" + a, { cache: "no-store" }).then(function (x) { return x.json(); }).catch(function () { return null; }); }
+    function last(arr) { var d = ""; (arr || []).forEach(function (o) { if (o && o.d > d) d = o.d; }); return d; }
+    function next() {
+      var r = q.shift(); if (!r) { if (!run) { REP_LOADING = 0; renderRep(REP_ROWS, true); } return; }
+      run++;
+      Promise.all([get("meal", r.slug), get("eye", r.slug), get("inbody", r.slug)]).then(function (j) {
+        var ml = (j[0] && j[0].meal) || [], t7 = ymd(new Date(now.getTime() - 6 * 864e5)), dd = {};
+        ml.forEach(function (o) { if (o.d >= t7) dd[o.d] = 1; });
+        r.st = { ml: last(ml), mlw: Object.keys(dd).length, eb: last(j[1] && j[1].eye), ib: last(j[2] && j[2].inbody) };
+        run--; REP_LOADING--; renderRep(REP_ROWS, true); next();
+      });
+    }
+    for (var i = 0; i < 4; i++) next();
+  }
   function renderRank(rows) {
     var ym = today.slice(0, 7), dd = +today.slice(8);
     var pm = new Date(now.getFullYear(), now.getMonth() - 1, 1), pym = pm.getFullYear() + "-" + pad(pm.getMonth() + 1);
@@ -1347,7 +1461,7 @@ html[data-theme="dark"] .msh-p, html[data-theme="dark"] .csh-p { background: rgb
     return { name: M.name, sex: M.sex, goal: M.goal, since: M.since, journey: M.journey, routine: M.routine, forms: (M.forms || []).map(function () { return 0; }), _dyn: M._dyn, _rted: M._rted };
   }
   function snapSave(rows) {
-    try { localStorage.setItem(SNAP_K, JSON.stringify({ at: Date.now(), d: today, rows: rows.map(function (r) { return { slug: r.slug, M: slimM(r.M), days: r.days || {} }; }) })); } catch (e) {}
+    try { localStorage.setItem(SNAP_K, JSON.stringify({ at: Date.now(), d: today, rows: rows.map(function (r) { return { slug: r.slug, M: slimM(r.M), days: r.days || {}, st: r.st || null }; }) })); } catch (e) {}
   }
   function snapLoad() { try { var o = JSON.parse(localStorage.getItem(SNAP_K) || "null"); return o && Array.isArray(o.rows) ? o : null; } catch (e) { return null; } }
   function drawAll(rows, final) {   /* 타일·오늘 출석 카드·오늘 수업한 회원·출석왕 한꺼번에 */
@@ -1373,6 +1487,7 @@ html[data-theme="dark"] .msh-p, html[data-theme="dark"] .csh-p { background: rgb
     ringSet(onN, total);
     renderToday(rows);
     if (have) renderRank(rows);
+    renderRep(rows, final || have === rows.length);
     if (have === rows.length && rows.length) rankPub(rows);
     paneMark();
     applyFilter();
@@ -1381,6 +1496,7 @@ html[data-theme="dark"] .msh-p, html[data-theme="dark"] .csh-p { background: rgb
     if (r.M._dyn && j && j.ok && j.kv && j.kv["pub:m:" + r.slug + ":member"]) { var dm = j.kv["pub:m:" + r.slug + ":member"]; dm._dyn = 1; r.M = dm; }
     if (j && j.ok && j.routine && j.routine.routine && j.routine.base === rtBase(r.M.routine)) { r.M.routine = j.routine.routine; r.M._rted = 1; }
     if (j && j.ok && j.kv) r.kv = j.kv;
+    if (j && j.ok && j.st) r.st = j.st;
     r._af = !(j && j.ok);
     r.days = j && j.ok ? (j.days || {}) : (r.days || {});
   }
@@ -1401,7 +1517,7 @@ html[data-theme="dark"] .msh-p, html[data-theme="dark"] .csh-p { background: rgb
     /* ① 기억해 둔 화면 먼저 (오늘 날짜 기록이면 출석까지, 어제 것이면 회원 칸만) */
     var snap = snapLoad();
     if (snap && !document.getElementById("list").children.length) {
-      var srows = snap.rows.map(function (x) { return { slug: x.slug, M: x.M, days: snap.d === today ? x.days : null, _snap: 1 }; });
+      var srows = snap.rows.map(function (x) { return { slug: x.slug, M: x.M, days: snap.d === today ? x.days : null, st: x.st || null, _snap: 1 }; });
       drawAll(srows, false);
       if (isPad() && !paneSlug) { var last0 = ""; try { last0 = sessionStorage.getItem("ptpane") || ""; } catch (e) {} if (last0) paneOpen(last0); }
     }
@@ -1410,7 +1526,7 @@ html[data-theme="dark"] .msh-p, html[data-theme="dark"] .csh-p { background: rgb
     var attP = attAll(known), single = {};
     function attFor(slug) {
       return attP.then(function (all) {
-        if (all && all[slug]) return { ok: true, days: all[slug].days, routine: all[slug].routine, kv: all[slug].kv };
+        if (all && all[slug]) return { ok: true, days: all[slug].days, routine: all[slug].routine, kv: all[slug].kv, st: all[slug].st };
         return single[slug] || (single[slug] = attOne(slug));
       });
     }

@@ -502,6 +502,18 @@ function allFor_(ms) {
       if (mm && want[mm[1]]) out[mm[1]].kv[k] = all[k];
     });
   } catch (e) {}
+  /* 2026-11-29 선생님 페이지 '기록 현황': 식단 기록·눈바디·인바디 마지막 날짜·개수 (앞 3칸만 읽음) */
+  const t7 = Utilities.formatDate(new Date(Date.now() - 6 * 864e5), 'Asia/Seoul', 'yyyy-MM-dd');
+  function st(m) { return out[m].st || (out[m].st = { ml: '', mlw: 0, mln: 0, eb: '', ebn: 0, ib: '', ibn: 0, _d: {} }); }
+  function scan(sh, f) {
+    const n = sh.getLastRow(); if (n < 2) return;
+    const v = sh.getRange(2, 1, n - 1, 3).getValues();
+    for (let i = 0; i < v.length; i++) { const m = v[i][0]; if (!want[m]) continue; const d = txt_(v[i][2], 'yyyy-MM-dd').replace(/^'/, ''); if (/^\d{4}-\d{2}-\d{2}$/.test(d)) f(st(m), d); }
+  }
+  try { scan(mlSheet_(), function (o, d) { o.mln++; if (d > o.ml) o.ml = d; if (d >= t7 && !o._d[d]) { o._d[d] = 1; o.mlw++; } }); } catch (e) {}
+  try { scan(ebSheet_(), function (o, d) { o.ebn++; if (d > o.eb) o.eb = d; }); } catch (e) {}
+  try { scan(ibSheet_(), function (o, d) { o.ibn++; if (d > o.ib) o.ib = d; }); } catch (e) {}
+  list.forEach(function (m) { st(m); delete out[m].st._d; });
   return out;
 }
 
