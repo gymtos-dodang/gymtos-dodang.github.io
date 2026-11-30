@@ -131,6 +131,11 @@
     "member": "염승완",
     "id": "1127-outer-thigh",
     "img": "m/dyn/seungwan/media/form-1127-outer-thigh/step1.jpg"
+   },
+   {
+    "member": "박민",
+    "id": "1130-outer-thigh",
+    "img": "m/dyn/parkmin/media/form-1130-outer-thigh/step1.jpg"
    }
   ]
  },
@@ -256,6 +261,11 @@
     "member": "어순래",
     "id": "1125-hack-squat",
     "img": "m/sunrae-c7yvid/media/form-1125-hack-squat/step1.jpg"
+   },
+   {
+    "member": "박민",
+    "id": "1130-hack-squat",
+    "img": "m/dyn/parkmin/media/form-1130-hack-squat/step1.jpg"
    },
    {
     "member": "이준서",
@@ -809,6 +819,11 @@
     "member": "염승완",
     "id": "1127-inner-thigh",
     "img": "m/dyn/seungwan/media/form-1127-inner-thigh/step1.jpg"
+   },
+   {
+    "member": "박민",
+    "id": "1130-inner-thigh",
+    "img": "m/dyn/parkmin/media/form-1130-inner-thigh/step1.jpg"
    }
   ]
  },
