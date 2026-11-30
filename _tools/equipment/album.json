@@ -506,6 +506,22 @@
    }
   ]
  },
+ "케이블 시티드 로우": {
+  "part": "등",
+  "en": "Cable Seated Row",
+  "shots": [
+   {
+    "member": "박찬영",
+    "id": "1130-cable-seated-row",
+    "img": "m/chanyoung-dvrara/media/form-1130-cable-seated-row/step1.jpg"
+   },
+   {
+    "member": "정미경",
+    "id": "seated-row",
+    "img": "m/mikyung-7rq2vd/media/form-seated-row/step1.jpg"
+   }
+  ]
+ },
  "스미스 인클라인 프레스": {
   "part": "가슴",
   "en": "Smith Incline Press",
@@ -1007,6 +1023,27 @@
    }
   ]
  },
+ "티바로우 머신": {
+  "part": "등",
+  "en": "Chest-supported T-bar Row",
+  "shots": [
+   {
+    "member": "이지환",
+    "id": "1130-tbar-row",
+    "img": "m/jihwan-t7m4qe/media/form-1130-tbar-row/step1.jpg"
+   },
+   {
+    "member": "김지수",
+    "id": "tbar-row",
+    "img": "m/jisu-480xne/media/form-tbar-row/step1.jpg"
+   },
+   {
+    "member": "정미경",
+    "id": "tbar-row",
+    "img": "m/mikyung-7rq2vd/media/form-tbar-row/step1.jpg"
+   }
+  ]
+ },
  "스트레이트 암 풀다운": {
   "part": "등",
   "en": "Straight-arm Pulldown",
@@ -1137,22 +1174,6 @@
    }
   ]
  },
- "티바로우 머신": {
-  "part": "등",
-  "en": "T-bar Row Machine",
-  "shots": [
-   {
-    "member": "김지수",
-    "id": "tbar-row",
-    "img": "m/jisu-480xne/media/form-tbar-row/step1.jpg"
-   },
-   {
-    "member": "정미경",
-    "id": "tbar-row",
-    "img": "m/mikyung-7rq2vd/media/form-tbar-row/step1.jpg"
-   }
-  ]
- },
  "케이블 체스트 프레스": {
   "part": "가슴",
   "en": "Cable Chest Press",
@@ -1210,17 +1231,6 @@
     "member": "정미경",
     "id": "behind-neck-press",
     "img": "m/mikyung-7rq2vd/media/form-behind-neck-press/step1.jpg"
-   }
-  ]
- },
- "케이블 시티드 로우": {
-  "part": "등",
-  "en": "Seated Cable Row",
-  "shots": [
-   {
-    "member": "정미경",
-    "id": "seated-row",
-    "img": "m/mikyung-7rq2vd/media/form-seated-row/step1.jpg"
    }
   ]
  },
