@@ -26,8 +26,8 @@
    },
    {
     "member": "김지수",
-    "id": "reverse-pec-deck",
-    "img": "m/jisu-480xne/media/form-reverse-pec-deck/step1.jpg"
+    "id": "1130-reverse-pec-deck",
+    "img": "m/jisu-480xne/media/form-1130-reverse-pec-deck/step1.jpg"
    }
   ]
  },
@@ -70,6 +70,11 @@
     "member": "이지환",
     "id": "mtorture-seated-row",
     "img": "m/jihwan-t7m4qe/media/form-mtorture-seated-row/step1.jpg"
+   },
+   {
+    "member": "김지수",
+    "id": "1130-mtorture-seated-row",
+    "img": "m/jisu-480xne/media/form-1130-mtorture-seated-row/step1.jpg"
    },
    {
     "member": "정미경",
@@ -1105,6 +1110,22 @@
    }
   ]
  },
+ "버티컬 풀다운": {
+  "part": "등",
+  "en": "Vertical Pulldown",
+  "shots": [
+   {
+    "member": "김지수",
+    "id": "1130-vertical-pulldown",
+    "img": "m/jisu-480xne/media/form-1130-vertical-pulldown/step1.jpg"
+   },
+   {
+    "member": "정미경",
+    "id": "vertical-pulldown",
+    "img": "m/mikyung-7rq2vd/media/form-vertical-pulldown/step1.jpg"
+   }
+  ]
+ },
  "바벨 숄더프레스": {
   "part": "어깨",
   "en": "Barbell Shoulder Press",
@@ -1189,17 +1210,6 @@
     "member": "정미경",
     "id": "behind-neck-press",
     "img": "m/mikyung-7rq2vd/media/form-behind-neck-press/step1.jpg"
-   }
-  ]
- },
- "버티컬 풀다운": {
-  "part": "등",
-  "en": "Vertical Pulldown",
-  "shots": [
-   {
-    "member": "정미경",
-    "id": "vertical-pulldown",
-    "img": "m/mikyung-7rq2vd/media/form-vertical-pulldown/step1.jpg"
    }
   ]
  },
