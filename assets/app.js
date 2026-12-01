@@ -629,11 +629,28 @@
     var md = [], wk = false, t = ymd(new Date());
     try { if (Array.isArray(ML)) ML.forEach(function (r) { if (r && r.d && md.indexOf(r.d) < 0) md.push(r.d); }); md.sort(); } catch (e) {}
     try { var dd = dayByKey(todayKey()), its = (dd && dd.items) || []; wk = its.length > 0 && its.every(function (x) { return lgDone(x.name, t); }); } catch (e) {}
-    return { a: a, b: b, i: i, d: d, cut: cut, md: md, wk: wk, t: t };
+    var wf = ""; try { wf = pfWeekFull(); } catch (e) {}
+    return { a: a, b: b, i: i, d: d, cut: cut, md: md, wk: wk, t: t, wf: wf };
+  }
+  /* 2026-12-01 장동욱 "회원님마다 정해진 이번 주 루틴날 다 출석하면 먹이 40개" — 기존 규칙에 더함.
+     이번 주(월~일) 운동하는 날(옮긴 요일 반영)을 빠짐없이 출석하면 그 주 월요일 날짜를 돌려줌, 아니면 "".
+     순환 루틴은 이번 주 출석한 날 수가 DAY 개수(최대 7) 이상이면. 주마다 1번(wb 횟수·ww 받은 주) */
+  function pfWeekFull() {
+    var t = new Date(), mon = new Date(t.getFullYear(), t.getMonth(), t.getDate() - (t.getDay() + 6) % 7);
+    var att = attLoad(), st = startDate(), plan = 0, got = 0, miss = false;
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+      if (st && d < st) continue;
+      var on = attHas(att, ymd(d));
+      if (ROT) { if (on) got++; continue; }
+      if (isWorkoutDay(d)) { plan++; if (!on) miss = true; }
+    }
+    if (ROT) { var need = Math.min(7, rotDays().length); return need > 0 && got >= need ? ymd(mon) : ""; }
+    return plan > 0 && !miss ? ymd(mon) : "";
   }
   /* 2026-11-27 장동욱 먹이 규칙 바꿈: 종목 ✓ 1개당 1개(예전 2개) · 펌핑이 누르면 1개(하루 1번, pk·pl) · 식단 기록한 날 4개(하루 1번, mm·md) · 오늘 운동 다 끝낸 날 4개(wc·wl)
      ✓ 계수를 바꿔도 지금 가진 먹이가 줄지 않게 r2 표시가 없는 기록은 pfMig가 기준선 b0를 ✓ 수만큼 내림. 날짜 칸(md·wl)은 r2d(바꾼 날)부터만 셈 */
-  function pfEarned(o) { var s = 0, k; for (k in (o.cd || {})) s += o.cd[k]; return 2 * (o.am || 0) + ((o.cb || 0) + s) + 4 * (o.bm || 0) + 3 * (o.im || 0) + (o.pk || 0) + 4 * (o.mm || 0) + 4 * (o.wc || 0); }
+  function pfEarned(o) { var s = 0, k; for (k in (o.cd || {})) s += o.cd[k]; return 2 * (o.am || 0) + ((o.cb || 0) + s) + 4 * (o.bm || 0) + 3 * (o.im || 0) + (o.pk || 0) + 4 * (o.mm || 0) + 4 * (o.wc || 0) + 40 * (o.wb || 0); }
   function pfMig(o) {
     if (!o || typeof o !== "object" || o.b0 == null || o.r2) return o;
     var s = o.cb || 0, k; for (k in (o.cd || {})) s += o.cd[k];
@@ -666,11 +683,12 @@
     if (!PF.r2) pfMig(PF);
     n.md.forEach(function (d) { if (d >= (PF.r2d || n.t) && d > (PF.md || "") && d <= n.t) { PF.mm = (PF.mm || 0) + 1; PF.md = d; ch = true; } });   /* 식단 기록한 날 */
     if (n.wk && (PF.wl || "") < n.t) { PF.wc = (PF.wc || 0) + 1; PF.wl = n.t; ch = true; }   /* 오늘 운동 다 끝낸 날 */
+    var wkb = false; if (n.wf && (PF.ww || "") < n.wf) { PF.wb = (PF.wb || 0) + 1; PF.ww = n.wf; ch = true; wkb = true; }   /* 이번 주 루틴날 다 출석 +40 */
     if (PF_VIS && !PF.vp) { if (ch) pfSave(true); pvCheck(); return; }
     if (!ch) return;
     pfSave(true);
     var got = pfStock() - before;
-    if (got > 0 && !quiet) pfGain(got);
+    if (got > 0 && !quiet) { if (wkb) pfGain(got, "이번 주 루틴 다 출석! " + pfFood() + " " + got + "개 🎉"); else pfGain(got); }
     pfBtnDraw();
   }
   function pfStart() {   /* 창고 기록을 받은 뒤 한 번 — 처음이면 지금까지 한 건 기준선, 선물 10개 */
@@ -697,9 +715,9 @@
       else {   /* 두 폰 기록 합치기 — 값마다 큰 쪽 */
         var o = PF, k, more = false;
         pfMig(o);
-        ["pl", "md", "wl"].forEach(function (f) { if ((v[f] || "") > (o[f] || "")) o[f] = v[f]; else if ((o[f] || "") > (v[f] || "")) more = true; });
+        ["pl", "md", "wl", "ww"].forEach(function (f) { if ((v[f] || "") > (o[f] || "")) o[f] = v[f]; else if ((o[f] || "") > (v[f] || "")) more = true; });
         if (v.r2d && (!o.r2d || v.r2d < o.r2d)) o.r2d = v.r2d;
-        ["am", "bm", "im", "cb", "sp", "pk", "mm", "wc"].forEach(function (f) { if ((v[f] || 0) > (o[f] || 0)) o[f] = v[f]; else if ((o[f] || 0) > (v[f] || 0)) more = true; });
+        ["am", "bm", "im", "cb", "sp", "pk", "mm", "wc", "wb"].forEach(function (f) { if ((v[f] || 0) > (o[f] || 0)) o[f] = v[f]; else if ((o[f] || 0) > (v[f] || 0)) more = true; });
         if ((v.b0 || 0) > (o.b0 || 0)) o.b0 = v.b0; else if (o.b0 > v.b0) more = true;
         o.cd = o.cd || {}; o.xp = o.xp || {};
         for (k in (v.cd || {})) if (v.cd[k] > (o.cd[k] || 0)) o.cd[k] = v.cd[k];
