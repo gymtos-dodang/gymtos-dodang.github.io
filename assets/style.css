@@ -3510,6 +3510,9 @@ html.cls-open .atttoast { z-index: 62; }
   .cls-set { padding: 0 6px 0 0; }
 }
 
+/* 수업 기록 지우기 (2026-12-02) */
+.cls-wl { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.7; } .cls-wa { padding: 10px 12px; background: var(--page); border-radius: 12px; } .cls-end > .cls-rm, .clsnote > .cls-rm { align-self: center; font-size: 12.5px; }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }

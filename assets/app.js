@@ -4760,12 +4760,39 @@
     var o = lgObj(), t = o.d[S.date] = o.d[S.date] || [], n = 0, kg = 0;
     it.s.forEach(function (x, j) { if (it.c[j]) { n++; if (x[1] != null && +x[1] > kg) kg = +x[1]; } });
     var i = -1; t.forEach(function (x, j) { if (x[0] === name) i = j; });
-    if (!n) { if (i >= 0) t.splice(i, 1); if (!t.length) delete o.d[S.date]; lgSave(); return; }
+    if (!n) { if (i >= 0) t.splice(i, 1); if (!t.length) delete o.d[S.date]; lgSave();
+      if (S.att === 2 && !S.it.some(clsDoneN)) { clsAttUn(S.date); S.att = 0; attToast("✓를 다 풀어서 출석도 취소했어요"); }
+      return; }
     var row = [name, kg || null, n];
     if (i >= 0) t[i] = row; else t.push(row);
     if (kg > 0 && !(o.f[name] > 0)) o.f[name] = kg;
     lgSave();
-    if (!S.att) { S.att = 1; attAuto(S.date); }
+    (S.lg = S.lg || []).indexOf(name) < 0 && S.lg.push(name);
+    if (!S.att) S.att = attAuto(S.date) ? 2 : 1;   /* 2 = 이 수업이 출석을 찍음(취소하면 같이 지움) */
+  }
+  /* 2026-12-02 "수업 체크된 걸로 돼잖아" — 시험 삼아 눌러 본 수업을 지우는 길: 출석 취소(clsAttUn) · 수업 기록 지우기 창(clsWipeSheet — 수업 끝 화면 맨 아래 / 홈 '선생님 수업 기록' 카드, 선생님 보기만) */
+  function clsAttUn(dk) {
+    var a = attLoad().slice(), i = a.indexOf(dk), tm = attTimes[dk] || "";
+    if (i >= 0) { a.splice(i, 1); delete attTimes[dk]; attSave(a); }
+    try { localStorage.setItem(ATT_KEY_T(), JSON.stringify(attTimes)); } catch (e) {}
+    if (ATT_API) attCall("&a=uncheck&d=" + dk + "&t=" + encodeURIComponent(tm) + "&n=" + encodeURIComponent(M._real || M.name)).then(function () { attRefresh(); rkRefresh(); }).catch(function () { attToast("출석 취소가 창고에 안 갔어요 · 인터넷 확인 후 다시"); });
+  }
+  function clsWipeSheet(date, names, attOn, saved, after) {
+    var has = attLoad().indexOf(date) >= 0;
+    var sh = rtSheet("수업 기록 지우기", '<p class="cls-sp"><b>' + lgMd(date) + '</b> 수업 모드로 남긴 것을 지워요</p><ul class="cls-wl"><li>운동 기록 ' + names.length + '종목 (✓한 세트·무게)</li>' + (saved ? '<li>회원님 홈 "선생님 수업 기록" 카드</li>' : '<li>하던 수업 (처음부터 다시 시작)</li>') + '</ul>' +
+      (has ? '<label class="cls-ws cls-wa"><span><b>이날 출석 도장도 취소</b><small>회원님이 직접 찍은 출석이면 끄고 지워 주세요</small></span><input type="checkbox" data-wa' + (attOn ? ' checked' : '') + '></label>' : '') +
+      (saved ? '<p class="cls-sp">루틴에 반영한 것은 그대로예요 · 루틴 고치기로 되돌려 주세요</p>' : ''), function () {
+      var o = lgObj(), t = o.d[date];
+      if (t) { o.d[date] = t.filter(function (x) { return names.indexOf(x[0]) < 0; }); if (!o.d[date].length) delete o.d[date]; lgSave(); }
+      var wa = sh.querySelector("[data-wa]"); if (wa && wa.checked) clsAttUn(date);
+      if (saved && CLSV && CLSV.d && CLSV.d[date]) {
+        var v = clone(CLSV); delete v.d[date]; v.at = Date.now(); CLSV = v;
+        try { localStorage.setItem(CLS_SV, JSON.stringify(v)); } catch (e) {}
+        rtPost({ a: "kv_set", k: "mw:" + SLUG + ":cls", v: v }).catch(function () { attToast("카드 지우기가 창고에 안 갔어요 · 다시 눌러 주세요"); });
+      }
+      if (after) after();
+      attToast("수업 기록을 지웠어요" + (wa && wa.checked ? " · 출석도 취소" : ""));
+    }, "지우기");
   }
   function clsOpen(sel, start) {
     var S = clsNow();
@@ -4900,7 +4927,8 @@
         '<div class="cls-card"><div class="cls-cardh"><b>회원님께 남길 한마디</b><small>수업 중 고른 칩이 모여 있어요 · 고쳐 쓸 수 있어요</small></div><textarea data-cmt rows="4" maxlength="400" placeholder="오늘 수업 한마디 (비워도 돼요)">' + esc(memoText()) + '</textarea></div>' +
         (anyR && !rtKey() ? '<label class="cls-key">선생님 열쇠 <small>루틴 반영에 필요 · 처음 한 번만</small><input type="password" data-ckey autocomplete="off"></label>' : '') +
         '<p class="cls-msg" role="status"></p><p class="cls-note">저장하면 회원님 노트에 수업 기록 · 한마디 · 출석이 같이 들어가요' + (fr ? ' · ' + dk + '요일 루틴에도 들어가요' : anyR ? ' · 루틴 반영 ' + ch.filter(function (c) { return c.r; }).length + '개는 루틴도 바뀌어요' : '') + '</p>' +
-        '<div class="cls-eb"><button type="button" class="cls-b2" data-cend>← 수업으로</button><button type="button" class="cls-b1" data-csave>회원님 노트에 저장하기</button></div></div>';
+        '<div class="cls-eb"><button type="button" class="cls-b2" data-cend>← 수업으로</button><button type="button" class="cls-b1" data-csave>회원님 노트에 저장하기</button></div>' +
+        '<button type="button" class="cls-rm" data-cwipe>시험 삼아 눌러 본 거예요 · 이 수업 기록·출석 지우기</button></div>';
       return h;
     }
     function html() { return END ? endView() : topBar() + '<div class="cls-main">' + left() + center() + right() + '</div>'; }
@@ -5007,6 +5035,7 @@
       S.it.forEach(function (it) { if (clsDoneN(it)) clsLog(S, it); });
       var v = CLSV && CLSV.d ? clone(CLSV) : { d: {} };
       v.d[S.date] = { p: S.part, it: S.it.filter(clsDoneN).map(function (it) { return [it.n, it.s.map(function (s, j) { return [s[0], s[1], it.c[j] ? 1 : 0]; })]; }), m: String(S.memo != null ? S.memo : memoText()).trim(), sw: ch.map(function (c) { return c.t + (c.r ? " (루틴 반영)" : " (오늘만)"); }), min: st.min };
+      if (S.att === 2) v.d[S.date].a = 1;
       v.at = Date.now();
       var ds = Object.keys(v.d).sort(); while (ds.length > 1 && JSON.stringify(v).length > 6000) delete v.d[ds.shift()];
       function fail(t) { btn.disabled = false; btn.textContent = "회원님 노트에 저장하기"; msg.textContent = t; }
@@ -5109,6 +5138,11 @@
       if (t.closest("[data-cx]")) { clsKeep(S); shut(); attToast("수업 모드는 '이어서 하기'로 다시 열려요"); return; }
       if (t.closest("[data-cend]")) { END = !END; save(); ov.scrollTop = 0; return; }
       if (t.closest("[data-csave]")) { saveAll(t.closest("[data-csave]")); return; }
+      if (t.closest("[data-cwipe]")) {
+        var wn = (S.lg || []).slice(); S.it.forEach(function (x) { [x.n, x.o].forEach(function (n) { if (n && clsDoneN(x) && wn.indexOf(n) < 0) wn.push(n); }); });
+        clsWipeSheet(S.date, wn, !!S.att, false, function () { try { localStorage.removeItem(CLS_LS); } catch (e) {} shut(); });
+        return;
+      }
       if (t.closest("[data-cmemo]")) {
         var go = function () { window.PTMemo.open(SLUG, M.name, cmemoDraw); };
         if (window.PTMemo) go(); else { var sc = document.createElement("script"); sc.src = BASE + "memo.js"; sc.onload = go; document.head.appendChild(sc); }
@@ -5175,6 +5209,11 @@
     var st = b.getAttribute("data-cli");
     clsOpen(b.getAttribute("data-cls"), st == null ? null : +st);
   }, true);
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-clswipe]"); if (!b || !CLS_OK) return;
+    var k = b.getAttribute("data-clswipe"), r = CLSV && CLSV.d && CLSV.d[k]; if (!r) return;
+    clsWipeSheet(k, (r.it || []).map(function (x) { return x[0]; }), !!r.a, true, rerender);
+  });
   /* 회원님 홈 "선생님 수업 기록" 카드 — 최근 7일 안의 마지막 수업 (회원·선생님 둘 다 보임) */
   function clsServer(kv) {
     var v = kv && kv["mw:" + SLUG + ":cls"];
@@ -5190,7 +5229,8 @@
     return '<div class="clsnote"><div class="clsn-h"><small>선생님 수업 기록 · ' + lgMd(k) + '</small><b>' + esc(r.p || "") + ' · ' + its.length + '종목 ' + ns + '세트' + (r.min ? ' · ' + r.min + '분' : '') + '</b></div>' +
       (r.m ? '<p class="clsn-m">' + esc(r.m).replace(/\n/g, "<br>") + '</p>' : '') +
       (its.length ? '<div class="clsn-it">' + its.map(function (x) { var kg = 0; (x[1] || []).forEach(function (s) { if (s[2] && s[1] > kg) kg = s[1]; }); return '<span>' + esc(x[0]) + (kg ? ' <b>' + kg + 'kg</b>' : '') + '</span>'; }).join("") + '</div>' : '') +
-      ((r.sw || []).length ? '<ul class="clsn-sw">' + r.sw.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul>' : '') + '</div>';
+      ((r.sw || []).length ? '<ul class="clsn-sw">' + r.sw.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul>' : '') +
+      (CLS_OK ? '<button type="button" class="cls-rm" data-clswipe="' + k + '">선생님만 보여요 · 이 수업 기록 지우기</button>' : '') + '</div>';
   }
 
   /* ---- WK2 선생님 루틴 고치기 (2026-11-27 장동욱 "선생님 루틴 고치기도 편하게 리메이크 — 무게·횟수 넣기, 종목 찾기, 버튼 많음, 순서 옮기기 + 회원님이 했던 종목 위주 추천 로테이션")
