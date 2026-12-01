@@ -9,6 +9,7 @@ window.SITE = {
   pump: true,                        /* 2026-11-26 펌핑이 비서(오른쪽 아래 버튼)를 모든 회원 화면에 켬 — 끄려면 false */
   ig: "jangkaredo_970",
   reels: [
+    { t: "리버스 펙덱", u: "https://www.instagram.com/reel/DgZBMqvAQlM/", c: "/assets/reels/DgZBMqvAQlM.jpg" },
     { t: "사이드 레터럴", u: "https://www.instagram.com/reel/DgDIXFWDN1a/", c: "/assets/reels/DgDIXFWDN1a.jpg" },
     { t: "해머 로우로우", u: "https://www.instagram.com/reel/Df-Dd3gEkZl/", c: "/assets/reels/Df-Dd3gEkZl.jpg" },
     { t: "힙 쓰러스트", u: "https://www.instagram.com/reel/Df6GrrATWW1/", c: "/assets/reels/Df6GrrATWW1.jpg" },
