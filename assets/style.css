@@ -3462,6 +3462,9 @@ html.cls-open .atttoast { z-index: 62; }
 .cls-go.pe { background: #1A1A1E; color: #fff; margin: 12px 0; } :root[data-sex="F"] .cls-go.pe { background: var(--primary); } :root[data-sex="F"] .cls-go.pe i { background: #fff; color: var(--primary); }
 .cls-empty { align-items: center; justify-content: center; text-align: center; min-height: 260px; } .cls-empty > b { font-size: 18px; } .cls-empty p { margin: 0; font-size: 13px; color: var(--sub); } .cls-empty .cls-b1 { max-width: 320px; }
 
+/* 수업 모드 — 빈 수업을 루틴으로 (2026-12-01) */
+.cls-fr .cls-ws { padding: 0; } .cls-pn { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; } .cls-pn input { height: 44px; border-radius: 12px; border: 1px solid var(--line); padding: 0 12px; font: 15px var(--font); background: var(--page); color: var(--ink); }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }

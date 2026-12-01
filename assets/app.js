@@ -4850,6 +4850,18 @@
       S.rm.forEach(function (x, i) { if (x.add) return; var id = "r" + x.o; out.push({ id: id, k: "rm", it: x, t: x.o + " 뺌", r: r(id, x.r ? 1 : 0) }); });
       return out;
     }
+    /* 2026-12-01 "루틴을 안 짠 회원은 수업 모드로 그날 수업하고 루틴에 반영" — 빈 수업(free)이고 주간 루틴이 없거나 그 요일이 쉬는 날이면, 오늘 수업을 그 요일 루틴으로 넣기(기본 켬) */
+    function canFree() {
+      if (!S.free || ROT || !S.it.length || !DAY_KO[S.sel]) return false;
+      if (!M.routine) return true;
+      var r = dayByKeyRaw(S.sel); return !r || !!r.rest || !(r.items && r.items.length);
+    }
+    function frOn() { return canFree() && S.fr !== 0; }
+    function partGuess() {
+      if (S.pn != null) return S.pn;
+      var cs = []; S.it.forEach(function (it) { var c = w2Cat(it.n); if (c && c !== "유산소" && cs.indexOf(c) < 0) cs.push(c); });
+      return cs.length ? cs.slice(0, 3).join("·") : "운동";
+    }
     function memoText() {
       if (S.memo != null) return S.memo;
       var by = {}, ord = [];
@@ -4867,16 +4879,20 @@
       return { ns: ns, ne: ne, prs: prs, min: Math.max(1, Math.round((Date.now() - S.t0) / 60000)) };
     }
     function endView() {
-      var st = stats(), ch = changes(), anyR = ch.some(function (c) { return c.r; }), all = S.it.every(clsDone);
+      var st = stats(), ch = changes(), cf = canFree(), fr = frOn(), anyR = fr || ch.some(function (c) { return c.r; }), all = S.it.every(clsDone), dk = DAY_KO[S.sel] || "";
       var h = topBar() + '<div class="cls-end"><div class="cls-eh"><small>' + lgMd(S.date) + ' 수업 끝 · ' + esc(M.name) + ' 회원님</small><h2>' + esc(S.part) + ' ' + (all ? S.it.length + '종목 다 했어요' : st.ne + '종목 했어요') + '</h2></div>' +
         '<div class="cls-es"><div><b>' + st.ns + '</b><span>세트</span></div><div><b>' + st.min + '<i>분</i></b><span>수업 시간</span></div><div><b>' + st.prs.length + '</b><span>최고 기록</span></div></div>' +
         st.prs.map(function (p) { return '<div class="w2f-pr"><span>최고</span><div><b>' + esc(p[0]) + ' 최고 기록</b><p>' + p[1] + 'kg → ' + p[2] + 'kg</p></div></div>'; }).join("") +
-        '<div class="cls-card"><div class="cls-cardh"><b>' + (S.free ? '오늘 한 종목 ' : '수업 중에 바꾼 것 ') + ch.length + '</b><small>' + (S.free ? '루틴 없이 한 수업이라 기록에만 남아요' : '누르면 루틴 반영 ↔ 오늘만') + '</small></div>' + (ch.length ? ch.map(function (c) {
+        '<div class="cls-card"><div class="cls-cardh"><b>' + (S.free ? '오늘 한 종목 ' : '수업 중에 바꾼 것 ') + ch.length + '</b><small>' + (S.free ? (cf ? '아래에서 루틴에도 넣을 수 있어요' : '루틴 없이 한 수업이라 기록에만 남아요') : '누르면 루틴 반영 ↔ 오늘만') + '</small></div>' + (ch.length ? ch.map(function (c) {
           return '<div class="cls-chg"><span>' + esc(c.t) + '</span>' + (S.free ? '' : '<button type="button" data-ccr="' + esc(c.id) + '" aria-pressed="' + !!c.r + '">' + (c.r ? '루틴 반영' : '오늘만') + '</button>') + '</div>';
         }).join("") : '<p class="w2-no">바꾼 것 없이 루틴 그대로 했어요</p>') + '</div>' +
+        (cf ? '<div class="cls-card cls-fr"><label class="cls-ws"><span><b>오늘 수업을 ' + (M.routine ? dk + '요일 루틴에 넣기' : '루틴으로 만들기') + '</b><small>' +
+          (M.routine ? '쉬는 날이던 ' + dk + '요일에 오늘 종목·세트·무게가 그대로 들어가요' : '새 주간 루틴을 만들어요 · ' + dk + '요일에 오늘 종목·세트·무게, 나머지 요일은 쉬는 날 (나중에 루틴 고치기로 채워요)') + '</small></span>' +
+          '<input type="checkbox" data-cfr' + (fr ? ' checked' : '') + '></label>' +
+          (fr ? '<label class="cls-pn">' + dk + '요일 부위 이름<input type="text" data-cpn maxlength="20" value="' + esc(partGuess()) + '" placeholder="예: 등·어깨"></label>' : '') + '</div>' : '') +
         '<div class="cls-card"><div class="cls-cardh"><b>회원님께 남길 한마디</b><small>수업 중 고른 칩이 모여 있어요 · 고쳐 쓸 수 있어요</small></div><textarea data-cmt rows="4" maxlength="400" placeholder="오늘 수업 한마디 (비워도 돼요)">' + esc(memoText()) + '</textarea></div>' +
         (anyR && !rtKey() ? '<label class="cls-key">선생님 열쇠 <small>루틴 반영에 필요 · 처음 한 번만</small><input type="password" data-ckey autocomplete="off"></label>' : '') +
-        '<p class="cls-msg" role="status"></p><p class="cls-note">저장하면 회원님 노트에 수업 기록 · 한마디 · 출석이 같이 들어가요' + (anyR ? ' · 루틴 반영 ' + ch.filter(function (c) { return c.r; }).length + '개는 루틴도 바뀌어요' : '') + '</p>' +
+        '<p class="cls-msg" role="status"></p><p class="cls-note">저장하면 회원님 노트에 수업 기록 · 한마디 · 출석이 같이 들어가요' + (fr ? ' · ' + dk + '요일 루틴에도 들어가요' : anyR ? ' · 루틴 반영 ' + ch.filter(function (c) { return c.r; }).length + '개는 루틴도 바뀌어요' : '') + '</p>' +
         '<div class="cls-eb"><button type="button" class="cls-b2" data-cend>← 수업으로</button><button type="button" class="cls-b1" data-csave>회원님 노트에 저장하기</button></div></div>';
       return h;
     }
@@ -4975,7 +4991,8 @@
     function saveAll(btn) {
       var ch = changes(), msg = ov.querySelector(".cls-msg"), st = stats(), ta = ov.querySelector("[data-cmt]");
       if (ta) S.memo = ta.value;
-      var R = ch.filter(function (c) { return c.r; }), key = "";
+      var R = ch.filter(function (c) { return c.r; }), key = "", FR = frOn(), PN = FR ? String(partGuess()).trim() : "";
+      if (FR) { if (!PN) { msg.textContent = "이날 부위 이름을 넣어 주세요"; return; } R = [{ k: "free" }]; }
       if (R.length) { var ki = ov.querySelector("[data-ckey]"); key = (ki && ki.value.trim()) || rtKey(); if (!key) { msg.textContent = "루틴 반영에는 선생님 열쇠가 필요해요 (아니면 모두 '오늘만'으로)"; return; } }
       if (!ATT_API) { msg.textContent = "창고 주소가 없어요"; return; }
       btn.disabled = true; btn.textContent = "저장 중…"; msg.textContent = "";
@@ -4990,6 +5007,14 @@
         CLSV = v; try { localStorage.setItem(CLS_SV, JSON.stringify(v)); } catch (e) {}
         if (!R.length) return null;
         /* 루틴 반영: 그날(옮긴 날이면 원래 요일) 종목을 고침 */
+        if (FR) {   /* 빈 수업 → 그 요일 루틴으로 (루틴이 없으면 새 주간 루틴) */
+          var out = M.routine ? clone(M.routine) : rtNewRoutine(), fd = null;
+          out.days = out.days || [];
+          out.days.forEach(function (d) { if (KO_KEY[d.day] === S.sel) fd = d; });
+          if (!fd) { fd = { day: DAY_KO[S.sel] }; out.days.push(fd); }
+          delete fd.rest; delete fd.cardio_only; delete fd.pick;
+          fd.part = PN; fd.en = RT_PART_EN[PN] || ""; fd.items = S.it.map(function (it) { var o = { name: it.n, en: rtEnOf(it.n), tip: "", sets: clone(it.s) }; if (it.tag) o.tag = it.tag; return o; });
+        } else {
         var out = clone(M.routine), raw = dayByKeyRaw(S.src), di = (M.routine.days || []).indexOf(raw);
         if (di < 0) throw new Error("day");
         var dd = out.days[di], used = {};
@@ -5002,17 +5027,18 @@
           if (c.k === "sw") { x.name = it.n; x.en = rtEnOf(it.n); x.tip = ""; delete x.form; }
           x.sets = clone(it.s);
         });
+        }
         out.updated = rtToday();
         return rtPost({ a: "routine_save", key: key, rec: { base: RT_BASE, routine: out, notice: RT_REC && RT_REC.notice || null } }).then(function (j2) {
           if (!j2 || !j2.ok || !j2.routine) { var e2 = new Error(j2 && j2.error === "key" ? "key" : j2 && j2.ok ? "action" : (j2 && j2.error) || "routine"); throw e2; }
           try { localStorage.setItem("ptkey", key); localStorage.setItem(RT_LS, JSON.stringify(j2.routine)); } catch (x) {}
           rtUse(j2.routine); RT_STALE = null; grSeed(key);
-          return R.length;
+          return FR ? -1 : R.length;
         });
       }).then(function (nR) {
         try { localStorage.removeItem(CLS_LS); } catch (e) {}
         shut();
-        attToast("회원님 노트에 저장했어요" + (nR ? " · 루틴 " + nR + "곳 반영" : ""));
+        attToast("회원님 노트에 저장했어요" + (nR === -1 ? " · " + DAY_KO[S.sel] + "요일 루틴에도 넣었어요" : nR ? " · 루틴 " + nR + "곳 반영" : ""));
       }).catch(function (e) {
         var m0 = e && e.message;
         if (m0 === "key") { try { localStorage.removeItem("ptkey"); } catch (x) {} draw(); var mg = ov.querySelector(".cls-msg"); if (mg) mg.textContent = "수업 기록은 저장됐어요 · 선생님 열쇠가 맞지 않아요. 다시 넣고 저장해 주세요"; return; }
@@ -5020,8 +5046,8 @@
         else fail(rtNetMsg());
       });
     }
-    ov.addEventListener("input", function (e) { if (e.target.matches("[data-cmt]")) { S.memo = e.target.value; clsKeep(S); } });
-    ov.addEventListener("change", function (e) { if (e.target.matches("[data-cws]")) { S.ws = e.target.checked; save(); attToast(S.ws ? "바꾼 무게를 수업 끝에 루틴에도 넣어요" : "바꾼 무게는 오늘 수업에만"); } });
+    ov.addEventListener("input", function (e) { if (e.target.matches("[data-cmt]")) { S.memo = e.target.value; clsKeep(S); } if (e.target.matches("[data-cpn]")) { S.pn = e.target.value; clsKeep(S); } });
+    ov.addEventListener("change", function (e) { if (e.target.matches("[data-cfr]")) { var ta1 = ov.querySelector("[data-cmt]"); if (ta1) S.memo = ta1.value; S.fr = e.target.checked ? 1 : 0; save(); return; } if (e.target.matches("[data-cws]")) { S.ws = e.target.checked; save(); attToast(S.ws ? "바꾼 무게를 수업 끝에 루틴에도 넣어요" : "바꾼 무게는 오늘 수업에만"); } });
     ov.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.matches("[data-cown]")) { e.preventDefault(); var b = ov.querySelector("[data-cownb]"); if (b) b.click(); } });
     ov.addEventListener("click", function (e) {
       var t = e.target, b, it = S.it[S.i];
