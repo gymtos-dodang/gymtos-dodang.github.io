@@ -278,6 +278,11 @@
     "member": "염승완",
     "id": "goblet-squat",
     "img": "m/dyn/seungwan/media/form-goblet-squat/step1.jpg"
+   },
+   {
+    "member": "문진주",
+    "id": "1201-goblet-squat",
+    "img": "m/dyn/jinju/media/form-1201-goblet-squat/step1.jpg"
    }
   ]
  },
@@ -877,6 +882,11 @@
     "member": "박민",
     "id": "1130-inner-thigh",
     "img": "m/dyn/parkmin/media/form-1130-inner-thigh/step1.jpg"
+   },
+   {
+    "member": "문진주",
+    "id": "1201-inner-thigh",
+    "img": "m/dyn/jinju/media/form-1201-inner-thigh/step1.jpg"
    }
   ]
  },
@@ -1256,6 +1266,11 @@
     "member": "서경진",
     "id": "1127-monster-glute",
     "img": "m/kyeongjin-bkwzy9/media/form-1127-monster-glute/step1.jpg"
+   },
+   {
+    "member": "문진주",
+    "id": "1201-monster-glute",
+    "img": "m/dyn/jinju/media/form-1201-monster-glute/step1.jpg"
    }
   ]
  },

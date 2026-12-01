@@ -2643,5 +2643,47 @@
 "ham_bf": "S",
 "ham_st": "S"
 }
+},
+"m/dyn/jinju/media/form-1201-goblet-squat/anatomy.png": {
+"sex": "F",
+"front": {
+"abs": "S",
+"rectus_fem": "P",
+"vastus_lat": "P",
+"vastus_med": "P",
+"add_long": "S",
+"add_mag": "S"
+},
+"back": {
+"erector": "S",
+"glute_max": "P",
+"ham_bf": "S",
+"ham_st": "S",
+"erector_thoracic": "S",
+"add_mag": "S"
+}
+},
+"m/dyn/jinju/media/form-1201-monster-glute/anatomy.png": {
+"sex": "F",
+"front": {},
+"back": {
+"glute_max": "P",
+"glute_med": "S",
+"ham_bf": "S",
+"ham_st": "S"
+}
+},
+"m/dyn/jinju/media/form-1201-inner-thigh/anatomy.png": {
+"sex": "F",
+"front": {
+"pectineus": "S",
+"add_long": "P",
+"add_mag": "P",
+"gracilis": "P"
+},
+"back": {
+"add_mag": "P",
+"gracilis": "S"
+}
 }
 }
