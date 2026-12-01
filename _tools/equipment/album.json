@@ -247,6 +247,11 @@
     "member": "염승완",
     "id": "db-curl",
     "img": "m/dyn/seungwan/media/form-db-curl/step1.jpg"
+   },
+   {
+    "member": "이준서",
+    "id": "1201-db-curl",
+    "img": "m/dyn/junseo/media/form-1201-db-curl/step1.jpg"
    }
   ]
  },
@@ -453,6 +458,11 @@
     "member": "염승완",
     "id": "cable-pushdown",
     "img": "m/dyn/seungwan/media/form-cable-pushdown/step1.jpg"
+   },
+   {
+    "member": "이준서",
+    "id": "1201-cable-pushdown",
+    "img": "m/dyn/junseo/media/form-1201-cable-pushdown/step1.jpg"
    }
   ]
  },
@@ -1364,6 +1374,11 @@
     "member": "염승완",
     "id": "spider-curl",
     "img": "m/dyn/seungwan/media/form-spider-curl/step1.jpg"
+   },
+   {
+    "member": "이준서",
+    "id": "1201-spider-curl",
+    "img": "m/dyn/junseo/media/form-1201-spider-curl/step1.jpg"
    }
   ]
  },
