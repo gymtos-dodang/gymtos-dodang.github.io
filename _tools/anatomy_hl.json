@@ -2607,5 +2607,41 @@
 "erector_thoracic": "S",
 "add_mag": "S"
 }
+},
+"m/aeran-bsq16i/media/form-1201-bulgarian-split-squat/anatomy.png": {
+"sex": "F",
+"front": {
+"rectus_fem": "P",
+"vastus_lat": "P",
+"vastus_med": "P",
+"add_long": "S",
+"add_mag": "S",
+"tfl": "S"
+},
+"back": {
+"glute_max": "P",
+"glute_med": "S",
+"ham_bf": "S",
+"ham_st": "S",
+"add_mag": "S"
+}
+},
+"m/aeran-bsq16i/media/form-1201-hack-press/anatomy.png": {
+"sex": "F",
+"front": {
+"rectus_fem": "P",
+"vastus_lat": "P",
+"vastus_med": "P",
+"pectineus": "S",
+"add_long": "S",
+"add_mag": "S",
+"gracilis": "S"
+},
+"back": {
+"glute_med": "S",
+"glute_max": "S",
+"ham_bf": "S",
+"ham_st": "S"
+}
 }
 }

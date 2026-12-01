@@ -395,7 +395,27 @@
       front: function (P) { var s = inner ? 6 : -6; var y0 = inner ? 1 : -3, y1 = inner ? 8 : 5; return [L("eq", [off(P.knL, s * 1.15, y0), off(P.knL, s * 1.15, y1)], 4.4), L("eq", [off(P.knR, -s * 1.15, y0), off(P.knR, -s * 1.15, y1)], 4.4)]; } };   /* 패드는 무릎 옆에 딱 닿게(허벅지와 안 겹치게) */
   }
   EX.inner_thigh = thigh(false, true);
-  EX.outer_thigh = EX.outer_thigh_pin = EX.outer_thigh_plate = thigh(true, false);
+  EX.outer_thigh = EX.outer_thigh_pin = thigh(true, false);
+  /* 플레이트 아웃타이 (2026-12-01 임애란님 영상 — 도당점 BOOTY BUILDER 원판식): 작은 엉덩이 패드에 반쯤 앉아 앞 손잡이를 잡고,
+     발은 양옆 발판에 둔 채 무릎 바깥 패드를 밀어 벌림(정면) */
+  EX.outer_thigh_plate = { t: .85,
+    p0: mir({ head: [50, 21], shL: [40, 35], hipL: [44, 62], knL: [42, 75], ftL: [40, 90], toeL: [34, 91], elL: [33, 50], haL: [30, 41] }),
+    p1: mir({ knL: [29, 73] }),
+    bones: FRONT,
+    hl: function (P) { return [{ dot: off(P.hipL, -3.5, 1), r: 5.4 }, { dot: off(P.hipR, 3.5, 1), r: 5.4 }]; },
+    back: function () { return [floor(18, 82), L("eq2", [[30, 36], [30, 93]], 3), L("eq2", [[70, 36], [70, 93]], 3), { k: "eq2", rect: [37, 63.5, 26, 5], r: 2.4 }, L("eq2", [[50, 68], [50, 93]], 3),
+      L("eq2", [[24, 92.5], [44, 92.5]], 3.4), L("eq2", [[56, 92.5], [76, 92.5]], 3.4)]; },
+    front: function (P) { return [grip(P.haL, 5), grip(P.haR, 5),
+      L("eq", [off(P.knL, -6.9, -3), off(P.knL, -6.9, 5)], 4.4), L("eq", [off(P.knR, 6.9, -3), off(P.knR, 6.9, 5)], 4.4)]; } };
+  /* 불가리안 스플릿 스쿼트 (2026-12-01 임애란님 영상): 뒷발 등을 벤치에 올리고 손은 허리, 앞다리로 내려갔다 올라옴(옆모습) */
+  EX.bulgarian_split_squat = { t: .9, armUnder: 1,
+    p0: { head: [57, 12], sh: [56, 27], hip: [54, 54], kn: [61, 72], ft: [61, 90], toe: [69, 91], kn2: [45, 72], ft2: [28, 67], toe2: [22, 69] },
+    p1: { head: [61, 27], sh: [58, 41], hip: [51, 67], kn: [69, 71], kn2: [41, 84] },
+    fx: function (P) { P.kn = ik(P.hip, P.ft, 19.3, 18, function (a, b) { return a[0] > b[0] ? a : b; }).k; P.kn2 = ik(P.hip, P.ft2, 19.3, 17.5, function (a, b) { return a[1] > b[1] ? a : b; }).k; P.el = off(P.sh, -6, 12); P.ha = off(P.hip, -1, -4); },
+    bones: [{ pts: ["hip", "kn2", "ft2", "toe2"], w: 9 }, { pts: ["sh", "hip"], w: 13 }, { pts: ["hip", "kn", "ft", "toe"], w: 9, o: 1 }, { hlHere: 1 }, { pts: ["sh", "el", "ha"], w: 7.5, o: 1 }],
+    hl: function (P) { return [seg(P.hip, P.kn, .1, .92, 9), { dot: off(P.hip, -3, 1), r: 5.4 }]; },
+    back: function () { return [floor(6, 94), L("eq2", [[7, 72.5], [33, 72.5]], 5), L("eq2", [[11, 75], [11, 93]], 3), L("eq2", [[29, 75], [29, 93]], 3)]; },
+    front: function () { return []; } };
   EX.leg_press = { t: .85,
     p0: { head: [15, 44], sh: [22, 56], hip: [38, 80], kn: [40, 58], ft: [60, 64], el: [30, 69], ha: [39, 73] }, p1: { kn: [54, 65], ft: [73, 55] },
     fx: function (P) { P.toe = off(P.ft, -4.1, -5.7); P.pl = off(P.ft, 4.6, -3.3); },
