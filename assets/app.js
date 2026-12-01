@@ -4784,39 +4784,46 @@
       return '<div class="cls-top"><button type="button" class="cls-x" data-cx aria-label="수업 화면 닫기 (기록은 그대로)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
         '<span class="cls-badge">수업 모드</span><div class="cls-who"><b>' + esc(M.name) + ' 회원님 · ' + (S.free ? '' : esc(dayName(S.sel)) + ' ') + esc(S.part) + '</b><small>선생님만 보이는 화면 · 회원님 노트엔 결과만 저장돼요</small></div>' +
         '<div class="cls-clock"><small>수업 시간</small><b data-cclk>' + mm(Date.now() - S.t0) + '</b></div>' +
-        '<button type="button" class="cls-tb" data-cmemo>메모</button><button type="button" class="cls-tb end" data-cend>' + (END ? '수업으로' : '수업 끝내기') + '</button></div>';
+        '<button type="button" class="cls-tb" data-cmemo>메모</button><button type="button" class="cls-tb end" data-cend>' + (END ? '수업으로' : '수업 끝내기') + '</button></div>' +
+        (function () { var t = 0, d = 0; S.it.forEach(function (it) { t += it.s.length; d += clsDoneN(it); }); return '<div class="cls-pg" role="img" aria-label="전체 ' + t + '세트 중 ' + d + '세트 완료"><i style="width:' + (t ? Math.round(d / t * 100) : 0) + '%"></i><span>' + d + ' / ' + t + '세트</span></div>'; })();
     }
+    /* 2026-12-02 "수업모드 좀 편하고 직관적이게" 리메이크 — 지금 세트 카드(무게·횟수 숫자 눌러 바로 입력 + 큰 "n세트 완료" 버튼), 다른 세트는 한 줄, 폰은 '한 번에'·자세 한마디 접기, 종목 칩 꾹 눌러 끌어 순서 바꾸기, 뺀 종목 되돌리기, 위 진행 막대 */
     function left() {
-      return '<div class="cls-l"><div class="cls-lh"><b>오늘 종목 ' + S.it.length + '</b><span>⇄ 누르면 바꾸기</span></div><div class="cls-li">' + S.it.map(function (it, i) {
+      var un = S.rm.length && S.rm[S.rm.length - 1].it ? S.rm[S.rm.length - 1] : null;
+      return '<div class="cls-l"><div class="cls-lh"><b>오늘 종목 ' + S.it.length + '</b><span>꾹 눌러 끌면 순서 바꾸기</span></div><div class="cls-li">' + S.it.map(function (it, i) {
         var dn = clsDone(it), on = i === S.i, nd = clsDoneN(it);
         var sub = on ? (it.tag ? it.tag + ' · ' : '') + '지금 ' + Math.min(nd + 1, it.s.length) + '/' + it.s.length + '세트' : dn ? it.s.length + '세트 완료' : nd ? nd + '/' + it.s.length + '세트 했어요' : clsRx(it);
         return '<div class="cls-ex' + (on ? ' on' : '') + (dn ? ' ok' : '') + '"><button type="button" class="cls-exb" data-cg="' + i + '"><span class="cls-no">' + (dn ? '✓' : i + 1) + '</span><span class="cls-exn"><b>' + esc(it.n) + '</b><small>' + esc(sub) + '</small></span></button>' +
           '<button type="button" class="cls-sw" data-csw="' + i + '" aria-label="' + esc(it.n) + ' 다른 종목으로 바꾸기">⇄</button></div>';
-      }).join("") + '<button type="button" class="cls-add" data-cadd>+ 종목 추가</button></div></div>';
+      }).join("") + (un ? '<button type="button" class="cls-add undo" data-cundo>↩ ' + esc(un.n) + ' 되돌리기</button>' : '') + '<button type="button" class="cls-add" data-cadd>+ 종목 추가</button></div></div>';
+    }
+    function valBtn(s, k, name) {
+      if (k === "k") return '<button type="button" class="cls-val" data-cin="k" aria-label="무게 직접 입력">' + (s[1] == null ? '<span class="cls-bw">' + clsKgT(name, null) + '</span>' : s[1] + '<small>kg</small>') + '</button>';
+      return typeof s[0] === "number" ? '<button type="button" class="cls-val" data-cin="r" aria-label="횟수 직접 입력">' + s[0] + '<small>회</small></button>' : '<b>' + esc(s[0]) + '</b>';
     }
     function center() {
       var it = S.it[S.i]; if (!it) return '<div class="cls-c cls-empty"><b>' + (S.free ? '루틴 없이 하는 수업이에요' : '종목이 없어요') + '</b><p>오늘 할 종목을 하나씩 넣으면서 진행해요 · 기록·출석은 똑같이 남아요</p><button type="button" class="cls-b1" data-cadd>+ 첫 종목 넣기</button></div>';
-      var last = w2Last(it.n, S.date), u = clsUnit(S, it), J = clsJ(it), fl = last && FL && FL.d && FL.d[last[0]];
+      var last = w2Last(it.n, S.date), u = clsUnit(S, it), J = clsJ(it), fl = last && FL && FL.d && FL.d[last[0]], dnAll = clsDone(it);
       var h = '<div class="cls-c"><div class="cls-ch"><div><small>' + (S.i + 1) + '번째 종목' + (it.tag ? ' · ' + esc(it.tag) : '') + (it.add ? ' · 오늘 추가' : it.n !== it.o ? ' · 원래 ' + esc(it.o) : '') + '</small><h2>' + esc(it.n) + '</h2>' +
         '<p>' + (last && last[1] ? '지난번 ' + lgMd(last[0]) + ' · ' + last[1] + 'kg' + (last[2] ? ' · ' + last[2] + '세트' : '') : '지난 기록 없음') + (fl ? ' · 회원님 "' + W2_FEEL[fl] + '"' : '') + '</p></div>' +
-        '<button type="button" class="cls-swb" data-csw="' + S.i + '">⇄ 비슷한 종목으로</button></div>';
-      h += '<div class="cls-sh" aria-hidden="true"><span>세트</span><span>무게</span><span>횟수</span><span>완료</span></div><div class="cls-sets">' + it.s.map(function (s, j) {
+        '<button type="button" class="cls-swb" data-csw="' + S.i + '">⇄ 바꾸기</button></div>';
+      h += '<div class="cls-sets">' + it.s.map(function (s, j) {
         var ok = !!it.c[j], b = it.b[j], kgD = b && b[1] !== s[1] && !it.add && it.n === it.o ? '<em>원래 ' + clsKgT(it.n, b[1]) + '</em>' : '';
-        var kT = s[1] == null ? '<span class="cls-bw">' + clsKgT(it.n, null) + '</span>' : s[1] + '<small>kg</small>';
-        var rT = typeof s[0] === "string" ? esc(s[0]) : s[0] + '<small>회</small>';
-        var ck = '<button type="button" class="cls-ck" data-cck="' + j + '" aria-pressed="' + ok + '" aria-label="' + (j + 1) + '세트 ' + (ok ? '다시 안 한 걸로' : '끝') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg></button>';
-        if (j === J) return '<div class="cls-set ed' + (ok ? ' ok' : '') + '"><b class="cls-sn">' + (j + 1) + '</b>' +
-          '<div class="cls-st k"><button type="button" data-cv="k-" aria-label="무게 ' + u + 'kg 내리기">−</button><b>' + kT + kgD + '</b><button type="button" data-cv="k+" aria-label="무게 ' + u + 'kg 올리기">+</button></div>' +
-          '<div class="cls-st r">' + (typeof s[0] === "number" ? '<button type="button" data-cv="r-" aria-label="횟수 내리기">−</button><b>' + rT + '</b><button type="button" data-cv="r+" aria-label="횟수 올리기">+</button>' : '<b>' + rT + '</b>') + '</div>' + ck + '</div>';
-        return '<div class="cls-set' + (ok ? ' ok' : '') + '"><b class="cls-sn">' + (j + 1) + '</b><button type="button" class="cls-sv" data-cpick="' + j + '" aria-label="' + (j + 1) + '세트 숫자 고치기">' + kT + kgD + '</button><button type="button" class="cls-sv" data-cpick="' + j + '" aria-label="' + (j + 1) + '세트 숫자 고치기">' + rT + '</button>' + ck + '</div>';
+        var kT = s[1] == null ? clsKgT(it.n, null) : s[1] + 'kg', rT = typeof s[0] === "string" ? esc(s[0]) : s[0] + '회';
+        if (j === J) return '<div class="cls-now' + (ok ? ' ok' : '') + '"><div class="cls-nh"><b>' + (j + 1) + '세트</b><span>/ ' + it.s.length + '세트</span>' + kgD + '</div>' +
+          '<div class="cls-nrs"><div class="cls-nr"><span class="cls-nl">무게</span><div class="cls-st k"><button type="button" data-cv="k-" aria-label="무게 ' + u + 'kg 내리기">−</button>' + valBtn(s, "k", it.n) + '<button type="button" data-cv="k+" aria-label="무게 ' + u + 'kg 올리기">+</button></div></div>' +
+          '<div class="cls-nr"><span class="cls-nl">횟수</span><div class="cls-st r">' + (typeof s[0] === "number" ? '<button type="button" data-cv="r-" aria-label="횟수 내리기">−</button>' + valBtn(s, "r") + '<button type="button" data-cv="r+" aria-label="횟수 올리기">+</button>' : valBtn(s, "r")) + '</div></div></div>' +
+          '<button type="button" class="cls-done" data-cck="' + j + '" aria-pressed="' + ok + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg>' + (ok ? (j + 1) + '세트 완료 취소' : (j + 1) + '세트 완료') + '</button></div>';
+        return '<div class="cls-set' + (ok ? ' ok' : '') + '"><button type="button" class="cls-srow" data-cpick="' + j + '" aria-label="' + (j + 1) + '세트 숫자 고치기"><b class="cls-sn">' + (j + 1) + '</b><span class="cls-sx">' + kT + ' <i>×</i> ' + rT + '</span>' + kgD + '</button>' +
+          '<button type="button" class="cls-ck" data-cck="' + j + '" aria-pressed="' + ok + '" aria-label="' + (j + 1) + '세트 ' + (ok ? '다시 안 한 걸로' : '끝') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg></button></div>';
       }).join("") + '</div>';
-      /* 2026-12-01 "세트 수 추가 항목도" — 세트 수 −/+ 줄 (한 번에 칸의 +세트·−세트는 여기로 옮김) */
-      h += '<div class="cls-cnt"><b>세트 수</b><small>' + (it.b.length && it.b.length !== it.s.length && !it.add && it.n === it.o ? '원래 ' + it.b.length + '세트' : '+ 누르면 마지막 세트 그대로 하나 더') + '</small>' +
+      h += '<div class="cls-cnt"><b>세트 수</b><small>' + (it.b.length && it.b.length !== it.s.length && !it.add && it.n === it.o ? '원래 ' + it.b.length + '세트' : '') + '</small>' +
         '<div class="cls-st"><button type="button" data-cb="del" aria-label="세트 하나 빼기"' + (it.s.length > 1 ? '' : ' disabled') + '>−</button><b>' + it.s.length + '<small>세트</small></b><button type="button" data-cb="add" aria-label="세트 하나 더">+</button></div></div>';
-      h += '<div class="cls-bulk"><b>한 번에</b><button type="button" data-cb="k-">남은 세트 −' + u + 'kg</button><button type="button" data-cb="k+">남은 세트 +' + u + 'kg</button><button type="button" data-cb="drop">드롭세트</button>' +
+      h += '<button type="button" class="cls-foldb" data-cfold="ob" aria-expanded="' + !!S.ob + '">한 번에 바꾸기 · 단위 ' + (S.step === "c" ? '1칸' : '±' + S.step + 'kg') + '<i aria-hidden="true">' + (S.ob ? '▴' : '▾') + '</i></button>' +
+        '<div class="cls-bulk' + (S.ob ? ' open' : '') + '"><b>한 번에</b><button type="button" data-cb="k-">남은 세트 −' + u + 'kg</button><button type="button" data-cb="k+">남은 세트 +' + u + 'kg</button><button type="button" data-cb="drop">드롭세트</button>' +
         '<span class="cls-u" role="group" aria-label="무게 바꾸는 단위">' + [["2.5", "±2.5"], ["5", "±5"], ["c", "±1칸"]].map(function (x) { return '<button type="button" data-cu="' + x[0] + '" aria-pressed="' + (S.step === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</span></div>';
       var nx = -1; for (var k = 1; k <= S.it.length; k++) { var q = (S.i + k) % S.it.length; if (q !== S.i && !clsDone(S.it[q])) { nx = q; break; } }
-      h += '<div class="cls-nx"><button type="button" class="cls-b1" data-cnext>' + (nx >= 0 ? (clsDone(it) ? '다음 종목 · ' : '이 종목 끝 · 다음 ') + esc(S.it[nx].n) + ' →' : '이 종목 끝 · 수업 끝내기') + '</button></div></div>';
+      h += '<div class="cls-nx"><button type="button" class="' + (dnAll ? 'cls-b1' : 'cls-b2') + '" data-cnext>' + (nx >= 0 ? (dnAll ? '다음 종목 · ' : '남은 세트 넘기고 다음 · ') + esc(S.it[nx].n) + ' →' : (dnAll ? '수업 끝내기 →' : '남은 세트 넘기고 수업 끝내기')) + '</button></div></div>';
       return h;
     }
     function right() {
@@ -4824,7 +4831,7 @@
       var own = mine.filter(function (t) { return CLS_CHIPS.indexOf(t) < 0; });
       return '<div class="cls-r"><div class="cls-rest' + (on ? ' on' : restEnd ? ' up' : '') + '"><div><small>' + (on ? '쉬는 시간' : restEnd ? '다음 세트 시작!' : '쉬는 시간 · ✓ 누르면 시작') + (it.tag === "메인" ? ' · 메인 90초' : ' · 60초') + '</small><b data-crclk>' + (on ? mm(restLeft() + 999) : '0:00') + '</b></div>' +
         '<div class="cls-rb"><button type="button" data-cr="60">60초</button><button type="button" data-cr="30">+30초</button><button type="button" data-cr="0">바로 시작</button></div></div>' +
-        '<div class="cls-card"><div class="cls-cardh"><b>자세 한마디</b><small>회원님 노트에 남겨요</small></div><div class="cls-chips">' +
+        '<div class="cls-card cls-cf' + (S.oc ? ' open' : '') + '"><button type="button" class="cls-cardh cls-cfb" data-cfold="oc" aria-expanded="' + !!S.oc + '"><b>자세 한마디' + (mine.length ? ' ' + mine.length : '') + '</b><small>회원님 노트에 남겨요</small><i aria-hidden="true">' + (S.oc ? '▴' : '▾') + '</i></button><div class="cls-chips">' +
         CLS_CHIPS.concat(own).map(function (t) { return '<button type="button" data-cchip="' + esc(t) + '" aria-pressed="' + (mine.indexOf(t) >= 0) + '">' + esc(t) + '</button>'; }).join("") + '</div>' +
         '<div class="cls-own"><input type="text" data-cown maxlength="40" placeholder="직접 쓰기 (예: 팔꿈치 고정)" aria-label="자세 한마디 직접 쓰기"><button type="button" data-cownb>넣기</button></div></div>' +
         (f ? '<div class="cls-card"><div class="cls-cardh"><b>복습지 영상</b><small>' + esc(f.date || "") + '</small></div>' + (S.vid ? '<video class="cls-vid" poster="' + esc(f.dir) + 'poster.jpg" src="' + esc(f.dir) + esc((f.views && f.views[0] && f.views[0].file) || "form") + '.mp4" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture preload="metadata"></video>' :
@@ -4911,10 +4918,11 @@
     var tm = setInterval(function () {
       if (!ov.isConnected) { clearInterval(tm); return; }
       var c = ov.querySelector("[data-cclk]"); if (c) c.textContent = mm(Date.now() - S.t0);
-      if (!restEnd) return;
+      if (!restEnd || DG || ov.querySelector(".cls-in")) return;
       var r = ov.querySelector("[data-crclk]"), l = restLeft();
       if (l > 0) { if (r) r.textContent = mm(l + 999); }
       else if (ov.querySelector(".cls-rest.on")) { draw(); try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {} }
+      else if (l < -8000) { restEnd = 0; draw(); }
     }, 500);
     function addItem() {
       var raw = (!S.free && dayByKeyRaw(S.src)) || { items: [] }, cats = S.free ? RT_CAT.map(function (c) { return c[0]; }).filter(function (c) { return c !== "유산소"; }) : w2DayCats(raw), has = {}; S.it.forEach(function (x) { has[x.n] = 1; });
@@ -4982,7 +4990,7 @@
         if (b) { pick = b.getAttribute("data-n"); Array.prototype.forEach.call(sh.querySelectorAll(".cls-cand"), function (x) { x.setAttribute("aria-pressed", String(x === b)); }); var ok = sh.querySelector("[data-ok]"); if (ok) ok.textContent = pick + "(으)로 바꾸기"; return; }
         if (e.target.closest("[data-crm]")) {
           if (it.c.some(function (x) { return x; })) clsLog(S, it);
-          S.rm.push({ o: it.o, n: it.n, r: mode, add: it.add || 0 });
+          S.rm.push({ o: it.o, n: it.n, r: mode, add: it.add || 0, it: it, at: i });
           S.it.splice(i, 1); if (S.i >= S.it.length) S.i = Math.max(0, S.it.length - 1); else if (S.i > i) S.i--;
           sh.close(); save(); attToast(it.n + " 뺐어요" + (mode && !it.add ? " · 루틴에서도" : " · 오늘만"));
         }
@@ -5049,8 +5057,55 @@
     ov.addEventListener("input", function (e) { if (e.target.matches("[data-cmt]")) { S.memo = e.target.value; clsKeep(S); } if (e.target.matches("[data-cpn]")) { S.pn = e.target.value; clsKeep(S); } });
     ov.addEventListener("change", function (e) { if (e.target.matches("[data-cfr]")) { var ta1 = ov.querySelector("[data-cmt]"); if (ta1) S.memo = ta1.value; S.fr = e.target.checked ? 1 : 0; save(); return; } if (e.target.matches("[data-cws]")) { S.ws = e.target.checked; save(); attToast(S.ws ? "바꾼 무게를 수업 끝에 루틴에도 넣어요" : "바꾼 무게는 오늘 수업에만"); } });
     ov.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.matches("[data-cown]")) { e.preventDefault(); var b = ov.querySelector("[data-cownb]"); if (b) b.click(); } });
+    /* 숫자 직접 입력: 끝나면 그 자리만 바꿔 그림(전체를 다시 그리면 바로 누른 ✓가 씹힘) */
+    function inCommit(inp) {
+      var it = S.it[S.i], J = it ? clsJ(it) : -1, s = it && it.s[J], k = inp.getAttribute("data-k"), v = parseFloat(inp.value);
+      if (s) {
+        if (k === "k") { if (inp.value.trim() === "" || !(v > 0)) s[1] = inp.value.trim() === "" ? s[1] : null; else s[1] = Math.min(999, Math.round(v * 10) / 10); }
+        else if (v >= 1) s[0] = Math.min(100, Math.round(v));
+        it.j = J; clsKeep(S);
+      }
+      if (!inp.isConnected || !s) return;
+      var w = document.createElement("div"); w.innerHTML = valBtn(s, k, it.n); inp.replaceWith(w.firstChild);
+    }
+    ov.addEventListener("focusout", function (e) { if (e.target.matches && e.target.matches(".cls-in")) inCommit(e.target); });
+    /* 종목 칩 꾹 눌러 끌어 순서 바꾸기 (오늘 수업 순서만 — 루틴 순서는 안 바뀜) */
+    var DG = null, dragAt = 0;
+    function dgStart(el, x, y) {
+      var ex = el.closest(".cls-ex"); if (!ex || END || DG) return;
+      DG = { i: +el.getAttribute("data-cg"), x: x, y: y, on: 0, to: -1, t: setTimeout(function () { if (!DG) return; DG.on = 1; ex.classList.add("drag"); ov.classList.add("cls-dragging"); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }, 420) };
+    }
+    function dgMove(x, y, ev) {
+      if (!DG) return;
+      if (!DG.on) { if (Math.abs(x - DG.x) + Math.abs(y - DG.y) > 10) dgEnd(true); return; }
+      if (ev && ev.cancelable) ev.preventDefault();
+      var el = document.elementFromPoint(x, y), ex = el && el.closest && el.closest(".cls-ex");
+      Array.prototype.forEach.call(ov.querySelectorAll(".cls-ex.drop"), function (n) { n.classList.remove("drop", "aft"); });
+      DG.to = -1;
+      if (ex) { DG.to = +ex.querySelector("[data-cg]").getAttribute("data-cg"); if (DG.to !== DG.i) ex.classList.add("drop", DG.to > DG.i ? "aft" : "bef"); }
+      var li = ov.querySelector(".cls-li"); if (!li) return; var r = li.getBoundingClientRect();
+      if (li.scrollWidth > li.clientWidth + 4) { if (x > r.right - 44) li.scrollLeft += 16; else if (x < r.left + 44) li.scrollLeft -= 16; }
+      else { if (y > r.bottom - 44) li.scrollTop += 16; else if (y < r.top + 44) li.scrollTop -= 16; }
+    }
+    function dgEnd(cancel) {
+      if (!DG) return; clearTimeout(DG.t); var d = DG; DG = null; ov.classList.remove("cls-dragging");
+      if (!d.on) return;
+      dragAt = Date.now();
+      if (!cancel && d.to >= 0 && d.to !== d.i) { var cur = S.it[S.i], m = S.it.splice(d.i, 1)[0]; S.it.splice(d.to, 0, m); S.i = Math.max(0, S.it.indexOf(cur)); save(); attToast(m.n + " · " + (d.to + 1) + "번째로 옮겼어요"); }
+      else draw();
+    }
+    ov.addEventListener("touchstart", function (e) { var b = e.target.closest && e.target.closest(".cls-exb"); if (b && e.touches.length === 1) dgStart(b, e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    ov.addEventListener("touchmove", function (e) { if (DG && e.touches[0]) dgMove(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+    ov.addEventListener("touchend", function () { dgEnd(false); });
+    ov.addEventListener("touchcancel", function () { dgEnd(true); });
+    ov.addEventListener("mousedown", function (e) { var b = e.button === 0 && e.target.closest && e.target.closest(".cls-exb"); if (b) dgStart(b, e.clientX, e.clientY); });
+    ov.addEventListener("mousemove", function (e) { if (DG) dgMove(e.clientX, e.clientY, e); });
+    ov.addEventListener("mouseup", function () { dgEnd(false); });
+    ov.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest(".cls-ex")) e.preventDefault(); });
+    ov.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.matches(".cls-in")) { e.preventDefault(); e.target.blur(); } });
     ov.addEventListener("click", function (e) {
       var t = e.target, b, it = S.it[S.i];
+      if (Date.now() - dragAt < 450) return;
       if (t.closest("[data-cx]")) { clsKeep(S); shut(); attToast("수업 모드는 '이어서 하기'로 다시 열려요"); return; }
       if (t.closest("[data-cend]")) { END = !END; save(); ov.scrollTop = 0; return; }
       if (t.closest("[data-csave]")) { saveAll(t.closest("[data-csave]")); return; }
@@ -5063,6 +5118,15 @@
       if ((b = t.closest("[data-cg]"))) { S.i = +b.getAttribute("data-cg"); S.vid = 0; if (S.it[S.i]) S.it[S.i].j = null; save(); return; }
       if ((b = t.closest("[data-csw]"))) { swapSheet(+b.getAttribute("data-csw")); return; }
       if (t.closest("[data-cadd]")) { addItem(); return; }
+      if ((b = t.closest("[data-cfold]"))) { var fk = b.getAttribute("data-cfold"); S[fk] = S[fk] ? 0 : 1; save(); return; }
+      if (t.closest("[data-cundo]")) { var ux = S.rm[S.rm.length - 1]; if (ux && ux.it) { S.rm.pop(); var ua = Math.min(ux.at, S.it.length); S.it.splice(ua, 0, ux.it); S.i = ua; save(); attToast(ux.n + " 되돌렸어요"); } return; }
+      if ((b = t.closest("[data-cin]")) && it) {
+        var ck0 = b.getAttribute("data-cin"), J0 = clsJ(it), s1 = it.s[J0]; if (!s1) return;
+        var inp0 = document.createElement("input"); inp0.className = "cls-in"; inp0.type = "number"; inp0.inputMode = ck0 === "k" ? "decimal" : "numeric"; inp0.step = "any"; inp0.min = "0";
+        inp0.value = ck0 === "k" ? (s1[1] == null ? "" : s1[1]) : s1[0]; inp0.setAttribute("data-k", ck0); inp0.setAttribute("aria-label", ck0 === "k" ? "무게(kg)" : "횟수");
+        b.replaceWith(inp0); inp0.focus(); try { inp0.select(); } catch (x) {}
+        return;
+      }
       if (t.closest("[data-cvid]")) { S.vid = 1; save(); return; }
       if ((b = t.closest("[data-cr]"))) { var s0 = +b.getAttribute("data-cr"); if (s0 === 60) restEnd = Date.now() + 60000; else if (s0 === 30) restEnd = Math.max(restEnd, Date.now()) + 30000; else restEnd = 0; draw(); return; }
       if ((b = t.closest("[data-cchip]"))) {
@@ -5096,7 +5160,6 @@
       }
       if ((b = t.closest("[data-cu]"))) { S.step = b.getAttribute("data-cu"); save(); return; }
       if (t.closest("[data-cnext]")) {
-        if (!clsDone(it)) { it.s.forEach(function (x, k) { it.c[k] = 1; }); clsLog(S, it); }
         restEnd = 0;
         var nx = -1; for (var k = 1; k <= S.it.length; k++) { var q = (S.i + k) % S.it.length; if (q !== S.i && !clsDone(S.it[q])) { nx = q; break; } }
         if (nx < 0) END = true; else { S.i = nx; S.vid = 0; S.it[nx].j = null; }
