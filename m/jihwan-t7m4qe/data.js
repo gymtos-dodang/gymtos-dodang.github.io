@@ -8,7 +8,7 @@ window.MEMBER = {
 
   /* 공지 (최신이 위) */
   notices: [
-    {"date": "2026. 12. 1", "title": "어깨 자세 복습지 2개가 올라왔어요", "link": "#form-1201-lateral-raise", "body": "사이드 레터럴 레이즈 · 시티드 레터럴 레이즈! 서서 하는 건 정면·측면 두 각도로 볼 수 있어요."},
+    {"date": "2026. 12. 1", "title": "어깨 자세 복습지 2개가 올라왔어요", "link": "#form-1201-lateral-raise", "body": "사이드 레터럴 레이즈 · 시티드 레터럴 레이즈! 둘 다 두 각도(정면·측면 / 뒷모습·측면)로 볼 수 있어요."},
     {"date": "2026. 11. 30", "title": "등 자세 복습지가 올라왔어요", "link": "#form-1130-tbar-row", "body": "티바로우 머신! 측면·정면 두 각도로 볼 수 있어요."},
     {"date": "2026. 11. 23", "title": "등 자세 복습지 2개가 올라왔어요", "link": "#form-lat-pulldown", "body": "스트레이트 암 풀다운 · 랫풀다운! 랫풀다운은 측면·뒷모습 두 각도로 볼 수 있어요."},
     {"date":"2026. 11. 19","title":"하체 자세 복습지 2개가 올라왔어요","link":"forms","body":"고블릿 스쿼트 · 핵프레스! 수업 영상으로 만들었어요."},
@@ -65,6 +65,7 @@ window.MEMBER = {
       date: "2026. 12. 1 (화)",
       exercise: "시티드 레터럴 레이즈",
       exercise_en: "Seated Lateral Raise",
+      views: [{ label: "뒷모습", file: "form" }, { label: "측면", file: "side" }],
       also: ["시티드 사이드 레터럴 레이즈"],
       part: "어깨",
       targets: ["측면 삼각근 (옆 어깨)", "전면 삼각근 · 상부 승모근"],
