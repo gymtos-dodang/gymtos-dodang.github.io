@@ -3451,6 +3451,13 @@ html.cls-open .atttoast { z-index: 62; }
 @media (max-width: 599px) { .cls-who small, .cls-clock small { display: none; } .cls-badge { padding: 4px 8px; font-size: 11px; } .cls-tb { padding: 0 10px; font-size: 13px; } .cls-tb[data-cmemo] { display: none; } .cls-clock b { font-size: 16px; } .cls-rb button { padding: 0 8px; } }
 @media (max-width: 380px) { .cls-badge { display: none; } }
 
+/* 수업 모드 세트 수 줄 (2026-12-01 "세트 수 추가 항목도") */
+.cls-cnt { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "t s c"; align-items: center; gap: 4px 10px; padding: 8px 6px 8px 12px; border-radius: 14px; border: 1px solid var(--line); }
+.cls-cnt > b { grid-area: t; font-size: 15px; } .cls-cnt > small { grid-area: s; font-size: 11.5px; color: var(--sub); min-width: 0; } .cls-cnt .cls-st { grid-area: c; }
+.cls-cnt .cls-st button { width: 48px; height: 48px; } .cls-cnt .cls-st b { min-width: 64px; font-size: 24px; }
+.cls-cnt .cls-st button:disabled { opacity: .3; }
+@media (max-width: 420px) { .cls-cnt { grid-template-areas: "t c" "s c"; grid-template-columns: 1fr auto; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }

@@ -4807,8 +4807,10 @@
           '<div class="cls-st r">' + (typeof s[0] === "number" ? '<button type="button" data-cv="r-" aria-label="횟수 내리기">−</button><b>' + rT + '</b><button type="button" data-cv="r+" aria-label="횟수 올리기">+</button>' : '<b>' + rT + '</b>') + '</div>' + ck + '</div>';
         return '<div class="cls-set' + (ok ? ' ok' : '') + '"><b class="cls-sn">' + (j + 1) + '</b><button type="button" class="cls-sv" data-cpick="' + j + '" aria-label="' + (j + 1) + '세트 숫자 고치기">' + kT + kgD + '</button><button type="button" class="cls-sv" data-cpick="' + j + '" aria-label="' + (j + 1) + '세트 숫자 고치기">' + rT + '</button>' + ck + '</div>';
       }).join("") + '</div>';
-      h += '<div class="cls-bulk"><b>한 번에</b><button type="button" data-cb="k-">남은 세트 −' + u + 'kg</button><button type="button" data-cb="k+">남은 세트 +' + u + 'kg</button><button type="button" data-cb="add">+ 세트</button><button type="button" data-cb="drop">드롭세트</button>' +
-        (it.s.length > 1 ? '<button type="button" data-cb="del">− 세트</button>' : '') +
+      /* 2026-12-01 "세트 수 추가 항목도" — 세트 수 −/+ 줄 (한 번에 칸의 +세트·−세트는 여기로 옮김) */
+      h += '<div class="cls-cnt"><b>세트 수</b><small>' + (it.b.length && it.b.length !== it.s.length && !it.add && it.n === it.o ? '원래 ' + it.b.length + '세트' : '+ 누르면 마지막 세트 그대로 하나 더') + '</small>' +
+        '<div class="cls-st"><button type="button" data-cb="del" aria-label="세트 하나 빼기"' + (it.s.length > 1 ? '' : ' disabled') + '>−</button><b>' + it.s.length + '<small>세트</small></b><button type="button" data-cb="add" aria-label="세트 하나 더">+</button></div></div>';
+      h += '<div class="cls-bulk"><b>한 번에</b><button type="button" data-cb="k-">남은 세트 −' + u + 'kg</button><button type="button" data-cb="k+">남은 세트 +' + u + 'kg</button><button type="button" data-cb="drop">드롭세트</button>' +
         '<span class="cls-u" role="group" aria-label="무게 바꾸는 단위">' + [["2.5", "±2.5"], ["5", "±5"], ["c", "±1칸"]].map(function (x) { return '<button type="button" data-cu="' + x[0] + '" aria-pressed="' + (S.step === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</span></div>';
       var nx = -1; for (var k = 1; k <= S.it.length; k++) { var q = (S.i + k) % S.it.length; if (q !== S.i && !clsDone(S.it[q])) { nx = q; break; } }
       h += '<div class="cls-nx"><button type="button" class="cls-b1" data-cnext>' + (nx >= 0 ? (clsDone(it) ? '다음 종목 · ' : '이 종목 끝 · 다음 ') + esc(S.it[nx].n) + ' →' : '이 종목 끝 · 수업 끝내기') + '</button></div></div>';
