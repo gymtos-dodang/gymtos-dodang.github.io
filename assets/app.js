@@ -3487,10 +3487,10 @@
     var go = function (t) { return '<a class="th-go" href="#routine-' + k + '">' + t + '</a>'; };
     var top = function (eye, title, sub) { return '<div><div class="th-eye">' + eye + '</div><h2>' + title + '</h2>' + (sub ? '<p class="th-sub">' + sub + '</p>' : '') + '</div>'; };
     var label = ROT ? dayName(k) : DAY_KO[k] + "요일";
-    if (!d) return '<div class="thero">' + top("TODAY", "루틴이 아직 없어요", "선생님이 곧 올려드릴게요") + '</div>';
-    if (d.rest) return '<div class="thero">' + top("TODAY · REST DAY", label + " 쉬는 날", "푹 쉬고 잘 먹는 것도 운동이에요") + '</div>';
-    if (d.cardio_only) return '<div class="thero">' + top("TODAY · CARDIO", label + " 유산소만!", "유산소 " + d.cardio_only + "분" + (M.routine.cardio ? " · " + esc(M.routine.cardio.options) : "")) + go("오늘 운동 보기 →") + '</div>';
-    if (d.pick) return '<div class="thero">' + top("TODAY · " + esc(d.en.toUpperCase()), "오늘은 골라서 하는 날!", esc(d.note || "이번 주에 아쉬웠던 부위 하나를 골라 그 요일 루틴 그대로 해요")) + go("부위 고르러 가기 →") + '</div>';
+    if (!d) return '<div class="thero">' + top("TODAY", "루틴이 아직 없어요", "선생님이 곧 올려드릴게요") + clsBtn(k, "th") + '</div>';
+    if (d.rest) return '<div class="thero">' + top("TODAY · REST DAY", label + " 쉬는 날", "푹 쉬고 잘 먹는 것도 운동이에요") + clsBtn(k, "th") + '</div>';
+    if (d.cardio_only) return '<div class="thero">' + top("TODAY · CARDIO", label + " 유산소만!", "유산소 " + d.cardio_only + "분" + (M.routine.cardio ? " · " + esc(M.routine.cardio.options) : "")) + go("오늘 운동 보기 →") + clsBtn(k, "th") + '</div>';
+    if (d.pick) return '<div class="thero">' + top("TODAY · " + esc(d.en.toUpperCase()), "오늘은 골라서 하는 날!", esc(d.note || "이번 주에 아쉬웠던 부위 하나를 골라 그 요일 루틴 그대로 해요")) + go("부위 고르러 가기 →") + clsBtn(k, "th") + '</div>';
     var its = d.items || [], mi = mainItem(d);
     var tiles = its.map(function (it) {
       var main = it === mi && it.tag === "메인";
@@ -4240,7 +4240,7 @@
   function renderRoutine(sel) {
     var R = M.routine;
     if (!R) return (CAN_EDIT ? '<div class="rtbar"><div><b>선생님만 보여요</b><span>여기서 바로 루틴을 만들 수 있어요</span></div><div class="rtbar-b"><button type="button" class="rtb" data-rt="createcopy">다른 회원 루틴 복사</button><button type="button" class="rtb fill" data-rt="create">✎ 새 루틴 만들기</button></div></div>' : '') +
-      '<section>' + head("", "주간 루틴", "") + '<div class="panel empty"><h3>루틴이 아직 없어요</h3><p>선생님이 곧 올려드릴게요</p></div></section>' + remember();
+      '<section>' + head("", "주간 루틴", "") + '<div class="panel empty"><h3>루틴이 아직 없어요</h3><p>선생님이 곧 올려드릴게요</p>' + clsBtn(todayKey(), "pe") + '</div></section>' + remember();
     var tk = todayKey(), ED = !!RT_EDIT;
     document.documentElement.classList.toggle("rt-editing", ED);   /* 고치는 중엔 펌핑이 버튼이 저장 버튼을 가려서 숨김 (2026-11-27) */
     sel = sel || tk;
@@ -4286,7 +4286,9 @@
       h += '<div class="rest-card"><b>' + (d && d.mvSkip ? '이번 주는 옮겼어요' : '쉬는 날') + '</b>' + (d && d.mvSkip ? '다른 날로 옮긴 운동이에요' : '푹 쉬고 잘 먹기! 근육은 쉬는 동안 자라요') +
         (!ED && !ROT && !DEMO && sel === tk ? '<button type="button" class="btn fill mv-go" data-mvk="' + tk + '">오늘 나왔어요 · 운동 고르기</button>' : '') + '</div>';
       if (ED && !ROT) h += '<button type="button" class="rtadd" data-rt="work">+ 이날 운동 넣기</button>';
+      else if (!ED && sel === tk) h += clsBtn(sel, "pe");
     } else if (d.cardio_only) {
+      if (!ED && sel === tk) h += clsBtn(sel, "pe");
       h += '<div class="ex-list"><div class="ex cardio"><div class="ex-top"><span class="ex-ic">' + img("treadmill") + '</span><div><h3>유산소만 ' + d.cardio_only + '분</h3>' +
         '<div class="tip">' + esc(R.cardio ? R.cardio.options : "") + '</div></div></div></div></div>' +
         '<p class="note">' + esc(d.note || "웨이트 없이 유산소만 하는 날이에요") + '</p>';
@@ -4736,7 +4738,9 @@
     return '<button type="button" class="cls-go' + (cls ? ' ' + cls : '') + '" data-cls="' + esc(sel) + '"><i>선생님</i>' + (on ? '수업 모드 이어서 하기' : '수업 모드 시작') + '</button>';
   }
   function clsNew(sel) {
-    var d = dayByKey(sel); if (!d || !d.items || !d.items.length) return null;
+    /* 2026-12-01 "루틴 없는 회원도 수업 모드" — 루틴이 없거나 쉬는 날·유산소만·골라 하는 날이면 빈 수업(free)으로 열고 종목을 추가해서 진행. 루틴 반영은 안 함(오늘만) */
+    var d = dayByKey(sel), raw = d && d.items && d.items.length && !d.rest && !d.pick && !d.cardio_only;
+    if (!raw) return { date: ymd(new Date()), sel: sel, src: sel, free: 1, part: "자유 수업", t0: Date.now(), i: 0, step: "2.5", ws: false, ch: [], rm: [], cr: {}, memo: null, it: [] };
     return { date: ymd(new Date()), sel: sel, src: d.mvFrom || sel, part: d.part || "", t0: Date.now(), i: 0, step: "2.5", ws: false, ch: [], rm: [], cr: {}, memo: null,
       it: d.items.map(function (it) { return { n: it.name, o: it.swapFrom || it.name, tag: it.tag || "", s: clone(rxOf(it)), b: clone(it.sets || []), c: [] }; }) };
   }
@@ -4766,7 +4770,6 @@
   function clsOpen(sel, start) {
     var S = clsNow();
     if (!S || S.sel !== sel) { if (S) attToast("하던 수업(" + dayName(S.sel) + ")은 ✓한 세트만 기록에 남아요"); S = clsNew(sel); }
-    if (!S) { attToast("이날은 종목이 없어요"); return; }
     if (start != null && start >= 0 && start < S.it.length) { S.i = start; S.vid = 0; }
     clsKeep(S);
     var old = document.querySelector(".clsov"); if (old) old.remove();
@@ -4779,7 +4782,7 @@
     function restLeft() { return restEnd - Date.now(); }
     function topBar() {
       return '<div class="cls-top"><button type="button" class="cls-x" data-cx aria-label="수업 화면 닫기 (기록은 그대로)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
-        '<span class="cls-badge">수업 모드</span><div class="cls-who"><b>' + esc(M.name) + ' 회원님 · ' + esc(dayName(S.sel)) + ' ' + esc(S.part) + '</b><small>선생님만 보이는 화면 · 회원님 노트엔 결과만 저장돼요</small></div>' +
+        '<span class="cls-badge">수업 모드</span><div class="cls-who"><b>' + esc(M.name) + ' 회원님 · ' + (S.free ? '' : esc(dayName(S.sel)) + ' ') + esc(S.part) + '</b><small>선생님만 보이는 화면 · 회원님 노트엔 결과만 저장돼요</small></div>' +
         '<div class="cls-clock"><small>수업 시간</small><b data-cclk>' + mm(Date.now() - S.t0) + '</b></div>' +
         '<button type="button" class="cls-tb" data-cmemo>메모</button><button type="button" class="cls-tb end" data-cend>' + (END ? '수업으로' : '수업 끝내기') + '</button></div>';
     }
@@ -4792,7 +4795,7 @@
       }).join("") + '<button type="button" class="cls-add" data-cadd>+ 종목 추가</button></div></div>';
     }
     function center() {
-      var it = S.it[S.i]; if (!it) return '<div class="cls-c"><p class="w2-no">종목이 없어요 · 왼쪽 "+ 종목 추가"</p></div>';
+      var it = S.it[S.i]; if (!it) return '<div class="cls-c cls-empty"><b>' + (S.free ? '루틴 없이 하는 수업이에요' : '종목이 없어요') + '</b><p>오늘 할 종목을 하나씩 넣으면서 진행해요 · 기록·출석은 똑같이 남아요</p><button type="button" class="cls-b1" data-cadd>+ 첫 종목 넣기</button></div>';
       var last = w2Last(it.n, S.date), u = clsUnit(S, it), J = clsJ(it), fl = last && FL && FL.d && FL.d[last[0]];
       var h = '<div class="cls-c"><div class="cls-ch"><div><small>' + (S.i + 1) + '번째 종목' + (it.tag ? ' · ' + esc(it.tag) : '') + (it.add ? ' · 오늘 추가' : it.n !== it.o ? ' · 원래 ' + esc(it.o) : '') + '</small><h2>' + esc(it.n) + '</h2>' +
         '<p>' + (last && last[1] ? '지난번 ' + lgMd(last[0]) + ' · ' + last[1] + 'kg' + (last[2] ? ' · ' + last[2] + '세트' : '') : '지난 기록 없음') + (fl ? ' · 회원님 "' + W2_FEEL[fl] + '"' : '') + '</p></div>' +
@@ -4826,12 +4829,12 @@
         '<div class="cls-own"><input type="text" data-cown maxlength="40" placeholder="직접 쓰기 (예: 팔꿈치 고정)" aria-label="자세 한마디 직접 쓰기"><button type="button" data-cownb>넣기</button></div></div>' +
         (f ? '<div class="cls-card"><div class="cls-cardh"><b>복습지 영상</b><small>' + esc(f.date || "") + '</small></div>' + (S.vid ? '<video class="cls-vid" poster="' + esc(f.dir) + 'poster.jpg" src="' + esc(f.dir) + esc((f.views && f.views[0] && f.views[0].file) || "form") + '.mp4" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture preload="metadata"></video>' :
           '<button type="button" class="cls-vb" data-cvid><span class="w2t vid" style="background-image:url(\'' + esc(f.dir) + 'poster.jpg\')"><i aria-hidden="true"></i></span><span><b>자세 복습지 같이 보기</b><small>회원님께 바로 보여주기</small></span></button>') + '</div>' : '') +
-        '<label class="cls-ws"><span><b>바꾼 무게 루틴에도</b><small>' + (S.ws ? '수업 끝에 루틴 무게도 바꿔요' : '끄면 오늘 수업에만') + '</small></span><input type="checkbox" data-cws' + (S.ws ? ' checked' : '') + '></label></div>';
+        (S.free ? '' : '<label class="cls-ws"><span><b>바꾼 무게 루틴에도</b><small>' + (S.ws ? '수업 끝에 루틴 무게도 바꿔요' : '끄면 오늘 수업에만') + '</small></span><input type="checkbox" data-cws' + (S.ws ? ' checked' : '') + '></label>') + '</div>';
     }
     /* ---- 수업 중 바꾼 것 */
     function changes() {
       var out = [];
-      function r(id, def) { return id in S.cr ? S.cr[id] : def; }
+      function r(id, def) { return S.free ? 0 : id in S.cr ? S.cr[id] : def; }
       S.it.forEach(function (it, i) {
         if (it.add) { var id = "a" + i + it.n; out.push({ id: id, k: "add", it: it, t: it.n + " 추가 · " + clsRx(it), r: r(id, 0) }); return; }
         if (it.n !== it.o) { var id2 = "s" + it.o; out.push({ id: id2, k: "sw", it: it, t: it.o + " → " + it.n + " · " + clsRx(it), r: r(id2, it.r ? 1 : 0) }); return; }
@@ -4868,8 +4871,8 @@
       var h = topBar() + '<div class="cls-end"><div class="cls-eh"><small>' + lgMd(S.date) + ' 수업 끝 · ' + esc(M.name) + ' 회원님</small><h2>' + esc(S.part) + ' ' + (all ? S.it.length + '종목 다 했어요' : st.ne + '종목 했어요') + '</h2></div>' +
         '<div class="cls-es"><div><b>' + st.ns + '</b><span>세트</span></div><div><b>' + st.min + '<i>분</i></b><span>수업 시간</span></div><div><b>' + st.prs.length + '</b><span>최고 기록</span></div></div>' +
         st.prs.map(function (p) { return '<div class="w2f-pr"><span>최고</span><div><b>' + esc(p[0]) + ' 최고 기록</b><p>' + p[1] + 'kg → ' + p[2] + 'kg</p></div></div>'; }).join("") +
-        '<div class="cls-card"><div class="cls-cardh"><b>수업 중에 바꾼 것 ' + ch.length + '</b><small>누르면 루틴 반영 ↔ 오늘만</small></div>' + (ch.length ? ch.map(function (c) {
-          return '<div class="cls-chg"><span>' + esc(c.t) + '</span><button type="button" data-ccr="' + esc(c.id) + '" aria-pressed="' + !!c.r + '">' + (c.r ? '루틴 반영' : '오늘만') + '</button></div>';
+        '<div class="cls-card"><div class="cls-cardh"><b>' + (S.free ? '오늘 한 종목 ' : '수업 중에 바꾼 것 ') + ch.length + '</b><small>' + (S.free ? '루틴 없이 한 수업이라 기록에만 남아요' : '누르면 루틴 반영 ↔ 오늘만') + '</small></div>' + (ch.length ? ch.map(function (c) {
+          return '<div class="cls-chg"><span>' + esc(c.t) + '</span>' + (S.free ? '' : '<button type="button" data-ccr="' + esc(c.id) + '" aria-pressed="' + !!c.r + '">' + (c.r ? '루틴 반영' : '오늘만') + '</button>') + '</div>';
         }).join("") : '<p class="w2-no">바꾼 것 없이 루틴 그대로 했어요</p>') + '</div>' +
         '<div class="cls-card"><div class="cls-cardh"><b>회원님께 남길 한마디</b><small>수업 중 고른 칩이 모여 있어요 · 고쳐 쓸 수 있어요</small></div><textarea data-cmt rows="4" maxlength="400" placeholder="오늘 수업 한마디 (비워도 돼요)">' + esc(memoText()) + '</textarea></div>' +
         (anyR && !rtKey() ? '<label class="cls-key">선생님 열쇠 <small>루틴 반영에 필요 · 처음 한 번만</small><input type="password" data-ckey autocomplete="off"></label>' : '') +
@@ -4898,7 +4901,7 @@
       else if (ov.querySelector(".cls-rest.on")) { draw(); try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {} }
     }, 500);
     function addItem() {
-      var raw = dayByKeyRaw(S.src) || { items: [] }, cats = w2DayCats(raw), has = {}; S.it.forEach(function (x) { has[x.n] = 1; });
+      var raw = (!S.free && dayByKeyRaw(S.src)) || { items: [] }, cats = S.free ? RT_CAT.map(function (c) { return c[0]; }).filter(function (c) { return c !== "유산소"; }) : w2DayCats(raw), has = {}; S.it.forEach(function (x) { has[x.n] = 1; });
       var rec = w2Rec({ items: S.it.map(function (x) { return { name: x.n }; }) }, cats).filter(function (r) { return !has[r.n]; });
       rtPicker("수업에 종목 추가", function (x) {
         if (!x) return;
@@ -4940,7 +4943,7 @@
         return ns.length ? ns.map(row).join("") : '<p class="w2-no">' + (k ? '찾는 종목이 없어요' : '비슷한 종목이 없어요 · 위에서 이름으로 찾아 주세요') + '</p>';
       }
       var body = '<p class="cls-sp">기구가 차 있거나 컨디션이 안 좋을 때 · <b>' + esc(it.n) + '</b> 대신</p>' +
-        (it.add ? '' : '<div class="cls-seg" role="group" aria-label="어디까지 바꿀지"><button type="button" data-cm="0" aria-pressed="' + !mode + '">오늘 수업만</button><button type="button" data-cm="1" aria-pressed="' + !!mode + '">루틴에서도 바꾸기</button></div>') +
+        (it.add || S.free ? '' : '<div class="cls-seg" role="group" aria-label="어디까지 바꿀지"><button type="button" data-cm="0" aria-pressed="' + !mode + '">오늘 수업만</button><button type="button" data-cm="1" aria-pressed="' + !!mode + '">루틴에서도 바꾸기</button></div>') +
         '<input class="rtp-q" type="search" placeholder="이름으로 찾기 (예: 프레스, 로우)" aria-label="종목 이름으로 찾기"><p class="cls-sl">비슷한 종목 · 무게는 자동으로 맞춰요</p><div class="cls-cands">' + list("") + '</div>' +
         '<button type="button" class="cls-rm" data-crm>이 종목 빼기만 하기</button>';
       var sh = rtSheet(it.n + " 바꾸기", body, function () {

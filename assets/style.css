@@ -3458,6 +3458,10 @@ html.cls-open .atttoast { z-index: 62; }
 .cls-cnt .cls-st button:disabled { opacity: .3; }
 @media (max-width: 420px) { .cls-cnt { grid-template-areas: "t c" "s c"; grid-template-columns: 1fr auto; } }
 
+/* 수업 모드 — 루틴 없는 회원·쉬는 날 (2026-12-01 "루틴 없는 회원도 수업모드") */
+.cls-go.pe { background: #1A1A1E; color: #fff; margin: 12px 0; } :root[data-sex="F"] .cls-go.pe { background: var(--primary); } :root[data-sex="F"] .cls-go.pe i { background: #fff; color: var(--primary); }
+.cls-empty { align-items: center; justify-content: center; text-align: center; min-height: 260px; } .cls-empty > b { font-size: 18px; } .cls-empty p { margin: 0; font-size: 13px; color: var(--sub); } .cls-empty .cls-b1 { max-width: 320px; }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
