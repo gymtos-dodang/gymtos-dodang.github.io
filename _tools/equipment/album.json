@@ -192,6 +192,11 @@
     "img": "m/aeran-bsq16i/media/form-1123-hip-thrust/step1.jpg"
    },
    {
+    "member": "김지수",
+    "id": "1201-hip-thrust-machine",
+    "img": "m/jisu-480xne/media/form-1201-hip-thrust-machine/step1.jpg"
+   },
+   {
     "member": "서경진",
     "id": "1127-hip-thrust",
     "img": "m/kyeongjin-bkwzy9/media/form-1127-hip-thrust/step1.jpg"
@@ -1216,6 +1221,17 @@
     "member": "염승완",
     "id": "incline-press-machine",
     "img": "m/dyn/seungwan/media/form-incline-press-machine/step1.jpg"
+   }
+  ]
+ },
+ "바벨 스쿼트": {
+  "part": "하체",
+  "en": "Barbell Back Squat",
+  "shots": [
+   {
+    "member": "김지수",
+    "id": "1201-barbell-squat",
+    "img": "m/jisu-480xne/media/form-1201-barbell-squat/step1.jpg"
    }
   ]
  },

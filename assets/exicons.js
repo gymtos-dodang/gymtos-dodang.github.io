@@ -464,6 +464,9 @@
   function barArm(P) { P.el = off(P.sh, 6, 7); P.ha = off(P.sh, -2, -3); P.bar = off(P.sh, -6, -5); }
   EX.squat = squat(barArm, function (P) { return [D("eq", P.bar, 2.5)]; }, function (P) { return [R("eq", P.bar, 9, 3.6)]; });
   EX.smith_squat = squat(barArm, function (P) { return [D("eq", P.bar, 2.5)]; }, function (P) { return [L("eq2", [[43, 4], [43, 93]], 2.6), R("eq", P.bar, 9, 3.6)]; });
+  /* 2026-12-02 바벨 스쿼트(장동욱 "종목 확인하고 아이콘") — 파워랙 안 프리 바벨: 레일 없이 랙 기둥 두 개 + J훅, 원판 */
+  EX.barbell_squat = squat(barArm, function (P) { return [D("eq", P.bar, 2.5)]; }, function (P) {
+    return [L("eq2", [[16, 6], [16, 93]], 3), L("eq2", [[82, 6], [82, 93]], 3), L("eq2", [[16, 22], [21, 22]], 2.4), L("eq2", [[82, 22], [77, 22]], 2.4), R("eq", P.bar, 9, 3.6)]; });
   EX.goblet_squat = squat(function (P) { P.el = off(P.sh, 6, 11); P.ha = off(P.sh, 10, 2); }, function (P) { return db(off(P.ha, 1.5, -1), [0, 1], 6.5); });
   EX.hip_thrust = { t: .9,
     p0: { head: [13, 47], sh: [24, 53], hip: [44, 73], kn: [66, 67], ft: [74, 89], toe: [82, 90] }, p1: { hip: [52, 56], kn: [72, 62] },
