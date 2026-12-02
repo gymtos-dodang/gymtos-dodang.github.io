@@ -423,6 +423,24 @@
     hl: function (P) { return [seg(P.hip, P.kn, .1, .92, 9)]; },
     back: function (P) { return [floor(6, 94), L("eq2", [[30, 93], [93, 47]], 3), L("eq2", [[12.5, 57.5], [33, 88]], 5.5), L("eq2", [[33, 89], [47, 86]], 5), solePlate(P, 20, 4.6)]; },
     front: function () { return []; } };
+  /* 시티드 레그프레스 머신 (2026-12-02 최지훈님 영상, 장동욱 "시티드 레그프레스 머신 종목·아이콘 추가"):
+     세운 발판(고정)에 발을 대고 뒤로 기운 등판에 기대 앉음 — 무릎을 접으면 좌석이 레일 따라 발판 쪽으로 미끄러져 옴(옆모습). 옆 손잡이 잡음, 뒤에 무게 스택 */
+  EX.seated_leg_press = { t: .85,
+    p0: { hip: [40, 71], ft: [79, 58], toe: [78, 50] },
+    p1: { hip: [55, 71] },
+    fx: function (P) {
+      P.sh = off(P.hip, -17.5, -16.5); P.head = off(P.sh, -6, -7.5);
+      P.kn = ik(P.hip, P.ft, 21, 23, function (k1, k2) { return k1[1] < k2[1] ? k1 : k2; }).k;
+      P.el = off(P.sh, 6, 11); P.ha = off(P.hip, 3, -3);
+    },
+    bones: SIDE,
+    hl: function (P) { return [seg(P.hip, P.kn, .1, .92, 9), { dot: off(P.hip, -1, 1), r: 5.4 }]; },
+    back: function (P) {
+      return [floor(6, 94), L("eq2", [[12, 85], [88, 85]], 3), L("eq2", [[89, 30], [89, 93]], 3), { k: "eq2", rect: [90.5, 30, 6, 40], r: 2 },
+        L("eq2", [off(P.sh, -5, 5), off(P.hip, -4, 5)], 5.5), L("eq2", [off(P.hip, -6, 6.5), off(P.hip, 7, 6.5)], 5), L("eq2", [off(P.hip, 0, 9), off(P.hip, 0, 13)], 3),
+        solePlate(P, 22, 4.6)];
+    },
+    front: function (P) { return [grip(off(P.ha, 0, 1), 4)]; } };
   /* 핵프레스 (2026-11-13 매장 사진: 엠토처 HackPress 원판식) — 비스듬한 레일 위 캐리지(엉덩이 패드+등판+어깨 패드)에 기대 앉아,
      앞쪽 바닥 발판을 밀면 캐리지가 레일 따라 뒤·위로 올라감 */
   EX.hack_press = { t: .85,
