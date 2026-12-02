@@ -726,6 +726,11 @@
     "member": "어순래",
     "id": "db-shoulder-press",
     "img": "m/sunrae-c7yvid/media/form-db-shoulder-press/step1.jpg"
+   },
+   {
+    "member": "이준서",
+    "id": "1202-db-shoulder-press",
+    "img": "m/dyn/junseo/media/form-1202-db-shoulder-press/step1.jpg"
    }
   ]
  },
@@ -850,6 +855,11 @@
     "member": "염승완",
     "id": "1124-db-lateral-raise",
     "img": "m/dyn/seungwan/media/form-1124-db-lateral-raise/step1.jpg"
+   },
+   {
+    "member": "이준서",
+    "id": "1202-lateral-raise",
+    "img": "m/dyn/junseo/media/form-1202-lateral-raise/step1.jpg"
    }
   ]
  },
@@ -1006,6 +1016,11 @@
     "member": "김지수",
     "id": "shoulder-press-machine",
     "img": "m/jisu-480xne/media/form-shoulder-press-machine/step1.jpg"
+   },
+   {
+    "member": "이준서",
+    "id": "1202-shoulder-press-machine",
+    "img": "m/dyn/junseo/media/form-1202-shoulder-press-machine/step1.jpg"
    }
   ]
  },

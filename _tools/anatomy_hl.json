@@ -2750,5 +2750,53 @@
 "forearm_ext": "S",
 "rhomboid": "S"
 }
+},
+"m/dyn/junseo/media/form-1202-db-shoulder-press/anatomy.png": {
+"sex": "M",
+"front": {
+"trap_up": "S",
+"pec_clav": "S",
+"delt_ant": "P",
+"delt_lat": "P",
+"triceps_long": "S"
+},
+"back": {
+"trap_up": "S",
+"delt_post": "S",
+"delt_lat": "P",
+"triceps_long": "S",
+"triceps_med": "S",
+"triceps_lat": "S"
+}
+},
+"m/dyn/junseo/media/form-1202-shoulder-press-machine/anatomy.png": {
+"sex": "M",
+"front": {
+"trap_up": "S",
+"pec_clav": "S",
+"delt_ant": "P",
+"delt_lat": "P",
+"triceps_long": "S"
+},
+"back": {
+"trap_up": "S",
+"delt_lat": "P",
+"triceps_long": "S",
+"triceps_med": "S",
+"triceps_lat": "S"
+}
+},
+"m/dyn/junseo/media/form-1202-lateral-raise/anatomy.png": {
+"sex": "M",
+"front": {
+"trap_up": "S",
+"delt_ant": "S",
+"delt_lat": "P"
+},
+"back": {
+"trap_up": "S",
+"delt_lat": "P",
+"supraspinatus": "S"
+}
 }
 }
