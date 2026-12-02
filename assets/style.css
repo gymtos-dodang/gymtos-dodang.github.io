@@ -3539,6 +3539,12 @@ html.cls-open .atttoast { z-index: 62; }
 @media (prefers-reduced-motion: reduce) { .rtsheet.rtp { animation: none; } .w2e-ic .w2t { transition: none; } }
 @media (min-width: 900px) { .cls-ei { width: 36px; height: 36px; } .cls-hi { width: 72px; height: 72px; } .cls-hi .icn { width: 64px; height: 64px; } }
 
+/* 수업 모드 — 지난번 무게와 비교 (2026-12-02 "올라갔는지 내려갔는지 확인") */
+.cls-cmp { margin: -4px 0 0; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--sub); font-variant-numeric: tabular-nums; }
+.cls-cmp b { flex: none; font-size: 13px; font-weight: 900; padding: 4px 10px; border-radius: 99px; background: var(--page); color: var(--sub); }
+.cls-cmp.up b { background: #E6F6EC; color: #12803C; } .cls-cmp.dn b { background: #E8F0FE; color: #1F5FD0; }
+.cls-dl { flex: none; font-style: normal; font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--faint); } .cls-dl.up { color: #12803C; } .cls-dl.dn { color: #1F5FD0; }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
@@ -3784,6 +3790,9 @@ html:where(:not([data-theme="light"]))[data-skin="sheep"] .stamp::after { backgr
 :where(html:not([data-theme="light"])) .cls-rb button[data-cr="0"] { background: var(--paper); color: var(--ink); }
 :where(html:not([data-theme="light"])) .cls-ws input::after { background: var(--paper); }
 :where(html:not([data-theme="light"])) .tagc.drop { background: color-mix(in srgb, #F3ECFB 14%, var(--paper)); }
+:where(html:not([data-theme="light"])) .cls-cmp.up b { background: color-mix(in srgb, #E6F6EC 14%, var(--paper)); color: var(--ink); }
+:where(html:not([data-theme="light"])) .cls-cmp.dn b { background: color-mix(in srgb, #E8F0FE 14%, var(--paper)); }
+:where(html:not([data-theme="light"])) .cls-dl.up { color: var(--ink); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html:not([data-theme="light"]) 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html:not([data-theme="light"]) {
@@ -4140,6 +4149,9 @@ html:where([data-theme="dark"])[data-skin="sheep"] .stamp::after { background: c
 :where(html[data-theme="dark"]) .cls-rb button[data-cr="0"] { background: var(--paper); color: var(--ink); }
 :where(html[data-theme="dark"]) .cls-ws input::after { background: var(--paper); }
 :where(html[data-theme="dark"]) .tagc.drop { background: color-mix(in srgb, #F3ECFB 14%, var(--paper)); }
+:where(html[data-theme="dark"]) .cls-cmp.up b { background: color-mix(in srgb, #E6F6EC 14%, var(--paper)); color: var(--ink); }
+:where(html[data-theme="dark"]) .cls-cmp.dn b { background: color-mix(in srgb, #E8F0FE 14%, var(--paper)); }
+:where(html[data-theme="dark"]) .cls-dl.up { color: var(--ink); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html[data-theme="dark"] 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html[data-theme="dark"] {
