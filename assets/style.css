@@ -3513,6 +3513,32 @@ html.cls-open .atttoast { z-index: 62; }
 /* 수업 기록 지우기 (2026-12-02) */
 .cls-wl { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.7; } .cls-wa { padding: 10px 12px; background: var(--page); border-radius: 12px; } .cls-end > .cls-rm, .clsnote > .cls-rm { align-self: center; font-size: 12.5px; }
 
+/* 수업 모드·루틴 고치기 소규모 리메이크 (2026-12-02 "X표시·종목 아이콘·워밍업/선행/메인/드랍·회원님 운동 시작도·그림 꾹 눌러 종목 바꾸기") */
+.tagc.drop { background: #F3ECFB; color: #6B3FA0; }
+.cls-ei { width: 30px; height: 30px; flex: none; border-radius: 8px; overflow: hidden; background: var(--tint); } .cls-ei svg, .cls-ei img { width: 100%; height: 100%; display: block; }
+.cls-ex.on .cls-ei { background: var(--paper); }
+.cls-xb { flex: none; width: 36px; min-height: 44px; border: 0; background: none; color: var(--faint); font: 500 22px/1 var(--font); cursor: pointer; } .cls-xb:active { color: var(--bad); transform: scale(.9); }
+.cls-hi { flex: none; width: 60px; height: 60px; border-radius: 16px; background: var(--tint); overflow: hidden; display: flex; align-items: center; justify-content: center; } .cls-hi .icn { width: 54px; height: 54px; display: block; }
+.cls-tags { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: -2px 0; } .cls-tags::-webkit-scrollbar { display: none; }
+.cls-tags small { flex: none; font-size: 12px; font-weight: 700; color: var(--sub); margin-right: 2px; }
+.cls-tags button { flex: none; min-height: 40px; padding: 0 13px; border-radius: 99px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 700 13px var(--font); cursor: pointer; transition: background .15s, color .15s; }
+.cls-tags button[aria-pressed="true"] { background: var(--cla); border-color: var(--cla); color: #fff; }
+.cls-sxb { flex: none; width: 40px; height: 40px; border: 0; border-radius: 12px; background: none; color: var(--faint); font: 500 22px/1 var(--font); cursor: pointer; } .cls-sxb:active { color: var(--bad); transform: scale(.9); }
+.cls-nh .cls-sxb { margin: -10px -6px -10px auto; align-self: center; } .cls-nh em + .cls-sxb { margin-left: 2px; }
+.w2-go.cls-mv { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 8px; min-height: 44px; background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.35); font-size: 14px; }
+.w2-go.cls-mv i { font-style: normal; font-size: 11px; font-weight: 900; background: rgba(255,255,255,.22); border-radius: 99px; padding: 3px 9px; }
+.w2e-ic { position: relative; flex: none; display: block; border-radius: 12px; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.w2e-ic .w2t { transition: transform .32s cubic-bezier(.2,.8,.2,1), box-shadow .32s; }
+.w2e-ic.hold .w2t { transform: scale(.88); box-shadow: 0 0 0 3px var(--w2a); }
+.w2e-ic em { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%; background: var(--w2a); color: #fff; font: 900 11px/20px var(--font); text-align: center; font-style: normal; box-shadow: 0 0 0 2px var(--paper); }
+.w2e-ic:focus-visible { outline: 2px solid var(--w2a); outline-offset: 2px; }
+.w2e-xb { width: 40px; background: none; color: var(--faint); font-weight: 500; font-size: 24px; margin-left: -4px; } .w2e-xb:active { color: var(--bad); }
+.w2e-top .w2e-more { flex: none; }
+.rtadd.w2e-undo { border-style: solid; border-color: var(--w2a); color: var(--w2a); margin-bottom: 8px; }
+.rtsheet.rtp { animation: rtsUp .3s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) { .rtsheet.rtp { animation: none; } .w2e-ic .w2t { transition: none; } }
+@media (min-width: 900px) { .cls-ei { width: 36px; height: 36px; } .cls-hi { width: 72px; height: 72px; } .cls-hi .icn { width: 64px; height: 64px; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
@@ -3757,6 +3783,7 @@ html:where(:not([data-theme="light"]))[data-skin="sheep"] .stamp::after { backgr
 :where(html:not([data-theme="light"])) .cls-tb.end { background: var(--paper); color: var(--ink); }
 :where(html:not([data-theme="light"])) .cls-rb button[data-cr="0"] { background: var(--paper); color: var(--ink); }
 :where(html:not([data-theme="light"])) .cls-ws input::after { background: var(--paper); }
+:where(html:not([data-theme="light"])) .tagc.drop { background: color-mix(in srgb, #F3ECFB 14%, var(--paper)); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html:not([data-theme="light"]) 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html:not([data-theme="light"]) {
@@ -4112,6 +4139,7 @@ html:where([data-theme="dark"])[data-skin="sheep"] .stamp::after { background: c
 :where(html[data-theme="dark"]) .cls-tb.end { background: var(--paper); color: var(--ink); }
 :where(html[data-theme="dark"]) .cls-rb button[data-cr="0"] { background: var(--paper); color: var(--ink); }
 :where(html[data-theme="dark"]) .cls-ws input::after { background: var(--paper); }
+:where(html[data-theme="dark"]) .tagc.drop { background: color-mix(in srgb, #F3ECFB 14%, var(--paper)); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html[data-theme="dark"] 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html[data-theme="dark"] {

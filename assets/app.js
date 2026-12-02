@@ -1065,7 +1065,7 @@
   }
   function tagChip(tag) {
     if (!tag) return "";
-    var cls = tag === "메인" ? "main" : tag === "워밍업" ? "warm" : tag === "선행" ? "pre" : "";
+    var cls = tag === "메인" ? "main" : tag === "워밍업" ? "warm" : tag === "선행" ? "pre" : tag === "드랍" ? "drop" : "";
     return '<span class="tagc ' + cls + '">' + esc(tag) + '</span>';
   }
 
@@ -4487,7 +4487,7 @@
       '<p>' + its.length + '종목 · ' + ns + '세트' + (card ? ' · 유산소 ' + card + '분' : '') + '</p></div>' +
       (ckD ? '<div class="w2-hn"><b>' + nd + '<i> / ' + its.length + '</i></b><span>끝낸 종목</span></div>' : '') + '</div>' +
       (ckD ? '<div class="w2-bar"><i style="width:' + Math.round(nd / its.length * 100) + '%"></i></div>' : '') +
-      (CLS_OK ? clsBtn(sel, "w2") : ckD && !DEMO ? '<button type="button" class="w2-go" data-w2go="' + (all ? 'done' : 'run') + '">' + (all ? '오늘 운동 끝! · 요약 보기' : nd ? '▶ 이어서 운동하기' : '▶ 운동 시작') + '</button>' :
+      (CLS_OK ? clsBtn(sel, "w2") + (ckD ? '<button type="button" class="w2-go cls-mv" data-w2go="' + (all ? 'done' : 'run') + '"><i>회원님 화면</i>' + (all ? '오늘 운동 요약 보기' : nd ? '▶ 이어서 운동하기' : '▶ 운동 시작하기') + '</button>' : '') : ckD && !DEMO ? '<button type="button" class="w2-go" data-w2go="' + (all ? 'done' : 'run') + '">' + (all ? '오늘 운동 끝! · 요약 보기' : nd ? '▶ 이어서 운동하기' : '▶ 운동 시작') + '</button>' :
         '<p class="w2-hint">' + (DEMO ? '예시 화면이에요' : '운동 시작은 그날이 되면 열려요 · 종목을 눌러 미리 볼 수 있어요') + '</p>') + '</div>';
     if (R.key_point) h += '<div class="w2-kp"><small>KEY POINT</small><p>' + esc(R.key_point) + '</p></div>';
     if (COACH_MODE && (nEd || fl)) h += '<div class="w2-coach"><b>선생님만 보여요</b>' + (nEd ? '<span>회원님이 무게·횟수를 고친 종목 ' + nEd + '개 (카드에 표시)</span>' : '') + (fl ? '<span>이날 몸 상태: ' + W2_FEEL[fl] + '</span>' : '') + '</div>';
@@ -4574,7 +4574,7 @@
         '<p><em class="p">주동근</em>' + esc((f.primary_muscles || []).map(function (m) { return m.name; }).join(" · ") || (f.targets || [])[0] || "") + '</p>' +
         (f.secondary_muscles ? '<p><em>협력근</em>' + esc(f.secondary_muscles) + '</p>' : '') + (f.feel_good ? '<p class="fg">' + esc(f.feel_good) + '</p>' : '') + '</div></div></div>';
       h += '<div class="w2-card"><div class="w2-ch"><b>내 기록</b><span>그날 가장 무거운 세트</span></div>' + hist() + '</div></div>';
-      if (CLS_OK && !ES) h += '<div class="w2-foot"><button type="button" class="w2-b1" data-cls="' + esc(sel) + '" data-cli="' + (no - 1) + '">수업 모드 · 이 종목부터</button></div>';
+      if (CLS_OK && !ES) h += '<div class="w2-foot"><div class="w2-eb">' + (ckD ? '<button type="button" class="w2-b2" data-w2run>회원님 화면으로 시작</button>' : '') + '<button type="button" class="w2-b1" data-cls="' + esc(sel) + '" data-cli="' + (no - 1) + '">수업 모드 · 이 종목부터</button></div></div>';
       else if (ckD && !DEMO && !ES) h += '<div class="w2-foot"><button type="button" class="w2-b1" data-w2run>' + (lgDone(it.name, ckD) ? '이 종목 다시 하기' : '이 종목 시작하기') + '</button></div>';
       return h;
     }
@@ -4729,6 +4729,7 @@
   var CLS_OK = COACH_MODE && !DEMO && !TRY && !/·/.test(M.name || "");
   var CLS_LS = "ptnote:" + SLUG + ":clsnow", CLS_SV = "ptnote:" + SLUG + ":cls", CLSV = null;
   try { CLSV = JSON.parse(localStorage.getItem(CLS_SV) || "null"); } catch (e) {}
+  var CLS_TAGS = ["", "워밍업", "선행", "메인", "드랍"];   /* 2026-12-02 "워밍업·선행·메인·드랍 같은 항목도" — 수업 중 종목 구분 */
   var CLS_CHIPS = ["가동범위 좋아요", "자세 안정적이에요", "무게 올려도 돼요", "어깨 으쓱 주의", "허리 젖힘 주의", "속도 천천히", "호흡 신경 쓰기", "통증 있음"];
   function clsNow() { var s = null; try { s = JSON.parse(localStorage.getItem(CLS_LS) || "null"); } catch (e) {} return s && s.date === ymd(new Date()) && s.it ? s : null; }
   function clsKeep(S) { try { localStorage.setItem(CLS_LS, JSON.stringify(S)); } catch (e) {} }
@@ -4742,7 +4743,7 @@
     var d = dayByKey(sel), raw = d && d.items && d.items.length && !d.rest && !d.pick && !d.cardio_only;
     if (!raw) return { date: ymd(new Date()), sel: sel, src: sel, free: 1, part: "자유 수업", t0: Date.now(), i: 0, step: "2.5", ws: false, ch: [], rm: [], cr: {}, memo: null, it: [] };
     return { date: ymd(new Date()), sel: sel, src: d.mvFrom || sel, part: d.part || "", t0: Date.now(), i: 0, step: "2.5", ws: false, ch: [], rm: [], cr: {}, memo: null,
-      it: d.items.map(function (it) { return { n: it.name, o: it.swapFrom || it.name, tag: it.tag || "", s: clone(rxOf(it)), b: clone(it.sets || []), c: [] }; }) };
+      it: d.items.map(function (it) { return { n: it.name, o: it.swapFrom || it.name, tag: it.tag || "", t0: it.tag || "", s: clone(rxOf(it)), b: clone(it.sets || []), c: [] }; }) };
   }
   function clsDoneN(it) { var n = 0; it.s.forEach(function (x, j) { if (it.c[j]) n++; }); return n; }
   function clsDone(it) { return it.s.length > 0 && clsDoneN(it) >= it.s.length; }
@@ -4817,11 +4818,12 @@
     /* 2026-12-02 "수업모드 좀 편하고 직관적이게" 리메이크 — 지금 세트 카드(무게·횟수 숫자 눌러 바로 입력 + 큰 "n세트 완료" 버튼), 다른 세트는 한 줄, 폰은 '한 번에'·자세 한마디 접기, 종목 칩 꾹 눌러 끌어 순서 바꾸기, 뺀 종목 되돌리기, 위 진행 막대 */
     function left() {
       var un = S.rm.length && S.rm[S.rm.length - 1].it ? S.rm[S.rm.length - 1] : null;
-      return '<div class="cls-l"><div class="cls-lh"><b>오늘 종목 ' + S.it.length + '</b><span>꾹 눌러 끌면 순서 바꾸기</span></div><div class="cls-li">' + S.it.map(function (it, i) {
+      return '<div class="cls-l"><div class="cls-lh"><b>오늘 종목 ' + S.it.length + '</b><span>꾹 눌러 끌면 순서 · × 빼기</span></div><div class="cls-li">' + S.it.map(function (it, i) {
         var dn = clsDone(it), on = i === S.i, nd = clsDoneN(it);
         var sub = on ? (it.tag ? it.tag + ' · ' : '') + '지금 ' + Math.min(nd + 1, it.s.length) + '/' + it.s.length + '세트' : dn ? it.s.length + '세트 완료' : nd ? nd + '/' + it.s.length + '세트 했어요' : clsRx(it);
-        return '<div class="cls-ex' + (on ? ' on' : '') + (dn ? ' ok' : '') + '"><button type="button" class="cls-exb" data-cg="' + i + '"><span class="cls-no">' + (dn ? '✓' : i + 1) + '</span><span class="cls-exn"><b>' + esc(it.n) + '</b><small>' + esc(sub) + '</small></span></button>' +
-          '<button type="button" class="cls-sw" data-csw="' + i + '" aria-label="' + esc(it.n) + ' 다른 종목으로 바꾸기">⇄</button></div>';
+        return '<div class="cls-ex' + (on ? ' on' : '') + (dn ? ' ok' : '') + '"><button type="button" class="cls-exb" data-cg="' + i + '"><span class="cls-no">' + (dn ? '✓' : i + 1) + '</span><span class="cls-ei" aria-hidden="true">' + img(iconOf({ name: it.n }), "", true) + '</span><span class="cls-exn"><b>' + esc(it.n) + '</b><small>' + esc(sub) + '</small></span></button>' +
+          '<button type="button" class="cls-sw" data-csw="' + i + '" aria-label="' + esc(it.n) + ' 다른 종목으로 바꾸기">⇄</button>' +
+          '<button type="button" class="cls-xb" data-cdel="' + i + '" aria-label="' + esc(it.n) + ' 오늘 수업에서 빼기">×</button></div>';
       }).join("") + (un ? '<button type="button" class="cls-add undo" data-cundo>↩ ' + esc(un.n) + ' 되돌리기</button>' : '') + '<button type="button" class="cls-add" data-cadd>+ 종목 추가</button></div></div>';
     }
     function valBtn(s, k, name) {
@@ -4831,17 +4833,19 @@
     function center() {
       var it = S.it[S.i]; if (!it) return '<div class="cls-c cls-empty"><b>' + (S.free ? '루틴 없이 하는 수업이에요' : '종목이 없어요') + '</b><p>오늘 할 종목을 하나씩 넣으면서 진행해요 · 기록·출석은 똑같이 남아요</p><button type="button" class="cls-b1" data-cadd>+ 첫 종목 넣기</button></div>';
       var last = w2Last(it.n, S.date), u = clsUnit(S, it), J = clsJ(it), fl = last && FL && FL.d && FL.d[last[0]], dnAll = clsDone(it);
-      var h = '<div class="cls-c"><div class="cls-ch"><div><small>' + (S.i + 1) + '번째 종목' + (it.tag ? ' · ' + esc(it.tag) : '') + (it.add ? ' · 오늘 추가' : it.n !== it.o ? ' · 원래 ' + esc(it.o) : '') + '</small><h2>' + esc(it.n) + '</h2>' +
+      var h = '<div class="cls-c"><div class="cls-ch"><span class="cls-hi" aria-hidden="true">' + img(iconOf({ name: it.n }), "icn") + '</span><div><small>' + (S.i + 1) + '번째 종목' + (it.tag ? ' · ' + esc(it.tag) : '') + (it.add ? ' · 오늘 추가' : it.n !== it.o ? ' · 원래 ' + esc(it.o) : '') + '</small><h2>' + esc(it.n) + '</h2>' +
         '<p>' + (last && last[1] ? '지난번 ' + lgMd(last[0]) + ' · ' + last[1] + 'kg' + (last[2] ? ' · ' + last[2] + '세트' : '') : '지난 기록 없음') + (fl ? ' · 회원님 "' + W2_FEEL[fl] + '"' : '') + '</p></div>' +
         '<button type="button" class="cls-swb" data-csw="' + S.i + '">⇄ 바꾸기</button></div>';
+      h += '<div class="cls-tags" role="group" aria-label="종목 구분"><small>구분</small>' + CLS_TAGS.map(function (t) { return '<button type="button" data-ctag="' + t + '" aria-pressed="' + ((it.tag || "") === t) + '">' + (t || "없음") + '</button>'; }).join("") + '</div>';
+      function sx(j) { return it.s.length > 1 ? '<button type="button" class="cls-sxb" data-csx="' + j + '" aria-label="' + (j + 1) + '세트 빼기">×</button>' : ''; }
       h += '<div class="cls-sets">' + it.s.map(function (s, j) {
         var ok = !!it.c[j], b = it.b[j], kgD = b && b[1] !== s[1] && !it.add && it.n === it.o ? '<em>원래 ' + clsKgT(it.n, b[1]) + '</em>' : '';
         var kT = s[1] == null ? clsKgT(it.n, null) : s[1] + 'kg', rT = typeof s[0] === "string" ? esc(s[0]) : s[0] + '회';
-        if (j === J) return '<div class="cls-now' + (ok ? ' ok' : '') + '"><div class="cls-nh"><b>' + (j + 1) + '세트</b><span>/ ' + it.s.length + '세트</span>' + kgD + '</div>' +
+        if (j === J) return '<div class="cls-now' + (ok ? ' ok' : '') + '"><div class="cls-nh"><b>' + (j + 1) + '세트</b><span>/ ' + it.s.length + '세트</span>' + kgD + sx(j) + '</div>' +
           '<div class="cls-nrs"><div class="cls-nr"><span class="cls-nl">무게</span><div class="cls-st k"><button type="button" data-cv="k-" aria-label="무게 ' + u + 'kg 내리기">−</button>' + valBtn(s, "k", it.n) + '<button type="button" data-cv="k+" aria-label="무게 ' + u + 'kg 올리기">+</button></div></div>' +
           '<div class="cls-nr"><span class="cls-nl">횟수</span><div class="cls-st r">' + (typeof s[0] === "number" ? '<button type="button" data-cv="r-" aria-label="횟수 내리기">−</button>' + valBtn(s, "r") + '<button type="button" data-cv="r+" aria-label="횟수 올리기">+</button>' : valBtn(s, "r")) + '</div></div></div>' +
           '<button type="button" class="cls-done" data-cck="' + j + '" aria-pressed="' + ok + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg>' + (ok ? (j + 1) + '세트 완료 취소' : (j + 1) + '세트 완료') + '</button></div>';
-        return '<div class="cls-set' + (ok ? ' ok' : '') + '"><button type="button" class="cls-srow" data-cpick="' + j + '" aria-label="' + (j + 1) + '세트 숫자 고치기"><b class="cls-sn">' + (j + 1) + '</b><span class="cls-sx">' + kT + ' <i>×</i> ' + rT + '</span>' + kgD + '</button>' +
+        return '<div class="cls-set' + (ok ? ' ok' : '') + '"><button type="button" class="cls-srow" data-cpick="' + j + '" aria-label="' + (j + 1) + '세트 숫자 고치기"><b class="cls-sn">' + (j + 1) + '</b><span class="cls-sx">' + kT + ' <i>×</i> ' + rT + '</span>' + kgD + '</button>' + sx(j) +
           '<button type="button" class="cls-ck" data-cck="' + j + '" aria-pressed="' + ok + '" aria-label="' + (j + 1) + '세트 ' + (ok ? '다시 안 한 걸로' : '끝') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg></button></div>';
       }).join("") + '</div>';
       h += '<div class="cls-cnt"><b>세트 수</b><small>' + (it.b.length && it.b.length !== it.s.length && !it.add && it.n === it.o ? '원래 ' + it.b.length + '세트' : '') + '</small>' +
@@ -4872,6 +4876,7 @@
       S.it.forEach(function (it, i) {
         if (it.add) { var id = "a" + i + it.n; out.push({ id: id, k: "add", it: it, t: it.n + " 추가 · " + clsRx(it), r: r(id, 0) }); return; }
         if (it.n !== it.o) { var id2 = "s" + it.o; out.push({ id: id2, k: "sw", it: it, t: it.o + " → " + it.n + " · " + clsRx(it), r: r(id2, it.r ? 1 : 0) }); return; }
+        if ("t0" in it && (it.tag || "") !== it.t0) { var idt = "t" + it.n; out.push({ id: idt, k: "tag", it: it, t: it.n + " 구분 " + (it.t0 || "없음") + " → " + (it.tag || "없음"), r: r(idt, 0) }); }
         var sb = rxSig(it.b), ss = rxSig(it.s); if (sb === ss) return;
         var t = it.n + " ";
         if (it.b.length !== it.s.length) t += "세트 " + it.b.length + " → " + it.s.length + " · ";
@@ -5059,9 +5064,10 @@
         R.forEach(function (c) {
           var it = c.it, x;
           if (c.k === "rm") { x = find(it.o); if (x) dd.items.splice(dd.items.indexOf(x), 1); return; }
-          if (c.k === "add") { var at = dd.items.length; while (at > 0 && isCardio(dd.items[at - 1].name)) at--; dd.items.splice(at, 0, { name: it.n, en: rtEnOf(it.n), tip: "", sets: clone(it.s) }); return; }
+          if (c.k === "add") { var at = dd.items.length; while (at > 0 && isCardio(dd.items[at - 1].name)) at--; var no = { name: it.n, en: rtEnOf(it.n), tip: "", sets: clone(it.s) }; if (it.tag) no.tag = it.tag; dd.items.splice(at, 0, no); return; }
+          if (c.k === "tag") { for (var q2 = 0; q2 < dd.items.length; q2++) if (dd.items[q2].name === it.o) { if (it.tag) dd.items[q2].tag = it.tag; else delete dd.items[q2].tag; break; } return; }
           x = find(it.o); if (!x) return;
-          if (c.k === "sw") { x.name = it.n; x.en = rtEnOf(it.n); x.tip = ""; delete x.form; }
+          if (c.k === "sw") { x.name = it.n; x.en = rtEnOf(it.n); x.tip = ""; delete x.form; if ("t0" in it) { if (it.tag) x.tag = it.tag; else delete x.tag; } }
           x.sets = clone(it.s);
         });
         }
@@ -5152,6 +5158,18 @@
       if ((b = t.closest("[data-cg]"))) { S.i = +b.getAttribute("data-cg"); S.vid = 0; if (S.it[S.i]) S.it[S.i].j = null; save(); return; }
       if ((b = t.closest("[data-csw]"))) { swapSheet(+b.getAttribute("data-csw")); return; }
       if (t.closest("[data-cadd]")) { addItem(); return; }
+      if ((b = t.closest("[data-cdel]"))) {   /* 2026-12-02 "X표시" — 종목 칩 ×: 오늘 수업에서 바로 빼기(되돌리기 버튼이 생김 · 루틴 반영은 수업 끝에서 고름) */
+        var di = +b.getAttribute("data-cdel"), dx = S.it[di]; if (!dx) return;
+        if (dx.c.some(function (x) { return x; })) clsLog(S, dx);
+        S.rm.push({ o: dx.o, n: dx.n, r: 0, add: dx.add || 0, it: dx, at: di });
+        S.it.splice(di, 1); if (S.i >= S.it.length) S.i = Math.max(0, S.it.length - 1); else if (S.i > di) S.i--;
+        S.vid = 0; save(); attToast(dx.n + " 뺐어요 · '되돌리기'로 다시 넣어요"); return;
+      }
+      if ((b = t.closest("[data-ctag]")) && it) { it.tag = b.getAttribute("data-ctag"); save(); attToast(it.n + " · " + (it.tag ? it.tag + (it.tag === "메인" ? " (쉬는 시간 90초)" : "") : "구분 없음")); return; }
+      if ((b = t.closest("[data-csx]")) && it) {
+        var xj = +b.getAttribute("data-csx"); if (it.s.length < 2 || !it.s[xj]) return;
+        it.s.splice(xj, 1); it.c.splice(xj, 1); it.j = null; clsLog(S, it); save(); attToast((xj + 1) + "세트 뺐어요 · 세트 수 + 로 다시 넣어요"); return;
+      }
       if ((b = t.closest("[data-cfold]"))) { var fk = b.getAttribute("data-cfold"); S[fk] = S[fk] ? 0 : 1; save(); return; }
       if (t.closest("[data-cundo]")) { var ux = S.rm[S.rm.length - 1]; if (ux && ux.it) { S.rm.pop(); var ua = Math.min(ux.at, S.it.length); S.it.splice(ua, 0, ux.it); S.i = ua; save(); attToast(ux.n + " 되돌렸어요"); } return; }
       if ((b = t.closest("[data-cin]")) && it) {
@@ -5236,7 +5254,7 @@
   /* ---- WK2 선생님 루틴 고치기 (2026-11-27 장동욱 "선생님 루틴 고치기도 편하게 리메이크 — 무게·횟수 넣기, 종목 찾기, 버튼 많음, 순서 옮기기 + 회원님이 했던 종목 위주 추천 로테이션")
      고치는 중(RT_EDIT)이고 WK2면 종목 카드가 .w2e로: 세트 줄을 누르면 카드 안에서 −/+·직접 입력·빠른 세트, ⋯ 하나에 나머지(비슷한 종목으로 바꾸기·위아래·자세히·복제/옮기기·삭제).
      종목 추가는 rtPicker 맨 위 "추천"(w2Rec — 이날 부위에서 회원님이 했던 종목, 오래 안 한 것부터) → 누르면 바로 들어감. 꾹 눌러 끌기·저장은 예전 것 그대로(.ex.rtdr·rtSaveSheet) */
-  var W2E_OPEN = -1, W2E_DAY = null;
+  var W2E_OPEN = -1, W2E_DAY = null, W2E_UNDO = null;
   /* 팔은 이두·삼두로 나눠 같은 쪽끼리만 바꿈 (2026-11-27 "나눠서") */
   function w2Sub(n) { n = String(n || ""); return /푸쉬다운|익스텐션|삼두|딥스|킥백/.test(n) ? "삼두" : /컬|이두/.test(n) ? "이두" : ""; }
   function w2Same(a, b) { var x = w2Cat(a) === "팔" ? w2Sub(a) : ""; return !x || w2Sub(b) === x; }
@@ -5282,7 +5300,7 @@
     if (W2E_DAY !== sel) { W2E_DAY = sel; W2E_OPEN = -1; }
     var R = M.routine;
     var h = '<div class="w2e-recbar"><div><b>추천 루틴</b><span>누를 때마다 이날 종목을 랜덤으로 바꿔요 · 워밍업은 그대로</span></div><button type="button" data-w2a="shuffle">🎲 추천 루틴</button></div>' +
-      '<p class="w2e-hint">세트 줄을 누르면 바로 고쳐요 · 카드를 <b>꾹</b> 눌러 끌면 순서·요일이 바뀌어요</p><div class="w2-list ed">';
+      '<p class="w2e-hint"><b>그림</b>을 누르거나 꾹 누르면 바로 종목 바꾸기 · 세트 줄을 누르면 숫자 고치기 · <b>×</b> 빼기 · 카드를 <b>꾹</b> 눌러 끌면 순서·요일</p><div class="w2-list ed">';
     h += d.items.map(function (it, i) {
       var open = i === W2E_OPEN, step = w2Step(it) || 5;
       var chips = it.sets.map(function (s) { return '<span><b>' + (typeof s[0] === "string" ? esc(s[0]) : s[0] + '회') + '</b>' + (s[1] == null ? (isCardio(it.name) ? '' : '맨몸') : s[1] + 'kg') + '</span>'; }).join("");
@@ -5296,12 +5314,14 @@
       }).join("") +
         '<div class="w2e-row"><button type="button" data-w2a="sadd" data-i="' + i + '">+ 세트</button><button type="button" data-w2a="ak-" data-i="' + i + '">전체 −' + step + 'kg</button><button type="button" data-w2a="ak+" data-i="' + i + '">전체 +' + step + 'kg</button></div>' +
         '<div class="w2e-pre"><small>빠른 세트</small>' + [["15·12·10·8", "15,12,10,8"], ["12 × 3", "12,12,12"], ["12 × 4", "12,12,12,12"], ["15 × 3", "15,15,15"], ["20·15", "20,15"]].map(function (p) { return '<button type="button" data-w2a="pre" data-i="' + i + '" data-p="' + p[1] + '">' + p[0] + '</button>'; }).join("") + '</div>' +
-        '<div class="w2e-pre"><small>구분</small>' + [["", "없음"], ["워밍업", "워밍업"], ["선행", "선행"], ["메인", "메인"]].map(function (t) { return '<button type="button" data-w2a="tag" data-i="' + i + '" data-v="' + t[0] + '" aria-pressed="' + ((it.tag || "") === t[0]) + '">' + t[1] + '</button>'; }).join("") + '</div></div>';
-      return '<div class="ex rtdr w2e' + (open ? ' open' : '') + (it.tag === "메인" ? ' main' : '') + '" data-di="' + i + '"><div class="w2e-top"><span class="rtgrip" aria-hidden="true"><i></i><i></i><i></i></span>' + w2Tile(it, i) +
+        '<div class="w2e-pre"><small>구분</small>' + [["", "없음"], ["워밍업", "워밍업"], ["선행", "선행"], ["메인", "메인"], ["드랍", "드랍"]].map(function (t) { return '<button type="button" data-w2a="tag" data-i="' + i + '" data-v="' + t[0] + '" aria-pressed="' + ((it.tag || "") === t[0]) + '">' + t[1] + '</button>'; }).join("") + '</div></div>';
+      return '<div class="ex rtdr w2e' + (open ? ' open' : '') + (it.tag === "메인" ? ' main' : '') + '" data-di="' + i + '"><div class="w2e-top"><span class="rtgrip" aria-hidden="true"><i></i><i></i><i></i></span><span class="w2e-ic" data-w2pick="' + i + '" role="button" tabindex="0" aria-label="' + esc(it.name) + ' 다른 종목으로 바꾸기">' + w2Tile(it, i) + '<em aria-hidden="true">⇄</em></span>' +
         '<div class="w2b"><h3><span>' + esc(it.name) + '</span>' + tagChip(it.tag) + '</h3><p class="w2l">' + esc(it.tip || "팁 없음") + '</p></div>' +
-        '<button type="button" class="w2e-more" data-w2a="more" data-i="' + i + '" aria-label="' + esc(it.name) + ' 더보기">⋯</button></div>' +
+        '<button type="button" class="w2e-more" data-w2a="more" data-i="' + i + '" aria-label="' + esc(it.name) + ' 더보기">⋯</button>' +
+        '<button type="button" class="w2e-more w2e-xb" data-w2a="del" data-i="' + i + '" aria-label="' + esc(it.name) + ' 빼기">×</button></div>' +
         '<button type="button" class="w2e-sets" data-w2a="open" data-i="' + i + '" aria-expanded="' + open + '">' + chips + '<i>' + (open ? '접기' : '고치기') + '</i></button>' + ed + '</div>';
     }).join("");
+    if (W2E_UNDO && W2E_UNDO.dk === sel) h += '<button type="button" class="rtadd w2e-undo" data-w2a="undo">↩ ' + esc(W2E_UNDO.it.name) + ' 되돌리기</button>';
     h += '<button type="button" class="rtadd" data-w2a="add">+ 종목 추가</button>';
     if (d.cardio && R.cardio) h += '<div class="w2c cardio"><span class="w2t ico">' + img("treadmill", "icn") + '</span><div class="w2b"><h3><span>마무리 유산소 ' + R.cardio.minutes + '분</span></h3><p class="w2l">' + esc(R.cardio.options || "") + ' · "이날 정보"에서 켜고 꺼요</p></div></div>';
     return h + '</div>';
@@ -5394,6 +5414,41 @@
       attToast(n + "(으)로 바꿨어요 · " + (o.kg ? "무게는 지난 기록 " + o.kg + "kg" : "무게를 확인해 주세요"));
     });
   }
+  /* 2026-12-02 장동욱 "종목 고치기에서 아이콘 꾹 누르면 종목 선택칸으로 바로(부드럽게)" — 고치는 중 카드 그림(.w2e-ic)을 누르거나 꾹(0.35초) 누르면 종목 고르기(rtPicker)로 바로.
+     세트·구분은 그대로, 무게는 지난 기록이 있으면 그 무게. 그림 위에서는 끌기(rtDragDown)가 안 걸림 */
+  function w2ePick(dk, i) {
+    var d = dayByKey(dk), it = d && d.items && d.items[i]; if (!it || document.querySelector(".rtsheet-bg")) return;
+    var c = w2Cat(it.name), cats = c ? [c] : w2DayCats(d), rec = w2Rec(d, cats, it.name).filter(function (r) { return w2Same(it.name, r.n); });
+    var sh = rtPicker(it.name + " → 바꿀 종목", function (x) {
+      if (!x) return;
+      var o = w2DoneMap()[x.name] || {}, out = { name: x.name, en: x.en, tip: x.tip || "", sets: clone(it.sets) };
+      if (it.tag) out.tag = it.tag;
+      if (isCardio(x.name) !== isCardio(it.name)) out.sets = w2NewItem(x).sets;
+      else if (o.kg && !isCardio(x.name)) out.sets = out.sets.map(function (s) { return [s[0], s[1] == null ? null : o.kg]; });
+      d.items[i] = out; W2E_OPEN = i; rtDirty();
+      attToast(it.name + " → " + x.name + " · " + (o.kg ? "무게는 지난 기록 " + o.kg + "kg" : "무게를 확인해 주세요"));
+    }, false, rec);
+    var cb = c && !rec.length && sh && sh.querySelector('.rtp-f [data-g="' + c + '"]'); if (cb) cb.click();
+  }
+  var W2P_SUP = false;
+  document.addEventListener("pointerdown", function (e) {
+    var b = e.target.closest && e.target.closest("[data-w2pick]"); W2P_SUP = false;
+    if (!b || !RT_EDIT || !WK2 || (e.button && e.button !== 0)) return;
+    var x0 = e.clientX, y0 = e.clientY, pid = e.pointerId, tm;
+    function off() { clearTimeout(tm); b.classList.remove("hold"); document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", off); document.removeEventListener("pointercancel", off); }
+    function mv(ev) { if (ev.pointerId === pid && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 10) off(); }
+    document.addEventListener("pointermove", mv); document.addEventListener("pointerup", off); document.addEventListener("pointercancel", off);
+    b.classList.add("hold");
+    tm = setTimeout(function () { off(); W2P_SUP = true; try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} w2ePick(view.getAttribute("data-day"), +b.getAttribute("data-w2pick")); }, 350);
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-w2pick]");
+    if (!b || !RT_EDIT || !WK2) return;
+    e.preventDefault(); e.stopPropagation();
+    if (W2P_SUP) { W2P_SUP = false; return; }
+    w2ePick(view.getAttribute("data-day"), +b.getAttribute("data-w2pick"));
+  }, true);
+  document.addEventListener("keydown", function (e) { var b = (e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-w2pick]") && RT_EDIT ? e.target : null; if (b) { e.preventDefault(); w2ePick(view.getAttribute("data-day"), +b.getAttribute("data-w2pick")); } });
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-w2a]");
     if (!b || b.disabled || !RT_EDIT || !WK2) return;
@@ -5413,7 +5468,9 @@
       rtDirty(); attToast("종목 " + (r.n - r.add) + "개를 바꿨어요" + (r.add ? " · " + r.add + "개 채움(최소 " + W2E_MIN + "종목)" : "") + (r.noKg ? " · 무게 확인이 필요한 종목 " + r.noKg + "개" : "") + " · 한 번 더 누르면 또 바뀌어요");
       return;
     }
+    if (a === "undo") { var U = W2E_UNDO; W2E_UNDO = null; if (U && U.dk === dk) { var ua = Math.min(U.at, d.items.length); d.items.splice(ua, 0, U.it); W2E_OPEN = -1; rtDirty(); attToast(U.it.name + " 되돌렸어요"); } return; }
     var it = d.items[i]; if (!it) return;
+    if (a === "del") { W2E_UNDO = { dk: dk, at: i, it: it }; d.items.splice(i, 1); W2E_OPEN = -1; rtDirty(); attToast(it.name + " 뺐어요 · '되돌리기'로 다시 넣어요"); return; }
     if (a === "open") { W2E_OPEN = W2E_OPEN === i ? -1 : i; rerender(); return; }
     if (a === "more") { w2eMenu(d, dk, i); return; }
     var step = w2Step(it) || 5, s = it.sets[j];
@@ -6536,6 +6593,7 @@
     });
     var fr = sh.querySelector(".rtp-free");
     if (fr) fr.addEventListener("click", function () { sh.close(); onPick(null); });
+    return sh;
   }
   /* 세트 빠르게 넣기 (2026-11-11 "피라미드 3세트 4세트 5세트 다양하게") */
   var RT_PRESETS = {
@@ -6563,7 +6621,7 @@
       '<datalist id="rtNames">' + rtNames().map(function (n) { return '<option value="' + esc(n) + '">'; }).join("") + '</datalist>' +
       '<p class="rts-hint" id="fIcHint"></p>' +
       '<label>영어 이름 <small>제목 아래 작은 글자</small><input id="fEn" value="' + esc(it.en) + '"></label>' +
-      '<div class="rts-l">구분</div><div class="rts-chips" id="fTag">' + [["", "없음"], ["워밍업", "워밍업"], ["선행", "선행"], ["메인", "메인 (금색)"]].map(function (t) {
+      '<div class="rts-l">구분</div><div class="rts-chips" id="fTag">' + [["", "없음"], ["워밍업", "워밍업"], ["선행", "선행"], ["메인", "메인 (금색)"], ["드랍", "드랍"]].map(function (t) {
         return '<button type="button" data-v="' + t[0] + '" aria-pressed="' + ((it.tag || "") === t[0]) + '">' + t[1] + '</button>';
       }).join("") + '</div>' +
       '<label>팁<textarea id="fTip" rows="3">' + esc(it.tip) + '</textarea></label>' +
@@ -6806,7 +6864,7 @@
   var RT_DRAG = null, rtDragEnd = 0;
   function rtListByKey(k) { var L = rtDayList(); return L[ROT ? +k.slice(1) - 1 : ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].indexOf(k)] || null; }
   function rtDragDown(e) {
-    if (!RT_EDIT || RT_DRAG || (e.button && e.button !== 0) || e.target.closest("button, input, .rtsheet")) return;
+    if (!RT_EDIT || RT_DRAG || (e.button && e.button !== 0) || e.target.closest("button, input, .rtsheet, .w2e-ic")) return;
     var el = e.target.closest(".ex.rtdr, .day-tile.rtdk"); if (!el) return;
     var x0 = e.clientX, y0 = e.clientY, tm, pid = e.pointerId;
     function off() { clearTimeout(tm); document.removeEventListener("pointermove", mv0); document.removeEventListener("pointerup", off); document.removeEventListener("pointercancel", off); }
