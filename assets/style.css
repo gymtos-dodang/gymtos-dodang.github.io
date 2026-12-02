@@ -2769,6 +2769,10 @@ html.rt-dragging, html.rt-dragging body { -webkit-user-select: none; user-select
 @keyframes pfNudge { 30% { transform: translateX(-5px); } 60% { transform: translateX(-1px); } 80% { transform: translateX(-3px); } }
 .pfbag { right: 0; border-radius: 22px 0 0 22px; width: min(280px, calc(100vw - 30px)); transform-origin: 100% 50%; animation: pfSideIn .17s cubic-bezier(.2, .8, .3, 1) both; }
 .pfbag.out { animation: pfSideOut .13s ease both; }
+/* 2026-12-02 옆으로 밀어서 열고 닫기 — 창은 세로 스크롤만 브라우저에 맡기고 가로는 직접, 왼쪽 가운데 손잡이 줄 */
+.pfbag { touch-action: pan-y; max-height: calc(100vh - 200px - env(safe-area-inset-bottom, 0px)); max-height: calc(100dvh - 200px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+.pf-top b small { font-size: 10.5px; font-weight: 700; color: var(--sub); margin-left: 4px; } .pfbag.swp { animation: none; } .pfbtn { touch-action: none; }
+.pfbag::before { content: ""; position: absolute; left: 5px; top: 50%; width: 4px; height: 34px; margin-top: -17px; border-radius: 99px; background: rgba(120, 100, 90, .28); pointer-events: none; }
 @keyframes pfSideIn { from { opacity: .4; transform: translateX(105%); } to { opacity: 1; transform: none; } }
 @keyframes pfSideOut { to { opacity: 0; transform: translateX(105%); } }
 .pf-hide { display: block; width: 100%; margin: 10px 0 0; padding: 8px 10px; border: 0; border-top: 1px dashed rgba(120, 100, 90, .25); background: none; font: inherit; font-size: 12px; font-weight: 800; color: var(--sub); cursor: pointer; }

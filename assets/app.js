@@ -650,16 +650,32 @@
   }
   /* 2026-11-27 장동욱 먹이 규칙 바꿈: 종목 ✓ 1개당 1개(예전 2개) · 펌핑이 누르면 1개(하루 1번, pk·pl) · 식단 기록한 날 4개(하루 1번, mm·md) · 오늘 운동 다 끝낸 날 4개(wc·wl)
      ✓ 계수를 바꿔도 지금 가진 먹이가 줄지 않게 r2 표시가 없는 기록은 pfMig가 기준선 b0를 ✓ 수만큼 내림. 날짜 칸(md·wl)은 r2d(바꾼 날)부터만 셈 */
-  function pfEarned(o) { var s = 0, k; for (k in (o.cd || {})) s += o.cd[k]; return 2 * (o.am || 0) + ((o.cb || 0) + s) + 4 * (o.bm || 0) + 3 * (o.im || 0) + (o.pk || 0) + 4 * (o.mm || 0) + 4 * (o.wc || 0) + 40 * (o.wb || 0); }
+  function pfEarned(o) { var s = 0, k; for (k in (o.cd || {})) s += o.cd[k]; return 2 * (o.am || 0) + ((o.cb || 0) + s) + 4 * (o.bm || 0) + 3 * (o.im || 0) + (o.pk || 0) + 4 * (o.mm || 0) + 4 * (o.wc || 0) + 40 * (o.wb || 0) + (o.dk || 0); }
   function pfMig(o) {
     if (!o || typeof o !== "object" || o.b0 == null || o.r2) return o;
     var s = o.cb || 0, k; for (k in (o.cd || {})) s += o.cd[k];
     o.b0 -= s; o.r2 = 1; o.r2d = o.r2d || ymd(new Date()); return o;
   }
   pfMig(PF);
-  function pfPumpTap() {   /* 펌핑이 누르면 먹이 1개 — 하루 1번 */
+  /* 2026-12-02 장동욱 "가끔 펌핑이 터치하면 당근 드랍하는 이벤트" — 누를 때 20% 확률로 먹이 1~3개를 떨어뜨리고 가까운 동물이 달려가 먹음(하루 2번까지).
+     dk 지금까지 떨어뜨린 개수(번 먹이에 더함) · dl 마지막 날 · dn 그날 횟수. 먹을 동물이 없으면(다 바쁨·집에 들어감) 주머니로 */
+  var PF_DROP = { p: 0.2, day: 2, max: 3 };
+  function pfPumpDrop(fab) {
+    if (!PF_ON || !PF || COACH_MODE || DEMO || TRY || (PF_VIS && !PF.vp)) return;
+    var t = ymd(new Date()), dn = (PF.dl || "") === t ? (PF.dn || 0) : 0;
+    if (dn >= PF_DROP.day || Math.random() >= PF_DROP.p) return;
+    var n = 1 + Math.floor(Math.random() * PF_DROP.max), F = pfFood();
+    PF.dk = (PF.dk || 0) + n; PF.dl = t; PF.dn = dn + 1; pfSave(true); pfBtnDraw();
+    var free = !document.documentElement.classList.contains("pet-off") && PETS.some(function (q) { return q.wrap.isConnected && !q.busy(); });
+    if (!free || !fab) { pfGain(n, "펌핑이가 " + F + " " + n + "개 떨어뜨렸어요! 주머니에 넣었어요"); return; }
+    var r = fab.getBoundingClientRect();
+    pfGain(0, "앗! 펌핑이가 " + F + " " + n + "개 떨어뜨렸어요 😈");
+    try { navigator.vibrate && navigator.vibrate(12); } catch (x) {}
+    pfThrow(r.left + r.width / 2, r.top + r.height / 2, n);
+  }
+  function pfPumpTap(fab) {   /* 펌핑이 누르면 먹이 1개 — 하루 1번 (이미 받은 날은 가끔 드랍) */
     if (!PF_ON || !PF || COACH_MODE || DEMO || TRY) return;
-    var t = ymd(new Date()); if ((PF.pl || "") >= t) return;
+    var t = ymd(new Date()); if ((PF.pl || "") >= t) { pfPumpDrop(fab); return; }
     var before = pfStock(); PF.pl = t; PF.pk = (PF.pk || 0) + 1; pfSave(true);
     if (PF_VIS && !PF.vp) return;
     var got = pfStock() - before; if (got > 0) pfGain(got, "펌핑이가 " + pfFood() + " 1개 줬어요! 😈"); pfBtnDraw();
@@ -715,9 +731,9 @@
       else {   /* 두 폰 기록 합치기 — 값마다 큰 쪽 */
         var o = PF, k, more = false;
         pfMig(o);
-        ["pl", "md", "wl", "ww"].forEach(function (f) { if ((v[f] || "") > (o[f] || "")) o[f] = v[f]; else if ((o[f] || "") > (v[f] || "")) more = true; });
+        ["pl", "md", "wl", "ww", "dl"].forEach(function (f) { if ((v[f] || "") > (o[f] || "")) o[f] = v[f]; else if ((o[f] || "") > (v[f] || "")) more = true; });
         if (v.r2d && (!o.r2d || v.r2d < o.r2d)) o.r2d = v.r2d;
-        ["am", "bm", "im", "cb", "sp", "pk", "mm", "wc", "wb"].forEach(function (f) { if ((v[f] || 0) > (o[f] || 0)) o[f] = v[f]; else if ((o[f] || 0) > (v[f] || 0)) more = true; });
+        ["am", "bm", "im", "cb", "sp", "pk", "mm", "wc", "wb", "dk", "dn"].forEach(function (f) { if ((v[f] || 0) > (o[f] || 0)) o[f] = v[f]; else if ((o[f] || 0) > (v[f] || 0)) more = true; });
         if ((v.b0 || 0) > (o.b0 || 0)) o.b0 = v.b0; else if (o.b0 > v.b0) more = true;
         o.cd = o.cd || {}; o.xp = o.xp || {};
         for (k in (v.cd || {})) if (v.cd[k] > (o.cd[k] || 0)) o.cd[k] = v.cd[k];
@@ -741,7 +757,11 @@
     if (document.querySelector(".pfbtn")) return;
     var b = document.createElement("button"); b.type = "button"; b.className = "pfbtn"; b.setAttribute("aria-label", "먹이주머니 열기");
     document.body.appendChild(b); pfBtnDraw();
-    b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); if (document.querySelector(".pfbag")) pfClose(); else pfOpen(); });
+    var sx = null, sw = false;   /* 2026-12-02 "열고 옆으로 다시 슬라이드하면 닫히는 구조" — 탭을 누르거나 왼쪽으로 밀면 열림, 창을 오른쪽으로 밀면 닫힘 */
+    b.addEventListener("pointerdown", function (e) { sx = e.clientX; sw = false; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
+    b.addEventListener("pointermove", function (e) { if (sx == null || sw || e.clientX - sx > -12) return; sw = true; if (!document.querySelector(".pfbag")) pfOpen(); });
+    ["pointerup", "pointercancel"].forEach(function (ev) { b.addEventListener(ev, function () { sx = null; setTimeout(function () { sw = false; }, 350); }); });
+    b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); if (sw) { sw = false; return; } if (document.querySelector(".pfbag")) pfClose(); else pfOpen(); });
   }
   function pfBtnDraw() {
     var b = document.querySelector(".pfbtn"); if (!b) return;
@@ -758,6 +778,21 @@
     document.body.appendChild(e); setTimeout(function () { e.remove(); }, msg ? 3200 : 1700);
   }
   function pfClose() { var p = document.querySelector(".pfbag"); if (p) { p.classList.add("out"); setTimeout(function () { p.remove(); }, 130); } }
+  function pfSwipe(p) {   /* 창을 오른쪽(화면 끝 쪽)으로 밀면 손가락 따라가다 닫힘 — 조금만 밀면 제자리. 먹이 칸(꾹 눌러 뿌리기)은 건드리지 않음 */
+    var id = null, sx = 0, sy = 0, dx = 0, drag = false, t0 = 0;
+    p.addEventListener("pointerdown", function (e) { if (e.target.closest(".pf-food:not(.empty):not(.coach)")) return; id = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; drag = false; t0 = Date.now(); });
+    p.addEventListener("pointermove", function (e) {
+      if (e.pointerId !== id) return; dx = e.clientX - sx;
+      if (!drag) { if (dx > 10 && dx > Math.abs(e.clientY - sy) * 1.2) { drag = true; p.classList.add("swp"); try { p.setPointerCapture(id); } catch (x) {} } else return; }
+      p.style.transform = "translateX(" + Math.max(0, dx) + "px)";
+    });
+    function end() {
+      if (id == null) return; id = null; if (!drag) return; drag = false;
+      if (dx > 70 || (dx > 28 && Date.now() - t0 < 260)) { p.style.transition = "transform .14s ease, opacity .14s ease"; p.style.transform = "translateX(105%)"; p.style.opacity = "0"; setTimeout(function () { p.remove(); }, 150); }
+      else { p.style.transition = "transform .16s ease"; p.style.transform = "translateX(0)"; setTimeout(function () { p.style.transition = ""; }, 180); }
+    }
+    p.addEventListener("pointerup", end); p.addEventListener("pointercancel", end);
+  }
   function pfOpen() {   /* 2026-11-21 "먹이창고 더 빠르게" — 계산(pfScan: 배지·출석 다시 셈)은 창이 뜬 뒤에 */
     var p = document.createElement("div"); p.className = "pfbag";
     var n = pfStock(), F = pfFood(), list = PETS.map(function (q) {
@@ -765,14 +800,15 @@
       return '<div class="pf-row"><b>' + esc(q.name) + '</b><span class="pf-lv l' + lv + '">Lv.' + lv + '</span>' +
         (lv < 3 ? '<i class="pf-bar"><i style="width:' + Math.min(100, Math.round((xp - lo) / (hi - lo) * 100)) + '%"></i></i><small>' + (hi - xp) + '개 더</small>' : '<small class="max">최고 레벨 ✨</small>') + '</div>';
     }).join("");
-    p.innerHTML = '<div class="pf-top"><b>먹이주머니</b><button type="button" class="pf-x" aria-label="닫기">✕</button></div>' +
+    p.innerHTML = '<div class="pf-top"><b>먹이주머니 <small>👉 옆으로 밀면 닫혀요</small></b><button type="button" class="pf-x" aria-label="닫기">✕</button></div>' +
       '<div class="pf-food' + (n && !COACH_MODE ? '' : ' empty') + (COACH_MODE ? ' coach' : '') + '">' + pfIcon(44) + '<b>' + (COACH_MODE ? '회원님 ' : '') + F + ' ' + n + '개</b><small>' + (COACH_MODE ? (PF ? '선생님 폰은 보기만 돼요 · 먹이는 회원님 폰에서' : '회원님이 아직 주머니를 안 열었어요') : n ? '꾹 누른 채로 끌어서 ' + petX().lab + '한테 뿌려요' : '운동하면 ' + jo(F, '이', '가') + ' 모여요!') + '</small></div>' +
-      '<div class="pf-how"><span>🏆 이번 주 루틴 완주 +40 (주 1번)</span><span>🏅 배지 +4</span><span>📸 식단 기록 +4</span><span>🏁 오늘 운동 완료 +4</span><span>📊 인바디 +3</span><span>✅ 출석 +2</span><span>💪 종목 ✓ +1</span><span>😈 펌핑이 누르기 +1 (하루 1번)</span></div>' +
+      '<div class="pf-how"><span>🏆 이번 주 루틴 완주 +40</span><span>🏅 배지 +4</span><span>📸 식단 기록 +4</span><span>🏁 오늘 운동 완료 +4</span><span>📊 인바디 +3</span><span>✅ 출석 +2</span><span>💪 종목 ✓ +1</span><span>😈 펌핑이 +1 (하루 1번)</span><span>🎁 깜짝 드랍 +1~3</span></div>' +
       (list ? '<div class="pf-pets">' + list + '</div>' : '') +
       '<p class="pf-note">많이 먹으면 레벨업! 친구마다 다른 치장이 생겨요</p>' +
       (COACH_MODE ? '' : '<button type="button" class="pf-hide">🏠 펫 집에 들여보내기 <small>⚙️ 설정에서 다시 꺼내요</small></button>');
     document.body.appendChild(p);
     p.querySelector(".pf-x").addEventListener("click", pfClose);
+    pfSwipe(p);
     var hb = p.querySelector(".pf-hide"); if (hb) hb.addEventListener("click", function () { petOffSet(true); });
     setTimeout(function () { document.addEventListener("pointerdown", function off(e) { if (!p.isConnected) { document.removeEventListener("pointerdown", off, true); return; } if (!e.target.closest(".pfbag, .pfbtn")) { pfClose(); document.removeEventListener("pointerdown", off, true); } }, true); }, 0);
     if (!COACH_MODE) pfHold(p.querySelector(".pf-food"), p);
@@ -8063,7 +8099,7 @@
       if (held) { held = false; return; }
       tapN++; clearTimeout(tapT); tapT = setTimeout(function () { tapN = 0; }, 650);
       if (tapN >= 3) { tapN = 0; closeCard(); react("dizzy", 2200, "그만~ 펌핑 과다예요! 😵"); return; }
-      if (card) closeCard(); else { clearTimeout(moodT); openCard(); pfPumpTap(); }
+      if (card) closeCard(); else { clearTimeout(moodT); openCard(); pfPumpTap(fab); }
     });
   }
 
