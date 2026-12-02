@@ -352,6 +352,11 @@
     "img": "m/hyeyoung-d74063/media/form-pec-deck-fly/step1.jpg"
    },
    {
+    "member": "서인석",
+    "id": "1202-pec-deck",
+    "img": "m/inseok-02j3ia/media/form-1202-pec-deck/step1.jpg"
+   },
+   {
     "member": "이지환",
     "id": "pec-deck",
     "img": "m/jihwan-t7m4qe/media/form-pec-deck/step1.jpg"
@@ -427,6 +432,11 @@
     "member": "박찬영",
     "id": "1123-incline-press-machine",
     "img": "m/chanyoung-dvrara/media/form-1123-incline-press-machine/step1.jpg"
+   },
+   {
+    "member": "서인석",
+    "id": "1202-incline-press-machine",
+    "img": "m/inseok-02j3ia/media/form-1202-incline-press-machine/step1.jpg"
    },
    {
     "member": "최지훈",
@@ -665,6 +675,11 @@
     "member": "박찬영",
     "id": "incline-db-press",
     "img": "m/chanyoung-dvrara/media/form-incline-db-press/step1.jpg"
+   },
+   {
+    "member": "서인석",
+    "id": "1202-incline-db-press",
+    "img": "m/inseok-02j3ia/media/form-1202-incline-db-press/step1.jpg"
    },
    {
     "member": "최지훈",
