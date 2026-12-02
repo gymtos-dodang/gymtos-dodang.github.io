@@ -790,6 +790,11 @@
     "img": "m/mikyung-7rq2vd/media/form-hammer-low-row/step1.jpg"
    },
    {
+    "member": "최용민 · 고은성",
+    "id": "1202-hammer-low-row",
+    "img": "m/yongmin-eunseong-1mwau5/media/form-1202-hammer-low-row/step1.jpg"
+   },
+   {
     "member": "박민",
     "id": "hammer-low-row",
     "img": "m/dyn/parkmin/media/form-hammer-low-row/step1.jpg"
@@ -1236,6 +1241,17 @@
     "member": "염승완",
     "id": "incline-press-machine",
     "img": "m/dyn/seungwan/media/form-incline-press-machine/step1.jpg"
+   }
+  ]
+ },
+ "덤벨 프론트 레이즈": {
+  "part": "어깨",
+  "en": "Dumbbell Front Raise",
+  "shots": [
+   {
+    "member": "김지수",
+    "id": "1202-db-front-raise",
+    "img": "m/jisu-480xne/media/form-1202-db-front-raise/step1.jpg"
    }
   ]
  },

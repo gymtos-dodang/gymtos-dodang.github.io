@@ -503,6 +503,10 @@
     hl: function (P) { return [{ dot: off(P.sh, 2, 1), r: 5.8 }]; },
     back: function (P) { return [floor(8, 90), L("eq2", [[12, 6], [12, 93]], 3.5), L("eq2", [[14, 89], P.ha], 2), D("eq2", [14, 89], 3.2)]; },
     front: function (P) { var n = perp(P.sh, P.ha); return [L("eq", [[P.ha[0] - n[0] * 5, P.ha[1] - n[1] * 5], [P.ha[0] + n[0] * 5, P.ha[1] + n[1] * 5]], 3.6)]; } };
+  /* 2026-12-02 덤벨 프론트 레이즈 (김지수님): 케이블 프론트 레이즈와 같은 궤적, 케이블 없이 덤벨 하나를 두 손으로 — 옆에서 덤벨 끝(원판)이 동그랗게 보임 */
+  EX.db_front_raise = ext(EX.cable_front_raise, {
+    back: function () { return [floor(8, 90)]; },
+    front: function (P) { return [R("eq", P.ha, 6.2, 3.2), D("eq", P.ha, 2.6)]; } });
   /* 해머 컬: 덤벨 컬과 같지만 손바닥이 마주 보게(세워 잡기) — 옆에서 덤벨 끝(원판)이 동그랗게 보임 + 아래팔까지 자극 */
   EX.hammer_curl = ext(EX.db_curl, {
     hl: function (P) { return [seg(P.sh, P.el, .25, 1, 7.5), seg(P.el, P.ha, .05, .55, 6.5)]; },

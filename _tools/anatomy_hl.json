@@ -2718,5 +2718,37 @@
 "ham_bf": "S",
 "ham_st": "S"
 }
+},
+"m/jisu-480xne/media/form-1202-db-front-raise/anatomy.png": {
+"sex": "F",
+"front": {
+"delt_ant": "P",
+"delt_lat": "S",
+"pec_clav": "S",
+"trap_up": "S"
+},
+"back": {
+"delt_lat": "S",
+"trap_up": "S"
+}
+},
+"m/yongmin-eunseong-1mwau5/media/form-1202-hammer-low-row/anatomy.png": {
+"sex": "M",
+"front": {
+"biceps_short": "S",
+"biceps_long": "S",
+"forearm_flex": "S",
+"brachioradialis": "S"
+},
+"back": {
+"trap_mid": "S",
+"teres_major": "S",
+"delt_post": "S",
+"lat": "P",
+"brachioradialis": "S",
+"forearm_flex": "S",
+"forearm_ext": "S",
+"rhomboid": "S"
+}
 }
 }
