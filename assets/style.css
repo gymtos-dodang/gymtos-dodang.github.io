@@ -3569,6 +3569,9 @@ html.cls-open .atttoast { z-index: 62; }
 .thero .stk-b.fin { background: #fff; color: #1A1A1E; }
 .thero .stk-tip { position: absolute; left: 0; right: 0; top: 46%; margin: 0; text-align: center; font-size: 12.5px; font-weight: 700; color: #fff; }
 
+/* 2026-12-03 테마 마스코트(.bny-lift, 카드 오른쪽 위 70px)가 있는 카드는 꾸미기 버튼을 마스코트 아래로 (장동욱 "지수님 꾸미기랑 토끼 겹쳐") */
+html[data-skin] .thero > .stk-edit { top: 86px; }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
