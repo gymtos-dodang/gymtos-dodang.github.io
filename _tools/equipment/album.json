@@ -84,6 +84,11 @@
     "img": "m/aeran-bsq16i/media/form-1124-wide-pulldown/step1.jpg"
    },
    {
+    "member": "서경진",
+    "id": "1203-wide-pulldown",
+    "img": "m/kyeongjin-bkwzy9/media/form-1203-wide-pulldown/step1.jpg"
+   },
+   {
     "member": "정미경",
     "id": "wide-pulldown",
     "img": "m/mikyung-7rq2vd/media/form-wide-pulldown/step1.jpg"
@@ -123,6 +128,11 @@
     "member": "김지수",
     "id": "1130-mtorture-seated-row",
     "img": "m/jisu-480xne/media/form-1130-mtorture-seated-row/step1.jpg"
+   },
+   {
+    "member": "서경진",
+    "id": "1203-mtorture-seated-row",
+    "img": "m/kyeongjin-bkwzy9/media/form-1203-mtorture-seated-row/step1.jpg"
    },
    {
     "member": "정미경",
@@ -601,6 +611,11 @@
     "member": "이지환",
     "id": "nutek-seated-row",
     "img": "m/jihwan-t7m4qe/media/form-nutek-seated-row/step1.jpg"
+   },
+   {
+    "member": "서경진",
+    "id": "1203-nutek-seated-row",
+    "img": "m/kyeongjin-bkwzy9/media/form-1203-nutek-seated-row/step1.jpg"
    }
   ]
  },
