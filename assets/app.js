@@ -67,6 +67,13 @@
   function wnEbOpen() { return !!document.querySelector(".ebsheet"); }
   function wnEbClose() { var b = document.querySelector(".ebsheet .ibs-x"); if (b) b.click(); }
   var WN = [
+    { id: "2026-12-03", t: "오늘 운동 카드 꾸미기",
+      items: ["🖼️ 홈 오늘 운동 카드에 내 사진 스티커를 붙일 수 있어요", "⭕ 동그라미 · 네모 · 하트 모양, 크기 3가지", "👆 꾹 눌러 끌면 원하는 자리로 옮겨요 (최대 3개)"],
+      steps: [
+        { h: "#home", pre: wnStkOn, leave: wnStkOff, s: ".thero .stk-layer", t: "🖼️ 오늘 운동 카드 꾸미기", b: "카드에 좋아하는 사진을 작게 붙일 수 있어요.\n동기부여 사진 · 반려동물 · 친구 사진 뭐든 OK!" },
+        { h: "#home", pre: wnStkOn, leave: wnStkOff, s: ".thero .stk-edit", t: "✏️ 꾸미기 버튼", b: "카드 오른쪽 위 '꾸미기'를 누르면 시작해요.\n제가 한번 눌러 볼게요!" },
+        { h: "#home", pre: wnStkOn, tap: ".thero .stk-edit", skipIf: wnStkEdOn, leave: wnStkOff, s: ".thero .stk.sel", t: "👆 꾹 눌러 옮기기", b: "스티커를 꾹 눌러 끌면 원하는 자리로 옮겨져요.\n카드 아래 버튼으로 '＋ 사진' 올리기,\n모양 · 크기 · 삭제, 다 했으면 '완료'!" }
+      ] },
     { id: "2026-11-28", t: "자세 복습지 업데이트",
       items: ["📖 자세 복습지에 운동 사전이 생겼어요 — 우리 매장 기구 종목을 다 볼 수 있어요", "🔎 종목 이름 · 근육으로 찾고, 부위별로 골라 보기", "🔁 기구를 누가 쓰고 있으면 '기구 사용 중이에요' → 비슷한 종목 추천", "✅ 오늘 루틴에서 그 종목만 오늘 하루 바꿀 수 있어요"],
       steps: [
@@ -1500,7 +1507,7 @@
   function attCall(q) {
     return fetch(ATT_API + "?m=" + encodeURIComponent(SLUG) + (q || ""), { cache: "no-store" })
       .then(function (r) { return r.json(); })
-      .then(function (j) { if (!j || !j.ok) throw new Error("save"); mlFlag(j); ebFlag(j); attApply(j.days); if ("routine" in j) rtServer(j.routine); if ("bnotices" in j) bnServer(j.bnotices); if ("kv" in j) { grServer(j.kv); dbServer(j.kv); lgServer(j.kv); rxServer(j.kv); flServer(j.kv); bgServer(j.kv); pfServer(j.kv); mvServer(j.kv); tswServer(j.kv); clsServer(j.kv); fvServer(j.kv); rkServer(j.kv); pumpServer(j.kv); } return j; });
+      .then(function (j) { if (!j || !j.ok) throw new Error("save"); mlFlag(j); ebFlag(j); attApply(j.days); if ("routine" in j) rtServer(j.routine); if ("bnotices" in j) bnServer(j.bnotices); if ("kv" in j) { grServer(j.kv); dbServer(j.kv); lgServer(j.kv); rxServer(j.kv); flServer(j.kv); bgServer(j.kv); pfServer(j.kv); mvServer(j.kv); tswServer(j.kv); clsServer(j.kv); fvServer(j.kv); stkServer(j.kv); rkServer(j.kv); pumpServer(j.kv); } return j; });
   }
   function attSync() {
     if (!ATT_API) return;
@@ -3537,6 +3544,120 @@
       '<div class="th-tiles">' + tiles + '</div>' + go("오늘 운동 시작하기 →") + clsBtn(k, "th") +
       (ROT ? '<p class="th-hint">출석 도장 찍은 날을 세서 다음 순서를 알려줘요. 순서가 다르면 루틴 탭에서 그날 DAY를 눌러요</p>' : '') + '</div>';
   }
+  /* ---------------- 플랜카드 스티커 (2026-12-03 장동욱 "플랜카드에 꾸밀 수 있게 작게 사진" — 시안 B)
+     홈 오늘 운동 카드(.thero) 위에 작은 사진 스티커 최대 3개(모양 c 동그라미 · r 네모 · h 하트, 크기 0~2), 꾹 눌러 끌어서 위치 이동.
+     저장: 이 폰 localStorage ptnote:<주소>:stk + 창고 kv mw:<주소>:stk = { a: [{p: base64(160px), s, z, x, y(%), r(기울기)}], at } — 재배포 X
+     회원만 꾸밈(선생님 폰·데모는 보기만). 업데이트 소식 예시는 assets/stk/demo1~3.jpg(장동욱TR 사진, STK_DEMO) */
+  var STK_LS = "ptnote:" + SLUG + ":stk", STK = null, STK_T = 0, STK_ED = false, STK_SEL = -1, STK_DEMO = null, STK_MAX = 3, STK_SZ = [46, 60, 76];
+  try { STK = JSON.parse(localStorage.getItem(STK_LS) || "null"); } catch (e) {}
+  function stkList() { if (STK_DEMO) return STK_DEMO; return STK && Array.isArray(STK.a) ? STK.a : []; }
+  function stkCan() { return !COACH_MODE && !DEMO; }
+  function stkOne(o, i) {
+    var src = o.u || ("data:image/jpeg;base64," + o.p), z = STK_SZ[o.z || 0] || 60;
+    return '<span class="stk stk-' + (o.s || "c") + (STK_ED && i === STK_SEL ? ' sel' : '') + '" data-i="' + i + '" style="left:' + (+o.x || 0) + '%;top:' + (+o.y || 0) + '%;width:' + z + 'px;height:' + z + 'px;--r:' + (+o.r || 0) + 'deg"><img src="' + esc(src) + '" alt="" draggable="false"></span>';
+  }
+  function stkLayer() {
+    var L = stkList(), h = L.map(stkOne).join("");
+    if (STK_ED) h += '<div class="stk-bar">' + (L.length < STK_MAX ? '<label class="stk-b"><input type="file" accept="image/*" class="stk-file" hidden>＋ 사진</label>' : '') +
+      (STK_SEL >= 0 && L[STK_SEL] ? '<button type="button" class="stk-b" data-stk="shape">모양</button><button type="button" class="stk-b" data-stk="size">크기</button><button type="button" class="stk-b" data-stk="del">삭제</button>' : '') +
+      '<button type="button" class="stk-b fin" data-stk="done">완료</button></div>' + (L.length ? '' : '<p class="stk-tip">사진을 올리면 스티커가 돼요 · 꾹 눌러 옮겨요</p>');
+    return h;
+  }
+  function stkHtml() {
+    var L = stkList();
+    if (!L.length && !stkCan() && !STK_DEMO) return "";
+    return '<div class="stk-layer">' + stkLayer() + '</div>' + (stkCan() || STK_DEMO ? '<button type="button" class="stk-edit" aria-label="플랜카드 꾸미기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h7l8-8V6a3 3 0 0 0-3-3z"/><path d="M13 21v-5a3 3 0 0 1 3-3h5"/></svg>꾸미기</button>' : '');
+  }
+  function stkPaint() {
+    var c = document.querySelector(".thero"); if (!c) return;
+    var ly = c.querySelector(".stk-layer");
+    if (!ly) { var t = document.createElement("div"); t.innerHTML = stkHtml(); while (t.firstChild) c.appendChild(t.firstChild); ly = c.querySelector(".stk-layer"); if (!ly) return; }
+    ly.innerHTML = stkLayer();
+    c.classList.toggle("stk-on", STK_ED);
+  }
+  function stkSave() {
+    if (STK_DEMO || !stkCan()) return;
+    STK = { a: stkList().slice(0, STK_MAX), at: Date.now() };
+    try { localStorage.setItem(STK_LS, JSON.stringify(STK)); } catch (e) {}
+    if (TRY || !ATT_API) return;
+    clearTimeout(STK_T); STK_T = setTimeout(function () { rtPost({ a: "kv_set", k: "mw:" + SLUG + ":stk", v: STK }).catch(function () { attToast("스티커가 창고에 안 갔어요 · 인터넷 확인 후 다시 옮겨 주세요"); }); }, 1200);
+  }
+  function stkServer(kv) {
+    var v = kv && kv["mw:" + SLUG + ":stk"];
+    if (!v || typeof v !== "object" || !Array.isArray(v.a)) return;
+    if (COACH_MODE || !STK || (v.at || 0) > (STK.at || 0)) {
+      STK = v; if (!COACH_MODE) { try { localStorage.setItem(STK_LS, JSON.stringify(STK)); } catch (e) {} }
+      if (!STK_ED) stkPaint();
+    }
+  }
+  function stkThumb(b64) {   /* 정사각 160px · 1만1천 자 안으로 (창고 한 칸에 3개) */
+    return new Promise(function (res) {
+      var im = new Image();
+      im.onerror = function () { res(""); };
+      im.onload = function () {
+        var w = Math.min(im.width, im.height), c = document.createElement("canvas"); c.width = c.height = 160;
+        c.getContext("2d").drawImage(im, (im.width - w) / 2, (im.height - w) / 2, w, w, 0, 0, 160, 160);
+        var q = 0.8, out = c.toDataURL("image/jpeg", q).split(",")[1];
+        while (out.length > 11000 && q > 0.3) { q -= 0.1; out = c.toDataURL("image/jpeg", q).split(",")[1]; }
+        res(out.length > 11000 ? "" : out);
+      };
+      im.src = "data:image/jpeg;base64," + b64;
+    });
+  }
+  function stkSetEdit(on) { STK_ED = !!on; if (!on) STK_SEL = -1; else if (STK_DEMO) STK_SEL = 0; stkPaint(); if (!on) stkSave(); }
+  (function stkBind() {
+    var drag = null;
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t.closest(".stk-edit")) { e.preventDefault(); stkSetEdit(!STK_ED); return; }
+      var b = t.closest("[data-stk]");
+      if (b && STK_ED) {
+        e.preventDefault();
+        var L = stkList(), o = L[STK_SEL], k = b.getAttribute("data-stk");
+        if (k === "done") { stkSetEdit(false); return; }
+        if (!o) return;
+        if (k === "shape") o.s = { c: "r", r: "h", h: "c" }[o.s || "c"];
+        if (k === "size") o.z = ((o.z || 0) + 1) % 3;
+        if (k === "del") { L.splice(STK_SEL, 1); STK_SEL = -1; }
+        stkPaint(); stkSave(); return;
+      }
+    });
+    document.addEventListener("change", function (e) {
+      if (!e.target.classList || !e.target.classList.contains("stk-file")) return;
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      ibShrink(f, 600).then(stkThumb).then(function (p) {
+        if (!p) { attToast("이 사진은 못 열었어요 · 다른 사진으로 해 주세요"); return; }
+        var L = stkList(); if (!STK || !Array.isArray(STK.a)) { STK = { a: [], at: 0 }; L = STK.a; }
+        var n = L.length; if (n >= STK_MAX) return;
+        L.push({ p: p, s: "c", z: 1, x: [72, 54, 78][n], y: [18, 30, 44][n], r: Math.round(Math.random() * 16 - 8) });
+        STK_SEL = n; stkPaint(); stkSave();
+      }).catch(function () { attToast("이 사진은 못 열었어요 · 다른 사진으로 해 주세요"); });
+    });
+    document.addEventListener("pointerdown", function (e) {
+      var st = STK_ED && e.target.closest && e.target.closest(".thero .stk"); if (!st) return;
+      e.preventDefault();
+      var i = +st.getAttribute("data-i"), c = st.closest(".thero").getBoundingClientRect(), r = st.getBoundingClientRect();
+      if (STK_SEL !== i) { STK_SEL = i; stkPaint(); st = document.querySelector('.thero .stk[data-i="' + i + '"]'); }
+      drag = { i: i, el: st, c: c, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height, mv: false };
+      try { st.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    document.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var c = drag.c, o = stkList()[drag.i]; if (!o) return;
+      var x = Math.max(0, Math.min(c.width - drag.w, e.clientX - c.left - drag.dx)), y = Math.max(0, Math.min(c.height - drag.h, e.clientY - c.top - drag.dy));
+      o.x = Math.round(x / c.width * 1000) / 10; o.y = Math.round(y / c.height * 1000) / 10; drag.mv = true;
+      drag.el.style.left = o.x + "%"; drag.el.style.top = o.y + "%";
+    });
+    function up() { if (drag && drag.mv) stkSave(); drag = null; }
+    document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+  })();
+  /* 업데이트 소식 예시 (장동욱TR 사진) */
+  function wnStkOn() {
+    STK_DEMO = [{ u: BASE + "stk/demo1.jpg", s: "c", z: 1, x: 70, y: 17, r: -8 }, { u: BASE + "stk/demo2.jpg", s: "r", z: 0, x: 56, y: 40, r: 10 }, { u: BASE + "stk/demo3.jpg", s: "h", z: 0, x: 80, y: 46, r: 0 }];
+    stkPaint();
+  }
+  function wnStkOff() { STK_ED = false; STK_SEL = -1; STK_DEMO = null; var c = document.querySelector(".thero"); if (c) { var a = c.querySelectorAll(".stk-layer,.stk-edit"); Array.prototype.forEach.call(a, function (x) { x.remove(); }); c.classList.remove("stk-on"); var t = document.createElement("div"); t.innerHTML = stkHtml(); while (t.firstChild) c.appendChild(t.firstChild); } }
+  function wnStkEdOn() { return STK_ED; }
   /* 회원 메모 (2026-11-12): 선생님 보기에서만 홈 맨 위 — assets/memo.js(PTMemo), 창고 coach:memo:<주소>(선생님 열쇠로만 읽힘) */
   /* 2026-11-12 "메모칸 간소화 — 상단에 작은 아이콘으로": 홈 칸 대신 위 막대 종 왼쪽 📝 동그라미(메모 개수 배지, 고정 메모 있으면 금색) → 누르면 메모 창 */
   function cmemoDraw(list) {
@@ -3576,7 +3697,7 @@
     var k = todayKey(), d = dayByKey(k), now = new Date();
     var h = '<div class="hlead hl-bdg">' + bgHomeChip() + '<p>' + esc(M.name) + ' 회원님 · ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + DAY_KO[DAY_KEYS[now.getDay()]] + '요일</p><h1>오늘</h1></div>';
     h += attCheckStrip();
-    h += todayHero(k, d);
+    var th = todayHero(k, d); h += th.slice(0, -6) + stkHtml() + '</div>';   /* 2026-12-03 플랜카드 스티커 */
     h += clsHome();
     h += homeWidgets();
     h += instHomeCard();
