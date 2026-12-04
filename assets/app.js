@@ -3575,20 +3575,57 @@
     ly.innerHTML = stkLayer();
     c.classList.toggle("stk-on", STK_ED);
   }
+  /* 2026-12-05 고침: 창고는 회원이 쓰는 칸(mw:)을 한 칸 4천 자까지만 받아서, 사진 3장을 한 칸(1만1천 자)에 넣던 스티커가
+     창고에 안 올라가고 회원 폰에만 남았음 → 선생님 폰에서 안 보임. 재배포 없이: 자리·모양은 mw:<주소>:stk(v:2),
+     사진은 한 장씩 mw:<주소>:stk0~2 (각 3천9백 자 안, stkFit로 줄임). 예전 폰에 남은 큰 사진은 열 때 줄여서 다시 올림(sv) */
+  var STK_PMAX = 3900;
+  function stkFit(b64) {
+    if (!b64 || b64.length <= STK_PMAX) return Promise.resolve(b64);
+    return new Promise(function (res) {
+      var im = new Image();
+      im.onerror = function () { res(""); };
+      im.onload = function () {
+        var sz = [128, 112, 96], out = "";
+        for (var a = 0; a < sz.length; a++) {
+          var c = document.createElement("canvas"); c.width = c.height = sz[a];
+          c.getContext("2d").drawImage(im, 0, 0, sz[a], sz[a]);
+          for (var q = 0.8; q > 0.25; q -= 0.1) { out = c.toDataURL("image/jpeg", q).split(",")[1]; if (out.length <= STK_PMAX) return res(out); }
+        }
+        res("");
+      };
+      im.src = "data:image/jpeg;base64," + b64;
+    });
+  }
   function stkSave() {
     if (STK_DEMO || !stkCan()) return;
-    STK = { a: stkList().slice(0, STK_MAX), at: Date.now() };
+    var L = stkList().slice(0, STK_MAX);
+    STK = { a: L, at: Date.now() };
     try { localStorage.setItem(STK_LS, JSON.stringify(STK)); } catch (e) {}
     if (TRY || !ATT_API) return;
-    clearTimeout(STK_T); STK_T = setTimeout(function () { rtPost({ a: "kv_set", k: "mw:" + SLUG + ":stk", v: STK }).catch(function () { attToast("스티커가 창고에 안 갔어요 · 인터넷 확인 후 다시 옮겨 주세요"); }); }, 1200);
+    clearTimeout(STK_T); STK_T = setTimeout(function () {
+      Promise.all(L.map(function (o) { return stkFit(o.p); })).then(function (ps) {
+        var it = {}, meta = [];
+        L.forEach(function (o, i) { if (ps[i]) o.p = ps[i]; meta.push({ s: o.s, z: o.z, x: o.x, y: o.y, r: o.r }); });
+        for (var i = 0; i < STK_MAX; i++) it["mw:" + SLUG + ":stk" + i] = L[i] && L[i].p ? { p: L[i].p } : null;
+        it["mw:" + SLUG + ":stk"] = { v: 2, a: meta, at: STK.at };
+        return rtPost({ a: "kv_set", items: it });
+      }).then(function (j) {
+        if (!j || !j.ok) throw new Error("kv");
+        STK.sv = 2; try { localStorage.setItem(STK_LS, JSON.stringify(STK)); } catch (e) {}
+      }).catch(function () { attToast("스티커가 창고에 안 갔어요 · 인터넷 확인 후 다시 옮겨 주세요"); });
+    }, 1200);
   }
   function stkServer(kv) {
     var v = kv && kv["mw:" + SLUG + ":stk"];
-    if (!v || typeof v !== "object" || !Array.isArray(v.a)) return;
+    if (!v || typeof v !== "object" || !Array.isArray(v.a)) {
+      if (!COACH_MODE && STK && STK.a && STK.a.length && STK.sv !== 2) stkSave();   /* 창고에 못 올라간 예전 스티커 다시 올리기 */
+      return;
+    }
+    if (v.v === 2) v = { at: v.at, sv: 2, a: v.a.map(function (o, i) { var ph = kv["mw:" + SLUG + ":stk" + i]; return { p: ph && ph.p || "", s: o.s, z: o.z, x: o.x, y: o.y, r: o.r }; }).filter(function (o) { return o.p; }) };
     if (COACH_MODE || !STK || (v.at || 0) > (STK.at || 0)) {
       STK = v; if (!COACH_MODE) { try { localStorage.setItem(STK_LS, JSON.stringify(STK)); } catch (e) {} }
       if (!STK_ED) stkPaint();
-    }
+    } else if (!COACH_MODE && STK.sv !== 2 && STK.a && STK.a.length) stkSave();
   }
   function stkThumb(b64) {   /* 정사각 160px · 1만1천 자 안으로 (창고 한 칸에 3개) */
     return new Promise(function (res) {
