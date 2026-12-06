@@ -9,18 +9,18 @@
     var go = function (t) { return '<a class="th-go" href="#routine-' + k + '">' + t + '</a>'; };
     var top = function (eye, title, sub) { return '<div><div class="th-eye">' + eye + '</div><h2>' + title + '</h2>' + (sub ? '<p class="th-sub">' + sub + '</p>' : '') + '</div>'; };
     var label = ROT ? dayName(k) : DAY_KO[k] + "요일";
-    if (!d) return '<div class="thero">' + top("TODAY", "루틴이 아직 없어요", "선생님이 곧 올려드릴게요") + clsBtn(k, "th") + '</div>';
-    if (d.rest) return '<div class="thero">' + top("TODAY · REST DAY", label + " 쉬는 날", "푹 쉬고 잘 먹는 것도 운동이에요") + clsBtn(k, "th") + '</div>';
-    if (d.cardio_only) return '<div class="thero">' + top("TODAY · CARDIO", label + " 유산소만!", "유산소 " + d.cardio_only + "분" + (M.routine.cardio ? " · " + esc(M.routine.cardio.options) : "")) + go("오늘 운동 보기 →") + clsBtn(k, "th") + '</div>';
-    if (d.pick) return '<div class="thero">' + top("TODAY · " + esc(d.en.toUpperCase()), "오늘은 골라서 하는 날!", esc(d.note || "이번 주에 아쉬웠던 부위 하나를 골라 그 요일 루틴 그대로 해요")) + go("부위 고르러 가기 →") + clsBtn(k, "th") + '</div>';
-    var its = d.items || [], mi = mainItem(d);
-    var tiles = its.map(function (it) {
-      var main = it === mi && it.tag === "메인";
-      return '<a class="th-tile' + (main ? ' main' : '') + '" href="#routine-' + k + '">' + (main ? '<em>메인</em>' : '') + img(iconOf(it), "icn", !main) + '<span>' + esc(it.name) + '</span></a>';
-    }).join("");
-    return '<div class="thero">' + top("TODAY · " + esc(String(d.en || "").toUpperCase()), label + " " + esc(d.part),
-        its.length + "종목" + (d.cardio && M.routine.cardio ? " · 마무리 유산소 " + M.routine.cardio.minutes + "분" : "")) +
-      '<div class="th-tiles">' + tiles + '</div>' + go("오늘 운동 시작하기 →") + clsBtn(k, "th") +
+    if (!d) return '<div class="thero">' + top("오늘 운동", "루틴이 아직 없어요", "선생님이 곧 올려드릴게요") + clsBtn(k, "th") + '</div>';
+    if (d.rest) return '<div class="thero">' + top("오늘 운동 · 쉬는 날", label + " 쉬는 날", "푹 쉬고 잘 먹는 것도 운동이에요") + clsBtn(k, "th") + '</div>';
+    if (d.cardio_only) return '<div class="thero">' + top("오늘 운동 · 유산소", label + " 유산소만!", "유산소 " + d.cardio_only + "분" + (M.routine.cardio ? " · " + esc(M.routine.cardio.options) : "")) + go("오늘 운동 보기 →") + clsBtn(k, "th") + '</div>';
+    if (d.pick) return '<div class="thero">' + top("오늘 운동", "오늘은 골라서 하는 날!", esc(d.note || "이번 주에 아쉬웠던 부위 하나를 골라 그 요일 루틴 그대로 해요")) + go("부위 고르러 가기 →") + clsBtn(k, "th") + '</div>';
+    /* 2026-12-07 개편 시안(홈): 아이콘 타일 줄 → 종목 이름 알약 칩(메인 먼저 2개 + 외 N개) · 제목 "부위 · N종목" */
+    var its = d.items || [], mi = mainItem(d), ord = its.slice();
+    if (mi && ord.indexOf(mi) > 0) { ord.splice(ord.indexOf(mi), 1); ord.unshift(mi); }
+    var chips = ord.slice(0, 2).map(function (it) { return '<a class="th-chip" href="#routine-' + k + '">' + esc(it.name) + '</a>'; }).join("") +
+      (ord.length > 2 ? '<a class="th-chip" href="#routine-' + k + '">외 ' + (ord.length - 2) + '개</a>' : '');
+    return '<div class="thero">' + top("오늘 운동 · " + label, esc(d.part) + " · " + its.length + "종목",
+        d.cardio && M.routine.cardio ? "마무리 유산소 " + M.routine.cardio.minutes + "분" : "") +
+      '<div class="th-chips">' + chips + '</div>' + go('운동 시작하기 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>') + clsBtn(k, "th") +
       (ROT ? '<p class="th-hint">출석 도장 찍은 날을 세서 다음 순서를 알려줘요. 순서가 다르면 루틴 탭에서 그날 DAY를 눌러요</p>' : '') + '</div>';
   }
   /* ---------------- 플랜카드 스티커 (2026-12-03 장동욱 "플랜카드에 꾸밀 수 있게 작게 사진" — 시안 B)
@@ -200,26 +200,26 @@
     var S = window.SITE || {}, L = (S.reels || []).slice(0, 8);
     if (!L.length || !S.ig) return "";
     var prof = "https://www.instagram.com/" + S.ig + "/";
-    var h = '<section class="reels"><div class="rl-head"><b><i aria-hidden="true"></i>' + esc(S.trainer || "") + 'TR 운동 릴스</b><a href="' + prof + '" target="_blank" rel="noopener">전체보기 ›</a></div><div class="rl-row">';
+    var h = '<section class="reels"><div class="rl-head"><b>' + esc(S.trainer || "") + 'TR 운동 릴스</b><a class="rl-fol" href="' + prof + '" target="_blank" rel="noopener" aria-label="@' + esc(S.ig) + ' 인스타그램 팔로우">팔로우</a></div><div class="rl-row">';
     L.forEach(function (r) {
       h += '<a class="rl-it' + (r.c ? ' has-c' : '') + '" href="' + esc(r.u) + '" target="_blank" rel="noopener">' +
         (r.c ? '<img src="' + esc(r.c) + '" alt="" loading="lazy">' : '<span class="rl-tag">REEL</span><img class="rl-lg" src="/assets/logo.png" alt="">') +
         '<svg class="rl-pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>' +
         (r.c ? '' : '<span class="rl-t">' + esc(r.t) + '</span>') + '</a>';
     });
-    return h + '</div><a class="rl-fol" href="' + prof + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@' + esc(S.ig) + ' 팔로우</a></section>';
+    return h + '</div></section>';
   }
-  function renderHome() {
-    var k = todayKey(), d = dayByKey(k), now = new Date();
-    var h = '<div class="hlead hl-bdg">' + bgHomeChip() + '<p>' + esc(M.name) + ' 회원님 · ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + DAY_KO[DAY_KEYS[now.getDay()]] + '요일</p><h1>오늘</h1></div>';
-    h += attCheckStrip();
+  function renderHome() {   /* 2026-12-07 개편 시안(홈): 인사 제목 → 오늘 운동 → 출석 3칸 → 새 소식 → 처음의 나·지금의 나 → 릴스 */
+    var k = todayKey(), d = dayByKey(k), now = new Date(), jn = journeyNow();
+    var say = !d ? "오늘도 반가워요" : d.rest ? "오늘은 쉬는 날" : d.cardio_only ? "오늘은 유산소" : d.pick ? "오늘은 골라서" : "오늘은 " + esc(d.part);
+    var h = '<div class="hlead hl-bdg hl2">' + bgHomeChip() + '<p>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + DAY_KO[DAY_KEYS[now.getDay()]] + '요일' + (jn && jn.month ? ' · ' + jn.month + '개월차' : '') + '</p><h1>' + (/·/.test(M.name || "") ? '' : esc(tourName()) + '님, ') + say + '</h1></div>';   /* 그룹 노트는 이름이 길어 인사말만 */
     var th = todayHero(k, d); h += th.slice(0, -6) + stkHtml() + '</div>';   /* 2026-12-03 플랜카드 스티커 */
     h += clsHome();
-    h += homeWidgets();
+    h += '<section class="att3">' + attCheckStrip() + homeWidgets() + '</section>';
     h += instHomeCard();
     h += reportHomeCard();
-    h += homeInfo();   /* 2026-11-18 공지·복습지·출석 순위 칸을 PT 여정 위로 */
-    if (IB_ON) h += ibHomeStrip() || '<span class="ibstrip-slot"></span>';   /* 2026-11-19 인바디·식단 2칸 — 공지·복습지 칸 바로 아래 */
+    h += homeInfo();
+    if (IB_ON) h += ibHomeStrip() || '<span class="ibstrip-slot"></span>';   /* 2026-11-19 인바디·식단 2칸 — 새 소식 바로 아래 */
     h += journeyHome();
     h += reelsHome();
 

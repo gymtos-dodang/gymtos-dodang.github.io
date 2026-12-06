@@ -226,8 +226,23 @@
     if (!now) return "";
     if (BP) return '<section>' + head("", "나의 바프 여정", "촬영날까지 함께 가는 " + JTN + "개월", '<a class="more" href="#goal">목표 자세히 →</a>') +
       '<div class="panel jpanel bp">' + bpStrip() + journeyChart(now) + stageCard(now.stage, now, true) + '</div></section>';
-    return '<section>' + head("", "나의 PT 여정", "함께 가는 12개월", '<a class="more" href="#goal">목표 자세히 →</a>') +
-      '<div class="panel jpanel">' + journeyChart(now) + stageCard(now.stage, now, true) + '</div></section>';
+    /* 2026-12-07 PT 여정 리메이크 — 시안 C "처음의 나, 지금의 나": 이미 쌓인 무게 기록·복습지·출석(grData)으로 처음(회색)·지금(빨강) 막대.
+       12개월 그래프(시안D 움직임)는 나 탭(#goal)에 그대로 */
+    var G = grData(), s = now.stage, left = Math.max(0, Math.round((s.to - now.m) * 4.35)), per = left >= 8 ? Math.round(left / 4.35) + '개월' : left + '주';
+    var nx = s.no < 3 ? (s.no + 1) + '단계까지 약 ' + per : left ? '완주까지 약 ' + per : '12개월 완주!';
+    var up = function (n, step) { return Math.max(step, Math.ceil((n + 1) / step) * step); };
+    var row = function (lab, a, b, unit, gain, pa, pb) {
+      return '<div class="jc-r"><p><b>' + esc(lab) + '<small>' + (a == null ? '지금 ' : a + unit + ' → ') + b + unit + '</small></b>' + (gain ? '<em>+' + gain + unit + '</em>' : '') + '</p>' +
+        '<span class="jc-bar" aria-hidden="true"><i class="now" style="width:' + Math.max(3, Math.min(100, pb)) + '%"></i>' + (a == null ? '' : '<i class="was" style="width:' + Math.max(2, Math.min(100, pa)) + '%"></i>') + '</span></div>';
+    };
+    var L = G.lifts[0], T = G.top[0], rows = "";
+    if (L) rows += row(L.name, grKg(L.a), grKg(L.b), "kg", grKg(L.up), L.a / L.b * 78, 78);
+    else if (T) rows += row(T.name, null, grKg(T.b), "kg", "", 0, 78);
+    rows += row("배운 종목", 0, G.forms, "개", G.forms, 0, G.forms / up(G.forms, 10) * 100);
+    rows += row("출석", 0, G.att, "회", G.att, 0, G.att / up(G.att, 25) * 100);
+    return '<section class="jc-sec">' + head("", "처음의 나, 지금의 나", "", '<a class="more" href="#goal">목표 자세히</a>') +
+      '<div class="panel jc"><div class="jc-top"><b>' + (now.el < 0 ? 'PT 곧 시작해요' : 'PT ' + G.days + '일째') + '</b><span>' + s.no + '단계 ' + esc(s.short) + ' · ' + nx + '</span></div>' + rows +
+      '<div class="jc-lg" aria-hidden="true"><span><i class="was"></i>처음</span><span><i class="now"></i>지금</span></div></div></section>';
   }
   function renderGoal() {
     var now = journeyNow();
@@ -331,46 +346,36 @@
     var burst = ""; for (var i = 0; i < 10; i++) burst += '<i style="--a:' + (i * 36) + 'deg"></i>';
     return '<button type="button" class="stamp' + (on ? ' on' : '') + '" id="attBtn" aria-pressed="' + on + '" aria-label="' +
       (now.getMonth() + 1) + '월 ' + now.getDate() + '일 출석 ' + (on ? '완료, 다시 누르면 취소' : '도장 찍기') + '">' +
+      '<span class="st-c"><b><i class="st-led" aria-hidden="true"></i>' + (on ? '출석 완료' : '출석 체크') + '</b><small>' + (on ? a.length + '번째 · 오늘도 왔어요' : '눌러서 도장 꾹') + '</small></span>' +
       '<span class="st-seal">' + attSeal(on, now) + '<span class="st-burst" aria-hidden="true">' + burst + '</span></span>' +
       '<span class="st-txt"><small>' + (on ? a.length + '번째 출석' + (attTimes[key] ? ' · ' + attTimes[key] : '') : '오늘 출석 도장') + '</small>' +
       '<b>' + (on ? '오늘도 와줘서 고마워요' : '눌러서 출석 도장 꾹') + '</b><em>' + esc(msg) + '</em></span>' +
       (on ? '<span class="st-undo" aria-hidden="true">다시 누르면 취소</span>' : '<span class="st-go" aria-hidden="true">›</span>') + '</button>';
   }
-  function homeWidgets() {   /* 홈 작은 위젯 2칸: 이번 달 출석률 링 / 연속 출석 + 이번 주 7칸 */
-    var a = attLoad(), now = new Date(), today = ymd(now);
+  function homeWidgets() {   /* 2026-12-07 개편 시안(홈): 출석 3칸의 숫자 두 칸(이번 달 출석 · 연속 출석) — 출석률 링·주간 7칸·홈 순위 칸은 나 탭(#goal)에서 봄 */
+    var a = attLoad(), now = new Date();
     var m = attStats(a, new Date(now.getFullYear(), now.getMonth(), 1), now), s = attStreak(a);
-    var R = 22, C = 2 * Math.PI * R, len = C * m.rate / 100;
-    var mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-    var wk = "";
-    for (var i = 0; i < 7; i++) {
-      var d = new Date(mon); d.setDate(mon.getDate() + i);
-      var k = ymd(d), c = attHas(a, k) ? "on" : (!ROT && !isWorkoutDay(d)) ? "rest" : "";
-      wk += '<span class="' + c + (k === today ? ' today' : '') + '"></span>';
-    }
-    /* 2026-11-18 출석률·연속 출석을 한 칸으로 합치고, 옆에 출석 순위 칸(rankHome) */
-    return '<div class="hwid" id="hwid"><a class="hw col hi hatt" href="#goal" aria-label="이번 달 출석률 ' + m.rate + '%, 연속 출석 ' + s + '회"><span class="hi-top"><svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="' + R + '" fill="none" stroke="var(--hw-track)" stroke-width="7"/>' +
-      (m.rate > 0 ? '<circle cx="27" cy="27" r="' + R + '" fill="none" stroke="var(--seal)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (m.rate >= 100 ? C.toFixed(1) + ' 0' : len.toFixed(1) + ' ' + C.toFixed(1)) + '" transform="rotate(-90 27 27)"/>' : '') +
-      '<text x="27" y="31.5" text-anchor="middle" font-size="13" font-weight="900" fill="var(--ink)">' + m.rate + '%</text></svg><span class="hatt-st"><small>연속</small><b>' + s + '<i>회</i></b></span></span>' +
-      '<small>이번 달 출석률 · 이번 주</small><span class="wk" aria-label="이번 주 출석">' + wk + '</span></a>' + rankHome() + '</div>';
+    return '<a class="a3n hatt" id="hwid" href="#goal" aria-label="이번 달 출석 ' + m.done + '회, 연속 출석 ' + s + '회, 출석 달력 보기">' +
+      '<span><b>' + m.done + '<i>회</i></b><small>이번 달 출석</small></span><span><b>' + s + '<i>회</i></b><small>연속 출석</small></span></a>';
   }
-  function homeInfo() {   /* 홈 작은 위젯 2칸 (2026-11-12 "공지·최근 복습지도 출석률 칸처럼"): 선생님 공지 / 최근 자세 복습지 */
+  function homeInfo() {   /* 2026-12-07 개편 시안(홈) "새 소식": 선생님 공지 + 최근 자세 복습지를 한 카드 안 두 줄로 (예전 정사각 2칸) */
     var n = (M.notices || [])[0], f = M.forms[0], nNew = n && nUnseen().length > 0;
-    var bell = '<span class="hi-ic bellc' + (nNew ? ' new' : '') + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8.5 2.5 8.5h-17S6 15.5 6 9"/><path d="M10 21h4"/></svg></span>';
-    var h = '<div class="hwid hinfo">';
-    h += '<a class="hw col hi" href="#notice"' + (n ? ' data-nk="' + esc(nKey(n)) + '"' : '') + '><span class="hi-top">' + bell + (nNew ? '<i class="hi-new">NEW</i>' : '<i class="hi-go">›</i>') + '</span>' +
-      '<small>선생님 공지' + (n && /(\d{1,2})\D+(\d{1,2})\D*$/.test(n.date || "") ? ' · ' + String(n.date).replace(/^.*?(\d{1,2})\D+(\d{1,2})\D*$/, function (x, a, b) { return +a + "월 " + +b + "일"; }) : '') + '</small>' +
-      '<b class="hi-t">' + (n ? esc(n.title) : '아직 공지가 없어요') + '</b></a>';
+    var tag = function (on) { return on ? '<i class="ns-new">NEW</i>' : '<i class="ns-go" aria-hidden="true">›</i>'; };
+    var row = function (href, attr, ic, t, sub, on) { return '<a class="ns-row" href="' + href + '"' + attr + '><span class="ns-ic' + ic[0] + '" aria-hidden="true">' + ic[1] + '</span><span class="ns-t"><b>' + t + '</b><small>' + sub + '</small></span>' + tag(on) + '</a>'; };
+    var horn = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5"/></svg>';
+    var nd = n && /(\d{1,2})\D+(\d{1,2})\D*$/.test(n.date || "") ? ' · ' + String(n.date).replace(/^.*?(\d{1,2})\D+(\d{1,2})\D*$/, function (x, a, b) { return +a + "월 " + +b + "일"; }) : '';
+    var h = '<section class="news">' + head("", "새 소식", "", '<a class="more" href="#notice">전체 보기</a>') + '<div class="panel ns">';
+    h += row("#notice", n ? ' data-nk="' + esc(nKey(n)) + '"' : '', ["", horn], n ? esc(n.title) : '아직 공지가 없어요', '선생님 공지' + nd, nNew);
     if (f) {
-      var ic = '<img class="hi-ph" src="' + esc(f.dir) + 'poster.jpg" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + esc(f.dir) + 'form.avif\'">';   /* 2026-12-06 대개편: 목록은 멈춘 사진(움직이는 webp 개당 ~1MB → poster ~70KB), 사진 없을 때만 webp */   /* 2026-11-18 아이콘 대신 최신 영상 미리보기(움직이는 webp, 소리·재생 버튼 없음) */
-      h += '<a class="hw col hi" href="#form-' + esc(f.id) + '"><span class="hi-top"><span class="hi-ic hi-vid" aria-hidden="true">' + ic + '</span>' + (formNew(f) ? '<i class="hi-new">NEW</i>' : '<i class="hi-go">›</i>') + '</span>' +
-        '<small>최근 자세 복습지 · ' + M.forms.length + '개</small><b class="hi-t">' + esc(f.exercise) + '</b></a>';
+      h += row("#form-" + esc(f.id), "", [" hi-vid", '<img src="' + esc(f.dir) + 'poster.jpg" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + esc(f.dir) + 'form.avif\'">'],
+        esc(f.exercise), '자세 복습지 · ' + M.forms.length + '개째', formNew(f));
     } else {
-      h += '<a class="hw col hi" href="#forms"><span class="hi-top"><span class="hi-ic bellc" aria-hidden="true">' + img("dumbbell", "hi-ex", true) + '</span><i class="hi-go">›</i></span><small>최근 자세 복습지</small><b class="hi-t">수업에서 배운 자세가 여기에 쌓여요</b></a>';
+      h += row("#forms", "", [" dk", '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg>'], '수업에서 배운 자세가 여기에 쌓여요', '자세 복습지', false);
     }
-    return h + '</div>';
+    return h + '</div></section>';
   }
   document.addEventListener("click", function (e) {   /* 홈 공지 칸 → 그 공지로 바로 (반짝 표시) */
-    var a = e.target.closest && e.target.closest("a.hi[data-nk]");
+    var a = e.target.closest && e.target.closest("a[data-nk]");
     if (a) pendingNotice = a.getAttribute("data-nk");
   }, true);
   function attRefresh() {   /* 출석이 바뀌면 화면의 출석 부분만 다시 그림 */

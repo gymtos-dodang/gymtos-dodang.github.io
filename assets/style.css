@@ -3572,6 +3572,85 @@ html.cls-open .atttoast { z-index: 62; }
 /* 2026-12-03 테마 마스코트(.bny-lift, 카드 오른쪽 위 70px)가 있는 카드는 꾸미기 버튼을 마스코트 아래로 (장동욱 "지수님 꾸미기랑 토끼 겹쳐") */
 html[data-skin] .thero > .stk-edit { top: 86px; }
 
+/* ===== 2026-12-07 개편 시안 적용 1단계 — 홈 ("PT노트 개편 시안" 통일 규칙: 글자 28·22·17·15·13·11 / 굵기 400·700·900 / 둥글기 12·20·알약 / 그림자 2가지)
+   인사 제목(.hl2) · 오늘 운동 칩(.th-chips) · 출석 3칸(.att3) · 새 소식(.news .ns) · 처음의 나·지금의 나(.jc) · 릴스 3칸 ===== */
+:root { --r-in: 12px; --r-card: 20px; --sh-card: 0 1px 2px rgba(20, 20, 30, .06); --sh-float: 0 8px 24px rgba(20, 20, 30, .16); --hair: color-mix(in srgb, var(--ink) 9%, transparent); --up: #1F6B43; --was: #B9B9C2; }
+.view[data-tab="home"] { gap: 24px; }
+.view[data-tab="home"] .head { align-items: baseline; }
+.view[data-tab="home"] .head h2 { font-size: 17px; font-weight: 900; letter-spacing: 0; }
+.view[data-tab="home"] .head .more { font-size: 13px; font-weight: 400; color: var(--sub); min-height: 24px; display: inline-flex; align-items: center; }
+.view[data-tab="home"] > section { display: flex; flex-direction: column; gap: 10px; }
+.view[data-tab="home"] .panel { border-radius: var(--r-card); box-shadow: var(--sh-card); }
+.hlead.hl2 { margin-bottom: 0; padding-right: 64px; }
+.hlead.hl2 p { font-size: 13px; font-weight: 400; color: var(--sub); }
+.hlead.hl2 h1 { margin-top: 2px; font-size: 28px; font-weight: 900; line-height: 1.25; letter-spacing: -.02em; word-break: keep-all; }
+.view[data-tab="home"] .thero { border-radius: var(--r-card); padding: 20px; gap: 14px; box-shadow: var(--sh-float); }
+.view[data-tab="home"] .th-eye { font-size: 13px; font-weight: 700; letter-spacing: 0; }
+.view[data-tab="home"] .thero h2 { margin-top: 6px; font-size: 22px; font-weight: 900; line-height: 1.3; letter-spacing: -.01em; }
+.view[data-tab="home"] .th-sub { font-size: 13px; }
+.th-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.th-chip { font-size: 13px; line-height: 1.3; padding: 5px 10px; border-radius: 99px; background: rgba(255, 255, 255, .14); color: #fff; text-decoration: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.view[data-tab="home"] .th-go { min-height: 52px; border-radius: var(--r-in); font-size: 17px; font-weight: 900; gap: 8px; }
+/* 출석 3칸: [도장 버튼 1.3] [이번 달] [연속] */
+.att3 { background: var(--paper); border-radius: var(--r-card); padding: 6px; display: grid !important; grid-template-columns: 1.3fr 2fr; gap: 0 !important; box-shadow: var(--sh-card); }
+.att3 .stamp { min-height: 72px; padding: 8px; border-radius: 14px; background: color-mix(in srgb, var(--key) 9%, #fff); color: var(--pink-e); justify-content: center; animation: none; gap: 0; contain: none; overflow: visible; box-shadow: none; }
+.att3 .stamp > .st-seal, .att3 .stamp > .st-txt, .att3 .stamp > .st-go, .att3 .stamp > .st-undo { display: none; }
+.att3 .stamp::after { display: none; }
+.st-c { display: none; }
+.att3 .st-c { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.att3 .st-c b { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 900; white-space: nowrap; }
+.att3 .st-c small { font-size: 11px; font-weight: 400; white-space: nowrap; }
+.st-led { width: 8px; height: 8px; border-radius: 50%; background: var(--key); flex: none; animation: ledBlink 1.6s ease-in-out infinite; }
+@keyframes ledBlink { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 color-mix(in srgb, var(--key) 45%, transparent); } 50% { opacity: .35; box-shadow: 0 0 0 5px transparent; } }
+.att3 .stamp.on { background: var(--good-tint); color: var(--up); }
+.att3 .stamp.on .st-led { background: var(--good); animation: none; }
+.att3 .stamp.pop .st-c { animation: stTxt .45s ease both; }
+.att3 .stamp.saving .st-c small::after { content: " · 저장 중"; }
+.a3n { display: grid; grid-template-columns: 1fr 1fr; color: var(--ink); text-decoration: none; min-width: 0; }
+.a3n > span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
+.a3n > span + span { border-left: 1px solid var(--hair); }
+.a3n b { font-size: 22px; font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.a3n b i { font-style: normal; font-size: 13px; font-weight: 700; }
+.a3n small { font-size: 11px; color: var(--sub); }
+/* 새 소식 */
+.panel.ns { padding: 0; overflow: hidden; }
+.ns-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; min-height: 44px; color: var(--ink); text-decoration: none; }
+.ns-row + .ns-row { border-top: 1px solid var(--hair); margin: 0 16px; padding-left: 0; padding-right: 0; }
+.ns-ic { width: 44px; height: 44px; flex: none; border-radius: var(--r-in); background: var(--page); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ns-ic svg { width: 20px; height: 20px; }
+.ns-ic.dk { background: #1A1A1E; color: #fff; } .ns-ic.dk svg { width: 16px; height: 16px; }
+.ns-ic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ns-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ns-t b { font-size: 15px; font-weight: 700; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ns-t small { font-size: 13px; color: var(--sub); }
+.ns-new { flex: none; font-style: normal; font-size: 11px; font-weight: 900; color: #fff; background: #E1141E; padding: 3px 8px; border-radius: 99px; }
+.ns-go { flex: none; font-style: normal; font-size: 20px; line-height: 1; color: var(--faint); }
+/* 처음의 나, 지금의 나 (PT 여정 시안 C) */
+.panel.jc { display: flex; flex-direction: column; gap: 16px; }
+.jc-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; }
+.jc-top b { font-size: 22px; font-weight: 900; }
+.jc-top span { font-size: 13px; color: var(--sub); }
+.jc-r { display: flex; flex-direction: column; gap: 6px; }
+.jc-r p { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.jc-r p b { font-size: 15px; font-weight: 700; min-width: 0; }
+.jc-r p b small { font-size: 13px; font-weight: 400; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+.jc-r p em { font-style: normal; font-size: 13px; font-weight: 900; color: var(--up); white-space: nowrap; }
+.jc-bar { position: relative; height: 10px; border-radius: 99px; background: var(--hair); overflow: hidden; }
+.jc-bar i { position: absolute; left: 0; top: 0; height: 100%; border-radius: 99px; }
+.jc-bar .now, .jc-lg .now { background: var(--key); } .jc-bar .was, .jc-lg .was { background: var(--was); }
+.jc-bar .now { transform-origin: left; animation: jcGrow .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes jcGrow { from { transform: scaleX(.2); } to { transform: none; } }
+.jc-lg { display: flex; gap: 14px; font-size: 11px; color: var(--sub); }
+.jc-lg span { display: flex; align-items: center; gap: 4px; } .jc-lg i { width: 8px; height: 8px; border-radius: 50%; }
+:root[data-sex="F"] .jc-bar .now, :root[data-sex="F"] .jc-lg .now { background: #B0173F; }
+/* 릴스: 제목 줄 오른쪽 팔로우 알약 + 한 화면에 3개 */
+.view[data-tab="home"] .reels { margin: 0; }
+.view[data-tab="home"] .rl-head { margin: 0; }
+.view[data-tab="home"] .rl-head b { font-size: 17px; font-weight: 900; }
+.view[data-tab="home"] .rl-head .rl-fol { margin: 0; width: auto; height: 32px; padding: 0 14px; border-radius: 99px; background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 700; box-shadow: var(--sh-card); }
+.view[data-tab="home"] .rl-it { flex: 0 0 calc((100% - 16px) / 3); aspect-ratio: 9 / 14; border-radius: var(--r-in); }
+@media (prefers-reduced-motion: reduce) { .st-led, .jc-bar .now { animation: none; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
@@ -3820,6 +3899,7 @@ html:where(:not([data-theme="light"]))[data-skin="sheep"] .stamp::after { backgr
 :where(html:not([data-theme="light"])) .cls-cmp.up b { background: color-mix(in srgb, #E6F6EC 14%, var(--paper)); color: var(--ink); }
 :where(html:not([data-theme="light"])) .cls-cmp.dn b { background: color-mix(in srgb, #E8F0FE 14%, var(--paper)); }
 :where(html:not([data-theme="light"])) .cls-dl.up { color: var(--ink); }
+:where(html:not([data-theme="light"])) .att3 .stamp { background: color-mix(in srgb, var(--key) 9%, var(--paper)); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html:not([data-theme="light"]) 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html:not([data-theme="light"]) {
@@ -3931,6 +4011,9 @@ html:not([data-theme="light"]) .mu-z button.on { background: var(--ink); color: 
 html:not([data-theme="light"]) .mu-bt { background: #3A3A42; }
   /* 2026-11-27 펌핑이 흰 원 뺀 뒤 — 다크에서 검은 덤벨·뿔이 바탕에 묻혀서 얇은 밝은 테두리 */
   html:not([data-theme="light"]) .pump-fab .pf-bell rect, html:not([data-theme="light"]) .pump-fab .pf-horn, html:not([data-theme="light"]) .pump-fab .pf-tail path:last-child { stroke: rgba(255, 255, 255, .6); stroke-width: 1.6; paint-order: stroke; }
+/* 2026-12-07 개편 홈: 오른 만큼(+N) 초록 글자·출석 완료 칸을 다크에서도 보이게 */
+html:not([data-theme="light"]) .jc-r p em { color: #6FD39B; }
+html:not([data-theme="light"]) .att3 .stamp.on { color: #8FE0B3; }
 
 }
 :where(html[data-theme="dark"]) .num { background: var(--seal); }
@@ -4179,6 +4262,7 @@ html:where([data-theme="dark"])[data-skin="sheep"] .stamp::after { background: c
 :where(html[data-theme="dark"]) .cls-cmp.up b { background: color-mix(in srgb, #E6F6EC 14%, var(--paper)); color: var(--ink); }
 :where(html[data-theme="dark"]) .cls-cmp.dn b { background: color-mix(in srgb, #E8F0FE 14%, var(--paper)); }
 :where(html[data-theme="dark"]) .cls-dl.up { color: var(--ink); }
+:where(html[data-theme="dark"]) .att3 .stamp { background: color-mix(in srgb, var(--key) 9%, var(--paper)); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html[data-theme="dark"] 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html[data-theme="dark"] {
@@ -4290,5 +4374,8 @@ html[data-theme="dark"] .mu-z button.on { background: var(--ink); color: var(--p
 html[data-theme="dark"] .mu-bt { background: #3A3A42; }
   /* 2026-11-27 펌핑이 흰 원 뺀 뒤 — 다크에서 검은 덤벨·뿔이 바탕에 묻혀서 얇은 밝은 테두리 */
   html[data-theme="dark"] .pump-fab .pf-bell rect, html[data-theme="dark"] .pump-fab .pf-horn, html[data-theme="dark"] .pump-fab .pf-tail path:last-child { stroke: rgba(255, 255, 255, .6); stroke-width: 1.6; paint-order: stroke; }
+/* 2026-12-07 개편 홈: 오른 만큼(+N) 초록 글자·출석 완료 칸을 다크에서도 보이게 */
+html[data-theme="dark"] .jc-r p em { color: #6FD39B; }
+html[data-theme="dark"] .att3 .stamp.on { color: #8FE0B3; }
 
 /* DARK-END */

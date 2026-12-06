@@ -23,7 +23,7 @@
     var F = foldGet();
     Array.prototype.forEach.call(view.querySelectorAll("section"), function (sec) {
       var head = sec.firstElementChild;
-      if (!head || !head.classList.contains("head") || sec.querySelector(".jpanel") || head.querySelector(".fold-btn")) return;
+      if (!head || !head.classList.contains("head") || sec.querySelector(".jpanel, .panel.ns, .panel.jc") || head.querySelector(".fold-btn")) return;
       var h2 = head.querySelector("h2");
       var k = tab + ":" + (sec.id || (h2 ? h2.textContent : "")).replace(/\s+/g, " ").trim();
       var body = document.createElement("div");
