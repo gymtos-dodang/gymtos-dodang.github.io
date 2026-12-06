@@ -7,6 +7,8 @@
 > 어떤 기능을 고치기 전에 `grep -n "<기능 이름·함수 이름>" _docs/HISTORY.md | cut -c1-300` 으로 그 부분만 읽을 것. 통째로 읽지 말 것.
 > 새로 만든·바꾼 것은 **여기에 한 줄**(아래 '기능 지도'), **자세한 건 `_docs/HISTORY.md` 해당 칸에** 적음.
 
+> **⚠️ 2026-12-06 대개편: `assets/app.js`는 만들어진(압축된) 파일 — 직접 고치지 말 것.** 진짜 코드는 `_src/app/NN-이름.js` 14개(번호 순서로 이어 붙이면 예전 app.js 한 덩어리). 함수 찾기는 `grep -n "<함수>" _src/app/*.js`, 고친 뒤 `python3 _tools/bump_ver.py`(맨 먼저 `_tools/build_app.py`가 문법 검사·압축해서 assets/app.js를 만듦 — assets/app.js가 직접 고쳐져 있으면 멈춤).
+
 ## 운영 원칙 (2026-11-03 장동욱 요청)
 - "OO 회원님 자세 복습지 / 루틴 / 식단 만들어줘" → 이제 결과물은 **그 회원의 PT 노트에 최신화**하는 것.
 - 그 회원 PT 노트가 없으면 **새로 만들고** 거기에 적용. 끝나면 회원 주소를 알려줌.
@@ -27,7 +29,8 @@
 ```
 index.html / 404.html   첫 화면 / 폰에서 만든 회원(폴더 없음)을 창고에서 받아 띄움
 assets/site.js          트레이너 이름·센터·사이트 주소·출석 창고 주소(att_api)
-assets/app.js           data.js를 읽어 화면을 그림(해시 주소 #home #routine #forms #form-<id> #diet #log #goal #notice #body #growth #report #app)
+_src/app/NN-*.js        app.js 진짜 코드(00 기본·01 펫·02 PT여정·출석·03 인바디·눈바디·04 배지·근육 지도·리포트·05 성장·운동 기록·순위·06 홈·스티커·공지·07 복습지·08 루틴·WK2·09 수업 모드·WK2 고치기·10 식단·11 루틴 고치기·종목 사전·12 사용 기록·13 라우터·둘러보기·업데이트 소식·시작)
+assets/app.js           ↑를 _tools/build_app.py가 이어 붙여 압축한 파일(직접 고치지 말 것) — data.js를 읽어 화면을 그림(해시 주소 #home #routine #forms #form-<id> #diet #log #goal #notice #body #growth #report #app)
 assets/style.css        공통 디자인(data-sex M/F, data-skin) — 새 CSS는 맨 아래(DARK 블록 바로 위)에 블록으로
 assets/exicons.js       움직이는 운동 아이콘(SVG) · assets/icons/M|F/ PNG 아이콘 · assets/memo.js 선생님 메모 창
 m/<이름-랜덤6자>/        회원 노트: index.html(껍데기)·manifest.webmanifest·data.js(내용은 이 파일만)·og.jpg·media/form-<id>/
@@ -64,6 +67,7 @@ _docs/RULES-*.md        작업별 자세한 규칙(위 표)
 - **폰에서 만든 회원 찾기** (2026-11-16 장동욱 요청): 장동욱이 말한 이름이 위 표에 없으면, 내장 브라우저로 https://gymtos-dodang.github.io/ 탭을 열고 `fetch(ATT_API+"?m=roster-list")` → kv `pub:m:roster-list:members`([{slug,name,sex,goal,start}])에서 찾음. 찾으면 이 표에 "(폰에서 만든 회원)"으로 한 줄 추가해 둠(다음부터는 확인 없이 바로). 표에 있는 회원은 매번 확인하지 않음(토큰 아끼기). 컴퓨터가 꺼져 있으면 장동욱에게 물어봄.
 
 ## 기능 지도 (한 줄씩 — 자세한 건 HISTORY에서 그 이름으로 grep)
+- 2026-12-06 **대개편(2·3·4)**: app.js를 `_src/app/` 14개로 쪼개고 build_app.py로 압축(831KB→586KB) · 홈 '최근 복습지' 그림을 움직이는 webp → poster.jpg · **기능 사용 기록**(`_src/app/12-usage.js` useMark·useRoute·useClick, 창고 `mw:<주소>:use`, 선생님 페이지 '기능 사용 현황' useLoad·useDraw·USE_ALL — 새 기능을 세려면 useClick과 USE_ALL에 한 줄씩). 1~2주 뒤 이 표 보고 기능 정리 예정.
 - 2026-12-01 **수업 모드**(선생님 전용, app.js `clsOpen`·`clsHome`·style.css `.cls-` 블록) — 선생님 보기에서 홈 오늘 카드·운동 탭 그날 카드·종목 자세히 아래 "수업 모드 시작"(data-cls). 900px↑ 세 칸/폰 한 칸, 세트 ✓마다 기록(LG)+자동 출석, 수업 중 상태는 기기 `ptnote:<주소>:clsnow`, 끝 → 창고 `mw:<주소>:cls`(회원 홈 '선생님 수업 기록' 카드) + '루틴 반영' 고른 것만 routine_save. 그룹·DEMO·TRY 안 보임. 루틴 없는 회원·쉬는 날은 빈 수업(S.free) — 끝에 '루틴으로 만들기/○요일 루틴에 넣기'(canFree·S.fr, 루틴 없으면 새 주간 루틴). 계획 `_docs/PLAN-class-mode.md`
 - 2026-12-02 **수업 모드·루틴 고치기 소규모 리메이크** — 수업 모드: 종목 칩·제목에 아이콘(`.cls-ei`·`.cls-hi`), 칩 × 종목 빼기(data-cdel, 되돌리기 그대로), 세트 × 빼기(data-csx), 구분 칩 없음·워밍업·선행·메인·드랍(`CLS_TAGS`·data-ctag, 바꾼 구분은 수업 끝 '루틴 반영'에서 고름 — changes k:"tag", 원래 구분 it.t0). 선생님 보기에서도 회원님 '운동 시작'(`.w2-go.cls-mv`·종목 자세히 '회원님 화면으로 시작') — ✓ 누르면 회원 기록에 남음. 루틴 고치기: 카드 그림(`.w2e-ic` data-w2pick) 누르거나 꾹 0.35초 → `w2ePick`(rtPicker, 세트·구분 그대로) · 그림 위에선 끌기 안 걸림, 카드 × 빼기 + '되돌리기'(`W2E_UNDO`), 구분에 드랍(`.tagc.drop`). rtPicker는 이제 sheet를 돌려줌
   - 같은 날 "종목 바꾸면 그전 중량 기억 + 올라갔는지 내려갔는지": `clsPrevSets`(지난 수업 기록 CLSV의 세트별 kg)·`clsFill`(바꾸기·추가·루틴 고치기 w2ePick/w2eSwap에서 세트마다 지난 무게로, 없으면 ✓ 기록 최고 무게) · 지금 세트 카드 `.cls-cmp`(▲ +5kg 지난번 n세트 40kg → 오늘 45kg)·다른 세트 줄 `.cls-dl` ▲▼＝ (`clsCmp`). 세트별 기록은 수업 모드로 저장한 최근 수업만 있음
@@ -117,8 +121,8 @@ _docs/RULES-*.md        작업별 자세한 규칙(위 표)
 - 파일 삭제·덮어쓰기 전에는 장동욱에게 먼저 확인.
 
 ## 고치고 올리기
-- 필요한 부분만 grep·sed로 읽고, python 문자열 치환으로 고침. `node --check assets/app.js`.
+- 필요한 부분만 `_src/app/*.js`에서 grep·sed로 읽고, python 문자열 치환으로 고침. 확인은 `python3 _tools/build_app.py`(문법 검사 포함, 오류면 어느 파일 몇째 줄인지 알려 줌 · `--plain`은 압축 없이).
 - 확인: Playwright(iPhone 14)로 script.google.com을 목업해 오류·scrollWidth만, 화면은 바뀐 곳 1~2장. 실제 창고 저장은 목업이라 확인 못 함 → 답에 그렇게 말하기.
-- **assets를 고쳤으면 커밋 전에 `python3 _tools/bump_ver.py`**(아이폰 홈 화면 앱 캐시).
+- **assets·_src를 고쳤으면 커밋 전에 `python3 _tools/bump_ver.py`**(app.js 만들기 + 아이폰 홈 화면 앱 캐시).
 - 커밋 작성자: gymtos-dodang <gymtos-dodang@users.noreply.github.com> → `git fetch origin main && git rebase origin/main && git push origin HEAD:main`. 반영까지 1~2분.
 - 끝나면 회원에게 보낼 링크를 같이 답: `https://gymtos-dodang.github.io/m/<주소>/`(+ `#routine`·`#form-<id>` 등).

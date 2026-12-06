@@ -1,0 +1,331 @@
+  /* ---- 첫날 vs 오늘 · 성장 기록 카드 (2026-11-12 장동욱 "재등록 아이디어 1번 — 회원이 얼마나 변했는지 숫자로")
+     #growth. 처음 무게 = data.js start_weights + 창고 pub:m:<주소>:growth {w:{종목:kg}, note, at} (선생님 폰에서 넣음, 루틴 저장할 때 새 종목은 그때 무게로 자동 기록)
+     지금 무게 = 지금 루틴(폰에서 고친 것 포함) 종목별 가장 무거운 세트. 인바디 = 첫 기록 vs 최근 기록. */
+  var GR_LS = "ptnote:" + SLUG + ":growth", GR = null;
+  try { GR = JSON.parse(localStorage.getItem(GR_LS) || "null"); } catch (e) {}
+  /* ---- 운동 기록 (2026-11-14 장동욱 "운동 탭에서 한 종목 끝날 때마다 체크 → 기록 탭에 저장, 첫날 vs 오늘도 기록에 연동")
+     창고 저장소 mw:<주소>:log = { d: {"YYYY-MM-DD": [[종목, 가장 무거운 kg, 세트 수], …]}, f: {종목: 처음 ✓한 kg}, at }
+     회원 폰도 쓸 수 있는 칸(mw:)이라 창고 재배포 필요 없음. 4천 자 넘으면 오래된 날부터 지움. 무게는 루틴에 적힌 무게 그대로(고치기 X) */
+  var LG_LS = "ptnote:" + SLUG + ":log", LG = null, LG_PEND = false, LG_T = 0;
+  try { LG = JSON.parse(localStorage.getItem(LG_LS) || "null"); LG_PEND = !!(LG && LG.pend); } catch (e) {}
+  function lgObj() { if (!LG || typeof LG !== "object") LG = { d: {}, f: {}, at: 0 }; LG.d = LG.d || {}; LG.f = LG.f || {}; return LG; }
+  /* 체크 칸 날짜 (2026-11-14 "오늘 하는 날만 체크 칸, 선생님은 전날·오늘 상관없이"):
+     회원 = 오늘 요일(순환은 오늘 차례 DAY, 로테이션 날은 고를 수 있는 요일)만 → 오늘 날짜 / 선생님 = 이번 주 그 요일 날짜(앞으로 올 요일은 X, 순환은 오늘 날짜)
+     요일 카드의 ✓는 '이번 주 그 날짜' 기록이라 새 주(월요일)가 되면 저절로 비어 있음. 기록은 기록 탭에 그대로 남음 */
+  function chkDate(sel) {
+    if (DEMO) return null;
+    var now = new Date(), today = ymd(now), tk = todayKey(), coach = COACH_MODE;
+    if (ROT) return coach || sel === tk ? today : null;
+    var td = dayByKey(tk);
+    if (sel === tk || (td && td.pick && td.pick.indexOf(sel) >= 0)) return today;
+    if (!coach) return null;
+    var off = ((DAY_KEYS.indexOf(sel) + 6) % 7) - ((now.getDay() + 6) % 7);
+    if (off > 0) return null;
+    return ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + off));
+  }
+  function lgDone(name, k) { var t = LG && LG.d && LG.d[k || ymd(new Date())]; return !!t && t.some(function (x) { return x[0] === name; }); }
+  function lgPush() {
+    clearTimeout(LG_T);
+    LG_T = setTimeout(function () {
+      if (!ATT_API) return;
+      var v = {}; for (var k in LG) if (k !== "pend") v[k] = LG[k];
+      rtPost({ a: "kv_set", k: "mw:" + SLUG + ":log", v: v }).then(function (j) {
+        if (j && j.ok) { LG_PEND = false; delete LG.pend; try { localStorage.setItem(LG_LS, JSON.stringify(LG)); } catch (e) {} }
+      }).catch(function () {});
+    }, 900);
+  }
+  function lgSave() {
+    var o = lgObj(); o.at = Date.now(); o.pend = 1; LG_PEND = true;
+    var ds = Object.keys(o.d).sort();
+    while (ds.length > 1 && JSON.stringify({ d: o.d, f: o.f, at: o.at }).length > 3800) delete o.d[ds.shift()];
+    try { localStorage.setItem(LG_LS, JSON.stringify(o)); } catch (e) {}
+    lgPush();
+  }
+  function lgToggle(it, k) {
+    k = k || ymd(new Date());
+    var o = lgObj(), t = o.d[k] = o.d[k] || [];
+    var i = -1; t.forEach(function (x, j) { if (x[0] === it.name) i = j; });
+    var kg = 0; rxOf(it).forEach(function (s) { if (s[1] != null && +s[1] > kg) kg = +s[1]; });
+    if (i >= 0) { t.splice(i, 1); if (!t.length) delete o.d[k]; }
+    else { t.push([it.name, kg || null, rxOf(it).length]); if (kg > 0 && !(o.f[it.name] > 0)) o.f[it.name] = kg; }
+    lgSave();
+    if (i < 0 && k === ymd(new Date())) pumpCheer("check");
+    return i < 0;
+  }
+  function lgServer(kv) {
+    var v = kv && kv["mw:" + SLUG + ":log"] || null;
+    if (LG_PEND && LG && (!v || (LG.at || 0) >= (v.at || 0))) { lgPush(); return; }   /* 폰에서 체크한 게 아직 안 올라갔으면 다시 보냄 */
+    if (!v || (LG && JSON.stringify(v) === JSON.stringify({ d: LG.d, f: LG.f, at: LG.at }))) return;
+    if (LG && (LG.at || 0) > (v.at || 0)) { lgPush(); return; }
+    LG = v; LG_PEND = false;
+    try { localStorage.setItem(LG_LS, JSON.stringify(v)); } catch (e) {}
+    if (/^#(log|routine|muscle)/.test(location.hash)) rerender();
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".exchk[data-chk]");
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var d = dayByKey(view.getAttribute("data-day")), it = d && d.items && d.items[+b.getAttribute("data-chk")];
+    if (!it) return;
+    var dk = b.getAttribute("data-date") || ymd(new Date());
+    var on = lgToggle(it, dk), card = b.closest(".ex");
+    if (card) card.classList.toggle("done", on);
+    b.setAttribute("aria-pressed", String(on));
+    if (on) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); try { navigator.vibrate && navigator.vibrate(18); } catch (x) {} }
+    var kg = 0; (it.sets || []).forEach(function (s) { if (s[1] != null && +s[1] > kg) kg = +s[1]; });
+    var dl = dk === ymd(new Date()) ? "" : lgMd(dk) + " ", auto = on && attAuto(dk);
+    attToast(on ? "✓ " + dl + it.name + (kg ? " " + kg + "kg" : "") + (auto ? " · 출석 도장도 같이 찍었어요" : " · 기록에 저장했어요") : dl + it.name + " 체크를 풀었어요");
+  }, true);
+  /* 종목 ✓하면 자동 출석 (2026-11-14 장동욱 "개인운동 나와도 출석을 안 하네") — 그날 출석이 없으면 같이 찍음. ✓를 풀어도 출석은 그대로 */
+  function attAuto(dk) {
+    if (DEMO) return false;
+    var a = attLoad().slice(); if (attHas(a, dk)) return false;
+    var now = new Date(), tm = dk === ymd(now) ? pad2(now.getHours()) + ":" + pad2(now.getMinutes()) : "운동기록";
+    a.push(dk); attTimes[dk] = tm; attSave(a);
+    if (dk === ymd(now)) pumpCheer("att");
+    try { localStorage.setItem(ATT_KEY_T(), JSON.stringify(attTimes)); } catch (e) {}
+    if (!ATT_API) return true;
+    var go = function () { return attCall("&a=check&d=" + dk + "&t=" + encodeURIComponent(tm) + "&n=" + encodeURIComponent(M._real || M.name)); };
+    go().catch(function () { return new Promise(function (ok) { setTimeout(ok, 2500); }).then(go); })
+      .then(function () { attRefresh(); badgeCheck(); rkRefresh(); })
+      .catch(function () { attToast("출석은 인터넷이 연결되면 다시 찍어 주세요"); });
+    return true;
+  }
+  /* ---- 이번 달 출석 순위 (2026-11-14 "회원끼리 출석 순위") — 선생님 페이지가 열릴 때 창고 pub:all:rank = {ym, at, list:[{s:주소, n:가린 이름, c:횟수}]} 저장
+     회원 노트는 그걸 받아서 내 횟수만 지금 폰 기록으로 바꿔 순위를 다시 셈. 이름은 가운데 글자 O */
+  var RK_LS = "ptnote:rank", RK = null;
+  try { RK = JSON.parse(localStorage.getItem(RK_LS) || "null"); } catch (e) {}
+  /* 이달의 출석왕 (2026-11-19 "한 달 동안 1등인 사람이 받는 배지"): 선생님 페이지가 끝난 달마다 1등(동점이면 모두)을 pub:all:rankwin = {at, w:{"YYYY-MM":[주소]}} 로 올림 → 배지 king */
+  var RKW_LS = "ptnote:rankwin", RKW = null;
+  try { RKW = JSON.parse(localStorage.getItem(RKW_LS) || "null"); } catch (e) {}
+  function rkWins() { var w = (RKW && RKW.w) || {}; return Object.keys(w).filter(function (m) { return Array.isArray(w[m]) && w[m].indexOf(SLUG) >= 0; }).sort(); }
+  function rkServer(kv) {
+    var wv = kv && kv["pub:all:rankwin"];
+    if (wv && wv.w && typeof wv.w === "object") { RKW = wv; try { localStorage.setItem(RKW_LS, JSON.stringify(wv)); } catch (e) {} }
+    var v = kv && kv["pub:all:rank"] || null;
+    if (!v || JSON.stringify(v) === JSON.stringify(RK)) return;
+    RK = v; try { localStorage.setItem(RK_LS, JSON.stringify(v)); } catch (e) {}
+    rkRefresh();
+  }
+  function rkRefresh() { var hr = document.getElementById("rkHome"); if (hr) hr.outerHTML = rankHome(); var r = document.getElementById("rank"); if (r) { r.outerHTML = rankSection(r.getAttribute("data-num")); setupFold(view.getAttribute("data-tab") || "goal"); } }
+  function rkMask(n) {
+    return String(n || "").split("·").map(function (p) { p = p.trim(); return p.length <= 1 ? p : p.length === 2 ? p.charAt(0) + "O" : p.charAt(0) + new Array(p.length - 1).join("O") + p.charAt(p.length - 1); }).join(" · ");
+  }
+  function rkCalc() {   /* 이번 달 순위표 {L, my, mine} — 나 탭 순위 칸·홈 순위 칸이 같이 씀 */
+    var ym = ymd(new Date()).slice(0, 7), mine = attLoad().filter(function (k) { return k.slice(0, 7) === ym; }).length;
+    var L = (RK && RK.ym === ym && Array.isArray(RK.list) ? RK.list : []).filter(function (x) { return x.s !== SLUG; }).map(function (x) { return { n: x.n, c: +x.c || 0 }; });
+    L.push({ n: rkMask(M._real || M.name), c: mine, me: 1 });
+    L = L.filter(function (x) { return x.c > 0 || x.me; }).sort(function (a, b) { return b.c - a.c || (b.me ? 1 : 0) - (a.me ? 1 : 0); });
+    var rank = 0, prev = -1, my = 0;
+    L.forEach(function (x, i) { if (x.c !== prev) { rank = i + 1; prev = x.c; } x.r = rank; if (x.me) my = rank; });
+    return { L: L, my: my, mine: mine };
+  }
+  function rankHome() {   /* 홈 출석 순위 칸 (2026-11-18 "홈에도 작게 사각으로, 선생님 공지 칸 크기에 맞게") → 나 탭 순위 칸으로 */
+    var R = rkCalc(), now = new Date(), solo = R.L.length < 2;
+    var cup = '<span class="hi-ic bellc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg></span>';
+    /* 미니 가로 막대 (2026-11-18 "누군지 써줘야 라이벌 의식"): 위 3명 + 나, 가린 이름·막대·횟수, 내 줄만 색 */
+    var L = R.L.filter(function (x, i) { return i < 3 || x.me; }).slice(0, 4), mx = Math.max(1, R.L[0].c);
+    var bars = L.map(function (x) { return '<span class="' + (x.me ? 'me' : '') + '"><b>' + (x.me ? '나' : esc(String(x.n).split('·')[0].trim())) + '</b><i><u style="width:' + Math.max(6, Math.round(x.c / mx * 100)) + '%"></u></i><em>' + x.c + '</em></span>'; }).join("");
+    var no = R.mine && !solo ? '<b class="rkh-no">' + R.my + '<i>등</i></b>' : '<i class="hi-go">›</i>';
+    return '<a class="hw col hi rkh" id="rkHome" href="#goal-rank" aria-label="' + (now.getMonth() + 1) + '월 출석 순위' + (R.mine ? ' ' + R.my + '등, ' + R.mine + '회' : '') + '"><span class="hi-top">' + cup + no + '</span><small>' + (now.getMonth() + 1) + '월 출석 순위 · ' + R.mine + '회</small><span class="rkh-ch" aria-hidden="true">' + bars + '</span></a>';
+  }
+  function rankSection(num) {
+    var now = new Date(), R = rkCalc(), L = R.L, my = R.my, mine = R.mine, max = Math.max(1, L[0].c);
+    var show = L.filter(function (x, i) { return i < 5 || x.me; });
+    var sub = mine ? (my === 1 ? "이번 달 1등이에요! 👑" : "지금 " + my + "등" + (function () { var up = L.filter(function (x) { return x.c > mine; }), t = up[up.length - 1]; return t ? " · " + (t.c - mine) + "번 더 오면 " + t.r + "등" : ""; })()) : "출석 도장을 찍으면 순위에 올라가요";
+    var h = '<section id="rank" data-num="' + num + '">' + head(num, (now.getMonth() + 1) + "월 출석 순위", sub) + '<div class="panel rklist">';
+    h += show.map(function (x) {
+      return '<div class="rk' + (x.me ? ' me' : '') + (x.r <= 3 && x.c ? ' r' + x.r : '') + '"><span class="no">' + (x.r <= 3 && x.c ? ["", "🥇", "🥈", "🥉"][x.r] : x.r) + '</span>' +
+        '<span class="nm"><b>' + esc(x.n) + (x.me ? ' <i>나</i>' : '') + '</b><span class="rk-bar"><i style="width:' + Math.round(x.c / max * 100) + '%"></i></span></span><span class="cnt">' + x.c + '회</span></div>';
+    }).join("");
+    if (L.length < 2) h += '<p class="rk-note">다른 회원님 순위는 곧 보여요</p>';
+    else h += '<p class="rk-note">PT 노트 출석 도장 · 운동 ✓ 기준 · 이름은 가려서 보여요</p>';
+    return h + '</div></section>';
+  }
+  function lgMd(k) { var p = k.split("-"), dt = new Date(+p[0], +p[1] - 1, +p[2]); return (+p[1]) + ". " + (+p[2]) + " (" + "일월화수목금토"[dt.getDay()] + ")"; }
+  function renderLog() {
+    var L = (LG && LG.d) || {}, now = new Date(), today = ymd(now), T = L[today] || [], att = attLoad();
+    var mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7), wn = 0, wk = "";
+    for (var i = 0; i < 7; i++) {
+      var dt = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i), k = ymd(dt), on = !!(L[k] && L[k].length) || att.indexOf(k) >= 0;
+      if (on) wn++;
+      wk += '<span class="' + (on ? 'on' : '') + (k === today ? ' now' : '') + '"><i>' + (on ? '✓' : '') + '</i><small>' + "월화수목금토일"[i] + '</small></span>';
+    }
+    var ym = today.slice(0, 7), mo = 0; Object.keys(L).forEach(function (k) { if (k.slice(0, 7) === ym) mo += L[k].length; });
+    var G = grData(), kp = G.lifts.length ? esc(G.lifts[0].name) + " 처음 " + grKg(G.lifts[0].a) + " → 지금 " + grKg(G.lifts[0].b) + "kg! 꾸준함이 무게가 됐어요" : "한 종목 끝날 때마다 ✓ 꾹 — 그게 다 기록이 돼요";
+    var h = '<div class="hero"><div class="hero-main"><div class="hero-l"><div class="eyebrow">MY LOG <b>· 운동 기록</b></div>' +
+      '<h1>이번 주 ' + wn + '일 운동했어요</h1><div class="en">' + esc(M.name) + ' 회원님 · 운동 탭에서 ✓한 종목이 여기 쌓여요</div>' +
+      '<div class="who"><strong>이번 달 ' + mo + '종목 완료</strong><span>담당 ' + esc(TRN) + ' 트레이너</span></div>' +
+      '<div class="lgweek">' + wk + '</div></div></div>' +
+      '<div class="keypoint"><small>KEY POINT</small><p>' + kp + '</p></div></div>';
+    var rows = T.map(function (x) {
+      return '<li><span class="lg-ck" aria-hidden="true">✓</span><b>' + esc(x[0]) + '</b><small>' + (x[2] || "") + '세트</small><em>' + (x[1] ? x[1] + 'kg' : '맨몸') + '</em></li>';
+    }).join("");
+    var past = Object.keys(L).filter(function (k) { return k < today && L[k].length; }).sort().reverse().slice(0, 5).map(function (k) {
+      var a = L[k], top = a.slice().sort(function (x, y) { return (y[1] || 0) - (x[1] || 0); })[0];
+      return '<li><span>' + lgMd(k) + '</span><b>' + a.length + '종목</b><em>' + esc(top[0]) + (top[1] ? ' ' + top[1] + 'kg' : '') + '</em></li>';
+    }).join("");
+    /* 2026-11-27 장동욱 "기록탭 1,2,3항목 조화롭게 합쳐" — 오늘 한 운동·첫날 vs 오늘·근육 지도를 한 칸(01 운동 기록)에 세 칸 전환(LG_TAB)으로 */
+    var gl = G.lifts.length ? G.lifts : G.top, tb = LG_TAB;
+    var pToday = '<div class="lglist">' + (T.length ? '<ul class="lg-today">' + rows + '</ul>' :
+        '<div class="lg-empty"><p>아직 오늘 ✓한 종목이 없어요</p><a class="btn fill" href="#routine-' + todayKey() + '">오늘 운동하러 가기 →</a></div>') +
+      (past ? '<div class="lg-past"><h4>지난 기록</h4><ul>' + past + '</ul></div>' : '') + '</div>';
+    var pGrow = '<div class="lg-grow">' + (gl.length ? '<h4>' + (G.lifts.length ? '처음 무게 → 지금 무게' : '지금 나의 무게 · ✓할수록 처음 무게가 쌓여요') + '</h4>' + gl.map(function (l) {
+        return '<div class="lg-g"><b>' + esc(l.name) + '</b>' + (l.a != null ? '<span><i>' + grKg(l.a) + '</i> → <em>' + grKg(l.b) + 'kg</em></span><u>+' + grKg(l.up) + '</u>' : '<span><em>' + grKg(l.b) + 'kg</em></span>') + '</div>';
+      }).join("") : '<div class="lg-empty"><p>✓한 무게가 쌓이면 여기서 비교돼요</p></div>') + grLink() + '</div>';
+    var subs = { today: T.length ? "오늘 " + T.length + "종목 완료" : "운동 탭에서 ✓하면 여기 쌓여요", grow: "✓한 무게로 자동으로 채워져요", mus: "✓한 종목 · 출석한 날 부위가 칠해져요" };
+    var tbtn = function (k, lab, n) { return '<button type="button" data-lt="' + k + '" aria-pressed="' + (tb === k) + '">' + lab + (n ? '<i>' + n + '</i>' : '') + '</button>'; };
+    h += '<section id="muscle" class="lgwork">' + head("01", "운동 기록", subs[tb], '<a class="more" href="#report">' + (now.getMonth() + 1) + '월 리포트</a>') +
+      '<div class="panel lgw"><div class="lg-seg" role="group" aria-label="운동 기록 보기">' +
+      tbtn("today", "오늘 운동", T.length) + tbtn("grow", "무게 변화", G.lifts.length) + tbtn("mus", "근육 지도") + '</div>' +
+      '<div class="lg-pane" data-lp="today"' + (tb === "today" ? '' : ' hidden') + '>' + pToday + '</div>' +
+      '<div class="lg-pane" data-lp="grow"' + (tb === "grow" ? '' : ' hidden') + '>' + pGrow + '</div>' +
+      '<div class="lg-pane mmap" data-lp="mus"' + (tb === "mus" ? '' : ' hidden') + '>' + muscleInner() + '</div></div></section>';
+    if (IB_ON) h += '<section id="inbody">' + head("02", "몸 변화 · 인바디", "지난달과 비교해요", '<a class="more" href="#body">흐름 보기</a>') + ibPanel() + '</section>';
+    if (EB_OK && EB_ON) h += '<section id="eyebody">' + head(IB_ON ? "03" : "02", "눈바디", "달마다 같은 자세로 한 장") + ebPanel() + '</section>';
+    return h + remember();
+  }
+  function grServer(kv) {
+    var v = kv && kv["pub:m:" + SLUG + ":growth"] || null;
+    if (JSON.stringify(v) === JSON.stringify(GR)) return;
+    GR = v;
+    try { if (v) localStorage.setItem(GR_LS, JSON.stringify(v)); else localStorage.removeItem(GR_LS); } catch (e) {}
+    if (/^#growth/.test(location.hash)) rerender();
+  }
+  function grNowW() {   /* 지금 루틴: 종목 → 가장 무거운 kg */
+    var o = {};
+    ((M.routine && M.routine.days) || []).forEach(function (d) {
+      (d.items || []).forEach(function (it) {
+        (it.sets || []).forEach(function (st) { var kg = +st[1]; if (st[1] != null && kg > 0 && (!o[it.name] || kg > o[it.name])) o[it.name] = kg; });
+      });
+    });
+    return o;
+  }
+  function grBase() { var o = {}, k, a = M.start_weights || {}, b = (GR && GR.w) || {}, f = (LG && LG.f) || {}; for (k in f) if (+f[k] > 0) o[k] = +f[k]; for (k in a) o[k] = +a[k]; for (k in b) if (b[k] != null && b[k] !== "") o[k] = +b[k]; return o; }
+  function grData() {
+    var now = new Date(), st = M.journey && M.journey.start ? jDate(M.journey.start) : null, a = attLoad().slice().sort();
+    if (!st && a.length) { var p = a[0].split("-"); st = new Date(+p[0], +p[1] - 1, +p[2]); }
+    var days = st ? Math.max(1, Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - st) / 86400000) + 1) : 0;
+    var nw = grNowW(), bw = grBase(), lifts = [], top = [];
+    Object.keys(nw).forEach(function (k) {
+      if (bw[k] > 0 && nw[k] > bw[k]) lifts.push({ name: k, a: bw[k], b: nw[k], up: nw[k] - bw[k], pct: (nw[k] - bw[k]) / bw[k] });
+      top.push({ name: k, b: nw[k] });
+    });
+    lifts.sort(function (x, y) { return y.pct - x.pct || y.up - x.up; });
+    top.sort(function (x, y) { return y.b - x.b; });
+    var ib = null;
+    if (IB_ON && ibData && ibData.length > 1) { var r = ibData.slice().sort(function (x, y) { return x.d < y.d ? -1 : 1; }); ib = { a: r[0], b: r[r.length - 1] }; }
+    return { st: st, days: days, att: a.length, forms: (M.forms || []).length, badges: badgeList().filter(function (b) { return b.on; }).length,
+      lifts: lifts.slice(0, 4), top: top.slice(0, 4), ib: ib, ver: M.routine && M.routine.version, now: journeyNow() };
+  }
+  function grKg(n) { return (Math.round(n * 10) / 10) + ""; }
+  function grCard(G) {
+    var tile = function (lab, v, unit, cls) { return '<div class="rp-tile ' + (cls || '') + '"><span>' + lab + '</span><p><b>' + v + '</b><small>' + unit + '</small></p></div>'; };
+    var left;
+    if (G.lifts.length) {
+      left = '<div class="rp-box gr-lifts"><h4>처음 무게 → 지금 무게</h4>' + G.lifts.map(function (l) {
+        return '<div class="gr-l"><span>' + esc(l.name) + '</span><p><i>' + grKg(l.a) + '</i><em>→</em><b>' + grKg(l.b) + '<small>kg</small></b><u>+' + grKg(l.up) + 'kg</u></p></div>';
+      }).join("") + '</div>';
+    } else {
+      left = '<div class="rp-box gr-lifts"><h4>지금 나의 무게</h4>' + (G.top.length ? G.top.map(function (l) {
+        return '<div class="gr-l"><span>' + esc(l.name) + '</span><p><b>' + grKg(l.b) + '<small>kg</small></b></p></div>';
+      }).join("") : '<p>루틴이 올라오면 여기에 무게가 쌓여요</p>') + '</div>';
+    }
+    var right = '';
+    if (G.ib) {
+      right += '<div class="rp-box rp-ib"><h4>인바디 · 첫 기록 → 지금</h4>' + [["골격근량", "smm", 1], ["체지방량", "bfm", -1], ["체중", "w", 0]].map(function (r) {
+        var dl = Math.round((G.ib.b[r[1]] - G.ib.a[r[1]]) * 10) / 10, cls = !r[2] || !dl ? "" : (dl > 0) === (r[2] > 0) ? "up" : "down";
+        return '<div class="rp-ibr"><span>' + r[0] + '</span><b class="' + cls + '">' + (dl > 0 ? "+" : dl < 0 ? "−" : "") + ibFmt(Math.abs(dl)) + '<small> kg</small></b></div>';
+      }).join("") + '</div>';
+    }
+    right += '<div class="rp-box gr-path"><h4>지금 나의 자리</h4>' +
+      (G.now ? '<p><b>' + (G.now.month ? G.now.month + '개월차' : '시작') + '</b> · ' + G.now.stage.no + '단계 ' + esc(G.now.stage.short) + '</p>' : '') +
+      (G.ver ? (parseInt(String(G.ver).replace(/\D/g, ""), 10) > 1 ? '<p>루틴을 <b>' + esc(G.ver) + '</b>까지 함께 바꿔 왔어요</p>' : '<p>나만의 루틴 <b>' + esc(G.ver) + '</b>로 운동 중</p>') : '') +
+      '<p>배운 자세 <b>' + G.forms + '개</b> · 받은 배지 <b>' + G.badges + '개</b></p></div>';
+    var quote, qwho;
+    if (GR && GR.note) { quote = esc(GR.note).replace(/\n/g, "<br>"); qwho = TRN + " 트레이너의 한마디"; }
+    else {
+      qwho = "지금까지 한 줄 요약";
+      quote = G.lifts.length ? "처음 " + esc(G.lifts[0].name) + " " + grKg(G.lifts[0].a) + "kg에서 지금 " + grKg(G.lifts[0].b) + "kg까지 왔어요.<br>다음 목표도 같이 만들어 가요!" :
+        G.days > 1 ? G.days + "일 동안 함께 걸어왔어요.<br>이 꾸준함이 몸을 바꿔요!" : "오늘이 첫날이에요.<br>여기서부터 같이 쌓아 가요!";
+    }
+    var d = new Date();
+    return '<div class="rp gr" id="rp"><i class="rp-stripe"></i><i class="rp-c1"></i><i class="rp-c2"></i>' +
+      '<div class="rp-top"><div class="rp-brand"><b>' + esc(BRAND) + '</b><span>' + esc(BRANCH) + '</span></div><span class="rp-k">MY GROWTH · ' + d.getFullYear() + '. ' + pad2(d.getMonth() + 1) + '. ' + pad2(d.getDate()) + '</span></div>' +
+      '<div class="rp-title"><span>' + esc(M.name) + ' 회원님의</span><h2>첫날 vs 오늘</h2>' +
+      (G.st ? '<em>' + G.st.getFullYear() + '. ' + (G.st.getMonth() + 1) + '. ' + G.st.getDate() + ' 시작 · 함께한 지 ' + G.days + '일</em>' : '') + '</div>' +
+      '<div class="rp-tiles">' + tile("함께한 날", G.days, "일", "pk") + tile("출석 도장", G.att, "회") + tile("배운 자세", G.forms, "개") + tile("받은 배지", G.badges, "개", "gd") + '</div>' +
+      '<div class="rp-mid gr-mid">' + left + '<div class="rp-side">' + right + '</div></div>' +
+      '<div class="rp-quote"><span aria-hidden="true">“</span><div><p>' + quote + '</p><small>' + qwho + '</small></div></div>' +
+      '<div class="rp-foot"><span><b>MY PT NOTE</b> · 나만의 운동 노트</span><span>' + esc(BRN) + ' · 담당 ' + esc(TRN) + ' 트레이너</span></div></div>';
+  }
+  function renderGrowth() {
+    var G = grData(), coach = COACH_MODE && !DEMO;
+    return '<div class="rp-nav"><a href="#log" class="rp-back">← 기록</a><b class="gr-navt">성장 기록</b></div>' +
+      '<div class="rp-frame" id="rpFrame">' + grCard(G) + '</div>' +
+      '<button type="button" class="btn fill rp-save" id="rpSave"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>이미지로 저장 · 공유</button>' +
+      (coach ? '<button type="button" class="btn gr-edit" id="grEdit">✎ 처음 무게 · 선생님 한마디 넣기</button>' +
+        '<p class="rp-hint">선생님 보기에만 보여요. 첫날 무게를 넣으면 "처음 → 지금"으로 비교돼요.' + (G.lifts.length ? '' : ' 지금은 처음 무게가 없어서 "지금 나의 무게"로 나와요.') + '</p>' :
+        '<p class="rp-hint">처음 왔던 날과 비교해 봐요. 숫자는 출석·루틴·인바디로 자동으로 바뀌어요.</p>') + remember();
+  }
+  function grSheet() {
+    var nw = grNowW(), bw = grBase(), names = Object.keys(nw);
+    var rows = names.length ? names.map(function (k, i) {
+      return '<div class="gr-row"><span>' + esc(k) + '<small>지금 ' + grKg(nw[k]) + 'kg</small></span><input id="gw' + i + '" data-n="' + esc(k) + '" type="number" inputmode="decimal" step="0.5" min="0" placeholder="처음 kg" value="' + (bw[k] > 0 ? grKg(bw[k]) : '') + '"></div>';
+    }).join("") : '<p class="rts-note">루틴에 무게가 있는 종목이 없어요.</p>';
+    var body = '<p class="rts-note">회원님이 처음 왔을 때 무게(kg)를 넣어 주세요. 비운 종목은 비교에서 빠져요.</p>' +
+      (names.length ? '<button type="button" class="rtb gr-fill" id="grFill">빈 칸은 지금 무게로 채우기</button>' : '') +
+      '<div class="gr-rows">' + rows + '</div>' +
+      '<label>선생님 한마디 <small>(비우면 자동 요약)</small><textarea id="grNote" rows="3" placeholder="처음엔 랫풀다운 20kg도 버거웠는데…">' + esc(GR && GR.note || "") + '</textarea></label>' +
+      '<label id="grKeyWrap"' + (rtKey() ? ' hidden' : '') + '>선생님 열쇠 <small>처음 한 번만</small><input id="grKey" type="password" autocomplete="off"></label>';
+    var sh = rtSheet("첫날 vs 오늘 · 처음 기록", body, function (sh) {
+      var key = fv(sh, "grKey") || rtKey();
+      if (!key) { sh.querySelector("#grKeyWrap").hidden = false; return "선생님 열쇠를 넣어 주세요"; }
+      var w = {};
+      Array.prototype.forEach.call(sh.querySelectorAll(".gr-rows input"), function (x) { var v = parseFloat(x.value); if (v > 0) w[x.getAttribute("data-n")] = v; });
+      var old = (GR && GR.w) || {}, k;
+      for (k in old) if (!(k in nw) && !(k in w)) w[k] = old[k];   /* 지금 루틴에 없는 옛 종목 기록은 그대로 둠 */
+      var v = { w: w, note: fv(sh, "grNote"), at: ymd(new Date()) };
+      var ok = sh.querySelector("[data-ok]"); ok.disabled = true; ok.textContent = "저장 중…"; sh.msg("");
+      rtPost({ a: "kv_set", key: key, k: "pub:m:" + SLUG + ":growth", v: v }).then(function (j) {
+        if (!j || !j.ok) { ok.disabled = false; ok.textContent = "저장"; sh.msg(j && j.error === "key" ? "선생님 열쇠가 맞지 않아요" : rtNetMsg()); if (j && j.error === "key") sh.querySelector("#grKeyWrap").hidden = false; return; }
+        try { localStorage.setItem("ptkey", key); localStorage.setItem(GR_LS, JSON.stringify(v)); } catch (x) {}
+        GR = v; sh.close(); rerender(); attToast("성장 기록에 바로 반영됐어요");
+      }).catch(function () { ok.disabled = false; ok.textContent = "저장"; sh.msg(rtNetMsg()); });
+      return true;
+    }, "저장");
+    var fb = sh.querySelector("#grFill");
+    if (fb) fb.addEventListener("click", function () {
+      Array.prototype.forEach.call(sh.querySelectorAll(".gr-rows input"), function (x) { if (!x.value) x.value = grKg(nw[x.getAttribute("data-n")]); });
+    });
+  }
+  function grSeed(key) {   /* 선생님이 루틴을 저장할 때: 처음 기록이 없는 종목은 그때 무게를 처음 무게로 */
+    var nw = grNowW(), bw = grBase(), w = {}, add = 0, k;
+    for (k in (GR && GR.w) || {}) w[k] = GR.w[k];
+    for (k in nw) if (!(bw[k] > 0)) { w[k] = nw[k]; add++; }
+    if (!add) return;
+    var v = { w: w, note: GR && GR.note || "", at: GR && GR.at || ymd(new Date()) };
+    rtPost({ a: "kv_set", key: key, k: "pub:m:" + SLUG + ":growth", v: v }).then(function (j) {
+      if (j && j.ok) { GR = v; try { localStorage.setItem(GR_LS, JSON.stringify(v)); } catch (x) {} }
+    }).catch(function () {});
+  }
+  function setupGrowth() {
+    setupReport();
+    var e = document.getElementById("grEdit"); if (e) e.addEventListener("click", grSheet);
+  }
+  function grLink() {
+    return '<a class="rp-home gr-link" href="#growth"><span class="rh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>' +
+      '<span class="rh-t"><small>MY GROWTH</small><b>첫날 vs 오늘 · 나의 성장 기록</b><em>처음 왔던 날과 지금을 숫자로 비교해요</em></span><span class="rh-go" aria-hidden="true">›</span></a>';
+  }
+  function reportHomeCard() {   /* 매달 1~7일: 지난달 리포트 도착 */
+    var now = new Date();
+    if (now.getDate() > 7) return "";
+    var ym = ymAdd(ymOf(now), -1), st = startDate();
+    if (!st || ymOf(st) > ym) return "";
+    var R = reportData(ym);
+    if (!R.done) return "";
+    return '<a class="rp-home" href="#report-' + ym + '"><span class="rh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>' +
+      '<span class="rh-t"><small>MONTHLY REPORT</small><b>' + R.mo + '월 리포트가 도착했어요</b><em>출석 ' + R.done + '회 · 출석률 ' + R.rate + '%' + (R.badges.length ? ' · 새 배지 ' + R.badges.length + '개' : '') + '</em></span>' +
+      '<span class="rh-go" aria-hidden="true">›</span></a>';
+  }
+

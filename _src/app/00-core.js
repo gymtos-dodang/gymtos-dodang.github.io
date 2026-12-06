@@ -1,0 +1,382 @@
+/* JANG KAREDO 회원 홈페이지 — window.MEMBER(data.js)를 읽어 화면을 그림 */
+(function () {
+  "use strict";
+  var M = window.MEMBER;
+  if (!M) return;
+  /* 2026-11-19 PT 안내서 "체험 폰"(?demo&try — 안내서 안 iframe): 상담 손님이 실제 화면을 눌러 봐도
+     회원님 기록이 바뀌지 않게 — 이 기기 저장은 메모리에만, 창고에는 읽기만 (쓰기·올리기는 막고 ok로 대답) */
+  var TRY = /[?&]demo\b/.test(location.search) && /[?&]try\b/.test(location.search);
+  var localStorage = window.localStorage, fetch = function () { return window.fetch.apply(window, arguments); };
+  if (TRY) {
+    var trMem = { "ptnote:theme": "light", "ptnote:tour": "done" };
+    localStorage = {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(trMem, k) ? trMem[k] : null; },
+      setItem: function (k, v) { trMem[k] = String(v); },
+      removeItem: function (k) { delete trMem[k]; },
+      key: function (i) { return Object.keys(trMem)[i] || null; },
+      clear: function () { trMem = {}; }
+    };
+    fetch = function (u, o) {
+      var q = String(u), w = (o && o.method && o.method !== "GET") || (/[?&]a=/.test(q) && !/[?&]a=(inbody|inbody_img|meal|meal_img)(&|$)/.test(q));
+      if (w) return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ ok: true }); }, text: function () { return Promise.resolve("{}"); } });
+      return window.fetch.apply(window, arguments);
+    };
+  }
+  var SCRIPT = document.currentScript;
+  var BASE = SCRIPT ? SCRIPT.src.replace(/app\.js(\?.*)?$/, "") : "../../assets/";
+  var THEME = M.sex === "F" ? "F" : "M";
+  /* 사이트 기본 정보 (assets/site.js — 없으면 아래 기본값) */
+  var SITE = window.SITE || {};
+  var TRN = SITE.trainer || "장동욱", BRAND = SITE.brand || "JANG KAREDO", BRANCH = SITE.branch || "PT노트", BRN = BRAND + (BRANCH ? " " + BRANCH : "");
+  /* 루틴 고치기 (2026-11-10): 선생님이 폰에서 고친 루틴은 출석 창고(시트 "루틴")에 저장되고,
+     회원 휴대폰에는 ptnote:<주소>:routine 으로 기억해 둠 → 열자마자 고친 루틴으로 보임.
+     기준(base) = data.js 루틴의 version|updated. data.js 루틴이 새로 올라오면(기준이 달라지면) data.js가 이김 */
+  var RT_SLUG = window.ATT_SLUG || (location.pathname.match(/\/m\/([^\/]+)\//) || [, M.name])[1];
+  var RT_LS = "ptnote:" + RT_SLUG + ":routine";
+  function rtBase(r) { return r ? String(r.version || "") + "|" + String(r.updated || "") : ""; }
+  function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
+  var RT_ORIG = clone(M.routine || null), RT_BASE = rtBase(M.routine), NT_ORIG = (M.notices || []).slice();
+  var RT_REC = null;   /* 지금 쓰고 있는 '폰에서 고친 루틴' 기록 {base, routine, notice?, at} */
+  /* 전체 공지 (2026-11-11): 선생님 페이지에서 쓴 공지 — 출석 창고 "전체공지" 탭 → 모든 회원 노트 공지에 같이 나옴. 휴대폰엔 ptnote:bn */
+  var BN = [];
+  try { BN = JSON.parse(localStorage.getItem("ptnote:bn") || "[]") || []; } catch (e) { BN = []; }
+  /* 업데이트 소식 데이터 (2026-11-20 — 2026-11-20 "업데이트 소식이랑 공지 합치기": 공지 목록에도 '업데이트' 공지로 같이 들어감 nBuild, 쓰는 법은 스킬 pt-update-tour·아래 업데이트 소식 칸) */
+  function wnExOpen() { return !!document.querySelector(".w2ov.exalt"); }   /* 2026-11-28 종목 사전 소식 */
+  function wnExClose() { Array.prototype.forEach.call(document.querySelectorAll(".w2ov.exalt"), function (o) { w2Close(o); }); }
+  function wnMuForm() {   /* 2026-11-22 근육 위치 소식 — 회원님 복습지 중 자극 부위가 있는 첫 복습지 */
+    var fs = (typeof M !== "undefined" && M && M.forms) || [];
+    for (var i = 0; i < fs.length; i++) if (!fs[i].simple && fs[i].primary_muscles && fs[i].primary_muscles.length) return fs[i];
+    return null;
+  }
+  /* 2026-11-27 운동 탭 리메이크 소식 */
+  function wnW2Day() { var tk = todayKey(), d = dayByKey(tk); if (d && d.items && d.items.length && !d.rest && !d.pick && !d.cardio_only) return tk;
+    var ks = ROT ? rotKeys() : ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]; for (var i = 0; i < ks.length; i++) { d = dayByKey(ks[i]); if (d && d.items && d.items.length && !d.rest && !d.pick && !d.cardio_only) return ks[i]; } return ""; }
+  function wnW2() { return WK2 && !!M.routine && !!wnW2Day(); }
+  function wnW2Today() { return wnW2() && wnW2Day() === todayKey() && !DEMO; }
+  function wnW2H() { var k = wnW2Day(); return k && k !== todayKey() ? "#routine-" + k : "#routine"; }
+  function wnW2Open() { return !!document.querySelector(".w2ov.w2d"); }
+  function wnW2Close() { var b = document.querySelector(".w2ov.w2d [data-w2x]"); if (b) b.click(); }
+  function wnMuOpen() { return !!document.querySelector(".rtsheet .mu-map"); }
+  function wnMuClose() { var b = document.querySelector(".rtsheet-bg .rts-x"); if (b && b.closest(".rtsheet-bg").querySelector(".mu-map")) b.click(); }
+  function wnPump() { return !!document.querySelector(".pump-fab"); }   /* 2026-11-26 펌핑이 알림이 소식 */
+  function wnPumpOpen() { return typeof PUMP !== "undefined" && PUMP && PUMP.isOpen(); }
+  function wnPumpClose() { if (typeof PUMP !== "undefined" && PUMP) PUMP.close(); }
+  function wnMlOpen() { return !!document.querySelector(".mlsheet"); }   /* 2026-11-26 식단 기록 완성 · 눈바디 소식 */
+  function wnMlClose() { var b = document.querySelector(".mlsheet .ibs-x"); if (b) b.click(); }
+  function wnEbNeed() { return EB_OK && EB_ON; }
+  function wnEbOpen() { return !!document.querySelector(".ebsheet"); }
+  function wnEbClose() { var b = document.querySelector(".ebsheet .ibs-x"); if (b) b.click(); }
+  var WN = [
+    { id: "2026-12-03", t: "오늘 운동 카드 꾸미기",
+      items: ["🖼️ 홈 오늘 운동 카드에 내 사진 스티커를 붙일 수 있어요", "⭕ 동그라미 · 네모 · 하트 모양, 크기 3가지", "👆 꾹 눌러 끌면 원하는 자리로 옮겨요 (최대 3개)"],
+      steps: [
+        { h: "#home", pre: wnStkOn, leave: wnStkOff, s: ".thero .stk-layer", t: "🖼️ 오늘 운동 카드 꾸미기", b: "카드에 좋아하는 사진을 작게 붙일 수 있어요.\n동기부여 사진 · 반려동물 · 친구 사진 뭐든 OK!" },
+        { h: "#home", pre: wnStkOn, leave: wnStkOff, s: ".thero .stk-edit", t: "✏️ 꾸미기 버튼", b: "카드 오른쪽 위 '꾸미기'를 누르면 시작해요.\n제가 한번 눌러 볼게요!" },
+        { h: "#home", pre: wnStkOn, tap: ".thero .stk-edit", skipIf: wnStkEdOn, leave: wnStkOff, s: ".thero .stk.sel", t: "👆 꾹 눌러 옮기기", b: "스티커를 꾹 눌러 끌면 원하는 자리로 옮겨져요.\n카드 아래 버튼으로 '＋ 사진' 올리기,\n모양 · 크기 · 삭제, 다 했으면 '완료'!" }
+      ] },
+    { id: "2026-11-28", t: "자세 복습지 업데이트",
+      items: ["📖 자세 복습지에 운동 사전이 생겼어요 — 우리 매장 기구 종목을 다 볼 수 있어요", "🔎 종목 이름 · 근육으로 찾고, 부위별로 골라 보기", "🔁 기구를 누가 쓰고 있으면 '기구 사용 중이에요' → 비슷한 종목 추천", "✅ 오늘 루틴에서 그 종목만 오늘 하루 바꿀 수 있어요"],
+      steps: [
+        { h: "#forms", s: ".exq", t: "🔎 종목 찾기", b: "종목 이름이나 근육(예: 광배근)으로 찾아요.\n아래 칩으로 부위별로도 골라 볼 수 있어요." },
+        { h: "#forms", s: ".exlist", t: "📖 종목 사전", b: "우리 매장 기구로 할 수 있는 종목이 다 있어요.\n'복습지'는 내가 배운 종목, '사전'은 아직 안 배운 종목이에요." },
+        { h: "#ex-" + encodeURIComponent("와이드 풀다운"), s: ".exbar-a", t: "🔁 기구 사용 중이에요", b: "하려던 기구를 누가 쓰고 있으면 이 버튼!\n선생님이 고른 비슷한 종목을 알려 줘요.\n제가 한번 눌러 볼게요!" },
+        { h: "#ex-" + encodeURIComponent("와이드 풀다운"), tap: ".exbar-a", skipIf: wnExOpen, leave: wnExClose, s: ".exalt .exa", t: "👆 비슷한 순서로 3개", b: "같은 근육 · 매장 기구로 골랐어요.\n오늘 루틴에 있는 종목이면 '오늘 루틴에서 바꾸기'로\n오늘만 바꿀 수 있어요. 원래 루틴은 그대로예요." }
+      ] },
+    { id: "2026-11-27", t: "운동 탭 업데이트",
+      items: ["💪 운동 탭이 새로워졌어요 — 그날 운동이 종목 카드로 한눈에", "🎬 종목을 누르면 내 영상 · 처방 · 자극 부위 · 무게 기록이 한 곳에", "▶ '운동 시작'으로 세트 ✓ · 쉬는 시간 · 끝나면 오늘 요약", "✏️ 무게 · 횟수를 직접 고칠 수 있어요 (선생님도 같이 봐요)"],
+      steps: [
+        { get h() { return wnW2H(); }, need: wnW2, s: ".w2-hero", t: "💪 운동 탭이 새로워졌어요", b: "그날 할 운동이 한 장에 정리돼요.\n끝낸 종목 수와 진행 막대도 같이 보여요." },
+        { get h() { return wnW2H(); }, need: wnW2, s: ".w2-list .w2c", t: "🎬 종목 카드", b: "내 자세 영상이 있는 종목은 영상 컷이 보여요.\n세트 · 무게와 지난 기록까지 한 줄에!\n제가 한번 눌러 볼게요!" },
+        { get h() { return wnW2H(); }, need: wnW2, tap: ".w2-list .w2c .w2b", skipIf: wnW2Open, leave: wnW2Close, s: ".w2ov.w2d .w2-card", t: "👆 종목을 누르면 한 곳에", b: "내 영상 · 처방 · 자극 부위 · 무게 기록이 다 있어요.\n'무게 · 횟수 고치기'로 숫자를 직접 바꿀 수 있고\n선생님도 같이 봐요." },
+        { h: "#routine", need: wnW2Today, s: ".w2-go", t: "▶ 운동 시작", b: "세트를 끝낼 때마다 ✓ → 쉬는 시간을 재 줘요.\n다 끝나면 오늘 요약과 최고 기록이 나오고\n몸 상태를 선생님께 전할 수 있어요." }
+      ] },
+    { id: "2026-11-26c", t: "펌핑이 알림이 업데이트",
+      items: ["😈 오른쪽 아래 펌핑이가 빠진 걸 먼저 챙겨 줘요", "📸 식단 사진 · 🪞 눈바디 · 📊 인바디 · 🔥 이번 주 남은 운동을 말풍선으로 알려 줘요", "👆 펌핑이를 누르면 오늘 챙길 것 목록이 나와요", "🎉 출석 · 종목 ✓ · 새 배지 땐 응원도 해요"],
+      steps: [
+        { h: "#home", need: wnPump, s: ".pump-fab", t: "😈 펌핑이가 챙겨 드려요", b: "식단 사진·눈바디·인바디·이번 주 운동처럼\n빠진 게 있으면 말풍선으로 먼저 알려 줘요.\n제가 한번 눌러 볼게요!" },
+        { h: "#home", need: wnPump, tap: ".pump-fab", skipIf: wnPumpOpen, leave: wnPumpClose, s: ".pump-card", t: "👆 오늘 챙길 것 목록", b: "펌핑이를 누르면 챙길 것이 한눈에 보여요.\n누르면 바로 그 화면으로 데려가요." }
+      ] },
+    { id: "2026-11-26b", t: "식단 기록 완성 · 눈바디 새 기능",
+      items: ["📸 식단 기록이 완성됐어요 — 사진 한 장이면 음식·양·탄단지·칼로리까지", "✏️ 양(g)을 고치면 탄단지·칼로리가 같이 바뀌어요", "🪞 새 기능 '눈바디' — 달마다 같은 자세로 한 장씩 모아 봐요", "👀 지난 사진을 겹쳐 보며 같은 자세로 찍을 수 있어요"],
+      steps: [
+        { h: "#diet-log", need: function () { return ML_ON; }, s: ".ml-add", t: "📸 식단 기록이 완성됐어요", b: "시험판이 끝났어요!\n먹기 전에 사진 한 장만 찍어 올리면 돼요.\n제가 한번 눌러 볼게요!" },
+        { h: "#diet-log", need: function () { return ML_ON; }, tap: ".ml-add", skipIf: wnMlOpen, leave: wnMlClose, s: ".mlsheet .ibs-file", t: "🍽️ 사진을 올리면 알아서 읽어요", b: "음식·양·순탄수·단백질·지방·칼로리를\n자동으로 채워 줘요." },
+        { h: "#diet-log", need: function () { return ML_ON; }, leave: wnMlClose, s: ".mlsheet .ml-plus", t: "✏️ 틀리면 바로 고쳐요", b: "양(g)을 고치면 탄단지·칼로리가 같이 바뀌고\n음식을 직접 추가할 수도 있어요.\n동욱쌤도 같이 보고 한마디 남겨요." },
+        { h: "#log", need: wnEbNeed, s: "#eyebody .ebpanel", t: "🪞 새 기능 · 눈바디", b: "기록 탭 인바디 아래에 생겼어요.\n달마다 같은 자세로 한 장씩 올리면\n몸 변화가 한 줄로 보여요." },
+        { h: "#log", need: wnEbNeed, tap: "#eyebody .eb-add", skipIf: wnEbOpen, leave: wnEbClose, s: ".ebsheet .ebs-file", t: "📷 정면으로 한 장", b: "머리부터 무릎까지 나오게 찍어요.\n지난 사진을 겹쳐 보며 같은 자세로 맞출 수 있어요." }
+      ] },
+    { id: "2026-11-22", t: "자세 복습지 업데이트",
+      items: ["🫀 03 자극 부위가 해부도 그림으로 바뀌었어요", "👆 근육 이름을 누르면 몸 어디인지 보여 줘요", "🔍 그 근육만 깜빡이며 크게 확대돼요"],
+      steps: [
+        { get h() { var f = wnMuForm(); return f ? "#form-" + f.id : "#forms"; }, need: function () { return !!wnMuForm(); }, s: ".mu-big, .muscle > img", t: "🫀 자극 부위가 해부도로 바뀌었어요", b: "진한 분홍은 주동근(메인), 연한 분홍은 보조근이에요.\n근육 결까지 보이는 그림이에요." },
+        { get h() { var f = wnMuForm(); return f ? "#form-" + f.id : "#forms"; }, need: function () { return !!wnMuForm(); }, s: ".mname .mbtn", t: "👆 밑줄 친 근육 이름을 눌러 보세요", b: "이름을 누르면 그 근육이 몸 어디인지 보여 줘요.\n제가 한번 눌러 볼게요!" },
+        { get h() { var f = wnMuForm(); return f ? "#form-" + f.id : "#forms"; }, need: function () { return !!wnMuForm(); }, tap: ".mname .mbtn", skipIf: wnMuOpen, leave: wnMuClose, s: ".rtsheet .mu-map", t: "🔍 그 근육만 깜빡이며 확대돼요", b: "잘 보이는 쪽(앞·뒤)으로 저절로 크게 보여 주고\n이름표도 붙어요." },
+        { get h() { var f = wnMuForm(); return f ? "#form-" + f.id : "#forms"; }, need: function () { return !!wnMuForm(); }, tap: ".rtsheet .mu-c:not(.on)", leave: wnMuClose, s: ".rtsheet .mu-chips", t: "🔁 다른 근육도 바로 볼 수 있어요", b: "창 위 버튼을 누르면\n이 복습지의 다른 근육으로 바뀌어요." },
+        { get h() { var f = wnMuForm(); return f ? "#form-" + f.id : "#forms"; }, need: function () { return !!wnMuForm(); }, tap: ".rtsheet .mu-z [data-mz=all]", leave: wnMuClose, s: ".rtsheet .mu-z", t: "🧍 앞모습 · 뒷모습 · 전체 몸", b: "버튼으로 보는 쪽을 바꿀 수 있어요.\n아래엔 그 근육의 위치와 하는 일 설명이 있어요." }
+      ] },
+    { id: "2026-11-21", t: "인바디 · 식단 기록 소식",
+      items: ["📊 인바디 결과지 읽기가 더 정확해졌어요 (제미나이 AI)", "📸 '먹은 기록'이 '식단 기록'으로 이름이 바뀌었어요", "🛠️ 식단 기록은 아직 시험판이에요 — 곧 다 완성돼요"],
+      steps: [
+        { h: "#body", need: function () { return IB_ON; }, s: ".ib-add", t: "📊 인바디 읽기가 정확해졌어요", b: "결과지 사진을 올리면 이제 제미나이 AI가 읽어요.\n체중·골격근량·체지방이 더 정확하게 들어가요." },
+        { h: "#diet-log", need: function () { return ML_ON; }, s: ".ml-add", t: "📸 이제 '식단 기록'이에요", b: "'먹은 기록'이 '식단 기록'으로 바뀌었어요.\n아직 시험판이라 조금 어색할 수 있어요.\n조만간 다 완성해서 다시 알려 드릴게요!" }
+      ] },
+    { id: "2026-11-20", t: "식단 탭 · 배지 케이스 업데이트",
+      items: ["📸 식단 기록 — 사진만 찍으면 탄단지·칼로리 분석", "📖 식단 가이드 — 탄단지·식이섬유·끼니 이야기", "💊 영양제 가이드 — 남녀별 추천 조합", "🏅 홈 배지 케이스 새 디자인"],
+      steps: [
+        { h: "#home", s: ".hbcase", t: "배지 케이스가 새로워졌어요", b: "가운데는 내 최고 배지가 자동으로,\n둘레 6칸은 내가 고른 배지를 넣어요.\n누르면 크게, 꾹 누르면 넣고 빼기!" },
+        { h: "#diet", s: ".db-tabs", t: "식단 탭에 칸이 늘었어요", b: "위 전환 칸에서\n식단 기록 · 식단 가이드로 바로 넘어가요." },
+        { h: "#diet-log", need: function () { return ML_ON; }, s: ".ml-add", t: "📸 식단 기록", b: "먹기 전에 사진 한 장 찍어 올리면\n음식·양·탄단지·칼로리를 읽어 줘요.\n선생님도 같이 보고 한마디 남겨요." },
+        { h: "#diet-guide", s: ".dg-sub", t: "📖 식단 가이드 · 💊 영양제", b: "탄단지가 왜 중요한지, 식이섬유, 끼니 거르면 안 되는 이유.\n옆 '영양제' 칸엔 남녀별 추천 조합이 있어요." }
+      ] }
+  ];
+  function wnDate(w) { var m = String(w.id).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[1] + ". " + +m[2] + ". " + +m[3] : ""; }
+  function nYmd(n) { var m = String(n.date || "").match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? +m[1] * 10000 + +m[2] * 100 + +m[3] : 0; }
+  function nBuild() {   /* data.js 공지 + 전체 공지 + 폰에서 고친 루틴 공지 → 날짜 최신순(같은 날은 원래 순서) */
+    var extra = BN.map(function (b) { return { date: b.date, title: b.title, body: b.body, link: b.link || "", all: 1 }; });
+    WN.forEach(function (w) { extra.push({ date: wnDate(w), title: w.t, body: (w.items || []).join("\n"), wn: w.id }); });   /* 업데이트 소식 = 공지 (2026-11-20) */
+    var nt = RT_REC && RT_REC.notice;
+    if (nt && nt.title) extra.push(nt);
+    var list = NT_ORIG.slice();
+    extra.forEach(function (x) {
+      if (list.some(function (n) { return n.date === x.date && n.title === x.title; })) return;
+      var at = 0; while (at < list.length && nYmd(list[at]) > nYmd(x)) at++;
+      list.splice(at, 0, x);
+    });
+    M.notices = list;
+  }
+  function rtUse(rec) {
+    RT_REC = rec && rec.routine && rec.base === RT_BASE ? rec : null;
+    M.routine = RT_REC ? clone(RT_REC.routine) : clone(RT_ORIG);
+    nBuild();
+  }
+  nBuild();
+  try { var rtc = JSON.parse(localStorage.getItem(RT_LS) || "null"); if (rtc) rtUse(rtc); } catch (e) {}
+  /* 종목 이름 → 루틴일지 아이콘 (data.js에서 icon을 따로 주면 그게 우선) */
+  /* 2026-11-18 장동욱 "유산소도 종목 추가 형태로, 유산소 칸 만들어서 일반 종목처럼" — 유산소 종목(세트 = ["20분", null], 무게 칸엔 "맨몸" 대신 "유산소") */
+  var RT_CARDIO = ["러닝머신", "경사 걷기", "사이클", "스텝밀", "천국의 계단", "마이마운틴", "일립티컬", "로잉머신", "인터벌 러닝"];
+  function isCardio(n) { return RT_CARDIO.indexOf(String(n || "").replace(/\s*\(.*\)\s*$/, "")) >= 0; }
+  var ICON_BY_NAME = {
+    "러닝머신": "treadmill", "인터벌 러닝": "treadmill", "경사 걷기": "incline_walk", "스텝밀": "stair_mill", "천국의 계단": "stair_mill", "마이마운틴": "my_mountain", "사이클": "bike", "일립티컬": "elliptical", "로잉머신": "rower",
+    "플랫 덤벨프레스": "db_bench_press", "덤벨 벤치프레스": "db_bench_press", "바벨 벤치프레스": "bench_press", "벤치프레스": "bench_press",
+    "인클라인 덤벨 프레스": "incline_db_press", "스미스 인클라인 프레스": "smith_incline_press", "인클라인 프레스 머신": "incline_machine_press", "머신 인클라인 프레스": "incline_machine_press",
+    "체스트 프레스": "chest_press", "뉴텍 체스트 프레스 머신": "lying_chest_press", "뉴텍 체스트프레스 머신": "lying_chest_press", "펙덱 플라이": "pec_deck", "펙덱": "pec_deck", "케이블 푸쉬다운": "cable_pushdown",
+    "오버헤드 익스텐션": "overhead_ext", "랫풀다운": "lat_pulldown", "클로즈그립 랫풀다운": "close_grip_pulldown", "와이드 풀다운": "wide_pulldown", "언더그립 랫풀다운": "underhand_pulldown",
+    "스트레이트 암 풀다운": "straight_arm_pulldown", "뉴텍 시티드 로우 머신": "seated_row_machine", "뉴텍 엠토처 시티드 로우": "mtorture_row", "엠토처 시티드 로우": "mtorture_row", "시티드 로우 머신": "seated_row_machine", "시티드 로우": "seated_row_machine",
+    "케이블 시티드 로우": "cable_seated_row", "언더그립 시티드 로우": "underhand_seated_row", "원암 덤벨 로우": "one_arm_row",
+    "해머스트렝스 로우로우": "low_row", "로우로우": "low_row", "하이 로우": "high_row", "뉴텍 버티컬 풀다운": "vertical_pulldown", "버티컬 풀다운 머신": "vertical_pulldown", "버티컬 풀다운": "vertical_pulldown",
+    "케이블 풀오버": "cable_pullover", "시티드 페이스풀": "face_pull", "페이스풀": "standing_face_pull", "스탠딩 페이스풀": "standing_face_pull", "티바로우 머신": "tbar_row", "프론트 로우 머신": "front_row", "리버스 펙덱": "reverse_pec_deck", "리버스 펙덱 플라이": "reverse_pec_deck", "케이블 체스트 프레스": "cable_chest_press",
+    "어시스트 친업": "assisted_chin_up", "어시스티드 친업": "assisted_chin_up", "어시스트 풀업": "assisted_chin_up", "해머 로우로우": "low_row",
+    "레그 익스텐션": "leg_extension", "이너타이": "inner_thigh", "아웃타이 머신": "outer_thigh_pin", "플레이트 아웃타이": "outer_thigh_plate",
+    "아웃타이": "outer_thigh", "고블릿 스쿼트": "goblet_squat", "불가리안 스플릿 스쿼트": "bulgarian_split_squat", "불가리안 스쿼트": "bulgarian_split_squat", "핵스쿼트": "hack_squat", "스미스 스쿼트": "smith_squat", "바벨 스쿼트": "barbell_squat", "바벨 백스쿼트": "barbell_squat",
+    "레그프레스": "leg_press", "시티드 레그프레스 머신": "seated_leg_press", "핵프레스": "hack_press", "라잉 레그컬": "lying_leg_curl", "힙쓰러스트": "hip_thrust", "덤벨 RDL": "db_rdl",
+    "백 익스텐션": "back_extension", "사이드 레터럴 레이즈": "lateral_raise", "레터럴 레이즈": "lateral_raise",
+    "사이드 레터럴 레이즈 머신": "lateral_raise_standing", "케이블 프론트 레이즈": "cable_front_raise", "덤벨 프론트 레이즈": "db_front_raise", "덤벨 프론트레이즈": "db_front_raise", "레터럴 레이즈 머신": "lateral_raise_standing", "머신 레터럴 레이즈": "lateral_raise_standing",
+    "스탠딩 사이드 레터럴 레이즈 머신": "lateral_raise_standing", "시티드 레터럴 레이즈": "seated_lateral_raise", "시티드 사이드 레터럴 레이즈": "seated_lateral_raise", "숄더 프레스 머신": "shoulder_press_machine", "숄더 프레스": "shoulder_press_machine", "비하인드 넥프레스": "behind_neck_press",
+    "덤벨 컬": "db_curl", "해머 컬": "hammer_curl", "덤벨 슈러그": "shrug", "플랭크": "plank",
+    "스미스 벤치프레스": "smith_bench_press", "스미스 클로즈그립 벤치프레스": "smith_bench_press",
+    "스미스 벤트오버 로우": "smith_row", "스미스 숄더 프레스": "smith_shoulder_press", "바벨 숄더프레스": "barbell_shoulder_press", "덤벨 오버헤드 익스텐션": "overhead_ext",
+    "스미스 슈러그": "smith_shrug", "인클라인 덤벨 컬": "incline_db_curl", "스파이더 컬": "spider_curl", "프리처 컬 머신": "preacher_curl_machine", "프리쳐컬 머신": "preacher_curl_machine", "덤벨 숄더 프레스": "shoulder_press", "랙 밴드 푸쉬업": "band_push_up",
+    "체스트 프레스 머신": "chest_press", "힙쓰러스트 머신": "hip_thrust_machine", "몬스터 글루트 머신": "monster_glute", "케이블 힙 킥백": "cable_kickback", "힙 익스텐션": "back_extension", "바이킹 프레스": "viking_press", "뉴텍 아이소레터럴 로우": "iso_row", "뉴텍 원암 아이소레터럴 로우": "one_arm_iso_row", "굿모닝 아웃타이": "goodmorning_outer_thigh", "덤벨 사이드 레터럴 레이즈": "lateral_raise", "뉴텍 인클라인 프레스 머신": "incline_machine_press", "체스트프레스 머신": "chest_press", "플랫 덤벨 프레스": "db_bench_press", "인클라인 벤치 이두컬": "incline_db_curl", "프론트 로우": "front_row"
+  };
+  function iconSrc(key) { return BASE + "icons/" + THEME + "/" + key + ".png"; }
+  function iconOf(it) {
+    if (it.icon) return it.icon;
+    var n = it.name || "";
+    return ICON_BY_NAME[n] || ICON_BY_NAME[n.replace(/\s*\(.*\)\s*$/, "")] || "dumbbell";
+  }
+  function mainItem(d) {
+    var its = d.items || [];
+    for (var i = 0; i < its.length; i++) if (its[i].tag === "메인") return its[i];
+    return its[0] || { name: "" };
+  }
+  function dayIcon(d) { return !d || d.rest ? "rest" : d.cardio_only ? "treadmill" : d.pick ? "dumbbell" : iconOf(mainItem(d)); }
+  /* 운동 아이콘: assets/exicons.js(움직이는 SVG, 2026-11-10)에 있는 종목은 그걸로, 없으면 예전 PNG. still = 멈춘 그림(작은 칸용) */
+  function img(key, cls, still) {
+    if (window.EXI && EXI.has(key)) return EXI.svg(key, { sex: THEME, cls: cls || "icn", still: !!still });
+    return '<img class="' + (cls || "icn") + '" src="' + iconSrc(key) + '" alt="" loading="lazy">';
+  }
+  document.documentElement.setAttribute("data-sex", M.sex === "F" ? "F" : "M");
+  /* 2026-11-18 장동욱 "PT노트 다크모드(자동) + 설정에서 풀고 킬 수 있게": 자동(폰 설정 따라) · 켜기 · 끄기
+     → html[data-theme] (없으면 자동). CSS는 style.css DARK 블록(_tools/make_dark.py로 만듦) */
+  var THEME_KEY = "ptnote:theme";
+  function themeGet() { try { var v = localStorage.getItem(THEME_KEY); return v === "dark" || v === "light" ? v : "auto"; } catch (e) { return "auto"; } }
+  function themeIsDark() { var v = themeGet(); if (v !== "auto") return v === "dark"; try { return matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) { return false; } }
+  function themeApply() {
+    var v = themeGet(), h = document.documentElement;
+    if (v === "auto") h.removeAttribute("data-theme"); else h.setAttribute("data-theme", v);
+    var d = themeIsDark();
+    Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (mt) {
+      if (!mt.hasAttribute("data-light")) mt.setAttribute("data-light", mt.getAttribute("content") || "");
+      mt.setAttribute("content", d ? (h.getAttribute("data-sex") === "F" ? "#120A0D" : "#0B0B0D") : mt.getAttribute("data-light"));
+    });
+  }
+  themeApply();
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeApply); } catch (e) {}
+  /* 2026-11-13 회원별 테마 스킨 (data.js skin: "bunny" — 김지수님 토롱이). 기능은 그대로, 글꼴·색·꾸밈 그림만 얹음 */
+  var SKIN = String(M.skin || "");
+  if (SKIN) {
+    document.documentElement.setAttribute("data-skin", SKIN);
+    if (!document.getElementById("skinFont")) {
+      var sfl = document.createElement("link"); sfl.id = "skinFont"; sfl.rel = "stylesheet";
+      sfl.href = "https://fonts.googleapis.com/css2?family=Jua&display=swap"; document.head.appendChild(sfl);
+    }
+  }
+  /* 2026-11-16 돌아다니는 고양이 (data.js pet: "cat" — 우유정님 "귀여운 고양이 돌아다니게"). 아래 탭 바로 위를 걸어다니다 앉아서 쉼.
+     오리지널 그림(크림색 고양이 + 분홍 리본), 화면 위에 따로 떠 있는 칸(.petwalk)이라 본문(.view)엔 효과 없음 · pointer-events none · 폭 안 넓어짐(overflow hidden) */
+  /* 먹이주머니 상태(2026-11-20) — 아래 '먹이주머니 · 동물 레벨업' 참고 */
+  var PETS = [], PF = null, PF_LS = "ptnote:" + RT_SLUG + ":pet", PF_T = 0, PF_ON = false, PF_SV = false, PF_LV = [120, 500];
+  try { PF = JSON.parse(localStorage.getItem(PF_LS) || "null"); } catch (e) {}
+  var PET_OFF_K = "ptnote:" + RT_SLUG + ":petoff";   /* 2026-11-20 "이 시스템이 싫은 사람은 펫 집어넣기 옵션" — 켜면 동물·주머니 탭이 안 보임(먹이는 계속 모임) */
+  function petOff() { try { return localStorage.getItem(PET_OFF_K) === "1"; } catch (e) { return false; } }
+  function petOffSet(on) {
+    try { if (on) localStorage.setItem(PET_OFF_K, "1"); else localStorage.removeItem(PET_OFF_K); } catch (e) {}
+    document.documentElement.classList.toggle("pet-off", !!on);
+    if (on) pfClose(); else if (M.pet && !COACH_MODE) setTimeout(pvPop, 600);
+  }
+  if (petOff()) document.documentElement.classList.add("pet-off");
+  var PF_VIS = !M.pet;   /* pet 없는 회원 = 찾아오는 동물(2026-11-20) 대상 */
+  if (PF_VIS && PF && PF.vp) M.pet = PF.vp;
+  function petNight() { var h = new Date().getHours(); return h < 6; }   /* 밤 12시~새벽 6시 = 자는 시간 (2026-11-18) */
+  function petSpawn(PET, F) {   /* F = 토롱이 친구 설정(2026-11-18), 없으면 주인공 */
+    if (!F && (!PX[PET] || PETS.some(function (q) { return q.id === "main"; }))) return;
+    if (!F) document.documentElement.setAttribute("data-pet", PET);   /* bunny = 김지수님 토롱이가 깡충깡충(2026-11-16) — 테마 그림 base.svg 그대로, 탭 위 빼꼼 그림은 숨김 */
+    var wrap = document.createElement("div"); wrap.className = "petwalk"; wrap.setAttribute("aria-hidden", "true");
+    if (F) wrap.innerHTML = '<div class="pet' + (PET === "bunny" ? " hop" : "") + ' sit fr fr-' + F.id + '">' + frSvg(F) + '</div>';
+    else if (PET === "bunny") wrap.innerHTML = '<div class="pet hop sit">' + pfDeco(BNY_SVG, "main_b") + '</div>';
+    else wrap.innerHTML = '<div class="pet sit pv-' + PET + '">' + pfDeco(petSvgOf(PET), PX[PET].key) + '</div>';
+    document.body.appendChild(wrap);
+    var pet = wrap.firstChild, x = F ? 30 + Math.random() * 220 : 16, HMS = (F && F.hop) || 420, dir = 1, tm = 0, W = PET === "bunny" ? 48 : 52, HOP = PET === "bunny", FLIP = true;
+    pet.insertAdjacentHTML("beforeend", '<span class="pzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>');
+    if (petNight()) { pet.classList.add("sleep"); }
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function place(ms) { pet.style.transitionDuration = ms + "ms"; pet.style.transform = "translateX(" + x + "px) scaleX(" + (FLIP ? dir : 1) + ")"; }
+    pet.style.setProperty("--hop", HMS / 1000 + "s");
+    place(0);
+    function next() {
+      if (petNight()) { if (!pet.classList.contains("sleep")) { pet.classList.remove("walk", "jump"); pet.classList.add("sit", "sleep"); dir = 1; place(0); } tm = setTimeout(next, 60000); return; }
+      pet.classList.remove("sleep");
+      if (still || document.hidden) { tm = setTimeout(next, 4000); return; }
+      var max = Math.max(20, wrap.clientWidth - W - 8), to = 8 + Math.random() * (max - 8);
+      if (Math.abs(to - x) < 60) to = x < max / 2 ? max - Math.random() * 30 : 8 + Math.random() * 30;
+      dir = to > x ? 1 : -1; place(0);
+      if (HOP) {   /* 토끼는 미끄러지듯 걷지 않고 한 번에 한 칸씩 폴짝폴짝(뜀 420ms + 착지 110ms) */
+        var n = Math.max(2, Math.round(Math.abs(to - x) / 46)), step = (to - x) / n;
+        pet.classList.remove("sit");
+        (function hop() {
+          if (n-- <= 0) { pet.classList.add("sit"); tm = setTimeout(next, ((F && F.rest) || 3000) + Math.random() * 5500); return; }
+          x += step; pet.classList.remove("jump"); void pet.offsetWidth; pet.classList.add("jump"); place(HMS);
+          tm = setTimeout(function () { pet.classList.remove("jump"); tm = setTimeout(hop, 110); }, HMS);
+        })();
+        return;
+      }
+      var ms = Math.abs(to - x) * ((F && F.spd) || 26); x = to;
+      pet.classList.remove("sit"); pet.classList.add("walk");
+      requestAnimationFrame(function () { requestAnimationFrame(function () { place(ms); }); });
+      tm = setTimeout(function () { pet.classList.remove("walk"); pet.classList.add("sit"); tm = setTimeout(next, ((F && F.rest) || 3500) + Math.random() * 6000); }, ms + 80);
+    }
+    /* 2026-11-17 장동욱 "만지면 좋아하거나 밥을 먹는다던지" — 동물을 누르면 멈춰서 반응: 쓰담쓰담(하트·웃는 눈) → 밥 먹기(당근·생선 냠냠) → 한마디(말풍선) 순서로 돌아가며.
+       반응 그림(.petfx)은 화면 위 따로 떠 있는 칸이라 본문엔 영향 없음, 동물 몸만 눌림(.pet pointer-events auto) */
+    var tapN = 0, busy = 0;
+    var X = PX[PET] || PX.bunny, FOOD = X.ico(), LINES = X.lines;
+    function fx(cls, html, dx, dy, ms) {
+      var r = pet.getBoundingClientRect(), e = document.createElement("div");
+      e.className = "petfx " + cls; e.innerHTML = html;
+      e.style.left = (r.left + r.width / 2 + (dx || 0)) + "px"; e.style.top = (r.top + (dy || 0)) + "px";
+      document.body.appendChild(e); setTimeout(function () { e.remove(); }, ms || 1600); return e;
+    }
+    function bubble(t, ms) { fx("pbub", esc(t), 0, -12, ms || 1900); }
+    function hearts(n) { for (var i = 0; i < n; i++) (function (i) { setTimeout(function () { fx("pheart", "♥", [-W / 2 - 4, W / 2 + 4, -W / 2 + 6][i % 3], 18 + (i % 3) * 4, 1300); }, i * 140); })(i); }
+    function freeze() {
+      clearTimeout(tm);
+      try { var mt = new DOMMatrix(getComputedStyle(pet).transform); x = mt.m41; } catch (e) {}
+      pet.classList.remove("walk", "jump"); pet.classList.add("sit"); place(0);
+    }
+    function react() {
+      if (busy) { hearts(1); return; }
+      busy = 1; freeze();
+      var n = tapN++, R = F ? F.tap(n) : { k: n % 3 }, kind = R.k, end = 1800, cls = [];
+      if (pet.classList.contains("sleep")) {   /* 자는 중(밤 12시~6시): 깨면 잠꼬대·"얼른 자요" 하고 다시 쿨쿨 */
+        var SL = X.sl;
+        pet.classList.add("wake"); bubble(SL[n % SL.length], 2000);
+        setTimeout(function () { pet.classList.remove("wake"); busy = 0; }, 1600); return;
+      }
+      if (kind === 0) {   /* 쓰담쓰담 → 웃는 눈 + 하트 */
+        cls = R.happy === false ? ["pat"] : ["happy", "pat"]; if (R.h !== 0) hearts(R.h || 3);
+        bubble(R.say || X.pat);
+      } else if (kind === 1) {   /* 밥 먹기 → 앞에 음식, 세 입에 냠냠 */
+        end = 2600; cls = ["eat"];
+        var f = fx("pfood", FOOD, (FLIP ? dir : 1) * 24, 20, 2400);
+        bubble(R.say || X.eat, 2300);
+        setTimeout(function () { f.classList.add("bite1"); }, 700); setTimeout(function () { f.classList.add("bite2"); }, 1300); setTimeout(function () { f.classList.add("gone"); }, 1900);
+        setTimeout(function () { pet.classList.add("happy"); hearts(2); }, 2000);
+      } else if (kind === 2) {   /* 한마디 → 폴짝 */
+        cls = ["pethi"];  /* 2026-11-22 "hi"는 다크모드 .hi(홈 칸) 바탕이 붙어 박스가 생겨 이름 바꿈 */ bubble(R.say || LINES[Math.floor(Math.random() * LINES.length)], 2100);
+      } else {   /* 도망(수줍이) → 반대쪽 끝으로 쪼르르 */
+        cls = ["shy"]; end = 1500; bubble(R.say, 1400);
+        setTimeout(function () { var mx = Math.max(20, wrap.clientWidth - W - 8); dir = x < mx / 2 ? 1 : -1; x = dir > 0 ? mx : 8; place(650); }, 300);
+      }
+      if (R.blush) cls.push("blush");
+      cls.forEach(function (c) { pet.classList.add(c); });
+      try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+      setTimeout(function () { pet.classList.remove("happy", "pat", "eat", "pethi", "shy", "blush"); busy = 0; tm = setTimeout(next, 1500 + Math.random() * 2500); }, end);
+    }
+    /* 꾹(0.6초) 누르면 친구 도감 */
+    (function () { var lt = 0; pet.addEventListener("pointerdown", function () { lt = setTimeout(function () { lt = -1; frDex(); }, 600); });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { pet.addEventListener(ev, function () { if (lt > 0) clearTimeout(lt); }); });
+      pet.addEventListener("click", function (e) { if (lt === -1) { lt = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true); })();
+    pet.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); react(); });
+    /* 먹이주머니(2026-11-20): 동물 목록에 올림 — 레벨 치장(dress)·먹이 보고 달려가 먹기(goEat) */
+    var PI = PFI[F ? F.id : X.key] || PFI.main_b;
+    pet.insertAdjacentHTML("beforeend", '<span class="plv" aria-hidden="true">' + PI.fx.map(function (c) { return '<i>' + c + '</i>'; }).join("") + '</span>');
+    pet.style.setProperty("--pfc", PI.c);
+    var Q = { id: F ? F.id : "main", name: F ? F.name : X.qn, el: pet, wrap: wrap,
+      svg: function () { return F ? frSvg(F) : pfDeco(petSvgOf(PET), X.key); },
+      busy: function () { return !!busy; },
+      dress: function () { var lv = pfLv(Q.id); pet.classList.remove("lv2", "lv3"); if (lv > 1) pet.classList.add("lv" + lv); },
+      goEat: function (gx, n, pile) {
+        busy = 1; freeze(); pet.classList.remove("sleep", "wake", "happy", "pat", "pethi", "shy");
+        var mx = Math.max(20, wrap.clientWidth - W - 8);
+        dir = gx > x + W / 2 ? 1 : -1;
+        var tx = Math.max(0, Math.min(mx, dir > 0 ? gx - W * .8 : gx - W * .2));
+        bubble(X.go, 1000);
+        function eat() {
+          dir = gx > x + W / 2 ? 1 : -1; place(0);
+          pet.classList.remove("walk", "jump", "run"); pet.classList.add("sit", "eat", "pfeat");
+          var T = Math.min(5200, 1500 + n * 130), sp = pile.querySelectorAll("span"), lab = pile.querySelector("b"), left = n;
+          var bite = setInterval(function () {
+            left = Math.max(0, left - Math.max(1, Math.round(n / 8)));
+            if (lab) lab.textContent = left > 1 ? "×" + left : "";
+            var keep = Math.ceil(sp.length * left / n); for (var i = keep; i < sp.length; i++) sp[i].classList.add("gone");
+          }, T / 8);
+          tm = setTimeout(function () {
+            clearInterval(bite); pile.classList.add("bye"); setTimeout(function () { pile.remove(); }, 400);
+            pet.classList.remove("eat", "pfeat"); pet.classList.add("happy"); hearts(3);
+            var old = pfLv(Q.id); PF.xp = PF.xp || {}; PF.xp[Q.id] = (PF.xp[Q.id] || 0) + n; pfSave(true);
+            var lv = pfLv(Q.id), xp = PF.xp[Q.id];
+            if (lv > old) { Q.dress(); fx("pflvfx", "LEVEL UP!", 0, -16, 1800); setTimeout(function () { pfLevelUp(Q, lv); }, 900); }
+            else bubble(lv < 3 ? "냠냠! 레벨업까지 " + (PF_LV[lv - 1] - xp) + "개" : X.full, 2000);
+            try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+            tm = setTimeout(function () { pet.classList.remove("happy"); pet.style.setProperty("--hop", HMS / 1000 + "s"); busy = 0; tm = setTimeout(next, 2500); }, 1800);
+          }, T);
+        }
+        if (Math.abs(tx - x) < 4) { tm = setTimeout(eat, 200); return; }
+        if (HOP) {   /* 토끼는 빠르게 폴짝폴짝 */
+          var hn = Math.max(1, Math.round(Math.abs(tx - x) / 44)), st = (tx - x) / hn, HF = Math.min(HMS, 300);
+          pet.style.setProperty("--hop", HF / 1000 + "s"); pet.classList.remove("sit");
+          (function hop() {
+            if (hn-- <= 0) { pet.classList.add("sit"); eat(); return; }
+            x += st; pet.classList.remove("jump"); void pet.offsetWidth; pet.classList.add("jump"); place(HF);
+            tm = setTimeout(function () { pet.classList.remove("jump"); tm = setTimeout(hop, 60); }, HF);
+          })();
+        } else {   /* 고양이는 우다다 */
+          var ms = Math.abs(tx - x) * 9; x = tx;
+          pet.classList.remove("sit"); pet.classList.add("walk", "run");
+          requestAnimationFrame(function () { requestAnimationFrame(function () { place(ms); }); });
+          tm = setTimeout(eat, ms + 60);
+        }
+      } };
+    PETS.push(Q); Q.dress();
+    wrap.removeAttribute("aria-hidden"); pet.setAttribute("role", "button"); pet.setAttribute("aria-label", (F ? F.name : X.lab) + " 쓰다듬기");
+    tm = setTimeout(next, F ? 900 + Math.random() * 3000 : 2500);
+    window.addEventListener("resize", function () { var max = Math.max(20, wrap.clientWidth - W - 8); if (x > max) { x = max; place(0); } });
+  }

@@ -57,7 +57,8 @@ def hexmap(s):
 
 
 def text_files():
-    fs = [J("index.html"), J("assets", "style.css"), J("assets", "app.js"), J("assets", "exicons.js"), J("assets", "site.js")]
+    fs = [J("index.html"), J("assets", "style.css"), J("assets", "exicons.js"), J("assets", "site.js")]
+    fs += sorted(glob.glob(J("_src", "app", "[0-9][0-9]-*.js")))   # 2026-12-06 app.js는 _src/app에서 만듦(끝나면 bump_ver.py)
     fs += glob.glob(J("coach-tqqnlh", "*.html")) + [J("coach-tqqnlh", "manifest.webmanifest")]
     fs += glob.glob(J("m", "*", "index.html"))
     return fs
