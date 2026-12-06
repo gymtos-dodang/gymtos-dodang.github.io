@@ -8,3 +8,9 @@ D .rp-d { background: rgba(255, 255, 255, .09); } D .rp-d.l1 { background: rgba(
 D .rp-d.now { box-shadow: 0 0 0 1.5px #fff; }
 D .rp-v.ok { color: #6FD893; } D .rp-v.warn { color: #F2C14E; } D .rp-v.bad { color: #FF7A85; }
 D .rp-m .ph { background: rgba(255, 255, 255, .06); }
+/* 2026-12-07 개편 5단계 */
+D .c5bar { background: var(--paper); border-bottom-color: rgba(255, 255, 255, .08); }
+D .c5 .fchips button[aria-pressed="true"] { background: #F2F2F4; color: #1A1A1E; }
+D .c5 .mt.M .av { background: #3A3A42; }
+D .c5 .mt.s-off .mtop small { color: #FF7A85; }
+D .c5 .mt .av i { border-color: var(--paper); }

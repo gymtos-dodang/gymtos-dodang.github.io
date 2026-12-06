@@ -18,8 +18,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <script>/* 페이지 넘어갈 때 부드럽게 (2026-11-12) */try{if(localStorage.getItem("ptcoach")||sessionStorage.getItem("ptcoach"))document.documentElement.classList.add("nosp")}catch(e){}addEventListener("pagereveal",function(e){if(!e.viewTransition)return;var d=null;try{d=sessionStorage.getItem("vtdir");sessionStorage.removeItem("vtdir")}catch(x){}var n=window.navigation&&navigation.activation;if(d==="back"||(d!=="fwd"&&n&&n.navigationType==="traverse"))document.documentElement.classList.add("vt-back");e.viewTransition.finished.then(function(){document.documentElement.classList.remove("vt-back")},function(){})});</script>
 <script>try{var _t=localStorage.getItem("ptnote:theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
-<link rel="stylesheet" href="/assets/style.css?v=2612070127">
-<script src="/assets/site.js?v=2612070127"></script>
+<link rel="stylesheet" href="/assets/style.css?v=2612070131">
+<script src="/assets/site.js?v=2612070131"></script>
 <style>
 .wrap { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
 .sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -432,6 +432,63 @@ body.pad #list.mlist { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .us-r.zero b { color: var(--faint); font-weight: 700; }
 .us-note { margin: 0 0 8px; font-size: 11.5px; color: var(--faint); font-weight: 700; }
 .us-g { margin: 12px 0 2px; font-size: 12px; font-weight: 900; color: var(--sub); }
+/* ===== 2026-12-07 개편 시안 적용 5단계 — 선생님 페이지 (시안 Coach · 통일 규칙: 글자 28·17·15·13·11 / 둥글기 12·20·알약 / 그림자 약하게)
+   위 막대에 아이콘(.c5bar) · 작은 설명 위 큰 인사 · 오늘 출석 카드(링 뺌) · 회원 목록 동그라미 48px · 기록·사용 현황 카드 ===== */
+body, body.pad .pane { background: var(--page); }
+.c5bar { background: var(--paper); border-bottom: 1px solid var(--line); }
+.c5bar .bar-in { min-height: 56px; box-sizing: border-box; padding-top: 6px; padding-bottom: 6px; }
+.c5bar img { width: auto; height: 28px; }
+.c5bar .bar-in > span { display: none; }
+.c5bar .ch-ic { margin-left: auto; gap: 0; margin-right: -8px; }
+.c5bar .ci { width: 44px; height: 44px; background: transparent; box-shadow: none; color: var(--ink); }
+.c5bar .ci svg { width: 22px; height: 22px; }
+.c5bar .ci span { display: none; }
+.wrap.c5 { gap: 24px; padding-top: 20px; }
+.c5 .chead { flex-direction: column; align-items: stretch; gap: 2px; padding: 0; }
+.c5-sub { margin: 0; font-size: 13px; color: var(--sub); font-weight: 400; }
+.c5 .chead h1 { margin: 0; font-size: 28px; font-weight: 900; line-height: 1.25; letter-spacing: -.02em; color: var(--ink); }
+.c5 .ct-card { flex-direction: column; align-items: stretch; gap: 14px; padding: 20px; border-radius: 20px; background: linear-gradient(135deg, #1A1A1E, #4A0E12); box-shadow: 0 8px 24px rgba(20, 20, 30, .16); }
+.c5 .ct-card::before { display: none; }
+.c5t-top { display: flex; justify-content: space-between; align-items: baseline; }
+.c5t-top > span { font-size: 13px; font-weight: 700; color: #FFD9DB; }
+.c5t-top b { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.c5t-top small { font-size: 13px; font-weight: 400; color: #E6E0E0; }
+.c5 .ct-nums { gap: 8px; }
+.c5 .ct-nums span { background: rgba(255, 255, 255, .12); border-radius: 12px; padding: 8px 0; font-size: 11px; font-weight: 400; color: #E6E0E0; }
+.c5 .ct-nums b { font-size: 17px; }
+.c5 > section { display: flex; flex-direction: column; gap: 10px; }
+.c5 .head { align-items: baseline; gap: 2px 8px; }
+.c5 .head h2 { font-size: 17px; font-weight: 900; letter-spacing: 0; }
+.c5 .head p { font-size: 13px; color: var(--sub); }
+.c5 .fold-btn { align-self: center; box-shadow: none; }
+.c5 .panel, .c5 .cempty { border-radius: 20px; box-shadow: 0 1px 2px rgba(20, 20, 30, .06); }
+.c5 .sbar { margin: -8px 0 0; }
+.c5 .sbox { height: 48px; border-radius: 12px; box-shadow: none; padding: 0 14px; gap: 10px; color: var(--sub); }
+.c5 .sbox svg { width: 18px; height: 18px; }
+.c5 .sbox input { font-size: 16px; }
+.c5 .fchips button { height: 36px; padding: 0 14px; font-weight: 400; color: var(--ink); background: var(--paper); box-shadow: none; white-space: nowrap; }
+.c5 .fchips button[aria-pressed="true"] { background: #1A1A1E; color: #fff; font-weight: 700; }
+.c5 #list.mlist { border-radius: 20px; padding: 10px 8px; gap: 4px; box-shadow: 0 1px 2px rgba(20, 20, 30, .06); }
+.c5 .mt .mtop { gap: 4px; padding: 6px 0; min-height: 44px; }
+.c5 .mt .av { width: 48px; height: 48px; border-radius: 50%; font-size: 17px; box-shadow: none; }
+.c5 .mt.M .av { background: #1A1A1E; } .c5 .mt.F .av { background: #D6204F; }
+.c5 .mt .av i { right: -1px; bottom: -1px; width: 12px; height: 12px; border-width: 2px; background: #C9C6C6; }
+.c5 .mt.s-on .av { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px #2ECC71; }
+.c5 .mt.s-on .av i { background: #2ECC71; }
+.c5 .mt.s-off .av i { background: #E1141E; }
+.c5 .mt .mtop b { font-weight: 700; }
+.c5 .mt .mtop small { margin-top: 0; font-weight: 400; color: var(--sub); }
+.c5 .mt.s-on .mtop small { color: var(--good); font-weight: 700; }
+.c5 .mt.s-off .mtop small { color: #A50E14; font-weight: 700; }
+.c5 .rp-row { padding: 12px 2px; }
+.c5 .rp-nm b { font-size: 15px; font-weight: 700; }
+.c5 .rp-hd { font-size: 11px; font-weight: 400; color: var(--sub); }
+.c5 .rp-row > .rp-v.ok:nth-child(3) { justify-self: center; width: 20px; height: 20px; border-radius: 50%; background: #2E8B57; color: #fff; font-size: 11px; display: grid; place-items: center; }
+.c5 .us-r { grid-template-columns: 96px minmax(0, 1fr) 36px 40px; gap: 10px; font-size: 13px; padding: 6px 0; border-top: 0; }
+.c5 .us-r b { font-weight: 700; }
+.c5 .us-r small { font-weight: 400; color: var(--sub); }
+.c5 .us-bar, .c5 .us-bar i { border-radius: 99px; }
+@media (min-width: 760px) { body.pad .wrap.c5 { padding-top: 20px; } }
 /* COACH-DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .st { background: var(--paper); }
@@ -454,7 +511,6 @@ body.pad #list.mlist { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 :where(html:not([data-theme="light"])) .nmdone .btns a, :where(html:not([data-theme="light"])) .nmdone .btns button { background: var(--paper); }
 :where(html:not([data-theme="light"])) .nmdone .btns .fill { background: var(--seal); }
 :where(html:not([data-theme="light"])) .nmlist button { background: var(--paper); }
-:where(html:not([data-theme="light"])) body, :where(html:not([data-theme="light"])) body.pad .pane { background: var(--paper); }
 :where(html:not([data-theme="light"])) .fold-btn { background: var(--paper); }
 :where(html:not([data-theme="light"])) .ch-l h1 { color: var(--ink); }
 :where(html:not([data-theme="light"])) .chead .refresh { background: var(--paper); color: var(--ink); }
@@ -506,6 +562,7 @@ body.pad #list.mlist { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 :where(html:not([data-theme="light"])) .rp-d.l1 { background: color-mix(in srgb, #FFC2BD 14%, var(--paper)); }
 :where(html:not([data-theme="light"])) .rp-m .ph { background: var(--paper); }
 :where(html:not([data-theme="light"])) .us-bar i { background: var(--seal); }
+:where(html:not([data-theme="light"])) .c5 .mt.s-off .mtop small { color: var(--ink); }
 /* 선생님 페이지(PT통합노트) 다크 손 규칙 — make_dark.py가 coach-tqqnlh/index.html에 끼움. 앞머리 html:not([data-theme="light"]) */
 html:not([data-theme="light"]) .sbar { background: rgba(16, 16, 19, .62); }
 html:not([data-theme="light"]) .msh-p, html:not([data-theme="light"]) .csh-p { background: rgba(26, 26, 31, .84); color: var(--ink); }
@@ -516,6 +573,12 @@ html:not([data-theme="light"]) .rp-d { background: rgba(255, 255, 255, .09); } h
 html:not([data-theme="light"]) .rp-d.now { box-shadow: 0 0 0 1.5px #fff; }
 html:not([data-theme="light"]) .rp-v.ok { color: #6FD893; } html:not([data-theme="light"]) .rp-v.warn { color: #F2C14E; } html:not([data-theme="light"]) .rp-v.bad { color: #FF7A85; }
 html:not([data-theme="light"]) .rp-m .ph { background: rgba(255, 255, 255, .06); }
+/* 2026-12-07 개편 5단계 */
+html:not([data-theme="light"]) .c5bar { background: var(--paper); border-bottom-color: rgba(255, 255, 255, .08); }
+html:not([data-theme="light"]) .c5 .fchips button[aria-pressed="true"] { background: #F2F2F4; color: #1A1A1E; }
+html:not([data-theme="light"]) .c5 .mt.M .av { background: #3A3A42; }
+html:not([data-theme="light"]) .c5 .mt.s-off .mtop small { color: #FF7A85; }
+html:not([data-theme="light"]) .c5 .mt .av i { border-color: var(--paper); }
 
 }
 :where(html[data-theme="dark"]) .st { background: var(--paper); }
@@ -538,7 +601,6 @@ html:not([data-theme="light"]) .rp-m .ph { background: rgba(255, 255, 255, .06);
 :where(html[data-theme="dark"]) .nmdone .btns a, :where(html[data-theme="dark"]) .nmdone .btns button { background: var(--paper); }
 :where(html[data-theme="dark"]) .nmdone .btns .fill { background: var(--seal); }
 :where(html[data-theme="dark"]) .nmlist button { background: var(--paper); }
-:where(html[data-theme="dark"]) body, :where(html[data-theme="dark"]) body.pad .pane { background: var(--paper); }
 :where(html[data-theme="dark"]) .fold-btn { background: var(--paper); }
 :where(html[data-theme="dark"]) .ch-l h1 { color: var(--ink); }
 :where(html[data-theme="dark"]) .chead .refresh { background: var(--paper); color: var(--ink); }
@@ -590,6 +652,7 @@ html:not([data-theme="light"]) .rp-m .ph { background: rgba(255, 255, 255, .06);
 :where(html[data-theme="dark"]) .rp-d.l1 { background: color-mix(in srgb, #FFC2BD 14%, var(--paper)); }
 :where(html[data-theme="dark"]) .rp-m .ph { background: var(--paper); }
 :where(html[data-theme="dark"]) .us-bar i { background: var(--seal); }
+:where(html[data-theme="dark"]) .c5 .mt.s-off .mtop small { color: var(--ink); }
 /* 선생님 페이지(PT통합노트) 다크 손 규칙 — make_dark.py가 coach-tqqnlh/index.html에 끼움. 앞머리 html[data-theme="dark"] */
 html[data-theme="dark"] .sbar { background: rgba(16, 16, 19, .62); }
 html[data-theme="dark"] .msh-p, html[data-theme="dark"] .csh-p { background: rgba(26, 26, 31, .84); color: var(--ink); }
@@ -600,30 +663,34 @@ html[data-theme="dark"] .rp-d { background: rgba(255, 255, 255, .09); } html[dat
 html[data-theme="dark"] .rp-d.now { box-shadow: 0 0 0 1.5px #fff; }
 html[data-theme="dark"] .rp-v.ok { color: #6FD893; } html[data-theme="dark"] .rp-v.warn { color: #F2C14E; } html[data-theme="dark"] .rp-v.bad { color: #FF7A85; }
 html[data-theme="dark"] .rp-m .ph { background: rgba(255, 255, 255, .06); }
+/* 2026-12-07 개편 5단계 */
+html[data-theme="dark"] .c5bar { background: var(--paper); border-bottom-color: rgba(255, 255, 255, .08); }
+html[data-theme="dark"] .c5 .fchips button[aria-pressed="true"] { background: #F2F2F4; color: #1A1A1E; }
+html[data-theme="dark"] .c5 .mt.M .av { background: #3A3A42; }
+html[data-theme="dark"] .c5 .mt.s-off .mtop small { color: #FF7A85; }
+html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
 
 /* COACH-DARK-END */
 </style>
 </head>
 <body>
-<header class="bar"><div class="bar-in"><img src="/assets/logo.png" alt="JANG KAREDO"><span>선생님 페이지</span></div></header>
-<main class="wrap">
-  <div class="chead">
-    <div class="ch-top"><small id="today"></small>
+<header class="bar c5bar"><div class="bar-in"><img src="/assets/logo.png" alt="JANG KAREDO"><span>선생님 페이지</span>
       <div class="ch-ic">
-        <a href="guide.html" class="ci red" aria-label="PT 안내서"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span>안내서</span></a>
+        <a href="guide.html" class="ci" aria-label="PT 안내서"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span>안내서</span></a>
         <button type="button" class="ci" data-sh="bn" aria-label="전체 공지"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10v4h3l7 4.5v-13L7 10z"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5M20 7a7 7 0 0 1 0 10"/></svg><span>공지</span></button>
         <button type="button" class="ci" data-sh="add" aria-label="새 회원 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 19.5c.8-3.4 3.5-5 6.5-5s5.7 1.6 6.5 5"/><path d="M18.5 7.5v6M15.5 10.5h6"/></svg><span>새 회원</span></button>
         <button class="ci" id="refresh" type="button" aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>새로고침</span></button>
-      </div></div>
-    <div class="ch-l"><h1 id="hello">안녕하세요</h1><p><span id="trn">장동욱 트레이너</span> · <span id="sub">JANG KAREDO</span></p></div>
+      </div></div></header>
+<main class="wrap c5">
+  <div class="chead">
+    <p class="c5-sub"><span id="today"></span> · <span id="sub">담당 회원</span><span id="trn" hidden></span></p>
+    <h1 id="hello">안녕하세요</h1>
   </div>
 
   <section class="ctoday" aria-label="오늘 한눈에">
     <div class="ct-card">
-      <div class="ct-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" id="ctRing" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="0 100"/></svg>
-        <div><b id="sOn">–</b><small>/ <span id="sAll">–</span>명</small></div></div>
-      <div class="ct-txt"><small>TODAY</small><h2>오늘 출석</h2>
-        <div class="ct-nums"><span><b id="sWait">–</b>미출석</span><span><b id="sRest">–</b>쉬는 날</span><span><b id="sMon">–</b>이번 달</span></div></div>
+      <div class="c5t-top"><span>오늘 출석</span><b><span id="sOn">–</span> <small>/ <span id="sAll">–</span>명</small></b></div>
+      <div class="ct-nums"><span><b id="sWait">–</b>미출석</span><span><b id="sRest">–</b>쉬는 날</span><span><b id="sMon">–</b>이번 달 출석</span></div>
     </div>
   </section>
 
@@ -636,11 +703,6 @@ html[data-theme="dark"] .rp-m .ph { background: rgba(255, 255, 255, .06); }
   <section id="askSec" hidden>
     <div class="head"><h2>회원 질문 <span id="askN"></span></h2><p>펌핑이가 받아 온 질문 · 답장하면 회원님 폰에 "쌤 답장 왔어요!"</p></div>
     <div id="askBox"></div>
-  </section>
-
-  <section data-fold="tdy" id="tdySec">
-    <div class="head"><h2>오늘 수업한 회원</h2><p>출석하면 여기 위로 올라와요 · 노트 최신화</p></div>
-    <div class="tdy" id="tdy"><p class="cempty">출석 불러오는 중…</p></div>
   </section>
 
   <section data-fold="list">
@@ -657,6 +719,11 @@ html[data-theme="dark"] .rp-m .ph { background: rgba(255, 255, 255, .06); }
     </div>
     <p class="nores" id="nores" hidden>찾는 회원님이 없어요</p>
     <div class="mlist" id="list"><div class="panel empty"><h3>불러오는 중…</h3></div></div>
+  </section>
+
+  <section data-fold="tdy" id="tdySec">
+    <div class="head"><h2>오늘 수업한 회원</h2><p>출석하면 여기 위로 올라와요 · 노트 최신화</p></div>
+    <div class="tdy" id="tdy"><p class="cempty">출석 불러오는 중…</p></div>
   </section>
 
   <section id="repSec" data-fold="rep">
@@ -733,7 +800,7 @@ html[data-theme="dark"] .rp-m .ph { background: rgba(255, 255, 255, .06); }
   </div>
 </aside>
 <script src="members.js"></script>
-<script src="/assets/memo.js?v=2612070127"></script>
+<script src="/assets/memo.js?v=2612070131"></script>
 <script>
 (function () {
   "use strict";
@@ -793,7 +860,7 @@ html[data-theme="dark"] .rp-m .ph { background: rgba(255, 255, 255, .06); }
     for (var i = 0; i < R.days.length; i++) if (R.days[i].day === key) return !!R.days[i].rest;
     return false;
   }
-  /* 회원 메모 (2026-11-12): 카드마다 📝 한 줄(고정 또는 최신 메모) — 누르면 메모 창(assets/memo.js?v=2612070127) */
+  /* 회원 메모 (2026-11-12): 카드마다 📝 한 줄(고정 또는 최신 메모) — 누르면 메모 창(assets/memo.js?v=2612070131) */
   var MEMO = null;
   function memoRow(slug, name) {
     if (!window.PTMemo || !bnKey()) return "";
@@ -902,7 +969,7 @@ html[data-theme="dark"] .rp-m .ph { background: rgba(255, 255, 255, .06); }
       Object.keys(o.v).forEach(function (k) { var a = o.v[k]; if (!Array.isArray(a)) return; var g = agg[k] || (agg[k] = { m: 0, c: 0, l: 0 }); g.m++; g.c += +a[0] || 0; g.l = Math.max(g.l, +a[1] || 0); });
     });
     var when = function (t) { if (!t) return "—"; var d = new Date(t); return (d.getMonth() + 1) + "/" + d.getDate(); };
-    var row = function (lbl, g) { var p = n ? Math.round((g ? g.m : 0) / n * 100) : 0; return '<div class="us-r' + (g ? '' : ' zero') + '"><b>' + esc(lbl) + '</b><span class="us-bar" title="' + p + '%"><i style="width:' + p + '%"></i></span><small>' + (g ? g.m : 0) + '/' + n + '명</small><small>' + (g ? g.c : 0) + '회</small></div>'; };
+    var row = function (lbl, g) { var p = n ? Math.round((g ? g.m : 0) / n * 100) : 0; return '<div class="us-r' + (g ? '' : ' zero') + '"><b>' + esc(lbl) + '</b><span class="us-bar" title="' + p + '%"><i style="width:' + p + '%"></i></span><small>' + (g ? g.m : 0) + '명</small><small>' + (g ? g.c : 0) + '회</small></div>'; };
     var h = '<p class="us-note">기록된 회원 ' + n + '명 · ' + (first ? when(first) + '부터' : '') + ' · 같은 걸 10분 안에 또 누르면 1번으로 셈 · 막대 = 써 본 회원 비율</p>';
     Object.keys(USE_ALL).forEach(function (grp) {
       var pre = grp === "화면" ? "화면:" : "", keys = USE_ALL[grp].slice();
@@ -1545,7 +1612,7 @@ html[data-theme="dark"] .rp-m .ph { background: rgba(255, 255, 255, .06); }
   (function () {
     var hh = now.getHours(), nm = String(SITE.trainer || "장동욱"), first = nm.length >= 3 ? nm.slice(1) : nm;
     var g = hh < 5 ? "늦게까지 수고 많아요" : hh < 11 ? "좋은 아침이에요" : hh < 17 ? "오늘도 힘내요" : "오늘도 수고했어요";
-    document.getElementById("hello").innerHTML = esc(first) + " 쌤,<br>" + g;
+    document.getElementById("hello").textContent = first + " 쌤, " + g;
   })();
 
   /* 2026-11-13 "회원들 불러오는 시간 최적화":
