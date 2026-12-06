@@ -246,18 +246,18 @@
   }
   function renderGoal() {
     var now = journeyNow();
-    var h = meSeg("goal") + '<div class="hero"><div class="hero-main"><div class="hero-l"><div class="eyebrow">MY GOAL <b>· 나의 목표</b></div>' +
-      '<h1>' + esc(M.goal || "나의 목표") + '</h1><div class="en">' + esc(M.name) + ' 회원님 · ' + (BP ? '기초 → 벌크 → 컷팅, 바프 촬영까지 함께 가요' : '기초 → 변화 → 자립, 3단계로 함께 가요') + '</div>' +
-      '<div class="who"><strong>' + (now ? (now.month ? now.month + '개월차' : '곧 시작해요') + ' · ' + now.stage.no + '단계 ' + esc(now.stage.short) : '') + '</strong><span>담당 ' + esc(TRN) + ' 트레이너</span></div></div></div>' +
-      '<div class="keypoint"><small>KEY POINT</small><p>' + (BP ? '목표는 하나, 바프 촬영날! 그 의지라면 충분해요. 단계마다 함께 넘어가요!' : '혼자 가는 길이 아니에요. 단계마다 함께 넘어가요!') + '</p></div></div>';
+    /* 2026-12-07 개편 시안 적용 4단계(시안 Record): 작은 설명 위 큰 제목 → 나의 목표 카드 → 출석 달력(숫자 3칸+달력) → 밤하늘 순위(시안 B) → 배지 → 여정 */
+    var h = meSeg("goal") + '<div class="w2-top"><h1>목표 · 출석</h1><span>' + esc(M.name) + ' 회원님 · 담당 ' + esc(TRN) + ' 트레이너</span></div>' +
+      '<div class="g4-goal"><div><small>나의 목표</small><b>' + esc(M.goal || "나의 목표") + '</b></div>' +
+      (now ? '<div class="g4-st"><small>' + (now.month ? now.month + '개월차' : '곧 시작해요') + '</small><b>' + now.stage.no + '단계 ' + esc(now.stage.short) + '</b></div>' : '') + '</div>';
     var n4 = "04";   /* 몸 변화 기록은 2026-11-06 '몸변화' 탭(#body)으로, 근육 지도는 2026-11-08 루틴 탭으로 이동 */
-    var attSec = '<section id="att">' + head("01", "출석률 · 출석 달력", "얼마나 꾸준히 나왔는지 봐요") + '<div class="panel attcard">' + attGauge() + attCalendar() + '</div></section>';
+    var attSec = '<section id="att" class="g4">' + head("", "출석 달력", "도장을 찍은 날이 채워져요") + '<div class="panel attcard">' + attGauge() + attCalendar() + '</div></section>';
     if (!now) {
       return h + attSec + rankSection("02") + badgeSection("03") + '<div class="panel empty"><h3>PT 여정 준비 중이에요</h3><p>선생님이 시작일을 넣으면 12개월 여정이 나와요</p></div>' + remember();
     }
     h += attSec + rankSection("02") + badgeSection("03");
     /* 2026-11-13 "한눈에 보는 12개월 그래프 + 단계별 목표 합치기" — 그래프 아래 1·2·3단계 줄(눌러서 바꾸기) + 고른 단계 목표 카드 */
-    h += '<section id="goal-journey">' + head(n4, BP ? "바프까지 " + JTN + "개월 여정" : "나의 12개월 여정", "지금 어디쯤, 무엇을 할지 한눈에") + '<div class="panel jpanel jmerge' + (BP ? ' bp">' + bpStrip() : '">') + journeyChart(now) +
+    h += '<section id="goal-journey" class="g4">' + head("", BP ? "바프까지 " + JTN + "개월 여정" : "나의 12개월 여정", "지금 어디쯤, 무엇을 할지 한눈에") + '<div class="panel jpanel jmerge' + (BP ? ' bp">' + bpStrip() : '">') + journeyChart(now) +
       '<div class="jsel">' + stageStepper(now) + '<div class="jdet" id="jdet">' + stageCard(now.stage, now, false) + '</div></div></div></section>';
     return h + remember();
   }
@@ -470,20 +470,17 @@
       (ROT ? '<div class="cal-legend"><span><i class="lg on"></i>출석</span><span><i class="lg rest"></i>쉰 날</span></div></div>'
         : '<div class="cal-legend"><span><i class="lg on"></i>출석</span><span><i class="lg miss"></i>운동날 결석</span><span><i class="lg plan"></i>운동하는 날</span><span><i class="lg rest"></i>쉬는 날</span></div></div>');
   }
-  function attGauge() {
+  function attGauge() {   /* 2026-12-07 개편 4단계: 링 게이지 → 숫자 3칸(이번 달 출석률 · 이번 주 · 연속 출석) + 아래 한 줄(이번 달·누적). class attgauge는 attRefresh가 찾으니 그대로 */
     var a = attLoad(), now = new Date();
     var m = attStats(a, new Date(now.getFullYear(), now.getMonth(), 1), now);
     var st = startDate(), all = attStats(a, st || new Date(now.getFullYear(), now.getMonth(), 1), now);
-    var w = (m.plan === 0 || all.done === 0) ? ["none", "오늘부터 채워봐요!"] : rateWord(m.rate), R = 46, C = 2 * Math.PI * R, len = C * m.rate / 100;
-    return '<div class="panel attgauge"><div class="gauge ' + w[0] + '"><svg viewBox="0 0 120 120" aria-hidden="true">' +
-      '<defs><linearGradient id="gGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="gs1"/><stop offset="1" class="gs2"/></linearGradient></defs>' +   /* 게이지 그라데이션 (2026-11-08) */
-      '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="var(--tint)" stroke-width="11"/>' +
-      (m.rate > 0 ? '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="url(#gGrad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + (m.rate >= 100 ? C.toFixed(1) + ' 0' : len.toFixed(1) + ' ' + C.toFixed(1)) + '" transform="rotate(-90 60 60)"/>' : '') + '</svg>' +
-      '<div class="gnum' + (m.rate >= 100 ? ' full' : '') + '"><b>' + m.rate + '<i>%</i></b><small>이번 달 출석률</small></div></div>' +
-      '<div class="gside"><p class="gword ' + w[0] + '">' + w[1] + '</p>' +
-      '<dl><div><dt>이번 달</dt><dd>' + m.done + ' / ' + m.plan + '회</dd></div>' +
-      '<div><dt>연속 출석</dt><dd>' + attStreak(a) + '회째</dd></div>' +
-      '<div><dt>누적 출석</dt><dd>' + all.done + '회 · ' + all.rate + '%</dd></div></dl></div></div>';
+    var mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7), wd = 0, wp = 0;
+    for (var i = 0; i < 7; i++) { var d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i); if (attHas(a, ymd(d))) wd++; if (isWorkoutDay(d)) wp++; }
+    if (ROT) wp = rotDays().length;
+    return '<div class="panel attgauge a3"><div class="a3-row"><div><b>' + m.rate + '<i>%</i></b><small>이번 달 출석률</small></div>' +
+      '<div><b>' + wd + (wp ? ' <em>/ ' + wp + '회</em>' : '<i>회</i>') + '</b><small>이번 주</small></div>' +
+      '<div><b>' + attStreak(a) + '<i>회</i></b><small>연속 출석</small></div></div>' +
+      '<p class="a3-sub">이번 달 ' + m.done + ' / ' + m.plan + '회 · 누적 ' + all.done + '회</p></div>';
   }
   function setupCal() {
     var p = document.getElementById("calPrev"), n = document.getElementById("calNext");

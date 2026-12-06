@@ -129,11 +129,34 @@
     var no = R.mine && !solo ? '<b class="rkh-no">' + R.my + '<i>등</i></b>' : '<i class="hi-go">›</i>';
     return '<a class="hw col hi rkh" id="rkHome" href="#goal-rank" aria-label="' + (now.getMonth() + 1) + '월 출석 순위' + (R.mine ? ' ' + R.my + '등, ' + R.mine + '회' : '') + '"><span class="hi-top">' + cup + no + '</span><small>' + (now.getMonth() + 1) + '월 출석 순위 · ' + R.mine + '회</small><span class="rkh-ch" aria-hidden="true">' + bars + '</span></a>';
   }
+  var RK_VIEW = 0;   /* 0 밤하늘 · 1 순위표 (2026-12-07 개편 4단계 — 출석 순위 시안 B "밤하늘") */
+  function rkSky(R) {   /* 회원 한 명 = 별 하나, 출석이 많을수록 큰 별. 1등은 금빛, 내 별은 빨갛게 + 1등 별까지 점선 */
+    var L = R.L, mine = R.mine, my = R.my, max = Math.max(1, L[0].c), top = L[0], meTop = my === 1 && mine > 0, s = "";
+    var TX = 220, TY = 66, MX = meTop ? 163 : 138, MY = meTop ? 80 : 98, n = 0;
+    L.forEach(function (x, i) {
+      if (x.me || (!meTop && i === 0)) return;
+      var x0 = 14 + ((n * .618034 + .11) % 1) * 298, y0 = 18 + ((n * .754877 + .37) % 1) * 132, q = x.c / max; n++;
+      [[TX, TY], [MX, MY]].forEach(function (c) { if (Math.abs(x0 - c[0]) < 46 && Math.abs(y0 - c[1]) < 34) y0 = c[1] + (y0 < c[1] ? -38 : 40); });
+      y0 = Math.max(10, Math.min(160, y0));
+      s += '<circle class="sk-s" style="animation-delay:-' + (n * .7 % 4).toFixed(1) + 's" cx="' + x0.toFixed(0) + '" cy="' + y0.toFixed(0) + '" r="' + (2.5 + 4 * q).toFixed(1) + '" fill="#fff" opacity="' + (.5 + .35 * q).toFixed(2) + '"/>';
+    });
+    if (!meTop && top && !top.me && top.c) s += (mine ? '<path d="M' + MX + ' ' + MY + ' ' + TX + ' ' + TY + '" class="sk-ln" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/>' : '') +
+      '<circle cx="' + TX + '" cy="' + TY + '" r="8" fill="#FFF3C4"/><text x="' + TX + '" y="' + (TY - 16) + '" text-anchor="middle" font-size="11" fill="#FFF3C4">1등 · ' + top.c + '회</text>';
+    var mr = mine ? (5 + 3 * mine / max) : 4;
+    s += '<circle class="sk-halo" cx="' + MX + '" cy="' + MY + '" r="' + (mr + 10).toFixed(1) + '"/>' +
+      (mine ? '<circle class="sk-me" cx="' + MX + '" cy="' + MY + '" r="' + mr.toFixed(1) + '"/>' : '<circle class="sk-me0" cx="' + MX + '" cy="' + MY + '" r="4" fill="none" stroke-width="1.5" stroke-dasharray="2 3"/>') +
+      '<text x="' + MX + '" y="' + (MY + mr + 24).toFixed(0) + '" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">' + (meTop ? '나 · 1등 · ' + mine + '회' : mine ? '나 · ' + mine + '회' : '나 · 아직 0회') + '</text>';
+    var big = !mine ? "도장을 찍으면 내 별이 떠요" : meTop ? "지금 내가 1등 별이에요" : "1등 별까지 " + (top.c - mine) + "회";
+    return '<div class="sky"><p class="sky-t">' + (L.length > 1 ? '이번 달 ' + L.length + '명이 같이 운동하고 있어요' : '다른 회원님 별은 곧 보여요') + '</p>' +
+      '<svg role="img" aria-label="회원 한 명이 별 하나, 출석이 많을수록 큰 별. 내 별은 빨갛게 빛나요" viewBox="0 0 326 170">' + s + '</svg>' +
+      '<div class="sky-b"><b>' + big + '</b>' + (mine && L.length > 1 ? '<span>지금 ' + my + '등</span>' : '') + '</div>' +
+      '<p class="sky-s">출석 도장을 찍을 때마다 내 별이 조금씩 커져요</p></div>';
+  }
   function rankSection(num) {
-    var now = new Date(), R = rkCalc(), L = R.L, my = R.my, mine = R.mine, max = Math.max(1, L[0].c);
+    var now = new Date(), R = rkCalc(), L = R.L, max = Math.max(1, L[0].c);
     var show = L.filter(function (x, i) { return i < 5 || x.me; });
-    var sub = mine ? (my === 1 ? "이번 달 1등이에요! 👑" : "지금 " + my + "등" + (function () { var up = L.filter(function (x) { return x.c > mine; }), t = up[up.length - 1]; return t ? " · " + (t.c - mine) + "번 더 오면 " + t.r + "등" : ""; })()) : "출석 도장을 찍으면 순위에 올라가요";
-    var h = '<section id="rank" data-num="' + num + '">' + head(num, (now.getMonth() + 1) + "월 출석 순위", sub) + '<div class="panel rklist">';
+    var h = '<section id="rank" class="g4" data-num="' + num + '">' + head("", (now.getMonth() + 1) + "월의 밤하늘", "출석 순위", '<button type="button" class="more rkv-b" data-rkv>' + (RK_VIEW ? '밤하늘로 보기' : '순위표로 보기') + '</button>') +
+      '<div data-rkp="0"' + (RK_VIEW ? ' hidden' : '') + '>' + rkSky(R) + '</div><div class="panel rklist" data-rkp="1"' + (RK_VIEW ? '' : ' hidden') + '>';
     h += show.map(function (x) {
       return '<div class="rk' + (x.me ? ' me' : '') + (x.r <= 3 && x.c ? ' r' + x.r : '') + '"><span class="no">' + (x.r <= 3 && x.c ? ["", "🥇", "🥈", "🥉"][x.r] : x.r) + '</span>' +
         '<span class="nm"><b>' + esc(x.n) + (x.me ? ' <i>나</i>' : '') + '</b><span class="rk-bar"><i style="width:' + Math.round(x.c / max * 100) + '%"></i></span></span><span class="cnt">' + x.c + '회</span></div>';
@@ -142,6 +165,12 @@
     else h += '<p class="rk-note">PT 노트 출석 도장 · 운동 ✓ 기준 · 이름은 가려서 보여요</p>';
     return h + '</div></section>';
   }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-rkv]"); if (!b) return;
+    RK_VIEW = RK_VIEW ? 0 : 1; b.textContent = RK_VIEW ? "밤하늘로 보기" : "순위표로 보기";
+    var sec = b.closest("#rank"); if (!sec) return;
+    Array.prototype.forEach.call(sec.querySelectorAll("[data-rkp]"), function (x) { x.hidden = String(RK_VIEW) !== x.getAttribute("data-rkp"); });
+  });
   function lgMd(k) { var p = k.split("-"), dt = new Date(+p[0], +p[1] - 1, +p[2]); return (+p[1]) + ". " + (+p[2]) + " (" + "일월화수목금토"[dt.getDay()] + ")"; }
   function renderLog() {
     var L = (LG && LG.d) || {}, now = new Date(), today = ymd(now), T = L[today] || [], att = attLoad();
