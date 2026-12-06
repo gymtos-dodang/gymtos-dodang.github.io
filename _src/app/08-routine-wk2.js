@@ -136,11 +136,13 @@
         esc(d ? d.part : "휴식") + '</span>' + (ED || !mvs ? '' : '<em class="mv-tag' + (mvs === "-" ? ' off' : '') + '">' + (mvs === "-" ? '옮김' : DAY_KO[mvs] + '에서') + '</em>') + '</a>';
     });
     h += '</div>';
+    var mvh = "";
     if (!ROT && !ED && !DEMO) {
       var td0 = dayByKey(tk), anyMiss = ["mon", "tue", "wed", "thu", "fri", "sat"].some(mvMissed), anyMv = Object.keys(mvMap()).length;
-      h += '<p class="mv-hint">' + (anyMiss ? '못 나온 날 칸을 <b>꾹</b> 누르면 이번 주 안에서 옮길 수 있어요' :
+      mvh = '<p class="mv-hint">' + (anyMiss ? '못 나온 날 칸을 <b>꾹</b> 누르면 이번 주 안에서 옮길 수 있어요' :
         (!td0 || td0.rest) ? '쉬는 날인데 나왔다면 <b>오늘 칸을 꾹</b> 눌러 운동을 골라요' : anyMv ? '이번 주에 옮긴 운동이 있어요 · 칸을 꾹 누르면 더 옮기거나 되돌려요' :
         '요일 칸을 <b>꾹</b> 누르면 원하는 요일로 옮길 수 있어요 · 매주 월요일 원래대로') + '</p>';
+      if (!W2) h += mvh;   /* 2026-12-07 개편 2단계: 운동 탭에서는 종목 아래 카드로 */
     }
     if (!d || d.rest) {
       h += '<div class="rest-card"><b>' + (d && d.mvSkip ? '이번 주는 옮겼어요' : '쉬는 날') + '</b>' + (d && d.mvSkip ? '다른 날로 옮긴 운동이에요' : '푹 쉬고 잘 먹기! 근육은 쉬는 동안 자라요') +
@@ -184,6 +186,7 @@
       }
       h += '</div>' + (R.note ? '<p class="note">' + esc(R.note) + '</p>' : '');
     }
+    if (W2) h += mvh;
     h += '</section>';
     /* 근육 지도는 2026-11-14 기록 탭으로 옮김 */
     return h + remember();
@@ -343,15 +346,15 @@
     its.forEach(function (it, i) { ns += it.sets.length; if (ckD && nxt < 0 && !lgDone(it.name, ckD)) nxt = i; });
     var all = !!ckD && nd >= its.length, card = d.cardio && R.cardio ? R.cardio.minutes : 0;
     var nEd = its.filter(function (it) { return rxHit(it); }).length, fl = ckD && FL && FL.d && FL.d[ckD];
-    var h = '<div class="hero w2-hero"><div class="w2-ht"><div><small>' + (sel === tk ? (ROT ? '오늘 할 차례 · ' : '오늘 · ') : '') + esc(dayName(sel)) + (d.mvFrom ? ' · ' + DAY_KO[d.mvFrom] + '요일에서 옮김' : '') + '</small><h2>' + esc(d.part) + '</h2>' +
-      '<p>' + its.length + '종목 · ' + ns + '세트' + (card ? ' · 유산소 ' + card + '분' : '') + '</p></div>' +
-      (ckD ? '<div class="w2-hn"><b>' + nd + '<i> / ' + its.length + '</i></b><span>끝낸 종목</span></div>' : '') + '</div>' +
+    var h = '<div class="hero w2-hero"><div class="w2-ht"><div><small>' + (sel === tk ? (ROT ? '오늘 할 차례 · ' : '오늘 · ') : '') + esc(dayName(sel)) + (d.mvFrom ? ' · ' + DAY_KO[d.mvFrom] + '요일에서 옮김' : '') + '</small><h2>' + esc(d.part) + ' · ' + its.length + '종목</h2>' +
+      '<p>' + ns + '세트' + (card ? ' · 유산소 ' + card + '분' : '') + '</p></div>' +
+      (ckD ? '<div class="w2-hn"><b>' + nd + '<i> / ' + its.length + '</i></b><span>완료</span></div>' : '') + '</div>' +
       (ckD ? '<div class="w2-bar"><i style="width:' + Math.round(nd / its.length * 100) + '%"></i></div>' : '') +
       (CLS_OK ? clsBtn(sel, "w2") + (ckD ? '<button type="button" class="w2-go cls-mv" data-w2go="' + (all ? 'done' : 'run') + '"><i>회원님 화면</i>' + (all ? '오늘 운동 요약 보기' : nd ? '▶ 이어서 운동하기' : '▶ 운동 시작하기') + '</button>' : '') : ckD && !DEMO ? '<button type="button" class="w2-go" data-w2go="' + (all ? 'done' : 'run') + '">' + (all ? '오늘 운동 끝! · 요약 보기' : nd ? '▶ 이어서 운동하기' : '▶ 운동 시작') + '</button>' :
         '<p class="w2-hint">' + (DEMO ? '예시 화면이에요' : '운동 시작은 그날이 되면 열려요 · 종목을 눌러 미리 볼 수 있어요') + '</p>') + '</div>';
     if (R.key_point) h += '<div class="w2-kp"><small>KEY POINT</small><p>' + esc(R.key_point) + '</p></div>';
     if (COACH_MODE && (nEd || fl)) h += '<div class="w2-coach"><b>선생님만 보여요</b>' + (nEd ? '<span>회원님이 무게·횟수를 고친 종목 ' + nEd + '개 (카드에 표시)</span>' : '') + (fl ? '<span>이날 몸 상태: ' + W2_FEEL[fl] + '</span>' : '') + '</div>';
-    h += '<div class="w2-lh"><b>' + (sel === tk ? '오늘 종목' : dayName(sel) + ' 종목') + '</b>' + w2TToggle() + '</div><div class="w2-list">';
+    h += '<div class="w2-lh"><b>' + (sel === tk ? '오늘 종목' : dayName(sel) + ' 종목') + '<small>누르면 자세히</small></b>' + w2TToggle() + '</div><div class="w2-list">';
     h += its.map(function (it, i) {
       var dn = !!ckD && lgDone(it.name, ckD), last = w2Last(it.name, ckD || today), ed = rxHit(it);
       return '<div class="w2c' + (dn ? ' done' : '') + (i === nxt && nd ? ' next' : '') + (it.tag === "메인" ? ' main' : '') + '" data-w2i="' + i + '" role="button" tabindex="0" aria-label="' + esc(it.name) + ' 자세히 보기">' + w2Tile(it, i) +
