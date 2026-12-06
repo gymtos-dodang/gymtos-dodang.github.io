@@ -114,6 +114,14 @@ for k in (1, 2, 3):
 DH = max(im.height for im in DIAG.values())
 C1 = DX0 + (SAFE_R - DX0) * 0.26; C2 = DX0 + (SAFE_R - DX0) * 0.76
 DY = VY + (VH - (DH + 46 + 40 + 110 + 72 + 24)) // 2
+# ---------- 스타일 (2026-12-07 "B로 가자") ----------
+# overlay(기본): 영상은 썸네일처럼 화면 꽉 찬 채로 두고, 설명만 어두운 그라데이션 위에 반투명으로 얹음 (영상이 카드로 줄어들지 않음)
+# card: 예전 방식(흰 배경 + 왼쪽 영상 카드 + 검정 패널) — spec에 "style": "card"
+OVL = SPEC.get("style", "overlay") == "overlay"
+if OVL:
+    CARD = (800, 520, SAFE_R, 520 + 40 + DH + 40 + 96 + 66 + 50)      # 해부도 반투명 카드
+    C1 = CARD[0] + (CARD[2] - CARD[0]) * 0.27; C2 = CARD[0] + (CARD[2] - CARD[0]) * 0.75
+    DY = CARD[1] + 40
 
 def text_w(d, s, f, sp=0): return d.textlength(s, font=f) + sp * max(len(s) - 1, 0)
 def spaced(d, xy, s, f, fill, sp):
@@ -144,7 +152,87 @@ def place(Lr):
     return np.array(out.convert("RGB"), dtype=np.uint8)
 LG = Image.open(LOGO).convert("RGBA"); LG = LG.resize((int(LG.width * 72 / LG.height), 72), Image.LANCZOS)
 
+def stage_layer_ov(si, blank=False):
+    """overlay 스타일: 투명 바탕에 칩·해부도 카드·글자만 그린 RGBA(미리 곱한 알파) 배열"""
+    st = STAGES[si]; L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    T = Image.new("RGBA", (W, H), (0, 0, 0, 0)); t = ImageDraw.Draw(T)      # 그림자 받는 글자 층
+    LR = (232, 96, 104)
+    for sz in range(32, 20, -1):
+        fc, fe = F("Bold", sz), F("Medium", round(sz * 0.56))
+        ws = [66 + text_w(d, s["key"], fc) + 12 + text_w(d, s["en"], fe, 2) + 28 for s in STAGES]
+        if sum(ws) + 36 <= SAFE_R - SAFE_L: break
+    x = SAFE_L + (SAFE_R - SAFE_L - sum(ws) - 36) / 2; y0, y1 = 190, 256
+    for i, s in enumerate(STAGES):
+        w = ws[i]; act, done = i == si, i < si
+        d.rounded_rectangle((x, y0, x + w, y1), 33, fill=(26, 26, 30, 215) if act else (30, 26, 28, 120), outline=(255, 255, 255, 55), width=2)
+        cx, cy = x + 34, (y0 + y1) / 2
+        if act:
+            d.ellipse((cx - 17, cy - 17, cx + 17, cy + 17), fill=ROSE + (255,))
+            d.text((cx, cy - 1), str(i + 1), font=F("Bold", 22), fill="white", anchor="mm")
+        else:
+            d.ellipse((cx - 16, cy - 16, cx + 16, cy + 16), outline=(255, 255, 255, 200), width=3)
+            if done: d.line([(cx - 8, cy), (cx - 2, cy + 6), (cx + 9, cy - 6)], fill="white", width=4, joint="curve")
+            else: d.text((cx, cy - 1), str(i + 1), font=F("Bold", 21), fill=(255, 255, 255, 220), anchor="mm")
+        tx = x + 60
+        d.text((tx, cy), s["key"], font=fc, fill=(255, 255, 255, 255 if act else 220), anchor="lm")
+        spaced(d, (tx + text_w(d, s["key"], fc) + 12, cy - fe.size * 0.6), s["en"], fe, (255, 255, 255, 180 if act else 140), 2)
+        x += w + 12
+    # 해부도 카드(어두운 반투명) + 그림 + 범례
+    d.rounded_rectangle(CARD, 36, fill=(16, 14, 16, 105), outline=(255, 255, 255, 45), width=2)
+    k = st["diag"]
+    for c, v in ((C1, "front"), (C2, "back")):
+        im = DIAG[(k, v)]; L.alpha_composite(im, (int(c - im.width / 2), DY + (DH - im.height)))
+    ly = DY + DH + 40
+    for c, a, b in ((C1, "FRONT", "앞"), (C2, "BACK", "뒤")):
+        f1, f2 = F("Bold", 24), F("Medium", 24)
+        x0 = c - (text_w(d, a, f1, 6) + 14 + text_w(d, b, f2)) / 2
+        e = spaced(d, (x0, ly), a, f1, (255, 255, 255, 210), 6)
+        d.text((e + 14, ly), b, font=f2, fill=(255, 255, 255, 210))
+    gy = ly + 96; lx = CARD[0] + 40
+    for col, a, b, on in ((MP_RGB, "주동근", "PRIME", k >= 2), ((237, 183, 185), "협력근", "SYNERGIST", k >= 3)):
+        al = 255 if on else 110
+        d.rounded_rectangle((lx, gy - 12, lx + 48, gy + 12), 12, fill=col + (al,))
+        d.text((lx + 66, gy), a, font=F("Bold", 32), fill=(255, 255, 255, al), anchor="lm")
+        spaced(d, (lx + 66 + text_w(d, a, F("Bold", 32)) + 14, gy - 10), b, F("Medium", 19), (255, 255, 255, min(al, 190)), 4)
+        gy += 66
+    if not blank:
+        # 헤더 (흰 글자)
+        hy = 372; num, title, sub = st["num"], st["title"], st["sub"]
+        t.text((SAFE_L, hy), num, font=SERIF(88), fill=LR + (255,), anchor="ls")
+        nx = SAFE_L + text_w(t, num, SERIF(88)) + 24
+        t.text((nx, hy - 6), title, font=F("Black", 66), fill=(255, 255, 255, 255), anchor="ls")
+        sx = nx + text_w(t, title, F("Black", 66)) + 22
+        ex = spaced(t, (sx, hy - 40), sub, F("Medium", 26), (255, 255, 255, 200), 7)
+        if ex + 24 < SAFE_R - 40: t.line([(ex + 24, hy - 26), (SAFE_R, hy - 26)], fill=(255, 255, 255, 120), width=3)
+        t.text((SAFE_L, hy + 46), f"{SPEC['name_ko']}  ·  {SPEC['name_en']}", font=F("Medium", 30), fill=(255, 255, 255, 205))
+        # 하단 설명 (상자 없이 그라데이션 위)
+        hy = PANEL_Y0 + 104
+        fh, fs_, fe = F("Black", 54), F("Light", 46), F("Bold", 34)
+        cy = hy + fh.getbbox("주", anchor="ls")[1] / 2
+        t.ellipse((PL, cy - 10, PL + 20, cy + 10), fill=LR + (255,))
+        t.text((PL + 40, hy), st["head"], font=fh, fill=LR + (255,), anchor="ls")
+        x = PL + 40 + text_w(t, st["head"], fh) + 22
+        t.text((x, hy), "/", font=fs_, fill=(220, 210, 210, 200), anchor="ls")
+        x += text_w(t, "/", fs_) + 22
+        for ch in st["head_en"]:
+            t.text((x, hy), ch, font=fe, fill=(235, 228, 228, 235), anchor="ls"); x += t.textlength(ch, font=fe) + 9
+        T.alpha_composite(LG, (PR - LG.width, int(cy - LG.height / 2)))
+        dy_ = hy + 36
+        t.line([(PL, dy_), (PR, dy_)], fill=(255, 255, 255, 95), width=2)
+        ry = dy_ + PAD + CAP
+        for a, b in st["rows"]:
+            t.text((PL, ry), a, font=FA, fill=(255, 255, 255, 255), anchor="ls")
+            t.text((COL, ry), "/", font=FSL, fill=(220, 214, 214, 170), anchor="ls")
+            t.text((COL + 34, ry), b, font=FB, fill=(240, 236, 234, 255), anchor="ls")
+            ry += STEP
+        sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        sh.putalpha(T.split()[3].filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(255, int(v * 1.3))))
+        L.alpha_composite(sh, (0, 6)); L.alpha_composite(T)
+    a = np.array(L, np.float32); a[..., :3] *= a[..., 3:] / 255
+    return a.astype(np.uint8)
+
 def stage_layer(si, blank=False):
+    if OVL: return stage_layer_ov(si, blank)
     st = STAGES[si]; L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
     # chips
     for sz in range(32, 20, -1):
@@ -265,12 +353,12 @@ def fit_font(text, weight, start, maxw, sp=0):
         f = F(weight, sz)
         if text_w(d, text, f, sp) <= maxw: return f
     return F(weight, 20)
-def thumb_overlay():
+def thumb_overlay(g=1.0):
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     y = np.arange(H, dtype=np.float32)
     al = np.clip((300 - y) / 300, 0, 1) * 0.35 + np.clip((y - 1000) / 900, 0, 1) ** 1.2 * 0.9
     a = np.zeros((H, W, 4), np.uint8); a[..., 0], a[..., 1], a[..., 2] = 14, 10, 12
-    a[..., 3] = (np.clip(al, 0, 0.92) * 255)[:, None]
+    a[..., 3] = (np.clip(al * g, 0, 0.92) * 255)[:, None]
     ov = Image.fromarray(a, "RGBA"); d = ImageDraw.Draw(ov)
     MW = SAFE_R - SAFE_L
     # 종목 영문 태그
@@ -338,7 +426,61 @@ def intro_frame(t, full):
         img = img * (1 - ta) + tr_ * ta
     return np.clip(img, 0, 255).astype(np.uint8)
 
+# ---------- overlay 스타일 프레임 ----------
+if OVL:
+    try: import cv2
+    except Exception: cv2 = None
+    _y = np.arange(H, dtype=np.float32)
+    G_TH = np.clip(np.clip((300 - _y) / 300, 0, 1) * 0.35 + np.clip((_y - 1000) / 900, 0, 1) ** 1.2 * 0.9, 0, 0.92)[:, None, None]
+    G_MAIN = np.clip(np.clip((560 - _y) / 560, 0, 1) * 0.5 + np.clip((_y - (PANEL_Y0 - 420)) / 700, 0, 1) ** 1.2 * 0.9, 0, 0.92)[:, None, None]
+    G_COL = np.array([14, 10, 12], np.float32)
+    _tt = np.array(thumb_overlay(0.0), np.float32); TT_RGB, TT_A = _tt[..., :3], _tt[..., 3:] / 255
+    _cx0, _cy0, _cx1, _cy1 = CARD
+    CARD_M = np.array(rr_mask(_cx1 - _cx0, _cy1 - _cy0, 36), np.float32)[..., None] / 255
+
+def _ov_put(img, lay, k=1.0):
+    a = lay[..., 3:].astype(np.float32) * (k / 255)
+    return img * (1 - a) + lay[..., :3].astype(np.float32) * k
+
+def frame_ov(i, full):
+    t = i / FPS
+    img = full.astype(np.float32)
+    p = ease(min(max((t - INTRO_HOLD) / INTRO_TR, 0), 1))
+    if p <= 0:                                                        # 썸네일 그대로
+        return np.clip(img * (1 - TH_A) + TH_RGB * TH_A, 0, 255).astype(np.uint8)
+    g = G_TH * (1 - p) + G_MAIN * p                                   # 그라데이션만 바뀌고 영상은 그대로
+    img = img * (1 - g) + G_COL * g
+    if t < T_MAIN:
+        k = max(0.0, 1 - p * 1.8)                                     # 썸네일 글자는 위로 올라가며 먼저 사라짐
+        if k > 0:
+            sh = int(80 * p); ta = np.zeros_like(TT_A); tr_ = np.zeros_like(TT_RGB)
+            ta[:H - sh], tr_[:H - sh] = TT_A[sh:], TT_RGB[sh:]
+            ta *= k; img = img * (1 - ta) + tr_ * ta
+    q = ease(min(max((p - 0.35) / 0.65, 0), 1)) if t < T_MAIN else 1.0  # 본편 글자 페이드인
+    if q > 0:
+        reg = img[_cy0:_cy1, _cx0:_cx1]
+        if cv2 is not None:                                           # 해부도 카드 뒤 영상은 흐리게(유리 느낌)
+            bl = cv2.GaussianBlur(reg, (0, 0), 24)
+            img[_cy0:_cy1, _cx0:_cx1] = reg * (1 - CARD_M * q) + bl * (CARD_M * q)
+        si = max(j for j, s in enumerate(STAGES) if t >= s["t0"]) if t >= T_MAIN else 0
+        tr = (t - STAGES[si]["t0"]) / 0.45
+        if si > 0 and tr < 1:
+            if tr < 0.5: b = ease(tr * 2); img = _ov_put(img, (layers[si - 1].astype(np.float32) * (1 - b) + blanks[si].astype(np.float32) * b).astype(np.uint8))
+            else: b = ease(tr * 2 - 1); img = _ov_put(img, (blanks[si].astype(np.float32) * (1 - b) + layers[si].astype(np.float32) * b).astype(np.uint8))
+        else:
+            img = _ov_put(img, layers[si], q)
+        if si == 3 and GROI and t >= STAGES[3]["t0"]:
+            pp = 0.5 - 0.5 * np.cos(2 * np.pi * (t - STAGES[3]["t0"]) / 1.1)
+            k = pp * min((t - STAGES[3]["t0"]) / 0.35, 1) * 0.55
+            img[GROI] = img[GROI] * (1 - gl_roi * k) + np.array([214, 52, 60], np.float32) * gl_roi * k
+        # 진행 막대 (칩 바로 아래)
+        b0, b1 = 276, 282; bw = int((SAFE_R - SAFE_L) * min(i / max(N - 1, 1), 1))
+        img[b0:b1, SAFE_L:SAFE_R] = img[b0:b1, SAFE_L:SAFE_R] * (1 - 0.5 * q) + 110 * 0.5 * q
+        img[b0:b1, SAFE_L:SAFE_L + bw] = img[b0:b1, SAFE_L:SAFE_L + bw] * (1 - q) + 255 * q
+    return np.clip(img, 0, 255).astype(np.uint8)
+
 def frame(i, full):
+    if OVL: return frame_ov(i, full)
     t = i / FPS
     if t < T_MAIN: return intro_frame(t, full)
     vid = cover_fit(full, FVW, FVH)
