@@ -3813,6 +3813,28 @@ html[data-sex="F"] .sky { --sky-me: #FF6B93; --sky-halo: #D6204F; }
 section.g4 .bgx { margin-top: 0; }
 section.g4 .attcard > .panel { border: 0; box-shadow: none; border-radius: 0; background: none; }
 
+/* ===== 2026-12-07 개편 시안 적용 6단계 — 업데이트 소식 강제 확인 팝업(시안 NewsPopup: 닫기 없음 · 2장까지 · "확인했어요") ===== */
+.wnp { position: fixed; inset: 0; z-index: 510; display: grid; place-items: center; padding: 16px; box-sizing: border-box; background: rgba(12, 12, 18, .66); opacity: 0; transition: opacity .25s; overscroll-behavior: contain; touch-action: none; }
+.wnp.on { opacity: 1; }
+.wnp-card { width: 100%; max-width: 380px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; touch-action: pan-y; box-sizing: border-box; background: #fff; color: var(--ink); border-radius: 20px; box-shadow: 0 8px 24px rgba(20, 20, 30, .16); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.wnp-top { display: flex; justify-content: space-between; align-items: center; }
+.wnp-tag { font-size: 11px; font-weight: 900; color: #fff; background: #E1141E; padding: 3px 8px; border-radius: 99px; }
+.wnp-no { font-size: 13px; color: var(--sub); font-variant-numeric: tabular-nums; }
+.wnp-art { border-radius: 12px; overflow: hidden; background: #2A2A30; line-height: 0; }
+.wnp-art svg, .wnp-art img { display: block; width: 100%; height: auto; max-height: 240px; object-fit: cover; }
+.wnp-t { font-size: 22px; font-weight: 900; line-height: 1.3; }
+.wnp-b { margin: 0; font-size: 15px; line-height: 1.6; color: var(--sub); white-space: pre-line; min-height: 48px; }
+.wnp-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wnp-ul li { font-size: 15px; line-height: 1.5; color: var(--sub); }
+.wnp-dots { display: flex; gap: 6px; justify-content: center; }
+.wnp-dots:empty { display: none; }
+.wnp-dots i { width: 6px; height: 6px; border-radius: 99px; background: #D8D5D5; transition: width .25s, background .25s; }
+.wnp-dots i.on { width: 20px; background: #E1141E; }
+.wnp-ok { height: 52px; border: 0; border-radius: 12px; background: #E1141E; color: #fff; font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; flex: none; }
+.wnp-ok:active { opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .wnp, .wnp-dots i { transition: none; } }
+html:has(.wnp) .pump-fab { opacity: 0 !important; pointer-events: none; }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
@@ -4066,6 +4088,8 @@ html:where(:not([data-theme="light"]))[data-skin="sheep"] .stamp::after { backgr
 :where(html:not([data-theme="light"])) #day.w2 .w2-list .exchk.w2k svg { border-color: var(--line); }
 :where(html:not([data-theme="light"])) .f3 .fcat button[aria-selected="true"] { background: var(--seal); }
 :where(html:not([data-theme="light"])) section.g4 .attcard > .cal { border-top-color: var(--line); }
+:where(html:not([data-theme="light"])) .wnp-card { background: var(--paper); }
+:where(html:not([data-theme="light"])) .wnp-dots i { background: color-mix(in srgb, #D8D5D5 14%, var(--paper)); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html:not([data-theme="light"]) 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html:not([data-theme="light"]) {
@@ -4433,6 +4457,8 @@ html:where([data-theme="dark"])[data-skin="sheep"] .stamp::after { background: c
 :where(html[data-theme="dark"]) #day.w2 .w2-list .exchk.w2k svg { border-color: var(--line); }
 :where(html[data-theme="dark"]) .f3 .fcat button[aria-selected="true"] { background: var(--seal); }
 :where(html[data-theme="dark"]) section.g4 .attcard > .cal { border-top-color: var(--line); }
+:where(html[data-theme="dark"]) .wnp-card { background: var(--paper); }
+:where(html[data-theme="dark"]) .wnp-dots i { background: color-mix(in srgb, #D8D5D5 14%, var(--paper)); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html[data-theme="dark"] 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html[data-theme="dark"] {

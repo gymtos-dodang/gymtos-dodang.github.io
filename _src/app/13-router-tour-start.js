@@ -438,7 +438,7 @@
       else WN_WANT = wnList().length > 0;
     }
   } catch (e) {}
-  if (/[?&]wn\b/.test(location.search)) WN_WANT = true;
+  if (/[?&]wn(pop)?\b/.test(location.search)) WN_WANT = true;
   function wnSteps(L) {
     var items = [], steps = [];
     L.forEach(function (w) { items = items.concat(w.items || []); steps = steps.concat(w.steps || []); });
@@ -447,18 +447,54 @@
       .concat([{ c: 1, h: "#home", t: "업데이트 둘러보기 끝! 💪", b: "다시 보고 싶으면 오른쪽 위 ⚙️ 설정이나\n🔔 공지에서 '새 기능 둘러보기'를 누르면 돼요.", ok: "확인" }]);
   }
   function wnStart(force) {   /* force: true = 최신 소식, "날짜 id" = 그 소식(공지의 '새 기능 둘러보기') */
-    var L = force === true ? WN.slice(0, 1) : force ? WN.filter(function (w) { return w.id === force; }) : wnList(); if (!L.length || TOUR_ON) return;
-    tourStart(wnSteps(L), { skip: "나중에 볼게요", done: function () {
+    var L = force === true || force === "pop" ? WN.slice(0, 1) : force ? WN.filter(function (w) { return w.id === force; }) : wnList(); if (!L.length || TOUR_ON) return;
+    var done = function () {
       if (COACH_MODE || DEMO) return;
-      if (!force) wnSeenAll(); else { var top = L.reduce(function (a, w) { return w.id > a ? w.id : a; }, wnSeen()); try { localStorage.setItem(WN_K, top); } catch (e) {} }
+      if (!force || force === "pop") wnSeenAll(); else { var top = L.reduce(function (a, w) { return w.id > a ? w.id : a; }, wnSeen()); try { localStorage.setItem(WN_K, top); } catch (e) {} }
       WN_WANT = false;
       var ks = (M.notices || []).filter(function (n) { return n.wn && L.some(function (w) { return w.id === n.wn; }); }).map(nKey);
       lsAdd(NSEEN_KEY, ks); lsAdd(NPOP_KEY, ks); nDot();   /* 둘러본 소식은 공지 팝업·빨간 점에서도 뺌 */
-    } });
+    };
+    if (force === "pop" || !force) return wnPop(L, done);   /* 저절로 뜨는 소식 = 강제 확인 팝업(2장까지) · 다시 보기(설정·공지·?wn)는 예전 둘러보기 그대로 */
+    tourStart(wnSteps(L), { skip: "나중에 볼게요", done: done });
+  }
+  /* 2026-12-07 개편 6단계 — 소식 팝업 강제 확인(시안 NewsPopup, 장동욱 "새 기능 나오면 강제로 보게 · 2장까지"):
+     건너뛰기·닫기 없음, 뒤 화면 안 눌림, 마지막 장 "확인했어요"를 눌러야 닫힘. 소식 하나에 2장까지(w.pop [{t, b, img|art, need}] — 없으면 제목+items 한 장).
+     미리보기는 주소 끝 ?wnpop (본 기록 안 남김은 아님 — 회원 폰과 같게 동작). */
+  function wnPages(L) {
+    var P = [];
+    L.forEach(function (w) { P = P.concat((w.pop || [{ t: w.t, l: (w.items || []).slice(0, 4) }]).filter(function (x) { return !x.need || x.need(); }).slice(0, 2)); });
+    return P.slice(0, 2);   /* 안 본 소식이 여러 개여도 모두 합쳐 2장(최신 먼저) — 나머지는 공지 목록에서 */
+  }
+  function wnPop(L, done) {
+    var P = wnPages(L), i = 0; if (!P.length) return done();
+    TOUR_ON = true; WN_WANT = false;
+    document.querySelectorAll(".npop-wrap").forEach(function (x) { x.remove(); });
+    var w = document.createElement("div"); w.className = "wnp"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "새 기능 소식");
+    w.innerHTML = '<div class="wnp-card"><div class="wnp-top"><span class="wnp-tag">새 기능</span><span class="wnp-no"></span></div><div class="wnp-art" hidden></div><b class="wnp-t"></b><p class="wnp-b" hidden></p><ul class="wnp-ul" hidden></ul><div class="wnp-dots"></div><button type="button" class="wnp-ok"></button></div>';
+    document.body.appendChild(w);
+    var q = function (c) { return w.querySelector(c); };
+    function draw() {
+      var x = P[i], last = i >= P.length - 1, art = q(".wnp-art"), b = q(".wnp-b"), ul = q(".wnp-ul");
+      q(".wnp-no").textContent = P.length > 1 ? (i + 1) + " / " + P.length : "";
+      art.hidden = !(x.img || x.art); art.innerHTML = x.img ? '<img src="' + esc(x.img) + '" alt="">' : (x.art || "");
+      q(".wnp-t").textContent = x.t || "";
+      b.hidden = !x.b; b.textContent = x.b || "";
+      ul.hidden = !x.l; ul.innerHTML = (x.l || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
+      q(".wnp-dots").innerHTML = P.length > 1 ? P.map(function (_, k) { return '<i' + (k === i ? ' class="on"' : '') + '></i>'; }).join("") : "";
+      q(".wnp-ok").textContent = last ? "확인했어요" : "다음";
+      q(".wnp-card").scrollTop = 0;
+    }
+    q(".wnp-ok").addEventListener("click", function () {
+      if (i < P.length - 1) { i++; return draw(); }
+      w.classList.remove("on"); setTimeout(function () { w.remove(); }, 260);
+      TOUR_ON = false; done(); setTimeout(function () { if (!DEMO) showNoticePop(); }, 600);
+    });
+    draw(); requestAnimationFrame(function () { w.classList.add("on"); try { q(".wnp-ok").focus({ preventScroll: true }); } catch (e) {} });
   }
   function wnMaybe() {
     if (!WN_WANT || TOUR_ON || TOUR_WANT) return;
-    setTimeout(function () { if (WN_WANT && !TOUR_ON) wnStart(/[?&]wn\b/.test(location.search)); }, document.body.classList.contains("ready") ? 600 : 1500);
+    setTimeout(function () { if (WN_WANT && !TOUR_ON) wnStart(/[?&]wnpop\b/.test(location.search) ? "pop" : /[?&]wn\b/.test(location.search)); }, document.body.classList.contains("ready") ? 600 : 1500);
   }
   /* 위 막대 ⚙️ 설정 (2026-11-13 "상단 지수 아이콘 옆에 설정 아이콘 — 앱 사용법·홈 화면 앱 추가, 기존 항목 없애고") */
   function gearMenu() {

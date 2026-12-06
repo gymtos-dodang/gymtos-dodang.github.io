@@ -67,6 +67,17 @@
   function wnEbOpen() { return !!document.querySelector(".ebsheet"); }
   function wnEbClose() { var b = document.querySelector(".ebsheet .ibs-x"); if (b) b.click(); }
   var WN = [
+    { id: "2026-12-07", t: "PT노트 새 단장",
+      items: ["✨ 홈 · 운동 · 복습지 · 나 탭이 더 크고 깔끔해졌어요", "🪞 홈에 '처음의 나, 지금의 나'가 생겼어요", "🌌 나 탭 출석 순위가 밤하늘로 바뀌었어요 — 출석할수록 내 별이 커져요"],
+      pop: [
+        { t: "PT노트가 새 옷을 입었어요", b: "홈 · 운동 · 복습지 · 나 탭이 더 크고 깔끔해졌어요.\n쓰던 기능은 그대로 그 자리에 있어요.", art: '<svg viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" fill="#F5F3F3"/><rect x="20" y="18" width="70" height="7" rx="3.5" fill="#B9B9C2"/><rect x="20" y="32" width="170" height="14" rx="7" fill="#1E2330"/><rect x="20" y="58" width="280" height="54" rx="14" fill="#1A1A1E"/><rect x="34" y="72" width="90" height="9" rx="4.5" fill="#fff"/><rect x="34" y="90" width="44" height="12" rx="6" fill="#fff" opacity=".25"/><rect x="84" y="90" width="44" height="12" rx="6" fill="#fff" opacity=".25"/><rect x="20" y="122" width="88" height="34" rx="10" fill="#E1141E"/><rect x="116" y="122" width="88" height="34" rx="10" fill="#fff"/><rect x="212" y="122" width="88" height="34" rx="10" fill="#fff"/></svg>' },
+        { t: "출석하면 내 별이 커져요", b: "나 탭 → 이번 달 밤하늘에서 볼 수 있어요.\n1등 별까지 몇 번 남았는지도 알려 줘요.", art: '<svg viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" fill="#15151C"/><g fill="#fff"><circle cx="34" cy="38" r="2.5" opacity=".7"/><circle cx="78" cy="118" r="4" opacity=".8"/><circle cx="120" cy="30" r="2" opacity=".5"/><circle cx="268" cy="128" r="3.5" opacity=".75"/><circle cx="292" cy="40" r="2.5" opacity=".6"/><circle cx="182" cy="140" r="2" opacity=".5"/><circle cx="52" cy="84" r="1.8" opacity=".5"/></g><path d="M150 104 222 62" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="3 5"/><circle cx="222" cy="62" r="13" fill="#F5C542"/><circle cx="150" cy="104" r="9" fill="#E1141E"/><text x="150" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">내 별</text><text x="222" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#F5C542">1등 별</text></svg>' }
+      ],
+      steps: [
+        { h: "#home", s: ".hl2", t: "✨ 새 홈 화면", b: "오늘 할 운동을 큰 글씨로 먼저 알려 줘요.\n아래로 출석 · 새 소식 · 내 변화가 차례로 있어요." },
+        { h: "#home", s: ".jc", t: "🪞 처음의 나, 지금의 나", b: "PT를 시작한 날과 지금을 나란히 보여 줘요.\n인바디를 올릴수록 더 정확해져요." },
+        { h: "#goal", s: ".sky", t: "🌌 이번 달 밤하늘", b: "회원님 한 분이 별 하나예요.\n출석 도장을 찍을수록 내 별이 커져요." }
+      ] },
     { id: "2026-12-03", t: "오늘 운동 카드 꾸미기",
       items: ["🖼️ 홈 오늘 운동 카드에 내 사진 스티커를 붙일 수 있어요", "⭕ 동그라미 · 네모 · 하트 모양, 크기 3가지", "👆 꾹 눌러 끌면 원하는 자리로 옮겨요 (최대 3개)"],
       steps: [
