@@ -4,7 +4,49 @@
      열쇠는 선생님 페이지 주소 끝 #key=… 로 한 번 열면 그 휴대폰에 저장(localStorage ptkey). */
   var RT_EN = {"시티드 레그프레스 머신":"Seated Leg Press Machine","불가리안 스플릿 스쿼트":"Bulgarian Split Squat","케이블 프론트 레이즈":"Cable Front Raise","덤벨 프론트 레이즈":"Dumbbell Front Raise","바벨 숄더프레스":"Barbell Shoulder Press","고블릿 스쿼트":"Goblet Squat","이너타이":"Inner Thigh","아웃타이 머신":"Outer Thigh","레그프레스":"Leg Press","시티드 페이스풀":"Seated Face Pull","랫풀다운":"Lat Pulldown","뉴텍 시티드 로우 머신":"Seated Row","펙덱 플라이":"Pec Deck Fly","체스트 프레스 머신":"Chest Press","인클라인 덤벨 프레스":"Incline DB Press","케이블 푸쉬다운":"Cable Pushdown","플레이트 아웃타이":"Outer Thigh · Plate","힙쓰러스트 머신":"Hip Thrust","몬스터 글루트 머신":"Monster Glute","레그프레스 (발 높게)":"Leg Press · High","사이드 레터럴 레이즈 머신":"Standing Machine","숄더 프레스 머신":"Shoulder Press","사이드 레터럴 레이즈":"Lateral Raise","리버스 펙덱":"Reverse Pec Deck","케이블 시티드 로우":"Cable Seated Row","덤벨 컬":"Dumbbell Curl","오버헤드 익스텐션":"Overhead Ext.","벤치프레스":"Bench Press","체스트 프레스":"Chest Press","인클라인 프레스 머신":"Incline Machine Press","레그 익스텐션":"Leg Extension","스미스 스쿼트":"Smith Squat","바벨 스쿼트":"Barbell Back Squat","라잉 레그컬":"Lying Leg Curl","스트레이트 암 풀다운":"Straight Arm Pulldown","원암 덤벨 로우":"One Arm DB Row","케이블 풀오버":"Cable Pullover","덤벨 슈러그":"DB Shrug","스미스 인클라인 프레스":"Smith Incline Press","덤벨 RDL":"Dumbbell RDL","힙 익스텐션":"Hip Extension","케이블 힙 킥백":"Cable Kickback","플랫 덤벨프레스":"Flat DB Press","핵스쿼트":"Hack Squat","해머 컬":"Hammer Curl","해머스트렝스 로우로우":"Low Row","언더그립 시티드 로우":"Underhand Seated Row","덤벨 숄더 프레스":"DB Shoulder Press","사이드 레터럴 레이즈 (덤벨)":"Lateral Raise","언더그립 랫풀다운":"Underhand Pulldown","뉴텍 체스트 프레스 머신":"Lying Chest Press","시티드 로우":"Seated Row","숄더 프레스":"Shoulder Press","플랭크":"Plank","스미스 슈러그":"Smith Shrug","스미스 숄더 프레스":"Smith Shoulder Press","인클라인 덤벨 컬":"Incline DB Curl","덤벨 오버헤드 익스텐션":"DB Overhead Ext","스미스 벤치프레스":"Smith Bench Press","랙 밴드 푸쉬업":"Rack Band Push-up","어시스트 친업":"Assisted Chin-up","리버스 펙덱 플라이":"Reverse Pec Deck Fly","케이블 체스트 프레스":"Cable Chest Press","뉴텍 엠토처 시티드 로우":"Seated Row Machine","핵프레스":"Hack Press","스파이더 컬":"Spider Curl","클로즈그립 랫풀다운":"Close-grip Pulldown","티바로우 머신":"T-bar Row Machine","페이스풀":"Face Pull","스탠딩 페이스풀":"Standing Face Pull","와이드 풀다운":"Wide Pulldown","프론트 로우 머신":"Front Row Machine","프리처 컬 머신":"Preacher Curl Machine","비하인드 넥프레스":"Behind Neck Press"};
   var RT_PART_EN = {"하체":"Legs","등":"Back","가슴":"Chest","엉덩이":"Glute","어깨":"Shoulder","등 · 팔":"Back & Arms","가슴 · 팔":"Chest & Arms","로테이션":"Free Pick","휴식":"Rest","힙 A":"Glute A","가슴·어깨":"Chest · Shoulder","힙 B":"Glute B","힙 C":"Glute C","어깨·팔":"Shoulder · Arm","가슴·등":"Chest · Back","하체 B":"Legs B","등 A":"Back A","하체 A":"Legs A","등 B":"Back B","어깨 · 팔":"Shoulder & Arms","유산소":"Cardio","등·팔":"Back · Arms","팔":"Arm","가슴·삼두":"Chest · Triceps"};
-  var CAN_EDIT = COACH_MODE && !DEMO;
+  /* 2026-12-07 장동욱 "루틴 짜고 수정하는 걸 회원님들도 할 수 있게, 권한 주는 걸로 · 이해하기 쉽고 직관적이게"
+     권한 = 창고 pub:m:<주소>:rtperm {on:1|0, at} (선생님 열쇠로만 씀 — 선생님 보기 운동 탭 띠의 켬/끔). 회원 폰엔 ptnote:<주소>:rtperm 으로 기억.
+     권한이 켜진 회원(MEM_EDIT)은 같은 고치기 화면을 쉬운 버전으로 씀: 가져오기·처음으로·제목/계획·구분·자세히 고치기는 숨김, 저장은 열쇠 없이
+     routine_save(창고가 rtperm을 확인, rec.by="m") → 선생님 띠에 "회원님이 직접 고친 루틴"으로 보임 */
+  var RTP_LS = "ptnote:" + RT_SLUG + ":rtperm", RT_PERM = false;
+  try { RT_PERM = localStorage.getItem(RTP_LS) === "1"; } catch (e) {}
+  var MEM_EDIT = RT_PERM && !COACH_MODE && !DEMO && !TRY;
+  var CAN_EDIT = (COACH_MODE && !DEMO) || MEM_EDIT;
+  function rtpServer(kv) {
+    var v = kv && kv["pub:m:" + SLUG + ":rtperm"], on = !!(v && v.on);
+    if (on === RT_PERM) return;
+    RT_PERM = on;
+    try { if (on) localStorage.setItem(RTP_LS, "1"); else localStorage.removeItem(RTP_LS); } catch (e) {}
+    if (!COACH_MODE) {
+      if (DEMO || TRY) return;
+      MEM_EDIT = CAN_EDIT = on;
+      if (!on && RT_EDIT) { M.routine = RT_EDIT.saved; RT_EDIT = null; }
+      if (on) setupRtEdit();
+    }
+    if (!RT_EDIT && view.getAttribute("data-tab") !== "body") rerender();
+  }
+  function rtPermBar() {   /* 선생님 띠 아래: 회원님도 고치기 켬/끔 */
+    if (!COACH_MODE || DEMO) return "";
+    return '<div class="rtperm' + (RT_PERM ? ' on' : '') + '"><div><b>회원님도 루틴 고치기</b><span>' + (RT_PERM ? '켜짐 · 회원님이 직접 종목·세트를 바꿀 수 있어요' : '꺼짐 · 켜면 회원님 운동 탭에 "내 루틴 고치기"가 생겨요') + '</span></div>' +
+      '<button type="button" class="rtsw" data-rt="perm" role="switch" aria-checked="' + RT_PERM + '" aria-label="회원님도 루틴 고치기"><i></i></button></div>';
+  }
+  function rtPermSet(on, key, sh) {
+    return rtPost({ a: "kv_set", key: key, k: "pub:m:" + SLUG + ":rtperm", v: { on: on ? 1 : 0, at: Date.now() } }).then(function (j) {
+      if (!j || !j.ok) { if (sh) rtErr(j, sh); else { if (j && j.error === "key") { try { localStorage.removeItem("ptkey"); } catch (x) {} } attToast(j && j.error === "key" ? "선생님 열쇠가 맞지 않아요 · 다시 눌러 주세요" : "저장이 안 됐어요 · 다시 눌러 주세요"); } return false; }
+      try { localStorage.setItem("ptkey", key); if (on) localStorage.setItem(RTP_LS, "1"); else localStorage.removeItem(RTP_LS); } catch (x) {}
+      RT_PERM = on; if (sh) sh.close(); rerender();
+      attToast(on ? "켰어요 · 회원님이 노트를 열면 바로 고칠 수 있어요" : "껐어요 · 이제 선생님만 고칠 수 있어요");
+      return true;
+    }).catch(function () { if (sh) sh.msg(rtNetMsg()); else attToast(rtNetMsg()); return false; });
+  }
+  function rtPermToggle() {
+    var on = !RT_PERM, key = rtKey();
+    if (key) { rtPermSet(on, key); return; }
+    rtSheet(on ? "회원님도 고칠 수 있게 켤까요?" : "회원님 고치기를 끌까요?", '<label id="sKeyWrap">선생님 열쇠 <small>처음 한 번만</small><input id="sKey" type="password" autocomplete="off"></label>', function (sh) {
+      var k = fv(sh, "sKey"); if (!k) return "선생님 열쇠를 넣어 주세요";
+      rtPermSet(on, k, sh); return true;
+    }, on ? "켜기" : "끄기");
+  }
   var RT_EDIT = null;   /* 고치는 중이면 { saved: 고치기 전 루틴, dirty: 고친 횟수 } */
   var RT_STALE = null;  /* data.js 루틴이 새로 올라와서 꺼진 '폰에서 고친 루틴' */
   function rtKey() { try { return localStorage.getItem("ptkey") || ""; } catch (e) { return ""; } }
@@ -46,21 +88,27 @@
   /* 루틴 탭 위 선생님 띠 */
   function rtTopBar() {
     if (!CAN_EDIT) return "";
+    if (MEM_EDIT) {
+      if (RT_EDIT) return '<div class="rtbar2 mem"><div class="rtb2-h"><b>✎ 내 루틴 고치는 중</b><span>다 고치면 아래 <em>저장</em>을 눌러요</span></div>' +
+        '<ol class="rtm-how"><li><i>1</i><span><b>그림</b> 누르기<small>다른 종목으로</small></span></li><li><i>2</i><span><b>숫자 줄</b> 누르기<small>횟수 · 무게</small></span></li><li><i>3</i><span><b>×</b> 누르기<small>종목 빼기</small></span></li></ol></div>';
+      return '<div class="rtbar mem"><div><b>내 루틴, 내가 고칠 수 있어요</b><span>' + esc(RT_REC && RT_REC.by === "m" ? '내가 고친 루틴 · ' + rtAt(RT_REC) + ' 저장' : '선생님이 열어 줬어요 · 종목과 숫자를 바꿔 보세요') + '</span></div>' +
+        '<button type="button" class="rtb fill" data-rt="start">✎ 내 루틴 고치기</button></div>';
+    }
     if (RT_EDIT) {   /* 2026-11-17 "글자가 잘리고 간섭" → 두 줄: 위 한 줄 안내, 아래 아이콘 칸 */
       var tool = function (k, t) { return '<button type="button" class="rtt" data-rt="' + k + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + RT_TIC[k] + '</svg><span>' + t + '</span></button>'; };
       return '<div class="rtbar2"><div class="rtb2-h"><b>✎ 고치는 중</b><span>카드를 꾹 눌러 끌면 순서·요일이 바뀌어요</span></div><div class="rtb2-t">' +
         tool("week", "요일 정리") + tool("info", "제목·계획") + tool("copy", "가져오기") + (RT_REC ? tool("reset", "처음으로") : '') + '</div></div>';
     }
-    var st = RT_REC ? '폰에서 고친 루틴 · ' + rtAt(RT_REC) + ' 반영' : RT_STALE ? '새 루틴이 올라와서 예전에 폰에서 고친 것(' + rtAt(RT_STALE) + ')은 꺼졌어요' : '선생님 보기 · 고치면 회원님 노트에 바로 반영';
+    var st = RT_REC && RT_REC.by === "m" ? '회원님이 직접 고친 루틴 · ' + rtAt(RT_REC) + ' 저장' : RT_REC ? '폰에서 고친 루틴 · ' + rtAt(RT_REC) + ' 반영' : RT_STALE ? '새 루틴이 올라와서 예전에 폰에서 고친 것(' + rtAt(RT_STALE) + ')은 꺼졌어요' : '선생님 보기 · 고치면 회원님 노트에 바로 반영';
     return '<div class="rtbar"><div><b>선생님만 보여요</b><span>' + esc(st) + '</span></div>' +
-      '<button type="button" class="rtb fill" data-rt="start">✎ 루틴 고치기</button></div>';
+      '<button type="button" class="rtb fill" data-rt="start">✎ 루틴 고치기</button></div>' + rtPermBar();
   }
   var RT_TIC = {"reset": "<path d=\"M4 12a8 8 0 1 0 2.4-5.7\"/><path d=\"M4 4v4.5h4.5\"/>", "week": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15\" rx=\"2.5\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/><path d=\"M8.5 15h7M13 13l2.5 2-2.5 2\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2.5\"/><path d=\"M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8\"/>", "info": "<path d=\"M5 6h14M5 11h14M5 16h9\"/>"};
   function rtSaveBar() {
     if (!RT_EDIT) return "";
     return '<div class="rtsave"><div class="rtsave-in"><span>' + (RT_EDIT.dirty ? '고친 곳 <b>' + RT_EDIT.dirty + '</b>' : '아직 안 고침') + '</span>' +
       '<button type="button" class="rtb" data-rt="cancel">취소</button>' +
-      '<button type="button" class="rtb fill" data-rt="save"' + (RT_EDIT.dirty ? '' : ' disabled') + '>저장 · 바로 반영</button></div></div>';
+      '<button type="button" class="rtb fill" data-rt="save"' + (RT_EDIT.dirty ? '' : ' disabled') + '>' + (MEM_EDIT ? '저장' : '저장 · 바로 반영') + '</button></div></div>';
   }
   function rtItemCtl(i, n) {
     return '<span class="rtgrip" aria-hidden="true"><i></i><i></i><i></i></span><div class="rtctl"><button type="button" data-rt="item" data-i="' + i + '">✎ 고치기</button>' +
@@ -824,9 +872,29 @@
     else if (e === "action") sh.msg("창고(Apps Script)를 새 버전으로 다시 배포해야 저장돼요");
     else sh.msg("저장이 안 됐어요 (" + (e || "오류") + ") — 다시 눌러 주세요");
   }
+  function rtMemSaveSheet() {   /* 회원님 저장: 열쇠·버전·공지 없이 한 번에 */
+    var R = M.routine;
+    rtSheet("이대로 저장할까요?", '<p class="rts-p">고친 곳 ' + RT_EDIT.dirty + '개 · 저장하면 내 루틴이 바로 바뀌고, 선생님도 볼 수 있어요.</p>', function (sh) {
+      var out = clone(R); out.updated = rtToday();
+      var ok = sh.querySelector("[data-ok]"); ok.disabled = true; ok.textContent = "저장 중…"; sh.msg("");
+      rtPost({ a: "routine_save", rec: { base: RT_BASE, routine: out, by: "m" } }).then(function (j) {
+        if (!j || !j.ok || !j.routine) {
+          ok.disabled = false; ok.textContent = "저장하기";
+          sh.msg(j && (j.error === "key" || j.error === "perm") ? "지금은 선생님만 고칠 수 있어요 · 선생님께 말씀해 주세요" : j && j.error === "size" ? "루틴이 너무 길어요 · 종목을 조금 줄여 주세요" : "저장이 안 됐어요 · 다시 눌러 주세요");
+          return;
+        }
+        try { localStorage.setItem(RT_LS, JSON.stringify(j.routine)); } catch (x) {}
+        RT_EDIT = null; rtUse(j.routine); RT_STALE = null;
+        sh.close(); rerender();
+        attToast("저장했어요 · 선생님도 볼 수 있어요");
+      }).catch(function () { ok.disabled = false; ok.textContent = "저장하기"; sh.msg(rtNetMsg()); });
+      return true;
+    }, "저장하기");
+  }
   function rtSaveSheet() {
     var R = M.routine, bad = rtCheck(R);
     if (bad) { attToast(bad); return; }
+    if (MEM_EDIT) { rtMemSaveSheet(); return; }
     var nv = rtVerUp(R.version), hasKey = !!rtKey();
     var body = '<p class="rts-p">고친 곳 ' + RT_EDIT.dirty + '개 · 저장하면 회원님이 PT 노트를 열 때 바로 바뀌어요.</p>' +
       '<label class="rts-ck"><input type="checkbox" id="sVer"> 루틴 버전 올리기 <b>' + esc(R.version) + ' → ' + esc(nv) + '</b></label>' +
@@ -894,6 +962,10 @@
       var b = e.target.closest("[data-rt]");
       if (!b || b.disabled || b.closest(".rtsheet")) return;
       var act = b.getAttribute("data-rt"), i = +b.getAttribute("data-i"), dk = view.getAttribute("data-day");
+      if (!CAN_EDIT) return;
+      if (act === "perm") { if (COACH_MODE) rtPermToggle(); return; }
+      if (MEM_EDIT && /^(copy|createcopy|reset|info|item)$/.test(act)) return;
+      if (act === "start" || act === "create") useMark(MEM_EDIT ? "내 루틴 고치기" : "");
       var d = dk && dayByKey(dk);
       if (act === "start" || act === "create") {
         if (act === "create") M.routine = rtNewRoutine();
@@ -934,7 +1006,7 @@
       }
     });
     document.addEventListener("click", function (e) {   /* 고치는 중 카드 빈 곳을 누르면 고치기 창 */
-      if (!RT_EDIT || rtDragEnd > Date.now() - 400) return;
+      if (!RT_EDIT || MEM_EDIT || rtDragEnd > Date.now() - 400) return;
       var c = e.target.closest(".ex.rtdr");
       if (!c || e.target.closest("button, a")) return;
       rtItemSheet(view.getAttribute("data-day"), +c.getAttribute("data-di"));

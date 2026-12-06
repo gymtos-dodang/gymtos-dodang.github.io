@@ -99,7 +99,7 @@
   })();
   function renderRoutine(sel) {
     var R = M.routine;
-    if (!R) return wkSeg("routine") + (CAN_EDIT ? '<div class="rtbar"><div><b>선생님만 보여요</b><span>여기서 바로 루틴을 만들 수 있어요</span></div><div class="rtbar-b"><button type="button" class="rtb" data-rt="createcopy">다른 회원 루틴 복사</button><button type="button" class="rtb fill" data-rt="create">✎ 새 루틴 만들기</button></div></div>' : '') +
+    if (!R) return wkSeg("routine") + (MEM_EDIT ? '<div class="rtbar mem"><div><b>내 루틴, 내가 만들 수 있어요</b><span>선생님이 열어 줬어요 · 요일마다 종목을 골라 보세요</span></div><button type="button" class="rtb fill" data-rt="create">✎ 내 루틴 만들기</button></div>' : CAN_EDIT ? rtPermBar() + '<div class="rtbar"><div><b>선생님만 보여요</b><span>여기서 바로 루틴을 만들 수 있어요</span></div><div class="rtbar-b"><button type="button" class="rtb" data-rt="createcopy">다른 회원 루틴 복사</button><button type="button" class="rtb fill" data-rt="create">✎ 새 루틴 만들기</button></div></div>' : '') +
       '<section>' + head("", "주간 루틴", "") + '<div class="panel empty"><h3>루틴이 아직 없어요</h3><p>선생님이 곧 올려드릴게요</p>' + clsBtn(todayKey(), "pe") + '</div></section>' + remember();
     var tk = todayKey(), ED = !!RT_EDIT;
     document.documentElement.classList.toggle("rt-editing", ED);   /* 고치는 중엔 펌핑이 버튼이 저장 버튼을 가려서 숨김 (2026-11-27) */

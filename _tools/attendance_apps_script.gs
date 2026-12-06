@@ -708,13 +708,19 @@ function doPost(e) {
   }
   if (b.a === 'routine_key') return json_({ ok: keyOk_(b.key), error: keyOk_(b.key) ? '' : 'key' });
   if (b.a === 'routine_save' || b.a === 'routine_reset') {
-    if (!keyOk_(b.key)) return json_({ ok: false, error: 'key' });
+    // 2026-12-07 회원님도 루틴 고치기: 선생님이 pub:m:<회원>:rtperm {on:1}을 켜 둔 회원은 열쇠 없이 저장 가능(되돌리기는 선생님만)
+    const coach = keyOk_(b.key);
+    let memOk = false;
+    if (!coach && b.a === 'routine_save' && !b.key) { const p = kvAll_()['pub:m:' + m + ':rtperm']; memOk = !!(p && p.on); }
+    if (!coach && !memOk) return json_({ ok: false, error: b.key ? 'key' : 'perm' });
     let rec = null;
     if (b.a === 'routine_save') {
       rec = b.rec;
       if (!rec || typeof rec !== 'object' || !rec.routine || !Array.isArray(rec.routine.days)) return json_({ ok: false, error: 'routine' });
       if (JSON.stringify(rec).length > 45000) return json_({ ok: false, error: 'size' });
       rec.at = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+      rec.by = coach ? 'c' : 'm';
+      if (!coach) { const old = rtGet_(m); rec.notice = old && old.notice || null; }   // 회원 저장은 공지를 못 바꿈
     }
     const lock = LockService.getScriptLock();
     lock.waitLock(25000);

@@ -613,8 +613,8 @@
   function w2EditList(d, sel) {
     if (W2E_DAY !== sel) { W2E_DAY = sel; W2E_OPEN = -1; }
     var R = M.routine;
-    var h = '<div class="w2e-recbar"><div><b>추천 루틴</b><span>누를 때마다 이날 종목을 랜덤으로 바꿔요 · 워밍업은 그대로</span></div><button type="button" data-w2a="shuffle">🎲 추천 루틴</button></div>' +
-      '<p class="w2e-hint"><b>그림</b>을 누르거나 꾹 누르면 바로 종목 바꾸기 · 세트 줄을 누르면 숫자 고치기 · <b>×</b> 빼기 · 카드를 <b>꾹</b> 눌러 끌면 순서·요일</p><div class="w2-list ed">';
+    var h = '<div class="w2e-recbar"><div><b>' + (MEM_EDIT ? '뭘 할지 모르겠다면' : '추천 루틴') + '</b><span>' + (MEM_EDIT ? '누르면 이날 종목을 알아서 골라 줘요 · 마음에 안 들면 한 번 더' : '누를 때마다 이날 종목을 랜덤으로 바꿔요 · 워밍업은 그대로') + '</span></div><button type="button" data-w2a="shuffle">🎲 추천 루틴</button></div>' +
+      (MEM_EDIT ? '<p class="w2e-hint">카드를 <b>꾹</b> 눌러 끌면 순서가 바뀌어요</p><div class="w2-list ed">' : '<p class="w2e-hint"><b>그림</b>을 누르거나 꾹 누르면 바로 종목 바꾸기 · 세트 줄을 누르면 숫자 고치기 · <b>×</b> 빼기 · 카드를 <b>꾹</b> 눌러 끌면 순서·요일</p><div class="w2-list ed">');
     h += d.items.map(function (it, i) {
       var open = i === W2E_OPEN, step = w2Step(it) || 5;
       var chips = it.sets.map(function (s) { return '<span><b>' + (typeof s[0] === "string" ? esc(s[0]) : s[0] + '회') + '</b>' + (s[1] == null ? (isCardio(it.name) ? '' : '맨몸') : s[1] + 'kg') + '</span>'; }).join("");
@@ -628,7 +628,7 @@
       }).join("") +
         '<div class="w2e-row"><button type="button" data-w2a="sadd" data-i="' + i + '">+ 세트</button><button type="button" data-w2a="ak-" data-i="' + i + '">전체 −' + step + 'kg</button><button type="button" data-w2a="ak+" data-i="' + i + '">전체 +' + step + 'kg</button></div>' +
         '<div class="w2e-pre"><small>빠른 세트</small>' + [["15·12·10·8", "15,12,10,8"], ["12 × 3", "12,12,12"], ["12 × 4", "12,12,12,12"], ["15 × 3", "15,15,15"], ["20·15", "20,15"]].map(function (p) { return '<button type="button" data-w2a="pre" data-i="' + i + '" data-p="' + p[1] + '">' + p[0] + '</button>'; }).join("") + '</div>' +
-        '<div class="w2e-pre"><small>구분</small>' + [["", "없음"], ["워밍업", "워밍업"], ["선행", "선행"], ["메인", "메인"], ["드랍", "드랍"]].map(function (t) { return '<button type="button" data-w2a="tag" data-i="' + i + '" data-v="' + t[0] + '" aria-pressed="' + ((it.tag || "") === t[0]) + '">' + t[1] + '</button>'; }).join("") + '</div></div>';
+        (MEM_EDIT ? '</div>' : '<div class="w2e-pre"><small>구분</small>' + [["", "없음"], ["워밍업", "워밍업"], ["선행", "선행"], ["메인", "메인"], ["드랍", "드랍"]].map(function (t) { return '<button type="button" data-w2a="tag" data-i="' + i + '" data-v="' + t[0] + '" aria-pressed="' + ((it.tag || "") === t[0]) + '">' + t[1] + '</button>'; }).join("") + '</div></div>');
       return '<div class="ex rtdr w2e' + (open ? ' open' : '') + (it.tag === "메인" ? ' main' : '') + '" data-di="' + i + '"><div class="w2e-top"><span class="rtgrip" aria-hidden="true"><i></i><i></i><i></i></span><span class="w2e-ic" data-w2pick="' + i + '" role="button" tabindex="0" aria-label="' + esc(it.name) + ' 다른 종목으로 바꾸기">' + w2Tile(it, i) + '<em aria-hidden="true">⇄</em></span>' +
         '<div class="w2b"><h3><span>' + esc(it.name) + '</span>' + tagChip(it.tag) + '</h3><p class="w2l">' + esc(it.tip || "팁 없음") + '</p></div>' +
         '<button type="button" class="w2e-more" data-w2a="more" data-i="' + i + '" aria-label="' + esc(it.name) + ' 더보기">⋯</button>' +
@@ -697,8 +697,8 @@
   function w2eNum(v) { v = String(v).trim().replace(",", "."); return v === "" || isNaN(+v) ? null : Math.max(0, Math.round(+v * 10) / 10); }
   function w2eMenu(d, dk, i) {
     var it = d.items[i], cats = [w2Cat(it.name)].filter(Boolean), n = d.items.length;
-    var O = [["swap", "비슷한 종목으로 바꾸기", "회원님이 했던 종목부터 · 세트는 그대로"], ["up", "위로 한 칸", ""], ["down", "아래로 한 칸", ""], ["item", "자세히 고치기", "이름 · 팁 · 복습지 연결"], ["mv", "복제 · 다른 날로 옮기기", ""], ["del", "삭제", "이날에서 빼요"]]
-      .filter(function (o) { return !(o[0] === "up" && !i) && !(o[0] === "down" && i >= n - 1) && !(o[0] === "swap" && !cats.length); });
+    var O = [["swap", "비슷한 종목으로 바꾸기", (MEM_EDIT ? "내가" : "회원님이") + " 했던 종목부터 · 세트는 그대로"], ["up", "위로 한 칸", ""], ["down", "아래로 한 칸", ""], ["item", "자세히 고치기", "이름 · 팁 · 복습지 연결"], ["mv", "복제 · 다른 날로 옮기기", ""], ["del", "삭제", "이날에서 빼요"]]
+      .filter(function (o) { return !(MEM_EDIT && o[0] === "item") && !(o[0] === "up" && !i) && !(o[0] === "down" && i >= n - 1) && !(o[0] === "swap" && !cats.length); });
     var sh = rtSheet(it.name, '<div class="mv-opts">' + O.map(function (o) { return '<button type="button" class="mv-opt' + (o[0] === "del" ? ' w2e-del' : '') + '" data-o="' + o[0] + '"><b>' + o[1] + '</b>' + (o[2] ? '<small>' + o[2] + '</small>' : '') + '</button>'; }).join("") + '</div>', function () {}, false);
     sh.addEventListener("click", function (e) {
       var b = e.target.closest(".mv-opt"); if (!b) return;
