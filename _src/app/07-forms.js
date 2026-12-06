@@ -100,20 +100,22 @@
       '<div><span class="tagc">' + esc(f.part) + '</span>' + (formNew(f) && !COACH_MODE ? '<span class="fnew">NEW</span>' : '') + '<span class="fvw" data-fv="' + esc(f.id) + '">' + (DEMO ? '' : fvTag(f.id)) + '</span><h3>' + esc(f.exercise) + '</h3><p>' + esc(f.exercise_en) + ' · ' + esc(f.date) + '</p></div></a>';
   }
   function renderForms() {   /* 2026-11-28 리메이크: 검색 + 내가 배운 운동(부위 칩·두 줄 슬라이드) + 운동 사전(부위 칩·3칸 아이콘 격자) */
-    var h = wkSeg("forms") + '<section>' + head("", "자세 복습지", "내 영상 + 운동 사전");
+    /* 2026-12-07 개편 시안 적용 3단계(시안 Forms): 작은 설명 위 큰 제목 · 48px 검색 · 칸 사이 24px · 영상 카드는 사진+이름+부위 · 사전은 빨간 점 */
+    var fs = M.forms || [], c1 = {}, names = [], c2 = {}, mine = 0;
+    fs.forEach(function (f) { formCats(f).forEach(function (c) { c1[c] = (c1[c] || 0) + 1; }); });
+    RT_CAT.forEach(function (c) { c[1].forEach(function (n) { if (EXD[n]) { names.push(n); c2[EXD_CAT[n]] = (c2[EXD_CAT[n]] || 0) + 1; if (exFormOf(n)) mine++; } }); });
+    var h = wkSeg("forms") + '<div class="w2-top"><h1>자세 복습지</h1><span>내 영상 ' + fs.length + '개 · 운동 사전 ' + names.length + '종목</span></div><section class="f3">';
     h += '<label class="exq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="exsr">운동 찾기</span><input type="search" id="exq" placeholder="운동 이름·근육으로 찾기 (예: 풀다운)" autocomplete="off" enterkeyhint="search"></label>';
-    function chips(fs, cnt, all) {   /* 2026-11-28 "부위 카테고리를 넣어서 편하게" — 칸마다 따로 */
+    function chips(k, cnt, all) {   /* 2026-11-28 "부위 카테고리를 넣어서 편하게" — 칸마다 따로 */
       var cs = FCATS.map(function (c) { return c[0]; }).concat(["기타"]).filter(function (c) { return cnt[c]; });
-      return '<div class="fcat exfc" role="tablist" data-fs="' + fs + '">' + (all ? '<button type="button" role="tab" data-fc="" aria-selected="false">전체 <b>' + all + '</b></button>' : '') +
+      return '<div class="fcat exfc" role="tablist" data-fs="' + k + '">' + (all ? '<button type="button" role="tab" data-fc="" aria-selected="false">전체 <b>' + all + '</b></button>' : '') +
         cs.map(function (c) { return '<button type="button" role="tab" data-fc="' + c + '" aria-selected="false">' + c + ' <b>' + cnt[c] + '</b></button>'; }).join("") + '</div>';
     }
-    var fs = M.forms || [], c1 = {};
-    fs.forEach(function (f) { formCats(f).forEach(function (c) { c1[c] = (c1[c] || 0) + 1; }); });
-    h += '<div class="exh" data-exh="row"><h3>내가 배운 운동 <b>' + fs.length + '</b></h3><small>수업 영상</small></div>';
-    h += fs.length ? chips("row", c1, fs.length) + '<div class="flist exrow">' + fs.map(formCard).join("") + '</div>' : '<div class="exnot">아직 배운 운동이 없어요. 수업에서 배운 자세가 내 영상으로 여기에 쌓여요.</div>';
-    var names = [], c2 = {}; RT_CAT.forEach(function (c) { c[1].forEach(function (n) { if (EXD[n]) { names.push(n); c2[EXD_CAT[n]] = (c2[EXD_CAT[n]] || 0) + 1; } }); });
-    h += '<div class="exh"><h3>운동 사전</h3><small>우리 매장 기구 기준 · ' + names.length + '종목</small></div>' + chips("dict", c2, 0) +
-      '<div class="exlist">' + names.map(exRow).join("") + '</div><p class="exnone" hidden>찾는 운동이 없어요</p>';
+    h += '<div class="f3g"><div class="exh" data-exh="row"><h3>내가 배운 운동</h3><small>수업 영상 ' + fs.length + '개</small></div>';
+    h += (fs.length ? chips("row", c1, fs.length) + '<div class="flist exrow">' + fs.map(formCard).join("") + '</div>' : '<div class="exnot">아직 배운 운동이 없어요. 수업에서 배운 자세가 내 영상으로 여기에 쌓여요.</div>') + '</div>';
+    h += '<div class="f3g"><div class="exh"><h3>운동 사전</h3><small>우리 매장 기구 기준</small></div>' + chips("dict", c2, 0) +
+      '<div class="exlist">' + names.map(exRow).join("") + '</div><p class="exnone" hidden>찾는 운동이 없어요</p>' +
+      (mine ? '<p class="f3-lg"><i aria-hidden="true"></i>빨간 점 = 내 복습지가 있는 종목</p>' : '') + '</div>';
     return h + '</section>' + remember();
   }
   var EXFC_K = "ptnote:" + SLUG + ":exfc";

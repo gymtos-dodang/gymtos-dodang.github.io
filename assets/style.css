@@ -3717,6 +3717,44 @@ html[data-skin] .thero > .stk-edit { top: 86px; }
 #day.w2 > .note { font-size: 13px; }
 .view[data-tab="routine"] .remember { border-radius: var(--r-in); }
 
+/* ===== 2026-12-07 개편 시안 적용 3단계 — 자세 복습지 목록 ("PT노트 개편 시안" Forms: 작은 설명 위 큰 제목 · 검색 48px · 칩 36px · 영상 카드 = 사진(3:4)+이름+부위 한 화면 3칸·두 줄 옆으로 · 사전 흰 카드+빨간 점)
+   전부 .f3 안에서만 — 복습지 한 장(#form-id)·종목 사전 한 장은 건드리지 않음 ===== */
+.f3 { display: flex; flex-direction: column; gap: 24px; }
+.f3 > * { margin-top: 0; margin-bottom: 0; }
+.f3 .exq { height: 48px; border-radius: var(--r-in); box-shadow: none; gap: 10px; }
+.f3 .exq svg { stroke: var(--sub); stroke-width: 2; }
+.f3g { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.f3g > * { margin-top: 0; margin-bottom: 0; }
+.f3 .exh { justify-content: flex-start; gap: 8px; }
+.f3 .exh h3 { font-size: 17px; font-weight: 900; }
+.f3 .exh small { font-size: 13px; font-weight: 400; color: var(--sub); }
+.f3 .fcat { padding: 0; }
+.f3 .fcat button { height: 36px; padding: 0 14px; font-size: 13px; font-weight: 400; color: var(--ink); background: var(--paper); box-shadow: none; }
+.f3 .fcat button b { font-size: 13px; font-weight: 400; opacity: 1; margin-left: 0; }
+.f3 .fcat button[aria-selected="true"] { font-weight: 700; color: #fff; background: var(--primary); box-shadow: none; }
+.f3 .fcat button[aria-selected="true"] b { font-weight: 700; opacity: 1; }
+.f3 .flist.exrow { grid-auto-columns: calc((100vw - 48px) / 3); gap: 12px 8px; }
+.f3 .exrow .card-link, html[data-skin] .view .f3 .exrow .card-link { position: relative; gap: 6px; padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.f3 .exrow .card-link .thumb { aspect-ratio: 3 / 4; border-radius: var(--r-in); background: #2A2A30; }
+.f3 .exrow .card-link .thumb::after { width: 32px; height: 32px; }
+.f3 .exrow .card-link > div:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.f3 .exrow .card-link h3 { order: 1; margin: 0; font-size: 13px; font-weight: 700; line-height: 1.35; word-break: keep-all; }
+.f3 .exrow .card-link .tagc { order: 2; padding: 0; background: transparent; border-radius: 0; font-size: 11px; font-weight: 400; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.f3 .exrow .card-link .fvw { order: 3; font-size: 11px; }
+.f3 .exrow .card-link p { display: none; }
+.f3 .exrow .fnew { position: absolute; z-index: 2; top: 6px; left: 6px; margin: 0; font-size: 11px; font-weight: 900; letter-spacing: 0; background: #E1141E; box-shadow: none; }
+.f3 .exr { position: relative; gap: 6px; padding: 12px 6px; border-radius: var(--r-in); box-shadow: var(--sh-card); }
+.f3 .exr.on { box-shadow: var(--sh-card); }
+.f3 .exr-c { position: static; width: 48px; height: 48px; border-radius: var(--r-in); }
+.f3 .exr-c .exr-i { width: 44px; height: 44px; }
+.f3 .exr b { margin: 0; font-size: 13px; font-weight: 700; }
+.f3 .exr small { font-size: 11px; }
+.f3 .exr-tag { top: 6px; right: 6px; width: 8px; height: 8px; padding: 0; border-radius: 99px; font-size: 0; background: #E1141E; }
+.f3-lg { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); }
+.f3-lg i { flex: none; width: 8px; height: 8px; border-radius: 99px; background: #E1141E; }
+.f3 .exnot { border-radius: var(--r-in); }
+@media (min-width: 560px) { .f3 .flist.exrow { grid-auto-columns: 150px; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
@@ -3968,6 +4006,7 @@ html:where(:not([data-theme="light"]))[data-skin="sheep"] .stamp::after { backgr
 :where(html:not([data-theme="light"])) .att3 .stamp { background: color-mix(in srgb, var(--key) 9%, var(--paper)); }
 :where(html:not([data-theme="light"])) #day.w2 .wk-cmp .day-tile[aria-current="true"] { background: var(--seal); }
 :where(html:not([data-theme="light"])) #day.w2 .w2-list .exchk.w2k svg { border-color: var(--line); }
+:where(html:not([data-theme="light"])) .f3 .fcat button[aria-selected="true"] { background: var(--seal); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html:not([data-theme="light"]) 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html:not([data-theme="light"]) {
@@ -4333,6 +4372,7 @@ html:where([data-theme="dark"])[data-skin="sheep"] .stamp::after { background: c
 :where(html[data-theme="dark"]) .att3 .stamp { background: color-mix(in srgb, var(--key) 9%, var(--paper)); }
 :where(html[data-theme="dark"]) #day.w2 .wk-cmp .day-tile[aria-current="true"] { background: var(--seal); }
 :where(html[data-theme="dark"]) #day.w2 .w2-list .exchk.w2k svg { border-color: var(--line); }
+:where(html[data-theme="dark"]) .f3 .fcat button[aria-selected="true"] { background: var(--seal); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html[data-theme="dark"] 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html[data-theme="dark"] {
