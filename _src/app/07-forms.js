@@ -397,11 +397,11 @@
 
     h += exAltBtn(f.exercise, 1);   /* 2026-11-28 종목 사전 · 기구 사용 중이에요(대체 종목) */
     h += '<section>' + head("01", "오늘 내 자세", "영상으로 확인해요") +
-      /* 2026-11-19 "영상 측면 추가" — data.js 복습지에 views:[{label:"정면",file:"form"},{label:"측면",file:"side"}] 넣으면 영상 위에 바꾸기 버튼(.vw-seg). 파일은 <file>.mp4·<file>.webp·<file>-poster.jpg(form은 poster.jpg) */
+      /* 2026-11-19 "영상 측면 추가" — data.js 복습지에 views:[{label:"정면",file:"form"},{label:"측면",file:"side"}] 넣으면 영상 위에 바꾸기 버튼(.vw-seg). 파일은 <file>.mp4·<file>.avif·<file>-poster.jpg(form은 poster.jpg) */
       (f.views && f.views.length > 1 ? '<div class="vw-seg" role="group" aria-label="영상 방향">' + f.views.map(function (w, i) {
         return '<button type="button" class="vw-b" data-vf="' + esc(w.file) + '" aria-pressed="' + (i ? "false" : "true") + '">' + esc(w.label) + '</button>'; }).join("") + '</div>' : '') +
-      '<div class="player"><video id="main" poster="' + esc(D) + 'poster.jpg" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" preload="auto" data-src="' + esc(D) + 'form.mp4" data-gif="' + esc(D) + 'form.webp"></video>' +
-      '<img id="gifFallback" alt="오늘 수업 영상 (반복 재생)" hidden>' +
+      '<div class="player"><video id="main" poster="' + esc(D) + 'poster.jpg" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" preload="auto" data-src="' + esc(D) + 'form.mp4" data-gif="' + esc(D) + 'form.avif"></video>' +
+      '<img id="gifFallback" alt="오늘 수업 영상 (반복 재생)" onerror="var p=document.getElementById(\'main\').getAttribute(\'poster\');if(p&&this.src.indexOf(p)<0)this.src=p" hidden>' +
       '<span class="chip">▶ 오늘 수업 영상</span><button class="tapper" id="tap" type="button" aria-label="영상 재생 / 멈춤"></button>' +
       '<div class="paused-badge" id="pbadge" hidden></div></div>' +
       '<div class="controls" id="controls" role="group" aria-label="재생 속도"><button class="btn" id="playBtn" type="button">⏸ 멈춤</button>' +
@@ -490,7 +490,7 @@
         var fl = b.getAttribute("data-vf"), base = v.getAttribute("data-src").replace(/[^\/]*$/, ""), rate = v.playbackRate || 1;
         Array.prototype.forEach.call(vwB, function (o) { o.setAttribute("aria-pressed", String(o === b)); });
         v.setAttribute("poster", base + (fl === "form" ? "poster" : fl + "-poster") + ".jpg");
-        if (swapped) { var g = document.getElementById("gifFallback"); g.src = base + fl + ".webp"; return; }
+        if (swapped) { var g = document.getElementById("gifFallback"); g.src = base + fl + ".avif"; return; }
         v.src = base + fl + ".mp4"; v.playbackRate = rate; tryPlay();
       });
     });

@@ -361,7 +361,7 @@
       '<small>선생님 공지' + (n && /(\d{1,2})\D+(\d{1,2})\D*$/.test(n.date || "") ? ' · ' + String(n.date).replace(/^.*?(\d{1,2})\D+(\d{1,2})\D*$/, function (x, a, b) { return +a + "월 " + +b + "일"; }) : '') + '</small>' +
       '<b class="hi-t">' + (n ? esc(n.title) : '아직 공지가 없어요') + '</b></a>';
     if (f) {
-      var ic = '<img class="hi-ph" src="' + esc(f.dir) + 'poster.jpg" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + esc(f.dir) + 'form.webp\'">';   /* 2026-12-06 대개편: 목록은 멈춘 사진(움직이는 webp 개당 ~1MB → poster ~70KB), 사진 없을 때만 webp */   /* 2026-11-18 아이콘 대신 최신 영상 미리보기(움직이는 webp, 소리·재생 버튼 없음) */
+      var ic = '<img class="hi-ph" src="' + esc(f.dir) + 'poster.jpg" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'' + esc(f.dir) + 'form.avif\'">';   /* 2026-12-06 대개편: 목록은 멈춘 사진(움직이는 webp 개당 ~1MB → poster ~70KB), 사진 없을 때만 webp */   /* 2026-11-18 아이콘 대신 최신 영상 미리보기(움직이는 webp, 소리·재생 버튼 없음) */
       h += '<a class="hw col hi" href="#form-' + esc(f.id) + '"><span class="hi-top"><span class="hi-ic hi-vid" aria-hidden="true">' + ic + '</span>' + (formNew(f) ? '<i class="hi-new">NEW</i>' : '<i class="hi-go">›</i>') + '</span>' +
         '<small>최근 자세 복습지 · ' + M.forms.length + '개</small><b class="hi-t">' + esc(f.exercise) + '</b></a>';
     } else {
