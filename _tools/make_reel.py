@@ -119,9 +119,12 @@ DY = VY + (VH - (DH + 46 + 40 + 110 + 72 + 24)) // 2
 # card: 예전 방식(흰 배경 + 왼쪽 영상 카드 + 검정 패널) — spec에 "style": "card"
 OVL = SPEC.get("style", "overlay") == "overlay"
 if OVL:
-    CARD = (800, 520, SAFE_R, 520 + 40 + DH + 40 + 96 + 66 + 50)      # 해부도 반투명 카드
+    OV_K = SPEC.get("card_scale", 0.82)                               # 해부도 카드 크기 (2026-12-07 "약간 줄이자" — 1.0이 처음 크기)
+    DIAG = {k_: im.resize((round(im.width * OV_K), round(im.height * OV_K)), Image.LANCZOS) for k_, im in DIAG.items()}
+    DH = max(im.height for im in DIAG.values())
+    CARD = (SAFE_R - round(490 * OV_K), 520, SAFE_R, 520 + 34 + DH + 34 + 84 + 58 + 44)      # 해부도 반투명 카드
     C1 = CARD[0] + (CARD[2] - CARD[0]) * 0.27; C2 = CARD[0] + (CARD[2] - CARD[0]) * 0.75
-    DY = CARD[1] + 40
+    DY = CARD[1] + 34
 
 def text_w(d, s, f, sp=0): return d.textlength(s, font=f) + sp * max(len(s) - 1, 0)
 def spaced(d, xy, s, f, fill, sp):
@@ -182,19 +185,19 @@ def stage_layer_ov(si, blank=False):
     k = st["diag"]
     for c, v in ((C1, "front"), (C2, "back")):
         im = DIAG[(k, v)]; L.alpha_composite(im, (int(c - im.width / 2), DY + (DH - im.height)))
-    ly = DY + DH + 40
+    ly = DY + DH + 34
     for c, a, b in ((C1, "FRONT", "앞"), (C2, "BACK", "뒤")):
-        f1, f2 = F("Bold", 24), F("Medium", 24)
+        f1, f2 = F("Bold", 21), F("Medium", 21)
         x0 = c - (text_w(d, a, f1, 6) + 14 + text_w(d, b, f2)) / 2
         e = spaced(d, (x0, ly), a, f1, (255, 255, 255, 210), 6)
         d.text((e + 14, ly), b, font=f2, fill=(255, 255, 255, 210))
-    gy = ly + 96; lx = CARD[0] + 40
+    gy = ly + 84; lx = CARD[0] + 32
     for col, a, b, on in ((MP_RGB, "주동근", "PRIME", k >= 2), ((237, 183, 185), "협력근", "SYNERGIST", k >= 3)):
         al = 255 if on else 110
-        d.rounded_rectangle((lx, gy - 12, lx + 48, gy + 12), 12, fill=col + (al,))
-        d.text((lx + 66, gy), a, font=F("Bold", 32), fill=(255, 255, 255, al), anchor="lm")
-        spaced(d, (lx + 66 + text_w(d, a, F("Bold", 32)) + 14, gy - 10), b, F("Medium", 19), (255, 255, 255, min(al, 190)), 4)
-        gy += 66
+        d.rounded_rectangle((lx, gy - 11, lx + 42, gy + 11), 11, fill=col + (al,))
+        d.text((lx + 56, gy), a, font=F("Bold", 28), fill=(255, 255, 255, al), anchor="lm")
+        spaced(d, (lx + 56 + text_w(d, a, F("Bold", 28)) + 12, gy - 9), b, F("Medium", 17), (255, 255, 255, min(al, 190)), 4)
+        gy += 58
     if not blank:
         # 헤더 (흰 글자)
         hy = 372; num, title, sub = st["num"], st["title"], st["sub"]
