@@ -28,6 +28,9 @@ for rel, s in hl.items():
     bad = [k for k in s["front"] if ("F", k) not in known] + [k for k in s["back"] if ("B", k) not in known]
     if bad: sys.exit("모형에 없는 부위 이름: %s (%s)" % (bad, rel))
     A.build(p, {k: C[c] for k, c in s["front"].items()}, {k: C[c] for k, c in s["back"].items()}, sex=s["sex"])
+    # 2026-12-06 용량 줄이기(사이트 1GB 한도): 색 수만 줄여 1/3 크기, 눈으로 차이 없음
+    try: subprocess.call(["pngquant", "--quality", "85-98", "--speed", "1", "--strip", "-f", "--ext", ".png", p])
+    except OSError: print("pngquant 없음 — pip install --break-system-packages pngquant-cli")
     n += 1
 missing = [os.path.relpath(f, ROOT) for f in glob.glob(os.path.join(ROOT, "m", "**", "anatomy.png"), recursive=True)
            if os.path.relpath(f, ROOT) not in hl]

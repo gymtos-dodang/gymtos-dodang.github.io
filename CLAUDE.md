@@ -110,7 +110,7 @@ _docs/RULES-*.md        작업별 자세한 규칙(위 표)
 - 복습지 도구(2026-11-16): 기구 사진첩 `_tools/equip_album.py` → `_tools/equipment/sheet-<부위>.jpg`(기구 대조) · 관절 인식 `_tools/pose.py`(보조로만 — 2026-11-18부터 장면은 썸네일 시트 보고 직접, 벌리기·누운 종목엔 안 씀). 자세한 건 RULES-form.md.
 - 뼈대 키트: `python3 _tools/build_kit.py <출력 폴더>` — 회원 정보·개인 자료·JANG KAREDO 브랜드를 뺀 키트. 새 개인 정보 종류가 생기면 SECRETS·MEMBER_NAMES에 추가.
 
-- 2026-12-06 **카톡 대비 움직이는 그림 webp → AVIF**(사이트 916MB, 1GB 한도): 영상과 같은 내용의 form·side·back… .webp 285개를 .avif(폭 540px·초당 15장·전체 길이)로 바꾸고 webp 지움 — 07-forms data-gif·gifFallback(못 열면 poster로)·02 홈 미리보기 onerror. step2/3.webp는 그대로. 만드는 법 RULES-form.md
+- 2026-12-06 **카톡 대비 움직이는 그림 webp → AVIF**(사이트 916MB, 1GB 한도): 영상과 같은 내용의 form·side·back… .webp 285개를 .avif(폭 540px·초당 15장·전체 길이)로 바꾸고 webp 지움 — 07-forms data-gif·gifFallback(못 열면 poster로)·02 홈 미리보기 onerror. 같은 날 2차: step2/3.webp 451개도 .avif로(data.js·m/dyn/forms.js media 이름 바꿈, 못 열면 step1.jpg) · anatomy.png 226개 pngquant(64→21MB, regen_anatomy.py도 자동). 만드는 법 RULES-form.md
 
 ## 하지 말 것 (전에 사고 난 것들 — 이유는 HISTORY '아이폰 캐시 · 화면 잘림 대비'·'앱 화면')
 - 본문(.view)에 transform·filter·zoom 효과 금지(누른 칸에서 커지는 B안은 꺼 둠 — 다시 켜지 말 것). 블러는 backdrop-filter로만, 오늘 운동 카드(.thero) 안쪽 블러 금지.

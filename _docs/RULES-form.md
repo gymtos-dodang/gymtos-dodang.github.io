@@ -19,8 +19,8 @@
 - 웹 영상(2026-11-15부터 720px·crf 24, 3MB 넘으면 crf 26): `ffmpeg -i in.mov -an -vf "scale=720:-2,fps=30" -c:v libx264 -preset veryfast -crf 24 -pix_fmt yuv420p -movflags +faststart form.mp4`
 - 카톡 대비 움직이는 그림(2026-12-06부터 webp → **AVIF**, 같은 화질에 용량 1/3 이하 — webp로 되돌리지 말 것, 사이트 1GB 한도): `ffmpeg -i form.mp4 -an -vf "scale='if(gt(iw,ih),-2,540)':'if(gt(iw,ih),540,-2)',fps=15" -c:v libaom-av1 -crf 38 -cpu-used 8 -row-mt 1 form.avif` (측면·뒷모습도 side.avif·back.avif …, AVIF를 못 여는 옛 폰은 poster.jpg로 나옴)
 - 아이폰 영상이 HDR(HLG, 10bit)이면 먼저 SDR로 바꾸기: `-vf "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"` (안 하면 색이 허옇게 뜸)
-- poster.jpg (첫 장면 720px), step1.jpg (시작 자세 정지 화면), step2/3.webp (내리기·올리기 구간 1.8초, 288px, fps 12, quality 50)
-- anatomy.png: 인체모형 v4 (`_tools/anatomy_v4.py`, 2026-11-16부터 — 부위 이름은 v3와 같음. 새 복습지를 만들면 강조 부위를 `_tools/anatomy_hl.json`에도 한 줄 추가), 주동근 PRIMARY / 보조근 SECOND
+- poster.jpg (첫 장면 720px), step1.jpg (시작 자세 정지 화면), step2/3.avif (내리기·올리기 구간 1.8초, 288px, fps 12 — 2026-12-06부터 webp 대신 AVIF: `ffmpeg -ss T2 -t 1.8 -i in.mov -an -vf "scale=288:-2,fps=12,format=yuv420p" -c:v libaom-av1 -crf 32 -cpu-used 6 -row-mt 1 step2.avif`, data.js media도 "step2.avif" · 못 여는 옛 폰은 step1.jpg)
+- anatomy.png: 만든 뒤 꼭 `pngquant --quality 85-98 --speed 1 --strip -f --ext .png anatomy.png`(2026-12-06, 1/3 크기 · 없으면 `pip install --break-system-packages pngquant-cli`) — 인체모형 v4 (`_tools/anatomy_v4.py`, 2026-11-16부터 — 부위 이름은 v3와 같음. 새 복습지를 만들면 강조 부위를 `_tools/anatomy_hl.json`에도 한 줄 추가), 주동근 PRIMARY / 보조근 SECOND
   - 로우·풀다운 계열: 앞 {biceps, forearm: SECOND} / 뒤 {lat: PRIMARY, teres_major·rhomboid·trap_mid·delt_post·forearm: SECOND}
 - 복습지 구성은 종이 복습지(2026-10 리메이크)와 같음: 히어로+KEY POINT → 01 영상 → 02 잘한 점 3개 → 03 자극 부위 → 04 동작 3단계 → 05 O·X. 트레이너 코멘트·숫자 타일·느낌 체크는 넣지 않음.
 

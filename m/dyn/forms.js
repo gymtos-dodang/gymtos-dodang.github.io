@@ -57,7 +57,7 @@ window.DYN = {
       "title": "밀어 올리기",
       "desc": "가슴으로 밀어 처음 자리까지! 맨 위에서 팔꿈치는 살짝 굽힌 채 멈춰요",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -119,14 +119,14 @@ window.DYN = {
       "title": "내리기",
       "desc": "팔꿈치를 몸통에서 45도 정도 벌리며 바를 윗가슴까지 천천히 내려요",
       "chip": "3초 · 들이마시며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "밀어 올리기",
       "desc": "윗가슴으로 밀어 처음 자리까지! 맨 위에서 팔꿈치는 살짝 굽힌 채 멈춰요",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -188,14 +188,14 @@ window.DYN = {
       "title": "모으기",
       "desc": "큰 나무를 껴안듯이 가슴 앞으로 모아요. 손잡이가 만나면 1초 꽉!",
       "chip": "2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "천천히 벌리기",
       "desc": "무게를 버티면서 가슴이 늘어나는 느낌으로, 어깨 옆 선까지만 천천히 벌려요",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -257,14 +257,14 @@ window.DYN = {
       "title": "내리기",
       "desc": "팔꿈치를 몸통에서 45도 정도 벌리며 손잡이를 윗가슴 옆까지 천천히",
       "chip": "3초 · 들이마시며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "밀어 올리기",
       "desc": "윗가슴으로 밀어 처음 자리까지! 맨 위에서 팔꿈치는 살짝 굽힌 채",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -369,14 +369,14 @@ window.DYN = {
       "title": "내리기",
       "desc": "팔꿈치를 몸통에서 45도 정도 벌리며 손잡이를 윗가슴 옆까지 천천히",
       "chip": "3초 · 들이마시며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "밀어 올리기",
       "desc": "윗가슴으로 밀어 처음 자리까지! 맨 위에서 팔꿈치는 살짝 굽힌 채",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -438,14 +438,14 @@ window.DYN = {
       "title": "내리기",
       "desc": "팔꿈치를 몸통에서 45도 정도 벌린 채, 손잡이를 가슴 옆까지 천천히 내려요",
       "chip": "3초 · 들이마시며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "밀어 올리기",
       "desc": "가슴으로 밀어 처음 자리까지! 맨 위에서 팔꿈치는 살짝 굽힌 채 멈춰요",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -460,8 +460,8 @@ window.DYN = {
      "끝에서 팔꿈치를 쭉 펴서 잠그기"
     ]
    },
-   {"id": "1128-lateral-raise-machine", "dir": "/m/dyn/seungwan/media/form-1128-lateral-raise-machine/", "date": "2026. 11. 28 (토)", "exercise": "사이드 레터럴 레이즈 머신", "exercise_en": "Standing Lateral Raise Machine", "part": "어깨", "views": [{"label": "뒷모습", "file": "form"}, {"label": "측면", "file": "side"}], "targets": ["측면 삼각근 (옆 어깨)", "전면 삼각근 · 상부 승모근"], "benefit": "옆 어깨를 동그랗게 키워서 어깨가 넓어 보이게 해줘요. 기계가 길을 잡아줘서 끝까지 일정하게 자극이 들어가요", "key_point": "손이 아니라 팔꿈치로 들고, 어깨 높이에서 멈춘다!", "good_points": [{"title": "양팔을 같은 높이로 들었어요", "desc": "뒤에서 보면 양쪽 팔이 한쪽으로 기울지 않고 똑같이 올라갔어요"}, {"title": "어깨 높이까지만 들었어요", "desc": "팔을 귀 쪽으로 너무 올리지 않아서 승모근 말고 옆 어깨에 들어갔어요"}, {"title": "몸통이 흔들리지 않았어요", "desc": "옆에서 봐도 상체가 앞뒤로 출렁이지 않고 팔만 움직였어요"}], "primary_muscles": [{"name": "측면 삼각근", "where": "어깨 옆 동그란 부분"}], "secondary_muscles": "전면 삼각근 · 상부 승모근", "feel_good": "어깨 옆이 타는 듯 뻐근해요", "feel_stop": "목·승모근만 뻐근하거나, 어깨 안쪽이 찌릿해요", "steps": [{"title": "준비", "desc": "기구 옆에 바르게 서서 손잡이를 잡아요. 팔꿈치를 살짝 굽히고 어깨는 아래로 내려요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "들어 올리기", "desc": "팔꿈치로 옆으로 크게! 어깨 높이까지 들고 위에서 1초 멈춰요", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.webp", "loop": true}, {"title": "천천히 내리기", "desc": "무게에 끌려가지 말고 버티면서 처음 자리까지", "chip": "3초 · 들이마시며", "media": "step3.webp", "loop": true}], "do": ["어깨는 아래로 내린 채 시작", "팔꿈치가 손보다 먼저 올라가기", "어깨 높이에서 1초 멈추기"], "dont": ["어깨를 귀 쪽으로 으쓱하기", "몸을 흔들어 반동 쓰기", "팔을 어깨보다 높이 들기"], "also": ["스탠딩 사이드 레터럴 레이즈 머신", "레터럴 레이즈 머신"]},
-   {"id": "1128-cable-front-raise", "dir": "/m/dyn/seungwan/media/form-1128-cable-front-raise/", "date": "2026. 11. 28 (토)", "exercise": "케이블 프론트 레이즈", "exercise_en": "Cable Front Raise", "part": "어깨", "views": [{"label": "측면", "file": "form"}, {"label": "정면", "file": "front"}], "targets": ["전면 삼각근 (앞 어깨)", "측면 삼각근 · 윗가슴 · 상부 승모근"], "benefit": "케이블이 처음부터 끝까지 당겨 줘서 앞 어깨가 쉬지 않고 일해요. 앞 어깨가 채워지면 어깨가 둥글고 입체적으로 보여요", "key_point": "팔꿈치 살짝 굽힌 채, 어깨 높이까지만 반동 없이 올린다!", "good_points": [{"title": "어깨 높이에서 멈췄어요", "desc": "팔을 어깨 높이까지만 들어서 승모근 말고 앞 어깨에 정확히 들어갔어요"}, {"title": "상체를 세우고 했어요", "desc": "옆에서 보면 허리를 젖히지 않고 바르게 선 채 팔만 움직였어요"}, {"title": "천천히 내렸어요", "desc": "무게에 끌려가지 않고 버티면서 허벅지 앞까지 내려서 앞 어깨가 끝까지 일했어요"}], "primary_muscles": [{"name": "삼각근 전면", "where": "어깨 앞쪽"}], "secondary_muscles": "측면 삼각근 · 대흉근 상부 · 상부 승모근", "feel_good": "어깨 앞쪽이 타는 듯 뻐근해요", "feel_stop": "목·승모근만 뻐근하거나, 어깨 앞이 찌릿해요", "steps": [{"title": "준비", "desc": "케이블을 등 뒤 아래쪽에 두고 로프를 양손으로 잡아요. 발은 어깨 너비, 팔꿈치는 살짝 굽히고 손은 허벅지 앞", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "올리기", "desc": "팔꿈치 모양 그대로 앞으로 들어 어깨 높이까지! 몸을 젖히지 말고 앞 어깨로만", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.webp", "loop": true}, {"title": "내리기", "desc": "버티면서 허벅지 앞까지 천천히. 무게에 끌려 내려가지 않아요", "chip": "2~3초 · 들이마시며", "media": "step3.webp", "loop": true}], "do": ["팔꿈치는 살짝 굽힌 채 고정", "어깨 높이까지만 들기", "배에 힘 주고 바르게 서기"], "dont": ["허리를 젖혀 반동 쓰기", "어깨를 귀 쪽으로 으쓱하기", "팔을 머리 위까지 들기"]},
+   {"id": "1128-lateral-raise-machine", "dir": "/m/dyn/seungwan/media/form-1128-lateral-raise-machine/", "date": "2026. 11. 28 (토)", "exercise": "사이드 레터럴 레이즈 머신", "exercise_en": "Standing Lateral Raise Machine", "part": "어깨", "views": [{"label": "뒷모습", "file": "form"}, {"label": "측면", "file": "side"}], "targets": ["측면 삼각근 (옆 어깨)", "전면 삼각근 · 상부 승모근"], "benefit": "옆 어깨를 동그랗게 키워서 어깨가 넓어 보이게 해줘요. 기계가 길을 잡아줘서 끝까지 일정하게 자극이 들어가요", "key_point": "손이 아니라 팔꿈치로 들고, 어깨 높이에서 멈춘다!", "good_points": [{"title": "양팔을 같은 높이로 들었어요", "desc": "뒤에서 보면 양쪽 팔이 한쪽으로 기울지 않고 똑같이 올라갔어요"}, {"title": "어깨 높이까지만 들었어요", "desc": "팔을 귀 쪽으로 너무 올리지 않아서 승모근 말고 옆 어깨에 들어갔어요"}, {"title": "몸통이 흔들리지 않았어요", "desc": "옆에서 봐도 상체가 앞뒤로 출렁이지 않고 팔만 움직였어요"}], "primary_muscles": [{"name": "측면 삼각근", "where": "어깨 옆 동그란 부분"}], "secondary_muscles": "전면 삼각근 · 상부 승모근", "feel_good": "어깨 옆이 타는 듯 뻐근해요", "feel_stop": "목·승모근만 뻐근하거나, 어깨 안쪽이 찌릿해요", "steps": [{"title": "준비", "desc": "기구 옆에 바르게 서서 손잡이를 잡아요. 팔꿈치를 살짝 굽히고 어깨는 아래로 내려요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "들어 올리기", "desc": "팔꿈치로 옆으로 크게! 어깨 높이까지 들고 위에서 1초 멈춰요", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.avif", "loop": true}, {"title": "천천히 내리기", "desc": "무게에 끌려가지 말고 버티면서 처음 자리까지", "chip": "3초 · 들이마시며", "media": "step3.avif", "loop": true}], "do": ["어깨는 아래로 내린 채 시작", "팔꿈치가 손보다 먼저 올라가기", "어깨 높이에서 1초 멈추기"], "dont": ["어깨를 귀 쪽으로 으쓱하기", "몸을 흔들어 반동 쓰기", "팔을 어깨보다 높이 들기"], "also": ["스탠딩 사이드 레터럴 레이즈 머신", "레터럴 레이즈 머신"]},
+   {"id": "1128-cable-front-raise", "dir": "/m/dyn/seungwan/media/form-1128-cable-front-raise/", "date": "2026. 11. 28 (토)", "exercise": "케이블 프론트 레이즈", "exercise_en": "Cable Front Raise", "part": "어깨", "views": [{"label": "측면", "file": "form"}, {"label": "정면", "file": "front"}], "targets": ["전면 삼각근 (앞 어깨)", "측면 삼각근 · 윗가슴 · 상부 승모근"], "benefit": "케이블이 처음부터 끝까지 당겨 줘서 앞 어깨가 쉬지 않고 일해요. 앞 어깨가 채워지면 어깨가 둥글고 입체적으로 보여요", "key_point": "팔꿈치 살짝 굽힌 채, 어깨 높이까지만 반동 없이 올린다!", "good_points": [{"title": "어깨 높이에서 멈췄어요", "desc": "팔을 어깨 높이까지만 들어서 승모근 말고 앞 어깨에 정확히 들어갔어요"}, {"title": "상체를 세우고 했어요", "desc": "옆에서 보면 허리를 젖히지 않고 바르게 선 채 팔만 움직였어요"}, {"title": "천천히 내렸어요", "desc": "무게에 끌려가지 않고 버티면서 허벅지 앞까지 내려서 앞 어깨가 끝까지 일했어요"}], "primary_muscles": [{"name": "삼각근 전면", "where": "어깨 앞쪽"}], "secondary_muscles": "측면 삼각근 · 대흉근 상부 · 상부 승모근", "feel_good": "어깨 앞쪽이 타는 듯 뻐근해요", "feel_stop": "목·승모근만 뻐근하거나, 어깨 앞이 찌릿해요", "steps": [{"title": "준비", "desc": "케이블을 등 뒤 아래쪽에 두고 로프를 양손으로 잡아요. 발은 어깨 너비, 팔꿈치는 살짝 굽히고 손은 허벅지 앞", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "올리기", "desc": "팔꿈치 모양 그대로 앞으로 들어 어깨 높이까지! 몸을 젖히지 말고 앞 어깨로만", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.avif", "loop": true}, {"title": "내리기", "desc": "버티면서 허벅지 앞까지 천천히. 무게에 끌려 내려가지 않아요", "chip": "2~3초 · 들이마시며", "media": "step3.avif", "loop": true}], "do": ["팔꿈치는 살짝 굽힌 채 고정", "어깨 높이까지만 들기", "배에 힘 주고 바르게 서기"], "dont": ["허리를 젖혀 반동 쓰기", "어깨를 귀 쪽으로 으쓱하기", "팔을 머리 위까지 들기"]},
    {
     "id": "1127-leg-press",
     "dir": "/m/dyn/seungwan/media/form-1127-leg-press/",
@@ -509,14 +509,14 @@ window.DYN = {
       "title": "내리기",
       "desc": "무릎을 발끝 방향으로 굽히며 천천히. 엉덩이가 들리기 직전까지 내려요",
       "chip": "2~3초 · 들이마시며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "밀기",
       "desc": "발바닥 전체로 밀어 처음 자리까지! 맨 위에서 무릎은 완전히 펴서 잠그지 않아요",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -588,14 +588,14 @@ window.DYN = {
       "title": "모으기",
       "desc": "허벅지 안쪽 힘으로 패드를 가운데까지! 끝에서 1초 꽉 조여요",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "천천히 벌리기",
       "desc": "버티면서 처음 자리까지. 안쪽이 쭉 늘어나는 걸 느껴요",
       "chip": "2~3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -657,14 +657,14 @@ window.DYN = {
       "title": "벌리기",
       "desc": "엉덩이 옆으로 밀어내듯 다리를 끝까지! 끝에서 1초 버텨요",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "천천히 모으기",
       "desc": "무게에 끌려가지 말고 버티면서 처음 자리까지. 패드가 부딪히기 전에 다시 벌려요",
       "chip": "2~3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -726,14 +726,14 @@ window.DYN = {
       "title": "들어 올리기",
       "desc": "팔꿈치로 옆으로 밀듯이 어깨 높이까지! 새끼손가락 쪽이 살짝 높게",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "내리기",
       "desc": "버티면서 허벅지 옆까지 천천히. 툭 떨어뜨리지 않아요",
       "chip": "2~3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -808,14 +808,14 @@ window.DYN = {
       "title": "올라가기",
       "desc": "가슴을 손잡이 쪽으로 내밀며 팔꿈치를 옆구리로 끌어내려, 턱이 손잡이 위로",
       "chip": "2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "내려가기",
       "desc": "버티면서 천천히, 팔이 다 펴질 때까지 내려와요",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -891,14 +891,14 @@ window.DYN = {
       "title": "당기기",
       "desc": "팔꿈치를 어깨 높이로 들고, 로프를 얼굴 양옆으로 벌리며 당겨요. 날개뼈를 모으고 1초!",
       "chip": "2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "돌아가기",
       "desc": "어깨가 앞으로 끌려가지 않게 버티면서 천천히 팔을 펴요",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -970,14 +970,14 @@ window.DYN = {
       "title": "감아 올리기",
       "desc": "팔꿈치는 패드에 붙인 채 손잡이를 어깨 쪽으로 감아 올려요. 위에서 1초 꽉!",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "천천히 내리기",
       "desc": "버티면서 팔이 거의 펴질 때까지 내려요. 끝에서 팔꿈치를 쭉 펴서 잠그지 않아요",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -1042,14 +1042,14 @@ window.DYN = {
       "title": "들어 올리기",
       "desc": "팔꿈치는 그대로 두고 덤벨을 어깨 쪽으로 감아 올려요. 위에서 1초 꽉!",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "천천히 내리기",
       "desc": "버티면서 팔이 다 펴질 때까지 천천히 내려요",
       "chip": "2~3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -1115,14 +1115,14 @@ window.DYN = {
       "title": "앉기",
       "desc": "엉덩이를 뒤·아래로 보내며 앉아요. 무릎은 발끝 방향, 가슴은 세운 채 허벅지가 바닥과 나란할 때까지",
       "chip": "2~3초 · 들이마시며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "일어나기",
       "desc": "발바닥 전체로 바닥을 밀고, 엉덩이를 조이며 똑바로 일어나요",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -1184,14 +1184,14 @@ window.DYN = {
       "title": "감아 올리기",
       "desc": "팔꿈치는 그대로 두고 덤벨을 어깨 쪽으로 감아 올려요. 위에서 1초 꽉!",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "천천히 내리기",
       "desc": "버티면서 팔이 쭉 펴질 때까지 천천히 내려요",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -1253,14 +1253,14 @@ window.DYN = {
       "title": "올리기",
       "desc": "팔꿈치는 그대로 두고 덤벨을 어깨 쪽으로 말아 올려요",
       "chip": "2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "내리기",
       "desc": "이두가 늘어나는 걸 느끼며 천천히 끝까지 내려요",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -1325,14 +1325,14 @@ window.DYN = {
       "title": "밀어 내리기",
       "desc": "팔꿈치는 그대로, 손만 아래로 쭉 밀어 팔을 다 펴요. 아래서 1초!",
       "chip": "2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "돌아가기",
       "desc": "버티면서 손을 가슴 아래까지만 천천히 올려요",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -1394,14 +1394,14 @@ window.DYN = {
       "title": "모으기",
       "desc": "팔꿈치로 큰 원을 그리듯 손잡이를 가슴 앞으로! 가운데서 1초 꽉 모아요",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "천천히 벌리기",
       "desc": "무게에 끌려가지 말고 버티면서 몸 옆까지. 가슴이 쭉 늘어나는 걸 느껴요",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -1465,9 +1465,9 @@ window.DYN = {
  },
  "박민": {
   "forms": [
-   {"id": "1130-hack-squat", "dir": "/m/dyn/parkmin/media/form-1130-hack-squat/", "date": "2026. 11. 30 (월)", "exercise": "핵스쿼트", "exercise_en": "Hack Squat", "part": "하체", "targets": ["대퇴사두근 (앞 허벅지)", "대둔근 (엉덩이)"], "benefit": "등과 어깨를 패드에 기대고 레일 따라 움직여서 허리 부담 없이 허벅지 앞과 엉덩이를 깊게 쓸 수 있어요", "key_point": "등은 패드에 붙이고, 무릎은 발끝 방향으로 깊게 앉았다 발바닥 전체로 밀어 올린다!", "good_points": [{"title": "등을 패드에 붙였어요", "desc": "내려갈 때 허리가 패드에서 떨어지지 않아 안정적으로 앉았어요"}, {"title": "천천히 깊게 앉았어요", "desc": "서두르지 않고 버티며 내려가서 허벅지·엉덩이에 자극이 잘 갔어요"}, {"title": "발바닥 전체로 밀어 올렸어요", "desc": "뒤꿈치가 뜨지 않고 발판을 꾹 눌러 일어났어요"}], "primary_muscles": [{"name": "대퇴사두근", "where": "허벅지 앞"}, {"name": "대둔근", "where": "엉덩이"}], "secondary_muscles": "내전근 · 햄스트링 · 척추기립근 · 복근", "feel_good": "허벅지 앞과 엉덩이가 뻐근해요", "feel_stop": "무릎 안쪽이나 허리가 찌릿해요", "steps": [{"title": "준비", "desc": "어깨를 패드 밑에 넣고 등을 붙여요. 발판에 발을 어깨너비로, 발끝은 살짝 바깥. 안전 손잡이를 풀어요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "앉기", "desc": "무릎을 발끝 방향으로 굽히며 엉덩이를 깊게 내려요. 등은 패드에 붙인 채", "chip": "2~3초 · 들이마시며", "media": "step2.webp", "loop": true}, {"title": "밀어 올리기", "desc": "발바닥 전체로 발판을 밀며 일어나요. 맨 위에서 무릎을 쭉 펴서 잠그지 않아요", "chip": "1~2초 · 후~ 내쉬며", "media": "step3.webp", "loop": true}], "do": ["등과 엉덩이는 패드에 붙인 채", "무릎은 발끝 방향으로", "발바닥 전체로 밀기"], "dont": ["무릎이 안쪽으로 모이기", "뒤꿈치가 발판에서 뜨기", "맨 위에서 무릎을 쭉 펴 잠그기"]},
-   {"id": "1130-inner-thigh", "dir": "/m/dyn/parkmin/media/form-1130-inner-thigh/", "date": "2026. 11. 30 (월)", "exercise": "이너타이", "exercise_en": "Inner Thigh (Adduction)", "part": "하체", "targets": ["내전근 (허벅지 안쪽)", "치골근 · 박근"], "benefit": "허벅지 안쪽을 채워서 하체가 꽉 차 보이고, 스쿼트·레그프레스 때 무릎과 골반을 단단히 잡아줘요", "key_point": "허벅지 안쪽으로 꽉 모으고, 벌릴 땐 천천히!", "good_points": [{"title": "넓게 벌린 데서 시작했어요", "desc": "다리를 충분히 벌려서 허벅지 안쪽이 늘어난 상태로 시작했어요"}, {"title": "끝까지 모았어요", "desc": "패드가 거의 닿을 만큼 모아서 안쪽 허벅지가 꽉 조여졌어요"}, {"title": "손잡이를 잡고 상체를 세웠어요", "desc": "몸이 흔들리지 않아서 다리 힘으로만 움직였어요"}], "primary_muscles": [{"name": "내전근", "where": "허벅지 안쪽"}], "secondary_muscles": "치골근 · 박근", "feel_good": "허벅지 안쪽이 꽉 조이고 뻐근해요", "feel_stop": "사타구니가 찌릿하거나, 무릎 안쪽이 아파요", "steps": [{"title": "준비", "desc": "등받이에 기대 앉아 무릎 안쪽에 패드를 대요. 아프지 않을 만큼만 벌리고 손잡이를 잡아요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "모으기", "desc": "허벅지 안쪽 힘으로 패드를 가운데까지! 끝에서 1초 꽉 조여요", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.webp", "loop": true}, {"title": "천천히 벌리기", "desc": "버티면서 처음 자리까지. 안쪽이 쭉 늘어나는 걸 느껴요", "chip": "2~3초 · 들이마시며", "media": "step3.webp", "loop": true}], "do": ["시작 각도는 아프지 않을 만큼만", "끝에서 1초 꽉 모으기", "벌릴 땐 3초 버티기"], "dont": ["처음부터 너무 넓게 벌리기", "상체를 숙여 반동 쓰기", "벌릴 때 무게에 끌려가기"]},
-   {"id": "1130-outer-thigh", "dir": "/m/dyn/parkmin/media/form-1130-outer-thigh/", "date": "2026. 11. 30 (월)", "exercise": "아웃타이 머신", "exercise_en": "Outer Thigh (Abduction)", "part": "엉덩이", "targets": ["중둔근 (엉덩이 옆)", "대둔근 · 대퇴근막장근"], "benefit": "엉덩이 옆(중둔근)을 채워서 골반 라인이 매끈하고 탄탄해져요. 걷거나 계단 오를 때 골반도 안정돼요", "key_point": "엉덩이 옆으로 밀어내고, 끝에서 1초 버틴다!", "good_points": [{"title": "다리를 끝까지 벌렸어요", "desc": "패드를 바깥까지 밀어내서 엉덩이 옆이 끝까지 일했어요"}, {"title": "손잡이를 잡고 몸을 고정했어요", "desc": "상체가 흔들리지 않아서 반동 없이 벌렸어요"}, {"title": "모을 때도 천천히 버텼어요", "desc": "패드가 툭 돌아오지 않게 버티며 모았어요"}], "primary_muscles": [{"name": "중둔근", "where": "엉덩이 옆 위쪽"}], "secondary_muscles": "대둔근 위쪽 · 대퇴근막장근", "feel_good": "엉덩이 옆이 타는 듯 뻐근해요", "feel_stop": "허리가 뻐근하거나, 허벅지 옆만 당겨요", "steps": [{"title": "준비", "desc": "등받이에 기대 앉아 무릎 바깥쪽에 패드를 대요. 손잡이를 잡고 배에 힘을 줘요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "벌리기", "desc": "엉덩이 옆으로 밀어내듯 다리를 끝까지! 끝에서 1초 버텨요", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.webp", "loop": true}, {"title": "천천히 모으기", "desc": "무게에 끌려가지 말고 버티면서 처음 자리까지. 패드가 부딪히기 전에 다시 벌려요", "chip": "2~3초 · 들이마시며", "media": "step3.webp", "loop": true}], "do": ["엉덩이는 의자 끝까지 붙이기", "끝에서 1초 멈추기", "모을 때도 천천히 버티기"], "dont": ["상체를 앞뒤로 흔들어 반동 쓰기", "반만 벌리고 빨리 모으기", "무게를 쾅 내려놓기"]},
+   {"id": "1130-hack-squat", "dir": "/m/dyn/parkmin/media/form-1130-hack-squat/", "date": "2026. 11. 30 (월)", "exercise": "핵스쿼트", "exercise_en": "Hack Squat", "part": "하체", "targets": ["대퇴사두근 (앞 허벅지)", "대둔근 (엉덩이)"], "benefit": "등과 어깨를 패드에 기대고 레일 따라 움직여서 허리 부담 없이 허벅지 앞과 엉덩이를 깊게 쓸 수 있어요", "key_point": "등은 패드에 붙이고, 무릎은 발끝 방향으로 깊게 앉았다 발바닥 전체로 밀어 올린다!", "good_points": [{"title": "등을 패드에 붙였어요", "desc": "내려갈 때 허리가 패드에서 떨어지지 않아 안정적으로 앉았어요"}, {"title": "천천히 깊게 앉았어요", "desc": "서두르지 않고 버티며 내려가서 허벅지·엉덩이에 자극이 잘 갔어요"}, {"title": "발바닥 전체로 밀어 올렸어요", "desc": "뒤꿈치가 뜨지 않고 발판을 꾹 눌러 일어났어요"}], "primary_muscles": [{"name": "대퇴사두근", "where": "허벅지 앞"}, {"name": "대둔근", "where": "엉덩이"}], "secondary_muscles": "내전근 · 햄스트링 · 척추기립근 · 복근", "feel_good": "허벅지 앞과 엉덩이가 뻐근해요", "feel_stop": "무릎 안쪽이나 허리가 찌릿해요", "steps": [{"title": "준비", "desc": "어깨를 패드 밑에 넣고 등을 붙여요. 발판에 발을 어깨너비로, 발끝은 살짝 바깥. 안전 손잡이를 풀어요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "앉기", "desc": "무릎을 발끝 방향으로 굽히며 엉덩이를 깊게 내려요. 등은 패드에 붙인 채", "chip": "2~3초 · 들이마시며", "media": "step2.avif", "loop": true}, {"title": "밀어 올리기", "desc": "발바닥 전체로 발판을 밀며 일어나요. 맨 위에서 무릎을 쭉 펴서 잠그지 않아요", "chip": "1~2초 · 후~ 내쉬며", "media": "step3.avif", "loop": true}], "do": ["등과 엉덩이는 패드에 붙인 채", "무릎은 발끝 방향으로", "발바닥 전체로 밀기"], "dont": ["무릎이 안쪽으로 모이기", "뒤꿈치가 발판에서 뜨기", "맨 위에서 무릎을 쭉 펴 잠그기"]},
+   {"id": "1130-inner-thigh", "dir": "/m/dyn/parkmin/media/form-1130-inner-thigh/", "date": "2026. 11. 30 (월)", "exercise": "이너타이", "exercise_en": "Inner Thigh (Adduction)", "part": "하체", "targets": ["내전근 (허벅지 안쪽)", "치골근 · 박근"], "benefit": "허벅지 안쪽을 채워서 하체가 꽉 차 보이고, 스쿼트·레그프레스 때 무릎과 골반을 단단히 잡아줘요", "key_point": "허벅지 안쪽으로 꽉 모으고, 벌릴 땐 천천히!", "good_points": [{"title": "넓게 벌린 데서 시작했어요", "desc": "다리를 충분히 벌려서 허벅지 안쪽이 늘어난 상태로 시작했어요"}, {"title": "끝까지 모았어요", "desc": "패드가 거의 닿을 만큼 모아서 안쪽 허벅지가 꽉 조여졌어요"}, {"title": "손잡이를 잡고 상체를 세웠어요", "desc": "몸이 흔들리지 않아서 다리 힘으로만 움직였어요"}], "primary_muscles": [{"name": "내전근", "where": "허벅지 안쪽"}], "secondary_muscles": "치골근 · 박근", "feel_good": "허벅지 안쪽이 꽉 조이고 뻐근해요", "feel_stop": "사타구니가 찌릿하거나, 무릎 안쪽이 아파요", "steps": [{"title": "준비", "desc": "등받이에 기대 앉아 무릎 안쪽에 패드를 대요. 아프지 않을 만큼만 벌리고 손잡이를 잡아요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "모으기", "desc": "허벅지 안쪽 힘으로 패드를 가운데까지! 끝에서 1초 꽉 조여요", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.avif", "loop": true}, {"title": "천천히 벌리기", "desc": "버티면서 처음 자리까지. 안쪽이 쭉 늘어나는 걸 느껴요", "chip": "2~3초 · 들이마시며", "media": "step3.avif", "loop": true}], "do": ["시작 각도는 아프지 않을 만큼만", "끝에서 1초 꽉 모으기", "벌릴 땐 3초 버티기"], "dont": ["처음부터 너무 넓게 벌리기", "상체를 숙여 반동 쓰기", "벌릴 때 무게에 끌려가기"]},
+   {"id": "1130-outer-thigh", "dir": "/m/dyn/parkmin/media/form-1130-outer-thigh/", "date": "2026. 11. 30 (월)", "exercise": "아웃타이 머신", "exercise_en": "Outer Thigh (Abduction)", "part": "엉덩이", "targets": ["중둔근 (엉덩이 옆)", "대둔근 · 대퇴근막장근"], "benefit": "엉덩이 옆(중둔근)을 채워서 골반 라인이 매끈하고 탄탄해져요. 걷거나 계단 오를 때 골반도 안정돼요", "key_point": "엉덩이 옆으로 밀어내고, 끝에서 1초 버틴다!", "good_points": [{"title": "다리를 끝까지 벌렸어요", "desc": "패드를 바깥까지 밀어내서 엉덩이 옆이 끝까지 일했어요"}, {"title": "손잡이를 잡고 몸을 고정했어요", "desc": "상체가 흔들리지 않아서 반동 없이 벌렸어요"}, {"title": "모을 때도 천천히 버텼어요", "desc": "패드가 툭 돌아오지 않게 버티며 모았어요"}], "primary_muscles": [{"name": "중둔근", "where": "엉덩이 옆 위쪽"}], "secondary_muscles": "대둔근 위쪽 · 대퇴근막장근", "feel_good": "엉덩이 옆이 타는 듯 뻐근해요", "feel_stop": "허리가 뻐근하거나, 허벅지 옆만 당겨요", "steps": [{"title": "준비", "desc": "등받이에 기대 앉아 무릎 바깥쪽에 패드를 대요. 손잡이를 잡고 배에 힘을 줘요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "벌리기", "desc": "엉덩이 옆으로 밀어내듯 다리를 끝까지! 끝에서 1초 버텨요", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.avif", "loop": true}, {"title": "천천히 모으기", "desc": "무게에 끌려가지 말고 버티면서 처음 자리까지. 패드가 부딪히기 전에 다시 벌려요", "chip": "2~3초 · 들이마시며", "media": "step3.avif", "loop": true}], "do": ["엉덩이는 의자 끝까지 붙이기", "끝에서 1초 멈추기", "모을 때도 천천히 버티기"], "dont": ["상체를 앞뒤로 흔들어 반동 쓰기", "반만 벌리고 빨리 모으기", "무게를 쾅 내려놓기"]},
    {
     "id": "front-row",
     "dir": "/m/dyn/parkmin/media/form-front-row/",
@@ -1515,14 +1515,14 @@ window.DYN = {
       "title": "당기기",
       "desc": "팔꿈치를 옆구리 쪽으로 끌어내리며 손잡이를 어깨 높이까지! 날개뼈를 아래로 모아요",
       "chip": "2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "버티며 올리기",
       "desc": "무게에 끌려가지 말고 천천히 팔을 펴며 위로. 등이 쭉 늘어나는 걸 느껴요",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -1591,14 +1591,14 @@ window.DYN = {
       "title": "당기기",
       "desc": "가슴을 펴고 팔꿈치를 뒤로 보내며 손잡이를 옆구리 쪽으로! 날개뼈 모으고 1초",
       "chip": "2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "돌아가기",
       "desc": "상체는 그대로, 등이 늘어나는 느낌으로 팔을 천천히 펴요",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -1664,14 +1664,14 @@ window.DYN = {
       "title": "당기기",
       "desc": "팔꿈치를 몸통 옆에 붙인 채 골반 쪽 뒤로 끌어당기며 날개뼈를 모아요",
       "chip": "2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "보내기",
       "desc": "등이 앞으로 늘어나는 느낌으로 천천히, 팔이 다 펴질 때까지",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -1699,7 +1699,7 @@ window.DYN = {
  },
  "김수현": {
   "forms": [
-   {"id": "1128-leg-press", "dir": "/m/dyn/suhyun/media/form-1128-leg-press/", "date": "2026. 11. 28 (토)", "exercise": "레그프레스", "exercise_en": "Leg Press", "part": "하체", "targets": ["대퇴사두근 (앞허벅지)", "대둔근 · 내전근 · 햄스트링"], "benefit": "등을 기대고 하니까 허리 부담 없이 하체를 무겁게 쓸 수 있어요. 허벅지와 엉덩이를 같이 키워서 하체 라인이 단단해져요", "key_point": "천천히 깊게 내리고, 발바닥 전체로 밀어 올린다!", "good_points": [{"title": "깊게 내렸어요", "desc": "옆에서 보면 무릎이 가슴 쪽까지 충분히 내려와서 허벅지와 엉덩이를 넓은 범위로 썼어요"}, {"title": "천천히 버티며 내렸어요", "desc": "발판이 툭 떨어지지 않게 2초 넘게 버티면서 내려서 근육에 힘이 계속 실렸어요"}, {"title": "손잡이 잡고 등을 붙였어요", "desc": "옆 손잡이를 꽉 잡아서 밀 때도 등과 엉덩이가 등받이에서 떨어지지 않았어요"}], "primary_muscles": [{"name": "대퇴사두근", "where": "허벅지 앞쪽"}], "secondary_muscles": "대둔근 · 내전근 · 햄스트링", "feel_good": "허벅지 앞과 엉덩이가 뻐근해요", "feel_stop": "허리·꼬리뼈가 아프거나, 무릎 안쪽이 찌릿해요", "steps": [{"title": "준비", "desc": "등과 엉덩이를 등받이에 붙이고 발은 골반 너비로 발판 가운데. 다리를 펴고 안전 걸쇠를 풀어요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "내리기", "desc": "무릎을 발끝 방향으로 굽히며 천천히. 엉덩이가 들리기 직전까지 내려요", "chip": "2~3초 · 들이마시며", "media": "step2.webp", "loop": true}, {"title": "밀기", "desc": "발바닥 전체로 밀어 처음 자리까지! 맨 위에서 무릎은 완전히 펴서 잠그지 않아요", "chip": "1~2초 · 후~ 내쉬며", "media": "step3.webp", "loop": true}], "do": ["등·엉덩이는 등받이에 붙이기", "무릎은 발끝 방향으로", "발바닥 전체로 밀기"], "dont": ["엉덩이가 들릴 만큼 깊게 내리기", "무릎이 안으로 모이기", "맨 위에서 무릎 쾅 잠그기"], "views": [{"label": "측면", "file": "form"}, {"label": "뒤쪽", "file": "back"}]},
+   {"id": "1128-leg-press", "dir": "/m/dyn/suhyun/media/form-1128-leg-press/", "date": "2026. 11. 28 (토)", "exercise": "레그프레스", "exercise_en": "Leg Press", "part": "하체", "targets": ["대퇴사두근 (앞허벅지)", "대둔근 · 내전근 · 햄스트링"], "benefit": "등을 기대고 하니까 허리 부담 없이 하체를 무겁게 쓸 수 있어요. 허벅지와 엉덩이를 같이 키워서 하체 라인이 단단해져요", "key_point": "천천히 깊게 내리고, 발바닥 전체로 밀어 올린다!", "good_points": [{"title": "깊게 내렸어요", "desc": "옆에서 보면 무릎이 가슴 쪽까지 충분히 내려와서 허벅지와 엉덩이를 넓은 범위로 썼어요"}, {"title": "천천히 버티며 내렸어요", "desc": "발판이 툭 떨어지지 않게 2초 넘게 버티면서 내려서 근육에 힘이 계속 실렸어요"}, {"title": "손잡이 잡고 등을 붙였어요", "desc": "옆 손잡이를 꽉 잡아서 밀 때도 등과 엉덩이가 등받이에서 떨어지지 않았어요"}], "primary_muscles": [{"name": "대퇴사두근", "where": "허벅지 앞쪽"}], "secondary_muscles": "대둔근 · 내전근 · 햄스트링", "feel_good": "허벅지 앞과 엉덩이가 뻐근해요", "feel_stop": "허리·꼬리뼈가 아프거나, 무릎 안쪽이 찌릿해요", "steps": [{"title": "준비", "desc": "등과 엉덩이를 등받이에 붙이고 발은 골반 너비로 발판 가운데. 다리를 펴고 안전 걸쇠를 풀어요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "내리기", "desc": "무릎을 발끝 방향으로 굽히며 천천히. 엉덩이가 들리기 직전까지 내려요", "chip": "2~3초 · 들이마시며", "media": "step2.avif", "loop": true}, {"title": "밀기", "desc": "발바닥 전체로 밀어 처음 자리까지! 맨 위에서 무릎은 완전히 펴서 잠그지 않아요", "chip": "1~2초 · 후~ 내쉬며", "media": "step3.avif", "loop": true}], "do": ["등·엉덩이는 등받이에 붙이기", "무릎은 발끝 방향으로", "발바닥 전체로 밀기"], "dont": ["엉덩이가 들릴 만큼 깊게 내리기", "무릎이 안으로 모이기", "맨 위에서 무릎 쾅 잠그기"], "views": [{"label": "측면", "file": "form"}, {"label": "뒤쪽", "file": "back"}]},
    {
     "id": "1121-mtorture-seated-row",
     "dir": "/m/dyn/suhyun/media/form-1121-mtorture-seated-row/",
@@ -1751,14 +1751,14 @@ window.DYN = {
       "title": "당기기",
       "desc": "가슴을 펴고 팔꿈치를 뒤로 보내며 손잡이를 옆구리 쪽으로! 날개뼈 모으고 1초",
       "chip": "2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "돌아가기",
       "desc": "상체는 그대로, 등이 늘어나는 느낌으로 팔을 천천히 펴요",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -1834,14 +1834,14 @@ window.DYN = {
       "title": "당기기",
       "desc": "팔꿈치를 몸통 옆에 붙인 채 골반 쪽 뒤로 끌어당기며 날개뼈를 모아요",
       "chip": "2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "보내기",
       "desc": "등이 앞으로 늘어나는 느낌으로 천천히, 팔이 다 펴질 때까지",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -1907,14 +1907,14 @@ window.DYN = {
       "title": "당기기",
       "desc": "팔꿈치를 어깨 높이로 들고, 로프를 얼굴 양옆으로 벌리며 당겨요. 날개뼈를 모으고 1초!",
       "chip": "2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "돌아가기",
       "desc": "어깨가 앞으로 끌려가지 않게 버티면서 천천히 팔을 펴요",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -1998,14 +1998,14 @@ window.DYN = {
       "title": "펴기",
       "desc": "무릎을 쭉 펴서 다리를 들어 올려요. 끝에서 허벅지 앞을 1초 꽉!",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "내리기",
       "desc": "버티면서 무릎을 천천히 굽혀 시작 자세로 돌아와요",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -2032,13 +2032,13 @@ window.DYN = {
  },
  "이준서": {
   "forms": [
-   {"id": "1202-db-shoulder-press", "dir": "/m/dyn/junseo/media/form-1202-db-shoulder-press/", "date": "2026. 12. 02 (수)", "exercise": "덤벨 숄더 프레스", "exercise_en": "DB Shoulder Press", "part": "어깨", "targets": ["삼각근 (앞·옆 어깨)", "삼두근 · 상부 승모근"], "benefit": "어깨를 둥글고 넓게 키워줘요. 어깨가 넓어지면 허리가 더 얇아 보여서 바프 사진의 V라인이 살아나요", "key_point": "덤벨은 귀 옆까지 내리고, 머리 위로 곧게 밀어 올린다!", "good_points": [{"title": "귀 옆까지 충분히 내렸어요", "desc": "정면에서 보면 덤벨이 귀 높이까지 내려와서 어깨가 넓은 범위로 일했어요"}, {"title": "머리 위로 끝까지 밀었어요", "desc": "매 회 팔이 거의 펴질 때까지 밀어 올려서 마무리까지 확실했어요"}, {"title": "등이 등받이에 붙어 있었어요", "desc": "측면에서 보면 허리를 젖히지 않고 상체가 고정돼서 어깨 힘으로만 밀었어요"}], "primary_muscles": [{"name": "삼각근 전면·측면", "where": "어깨 앞과 옆, 동그란 부분"}], "secondary_muscles": "삼두근 · 상부 승모근 · 후면 삼각근", "feel_good": "어깨 앞·옆이 터질 듯 뻐근해요", "feel_stop": "허리가 찌릿하거나, 목·승모근만 뻐근해요", "steps": [{"title": "준비", "desc": "등받이를 세우고 앉아 허리를 붙여요. 덤벨을 귀 옆에 두고 팔꿈치는 손목 바로 아래", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "밀어 올리기", "desc": "어깨로 밀어 머리 위로! 덤벨이 살짝 모이며 위에서 팔꿈치는 살짝 굽힌 채", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.webp", "loop": true}, {"title": "내리기", "desc": "버티면서 귀 옆까지 천천히. 어깨가 쭉 늘어나는 걸 느껴요", "chip": "3초 · 들이마시며", "media": "step3.webp", "loop": true}], "do": ["허리는 등받이에 붙이기", "손목은 팔꿈치 바로 위에", "덤벨은 귀 옆까지 내리기"], "dont": ["허리를 뒤로 젖혀서 밀기", "어깨를 귀 쪽으로 으쓱하기", "반만 내리고 빨리 올리기"], "views": [{"label": "정면", "file": "form"}, {"label": "측면", "file": "side"}]},
-   {"id": "1202-shoulder-press-machine", "dir": "/m/dyn/junseo/media/form-1202-shoulder-press-machine/", "date": "2026. 12. 02 (수)", "exercise": "숄더 프레스 머신", "exercise_en": "Shoulder Press Machine", "part": "어깨", "targets": ["삼각근 (앞·옆 어깨)", "삼두근 · 상부 승모근"], "benefit": "궤도가 정해져 있어서 어깨에만 집중하기 좋아요. 무게를 안전하게 올리며 어깨 볼륨을 채워줘요", "key_point": "손잡이는 어깨 높이까지 내리고, 등은 등받이에 딱 붙인 채 밀어 올린다!", "good_points": [{"title": "어깨 높이까지 충분히 내렸어요", "desc": "손잡이를 어깨 옆까지 내려서 어깨가 넓은 범위로 일했어요"}, {"title": "머리 위로 쭉 밀었어요", "desc": "팔이 거의 펴질 때까지 밀어 올려서 한 번 한 번 끝까지 했어요"}, {"title": "양손이 같은 높이로 올라갔어요", "desc": "좌우가 기울지 않고 똑같이 밀어서 양쪽 어깨가 고르게 일했어요"}], "primary_muscles": [{"name": "삼각근 전면·측면", "where": "어깨 앞과 옆, 동그란 부분"}], "secondary_muscles": "삼두근 · 상부 승모근 · 윗가슴", "feel_good": "어깨 앞·옆이 터질 듯 뻐근해요", "feel_stop": "허리가 찌릿하거나, 목·승모근만 뻐근해요", "steps": [{"title": "준비", "desc": "손잡이가 어깨 높이에 오게 의자를 맞추고 앉아요. 등·허리는 등받이에 붙이고 가슴은 펴요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "밀어 올리기", "desc": "어깨로 밀어 머리 위로! 팔꿈치는 끝까지 잠그지 말고 살짝 남겨요", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.webp", "loop": true}, {"title": "내리기", "desc": "버티면서 어깨 높이까지 천천히. 무게가 쿵 내려앉기 전에 다시 밀어요", "chip": "2~3초 · 들이마시며", "media": "step3.webp", "loop": true}], "do": ["등·허리는 등받이에 붙이기", "손잡이는 어깨 높이까지 내리기", "위에서 팔꿈치는 살짝 남기기"], "dont": ["허리를 젖히며 밀기", "어깨를 귀 쪽으로 으쓱하기", "무게를 쿵 내려놓고 쉬기"]},
-   {"id": "1202-lateral-raise", "dir": "/m/dyn/junseo/media/form-1202-lateral-raise/", "date": "2026. 12. 02 (수)", "exercise": "사이드 레터럴 레이즈", "exercise_en": "Side Lateral Raise", "views": [{"label": "뒷모습", "file": "form"}, {"label": "측면", "file": "side"}], "part": "어깨", "targets": ["측면 삼각근 (옆 어깨)", "전면 삼각근 · 상부 승모근"], "benefit": "덤벨로 옆 어깨를 동그랗게 키워서 어깨가 넓어 보이게 해줘요. 바프 사진에서 V라인을 만드는 핵심 종목이에요", "key_point": "팔꿈치로 옆을 향해 들고, 어깨 높이에서 멈춘다!", "good_points": [{"title": "어깨 높이까지만 들었어요", "desc": "뒤에서 보면 팔이 바닥과 나란한 높이에서 멈춰서 승모근이 아니라 옆 어깨에 자극이 갔어요"}, {"title": "양팔이 같은 높이로 올라갔어요", "desc": "좌우가 기울지 않고 대칭으로 들어서 양쪽 옆 어깨가 고르게 일했어요"}, {"title": "몸보다 살짝 앞에서 들었어요", "desc": "측면에서 보면 덤벨이 몸 옆 살짝 앞쪽으로 올라가서 어깨 관절이 편한 길로 움직였어요"}], "primary_muscles": [{"name": "측면 삼각근", "where": "어깨 옆 동그란 부분"}], "secondary_muscles": "전면 삼각근 · 상부 승모근", "feel_good": "어깨 옆이 타는 듯 뻐근해요", "feel_stop": "목·승모근만 뻐근하거나, 어깨 안쪽이 찌릿해요", "steps": [{"title": "준비", "desc": "발을 골반 너비로 서서 덤벨을 몸 옆에 들어요. 팔꿈치는 살짝 굽히고 어깨는 아래로 내려요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "들어 올리기", "desc": "팔꿈치로 옆으로 크게! 어깨 높이까지 들고 위에서 1초 멈춰요", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.webp", "loop": true}, {"title": "천천히 내리기", "desc": "덤벨에 끌려가지 말고 버티면서 몸 옆까지", "chip": "3초 · 들이마시며", "media": "step3.webp", "loop": true}], "do": ["어깨는 아래로 내린 채 시작", "팔꿈치가 손보다 먼저 올라가기", "어깨 높이에서 1초 멈추기"], "dont": ["어깨를 귀 쪽으로 으쓱하기", "몸을 흔들어 반동 쓰기", "팔을 어깨보다 높이 들기"]},
-   {"id": "1201-db-curl", "dir": "/m/dyn/junseo/media/form-1201-db-curl/", "date": "2026. 12. 01 (화)", "exercise": "덤벨 컬", "exercise_en": "Dumbbell Curl", "part": "팔", "targets": ["이두근 (장두)", "상완근"], "benefit": "이두를 키우는 기본 운동이에요. 서서 양팔을 같이 올리며 팔 앞쪽 볼륨을 채워줘요", "key_point": "팔꿈치는 옆구리에 붙이고, 몸 흔들지 말고 이두로만 올린다!", "good_points": [{"title": "상체를 곧게 세웠어요", "desc": "허리를 젖히지 않고 반동 없이 팔 힘으로만 들어 올렸어요"}, {"title": "끝까지 내렸어요", "desc": "팔이 다 펴질 때까지 내려서 이두를 길게 썼어요"}, {"title": "양팔이 같이 움직여요", "desc": "정면에서 보면 두 덤벨이 같은 높이·같은 속도로 올라가요"}], "primary_muscles": [{"name": "이두근 장두", "where": "알통 바깥쪽 위"}], "secondary_muscles": "상완근 · 전완근", "feel_good": "팔 앞쪽(이두)이 꽉 차고 타는 느낌이에요", "feel_stop": "팔꿈치 안쪽이 찌릿하거나, 손목·어깨 앞이 아파요", "steps": [{"title": "준비", "desc": "발은 골반너비, 배에 힘. 덤벨을 손바닥이 앞을 보게 잡고 팔꿈치를 옆구리에 붙여요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "들어 올리기", "desc": "팔꿈치는 그대로 두고 덤벨을 어깨 쪽으로 감아 올려요. 위에서 1초 꽉!", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.webp", "loop": true}, {"title": "천천히 내리기", "desc": "버티면서 팔이 다 펴질 때까지 천천히 내려요", "chip": "2~3초 · 들이마시며", "media": "step3.webp", "loop": true}], "do": ["팔꿈치는 옆구리에 고정", "배에 힘 주고 상체 고정", "내릴 땐 팔 끝까지 펴기"], "dont": ["상체를 뒤로 젖혀 반동 쓰기", "팔꿈치를 앞으로 들어 올리기", "손목을 안으로 꺾기"], "views": [{"label": "측면", "file": "form"}, {"label": "정면", "file": "front"}]},
-   {"id": "1201-spider-curl", "dir": "/m/dyn/junseo/media/form-1201-spider-curl/", "date": "2026. 12. 01 (화)", "exercise": "스파이더 컬", "exercise_en": "Spider Curl", "part": "팔", "targets": ["이두근 (단두)", "상완근"], "benefit": "경사 벤치에 엎드려 팔을 늘어뜨리고 올리니까 반동을 쓸 수 없어요. 맨 위에서 이두를 끝까지 꽉 조이는 데 좋아요", "key_point": "가슴은 벤치에 붙이고, 팔꿈치는 아래로 고정한 채 끝까지 말아 올린다!", "good_points": [{"title": "가슴을 벤치에 붙였어요", "desc": "몸을 들썩이지 않아 반동 없이 이두로만 올렸어요"}, {"title": "팔을 아래로 늘어뜨렸어요", "desc": "팔이 바닥 쪽으로 곧게 내려가 시작 자세가 정확했어요"}, {"title": "끝까지 말아 올렸어요", "desc": "덤벨을 위까지 감아 올려 이두를 꽉 조였어요"}], "primary_muscles": [{"name": "이두근 단두", "where": "알통 안쪽"}], "secondary_muscles": "상완근 · 전완근", "feel_good": "팔 앞쪽(알통)이 위에서 꽉 조이고 타는 느낌이에요", "feel_stop": "팔꿈치 안쪽이 찌릿하거나, 어깨 앞이 아파요", "steps": [{"title": "준비", "desc": "경사 벤치에 가슴을 대고 엎드려요. 덤벨을 손바닥이 앞을 보게 잡고 팔을 바닥 쪽으로 늘어뜨려요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "말아 올리기", "desc": "팔꿈치는 그대로 두고 덤벨을 어깨 쪽으로 감아 올려요. 위에서 1초 꽉!", "chip": "1초 · 후~ 내쉬며", "media": "step2.webp", "loop": true}, {"title": "천천히 내리기", "desc": "버티면서 팔이 다 펴질 때까지 천천히 내려요", "chip": "2초 · 들이마시며", "media": "step3.webp", "loop": true}], "do": ["가슴은 벤치에 붙이기", "팔꿈치는 아래로 고정", "위에서 1초 꽉 조이기"], "dont": ["상체를 들어 반동 쓰기", "팔꿈치를 앞으로 들어 올리기", "내릴 때 툭 떨어뜨리기"]},
-   {"id": "1201-cable-pushdown", "dir": "/m/dyn/junseo/media/form-1201-cable-pushdown/", "date": "2026. 12. 01 (화)", "exercise": "케이블 푸쉬다운", "exercise_en": "Cable Pushdown", "part": "팔", "targets": ["삼두근 (팔 뒤쪽)", "전완근 · 코어"], "benefit": "팔 뒤쪽을 탄탄하게 채워 팔이 굵고 단단해 보이게 해줘요", "key_point": "팔꿈치는 옆구리에 고정, 팔뚝만 움직여 끝까지 쭉 편다!", "good_points": [{"title": "팔꿈치를 옆구리에 고정했어요", "desc": "올라올 때도 팔꿈치가 앞으로 나가지 않아 삼두에 힘이 계속 걸렸어요"}, {"title": "끝까지 폈어요", "desc": "아래에서 팔을 다 펴서 팔 뒤(삼두)를 꽉 조였어요"}, {"title": "상체를 고정했어요", "desc": "몸으로 누르지 않고 팔 힘으로만 내렸어요"}], "primary_muscles": [{"name": "삼두근", "where": "팔 뒤쪽 전체"}], "secondary_muscles": "전완근 · 코어(몸 고정)", "feel_good": "팔 뒤쪽이 단단하게 조여져요", "feel_stop": "팔꿈치 안이 찌릿하거나, 어깨·가슴이 먼저 힘들어요", "steps": [{"title": "준비", "desc": "케이블 앞에 서서 살짝 앞으로 기울이고, 팔꿈치를 옆구리에 붙여 손을 가슴 아래에 둬요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "밀어 내리기", "desc": "팔꿈치는 그대로, 손만 아래로 쭉 밀어 팔을 다 펴요. 아래서 1초!", "chip": "2초 · 후~ 내쉬며", "media": "step2.webp", "loop": true}, {"title": "돌아가기", "desc": "버티면서 손을 가슴 아래까지만 천천히 올려요", "chip": "3초 · 들이마시며", "media": "step3.webp", "loop": true}], "do": ["팔꿈치는 옆구리에 고정", "아래에서 팔 끝까지 펴기", "어깨는 내리고 가슴은 펴기"], "dont": ["몸을 숙여 체중으로 누르기", "팔꿈치가 앞으로 따라 올라가기", "손이 얼굴까지 올라오기"]},
-   {"id": "1127-hack-squat", "dir": "/m/dyn/junseo/media/form-1127-hack-squat/", "date": "2026. 11. 27 (금)", "exercise": "핵스쿼트", "exercise_en": "Hack Squat", "part": "하체", "views": [{"label": "영상 1", "file": "form"}, {"label": "영상 2", "file": "rep2"}], "targets": ["대퇴사두근 (앞허벅지)", "대둔근 · 내전근 · 햄스트링"], "benefit": "등을 패드에 기대고 앉았다 일어나니까 허리 부담 없이 스쿼트 힘을 기를 수 있어요. 기구가 길을 잡아 줘서 균형 걱정 없이 허벅지에 집중돼요", "key_point": "등은 패드에 붙이고, 무릎은 발끝 방향으로 앉았다가 발바닥 전체로 민다!", "good_points": [{"title": "등과 머리를 패드에 붙였어요", "desc": "앉고 일어나는 내내 등이 패드에서 떨어지지 않아 허리가 안전했어요"}, {"title": "천천히 버티며 앉았어요", "desc": "무게에 떨어지지 않고 속도를 조절하면서 내려가 허벅지가 끝까지 일했어요"}, {"title": "발바닥 전체로 밀어 올렸어요", "desc": "뒤꿈치가 뜨지 않고 발판을 꾹 밀어서 허벅지와 엉덩이에 힘이 잘 실렸어요"}], "primary_muscles": [{"name": "대퇴사두근", "where": "허벅지 앞쪽"}], "secondary_muscles": "대둔근 · 내전근 · 햄스트링", "feel_good": "허벅지 앞이 뻐근하고, 일어날 때 엉덩이에 힘이 들어가요", "feel_stop": "무릎 앞이 찌릿하거나, 허리가 패드에서 떠서 아파요", "steps": [{"title": "준비", "desc": "어깨를 패드 아래에 넣고 등·머리를 붙여요. 발은 어깨 너비로 발판 가운데, 손잡이를 잡고 다리를 편 다음 안전 걸쇠를 풀어요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "앉기", "desc": "무릎을 발끝 방향으로 굽히며 의자에 앉듯 천천히. 허벅지가 발판과 나란해질 때까지 내려가요", "chip": "2~3초 · 들이마시며", "media": "step2.webp", "loop": true}, {"title": "일어나기", "desc": "발바닥 전체로 발판을 밀어 처음 자리까지! 맨 위에서 무릎은 완전히 펴서 잠그지 않아요", "chip": "1~2초 · 후~ 내쉬며", "media": "step3.webp", "loop": true}], "do": ["등·머리는 패드에 붙이기", "무릎은 발끝 방향으로", "발바닥 전체(특히 뒤꿈치)로 밀기"], "dont": ["뒤꿈치가 발판에서 뜨기", "무릎이 안으로 모이기", "맨 위에서 무릎 쾅 잠그기"]},
+   {"id": "1202-db-shoulder-press", "dir": "/m/dyn/junseo/media/form-1202-db-shoulder-press/", "date": "2026. 12. 02 (수)", "exercise": "덤벨 숄더 프레스", "exercise_en": "DB Shoulder Press", "part": "어깨", "targets": ["삼각근 (앞·옆 어깨)", "삼두근 · 상부 승모근"], "benefit": "어깨를 둥글고 넓게 키워줘요. 어깨가 넓어지면 허리가 더 얇아 보여서 바프 사진의 V라인이 살아나요", "key_point": "덤벨은 귀 옆까지 내리고, 머리 위로 곧게 밀어 올린다!", "good_points": [{"title": "귀 옆까지 충분히 내렸어요", "desc": "정면에서 보면 덤벨이 귀 높이까지 내려와서 어깨가 넓은 범위로 일했어요"}, {"title": "머리 위로 끝까지 밀었어요", "desc": "매 회 팔이 거의 펴질 때까지 밀어 올려서 마무리까지 확실했어요"}, {"title": "등이 등받이에 붙어 있었어요", "desc": "측면에서 보면 허리를 젖히지 않고 상체가 고정돼서 어깨 힘으로만 밀었어요"}], "primary_muscles": [{"name": "삼각근 전면·측면", "where": "어깨 앞과 옆, 동그란 부분"}], "secondary_muscles": "삼두근 · 상부 승모근 · 후면 삼각근", "feel_good": "어깨 앞·옆이 터질 듯 뻐근해요", "feel_stop": "허리가 찌릿하거나, 목·승모근만 뻐근해요", "steps": [{"title": "준비", "desc": "등받이를 세우고 앉아 허리를 붙여요. 덤벨을 귀 옆에 두고 팔꿈치는 손목 바로 아래", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "밀어 올리기", "desc": "어깨로 밀어 머리 위로! 덤벨이 살짝 모이며 위에서 팔꿈치는 살짝 굽힌 채", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.avif", "loop": true}, {"title": "내리기", "desc": "버티면서 귀 옆까지 천천히. 어깨가 쭉 늘어나는 걸 느껴요", "chip": "3초 · 들이마시며", "media": "step3.avif", "loop": true}], "do": ["허리는 등받이에 붙이기", "손목은 팔꿈치 바로 위에", "덤벨은 귀 옆까지 내리기"], "dont": ["허리를 뒤로 젖혀서 밀기", "어깨를 귀 쪽으로 으쓱하기", "반만 내리고 빨리 올리기"], "views": [{"label": "정면", "file": "form"}, {"label": "측면", "file": "side"}]},
+   {"id": "1202-shoulder-press-machine", "dir": "/m/dyn/junseo/media/form-1202-shoulder-press-machine/", "date": "2026. 12. 02 (수)", "exercise": "숄더 프레스 머신", "exercise_en": "Shoulder Press Machine", "part": "어깨", "targets": ["삼각근 (앞·옆 어깨)", "삼두근 · 상부 승모근"], "benefit": "궤도가 정해져 있어서 어깨에만 집중하기 좋아요. 무게를 안전하게 올리며 어깨 볼륨을 채워줘요", "key_point": "손잡이는 어깨 높이까지 내리고, 등은 등받이에 딱 붙인 채 밀어 올린다!", "good_points": [{"title": "어깨 높이까지 충분히 내렸어요", "desc": "손잡이를 어깨 옆까지 내려서 어깨가 넓은 범위로 일했어요"}, {"title": "머리 위로 쭉 밀었어요", "desc": "팔이 거의 펴질 때까지 밀어 올려서 한 번 한 번 끝까지 했어요"}, {"title": "양손이 같은 높이로 올라갔어요", "desc": "좌우가 기울지 않고 똑같이 밀어서 양쪽 어깨가 고르게 일했어요"}], "primary_muscles": [{"name": "삼각근 전면·측면", "where": "어깨 앞과 옆, 동그란 부분"}], "secondary_muscles": "삼두근 · 상부 승모근 · 윗가슴", "feel_good": "어깨 앞·옆이 터질 듯 뻐근해요", "feel_stop": "허리가 찌릿하거나, 목·승모근만 뻐근해요", "steps": [{"title": "준비", "desc": "손잡이가 어깨 높이에 오게 의자를 맞추고 앉아요. 등·허리는 등받이에 붙이고 가슴은 펴요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "밀어 올리기", "desc": "어깨로 밀어 머리 위로! 팔꿈치는 끝까지 잠그지 말고 살짝 남겨요", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.avif", "loop": true}, {"title": "내리기", "desc": "버티면서 어깨 높이까지 천천히. 무게가 쿵 내려앉기 전에 다시 밀어요", "chip": "2~3초 · 들이마시며", "media": "step3.avif", "loop": true}], "do": ["등·허리는 등받이에 붙이기", "손잡이는 어깨 높이까지 내리기", "위에서 팔꿈치는 살짝 남기기"], "dont": ["허리를 젖히며 밀기", "어깨를 귀 쪽으로 으쓱하기", "무게를 쿵 내려놓고 쉬기"]},
+   {"id": "1202-lateral-raise", "dir": "/m/dyn/junseo/media/form-1202-lateral-raise/", "date": "2026. 12. 02 (수)", "exercise": "사이드 레터럴 레이즈", "exercise_en": "Side Lateral Raise", "views": [{"label": "뒷모습", "file": "form"}, {"label": "측면", "file": "side"}], "part": "어깨", "targets": ["측면 삼각근 (옆 어깨)", "전면 삼각근 · 상부 승모근"], "benefit": "덤벨로 옆 어깨를 동그랗게 키워서 어깨가 넓어 보이게 해줘요. 바프 사진에서 V라인을 만드는 핵심 종목이에요", "key_point": "팔꿈치로 옆을 향해 들고, 어깨 높이에서 멈춘다!", "good_points": [{"title": "어깨 높이까지만 들었어요", "desc": "뒤에서 보면 팔이 바닥과 나란한 높이에서 멈춰서 승모근이 아니라 옆 어깨에 자극이 갔어요"}, {"title": "양팔이 같은 높이로 올라갔어요", "desc": "좌우가 기울지 않고 대칭으로 들어서 양쪽 옆 어깨가 고르게 일했어요"}, {"title": "몸보다 살짝 앞에서 들었어요", "desc": "측면에서 보면 덤벨이 몸 옆 살짝 앞쪽으로 올라가서 어깨 관절이 편한 길로 움직였어요"}], "primary_muscles": [{"name": "측면 삼각근", "where": "어깨 옆 동그란 부분"}], "secondary_muscles": "전면 삼각근 · 상부 승모근", "feel_good": "어깨 옆이 타는 듯 뻐근해요", "feel_stop": "목·승모근만 뻐근하거나, 어깨 안쪽이 찌릿해요", "steps": [{"title": "준비", "desc": "발을 골반 너비로 서서 덤벨을 몸 옆에 들어요. 팔꿈치는 살짝 굽히고 어깨는 아래로 내려요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "들어 올리기", "desc": "팔꿈치로 옆으로 크게! 어깨 높이까지 들고 위에서 1초 멈춰요", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.avif", "loop": true}, {"title": "천천히 내리기", "desc": "덤벨에 끌려가지 말고 버티면서 몸 옆까지", "chip": "3초 · 들이마시며", "media": "step3.avif", "loop": true}], "do": ["어깨는 아래로 내린 채 시작", "팔꿈치가 손보다 먼저 올라가기", "어깨 높이에서 1초 멈추기"], "dont": ["어깨를 귀 쪽으로 으쓱하기", "몸을 흔들어 반동 쓰기", "팔을 어깨보다 높이 들기"]},
+   {"id": "1201-db-curl", "dir": "/m/dyn/junseo/media/form-1201-db-curl/", "date": "2026. 12. 01 (화)", "exercise": "덤벨 컬", "exercise_en": "Dumbbell Curl", "part": "팔", "targets": ["이두근 (장두)", "상완근"], "benefit": "이두를 키우는 기본 운동이에요. 서서 양팔을 같이 올리며 팔 앞쪽 볼륨을 채워줘요", "key_point": "팔꿈치는 옆구리에 붙이고, 몸 흔들지 말고 이두로만 올린다!", "good_points": [{"title": "상체를 곧게 세웠어요", "desc": "허리를 젖히지 않고 반동 없이 팔 힘으로만 들어 올렸어요"}, {"title": "끝까지 내렸어요", "desc": "팔이 다 펴질 때까지 내려서 이두를 길게 썼어요"}, {"title": "양팔이 같이 움직여요", "desc": "정면에서 보면 두 덤벨이 같은 높이·같은 속도로 올라가요"}], "primary_muscles": [{"name": "이두근 장두", "where": "알통 바깥쪽 위"}], "secondary_muscles": "상완근 · 전완근", "feel_good": "팔 앞쪽(이두)이 꽉 차고 타는 느낌이에요", "feel_stop": "팔꿈치 안쪽이 찌릿하거나, 손목·어깨 앞이 아파요", "steps": [{"title": "준비", "desc": "발은 골반너비, 배에 힘. 덤벨을 손바닥이 앞을 보게 잡고 팔꿈치를 옆구리에 붙여요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "들어 올리기", "desc": "팔꿈치는 그대로 두고 덤벨을 어깨 쪽으로 감아 올려요. 위에서 1초 꽉!", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.avif", "loop": true}, {"title": "천천히 내리기", "desc": "버티면서 팔이 다 펴질 때까지 천천히 내려요", "chip": "2~3초 · 들이마시며", "media": "step3.avif", "loop": true}], "do": ["팔꿈치는 옆구리에 고정", "배에 힘 주고 상체 고정", "내릴 땐 팔 끝까지 펴기"], "dont": ["상체를 뒤로 젖혀 반동 쓰기", "팔꿈치를 앞으로 들어 올리기", "손목을 안으로 꺾기"], "views": [{"label": "측면", "file": "form"}, {"label": "정면", "file": "front"}]},
+   {"id": "1201-spider-curl", "dir": "/m/dyn/junseo/media/form-1201-spider-curl/", "date": "2026. 12. 01 (화)", "exercise": "스파이더 컬", "exercise_en": "Spider Curl", "part": "팔", "targets": ["이두근 (단두)", "상완근"], "benefit": "경사 벤치에 엎드려 팔을 늘어뜨리고 올리니까 반동을 쓸 수 없어요. 맨 위에서 이두를 끝까지 꽉 조이는 데 좋아요", "key_point": "가슴은 벤치에 붙이고, 팔꿈치는 아래로 고정한 채 끝까지 말아 올린다!", "good_points": [{"title": "가슴을 벤치에 붙였어요", "desc": "몸을 들썩이지 않아 반동 없이 이두로만 올렸어요"}, {"title": "팔을 아래로 늘어뜨렸어요", "desc": "팔이 바닥 쪽으로 곧게 내려가 시작 자세가 정확했어요"}, {"title": "끝까지 말아 올렸어요", "desc": "덤벨을 위까지 감아 올려 이두를 꽉 조였어요"}], "primary_muscles": [{"name": "이두근 단두", "where": "알통 안쪽"}], "secondary_muscles": "상완근 · 전완근", "feel_good": "팔 앞쪽(알통)이 위에서 꽉 조이고 타는 느낌이에요", "feel_stop": "팔꿈치 안쪽이 찌릿하거나, 어깨 앞이 아파요", "steps": [{"title": "준비", "desc": "경사 벤치에 가슴을 대고 엎드려요. 덤벨을 손바닥이 앞을 보게 잡고 팔을 바닥 쪽으로 늘어뜨려요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "말아 올리기", "desc": "팔꿈치는 그대로 두고 덤벨을 어깨 쪽으로 감아 올려요. 위에서 1초 꽉!", "chip": "1초 · 후~ 내쉬며", "media": "step2.avif", "loop": true}, {"title": "천천히 내리기", "desc": "버티면서 팔이 다 펴질 때까지 천천히 내려요", "chip": "2초 · 들이마시며", "media": "step3.avif", "loop": true}], "do": ["가슴은 벤치에 붙이기", "팔꿈치는 아래로 고정", "위에서 1초 꽉 조이기"], "dont": ["상체를 들어 반동 쓰기", "팔꿈치를 앞으로 들어 올리기", "내릴 때 툭 떨어뜨리기"]},
+   {"id": "1201-cable-pushdown", "dir": "/m/dyn/junseo/media/form-1201-cable-pushdown/", "date": "2026. 12. 01 (화)", "exercise": "케이블 푸쉬다운", "exercise_en": "Cable Pushdown", "part": "팔", "targets": ["삼두근 (팔 뒤쪽)", "전완근 · 코어"], "benefit": "팔 뒤쪽을 탄탄하게 채워 팔이 굵고 단단해 보이게 해줘요", "key_point": "팔꿈치는 옆구리에 고정, 팔뚝만 움직여 끝까지 쭉 편다!", "good_points": [{"title": "팔꿈치를 옆구리에 고정했어요", "desc": "올라올 때도 팔꿈치가 앞으로 나가지 않아 삼두에 힘이 계속 걸렸어요"}, {"title": "끝까지 폈어요", "desc": "아래에서 팔을 다 펴서 팔 뒤(삼두)를 꽉 조였어요"}, {"title": "상체를 고정했어요", "desc": "몸으로 누르지 않고 팔 힘으로만 내렸어요"}], "primary_muscles": [{"name": "삼두근", "where": "팔 뒤쪽 전체"}], "secondary_muscles": "전완근 · 코어(몸 고정)", "feel_good": "팔 뒤쪽이 단단하게 조여져요", "feel_stop": "팔꿈치 안이 찌릿하거나, 어깨·가슴이 먼저 힘들어요", "steps": [{"title": "준비", "desc": "케이블 앞에 서서 살짝 앞으로 기울이고, 팔꿈치를 옆구리에 붙여 손을 가슴 아래에 둬요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "밀어 내리기", "desc": "팔꿈치는 그대로, 손만 아래로 쭉 밀어 팔을 다 펴요. 아래서 1초!", "chip": "2초 · 후~ 내쉬며", "media": "step2.avif", "loop": true}, {"title": "돌아가기", "desc": "버티면서 손을 가슴 아래까지만 천천히 올려요", "chip": "3초 · 들이마시며", "media": "step3.avif", "loop": true}], "do": ["팔꿈치는 옆구리에 고정", "아래에서 팔 끝까지 펴기", "어깨는 내리고 가슴은 펴기"], "dont": ["몸을 숙여 체중으로 누르기", "팔꿈치가 앞으로 따라 올라가기", "손이 얼굴까지 올라오기"]},
+   {"id": "1127-hack-squat", "dir": "/m/dyn/junseo/media/form-1127-hack-squat/", "date": "2026. 11. 27 (금)", "exercise": "핵스쿼트", "exercise_en": "Hack Squat", "part": "하체", "views": [{"label": "영상 1", "file": "form"}, {"label": "영상 2", "file": "rep2"}], "targets": ["대퇴사두근 (앞허벅지)", "대둔근 · 내전근 · 햄스트링"], "benefit": "등을 패드에 기대고 앉았다 일어나니까 허리 부담 없이 스쿼트 힘을 기를 수 있어요. 기구가 길을 잡아 줘서 균형 걱정 없이 허벅지에 집중돼요", "key_point": "등은 패드에 붙이고, 무릎은 발끝 방향으로 앉았다가 발바닥 전체로 민다!", "good_points": [{"title": "등과 머리를 패드에 붙였어요", "desc": "앉고 일어나는 내내 등이 패드에서 떨어지지 않아 허리가 안전했어요"}, {"title": "천천히 버티며 앉았어요", "desc": "무게에 떨어지지 않고 속도를 조절하면서 내려가 허벅지가 끝까지 일했어요"}, {"title": "발바닥 전체로 밀어 올렸어요", "desc": "뒤꿈치가 뜨지 않고 발판을 꾹 밀어서 허벅지와 엉덩이에 힘이 잘 실렸어요"}], "primary_muscles": [{"name": "대퇴사두근", "where": "허벅지 앞쪽"}], "secondary_muscles": "대둔근 · 내전근 · 햄스트링", "feel_good": "허벅지 앞이 뻐근하고, 일어날 때 엉덩이에 힘이 들어가요", "feel_stop": "무릎 앞이 찌릿하거나, 허리가 패드에서 떠서 아파요", "steps": [{"title": "준비", "desc": "어깨를 패드 아래에 넣고 등·머리를 붙여요. 발은 어깨 너비로 발판 가운데, 손잡이를 잡고 다리를 편 다음 안전 걸쇠를 풀어요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "앉기", "desc": "무릎을 발끝 방향으로 굽히며 의자에 앉듯 천천히. 허벅지가 발판과 나란해질 때까지 내려가요", "chip": "2~3초 · 들이마시며", "media": "step2.avif", "loop": true}, {"title": "일어나기", "desc": "발바닥 전체로 발판을 밀어 처음 자리까지! 맨 위에서 무릎은 완전히 펴서 잠그지 않아요", "chip": "1~2초 · 후~ 내쉬며", "media": "step3.avif", "loop": true}], "do": ["등·머리는 패드에 붙이기", "무릎은 발끝 방향으로", "발바닥 전체(특히 뒤꿈치)로 밀기"], "dont": ["뒤꿈치가 발판에서 뜨기", "무릎이 안으로 모이기", "맨 위에서 무릎 쾅 잠그기"]},
    {
     "id": "1126-lat-pulldown",
     "dir": "/m/dyn/junseo/media/form-1126-lat-pulldown/",
@@ -2072,14 +2072,14 @@ window.DYN = {
       "title": "당기기",
       "desc": "팔꿈치를 옆구리 쪽으로 끌어내리며 손잡이를 가슴 위쪽(쇄골 아래)까지",
       "chip": "2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "올려 보내기",
       "desc": "등이 늘어나는 느낌으로 천천히, 팔이 다 펴질 때까지 올려요",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -2151,14 +2151,14 @@ window.DYN = {
       "title": "당기기",
       "desc": "어깨를 먼저 내리고, 팔꿈치를 옆구리 쪽으로 끌어내려요. 손잡이가 어깨 높이에 오면 등 꽉 1초!",
       "chip": "2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "올리기",
       "desc": "등이 늘어나는 느낌으로 버티면서 팔을 천천히 위로 펴요",
       "chip": "3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -2263,14 +2263,14 @@ window.DYN = {
       "title": "앉기",
       "desc": "엉덩이를 뒤·아래로 보내며 앉아요. 무릎은 발끝 방향, 가슴은 세운 채 허벅지가 바닥과 나란할 때까지",
       "chip": "2~3초 · 들이마시며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "일어나기",
       "desc": "발바닥 전체로 바닥을 밀고, 엉덩이를 조이며 똑바로 일어나요",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -2343,14 +2343,14 @@ window.DYN = {
       "title": "밀기",
       "desc": "발뒤꿈치로 뒤·아래로 밀어내요. 무릎이 거의 펴지면 엉덩이 꽉 1초!",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "천천히 돌아오기",
       "desc": "엉덩이 힘을 풀지 말고 버티면서 처음 자리까지. 무게가 쾅 닿기 전에 다시 밀어요",
       "chip": "2~3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
@@ -2413,14 +2413,14 @@ window.DYN = {
       "title": "모으기",
       "desc": "허벅지 안쪽 힘으로 패드를 가운데까지! 끝에서 1초 꽉 조여요",
       "chip": "1~2초 · 후~ 내쉬며",
-      "media": "step2.webp",
+      "media": "step2.avif",
       "loop": true
      },
      {
       "title": "천천히 벌리기",
       "desc": "버티면서 처음 자리까지. 안쪽이 쭉 늘어나는 걸 느껴요",
       "chip": "2~3초 · 들이마시며",
-      "media": "step3.webp",
+      "media": "step3.avif",
       "loop": true
      }
     ],
