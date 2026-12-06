@@ -136,12 +136,24 @@
     L.forEach(function (x, i) {
       if (x.me || (!meTop && i === 0)) return;
       var x0 = 14 + ((n * .618034 + .11) % 1) * 298, y0 = 18 + ((n * .754877 + .37) % 1) * 132, q = x.c / max; n++;
-      [[TX, TY], [MX, MY]].forEach(function (c) { if (Math.abs(x0 - c[0]) < 46 && Math.abs(y0 - c[1]) < 34) y0 = c[1] + (y0 < c[1] ? -38 : 40); });
+      [[TX, TY], [MX, MY], [300, 24]].forEach(function (c) { if (Math.abs(x0 - c[0]) < 46 && Math.abs(y0 - c[1]) < 34) y0 = c[1] + (y0 < c[1] ? -38 : 40); });
       y0 = Math.max(10, Math.min(160, y0));
-      s += '<circle class="sk-s" style="animation-delay:-' + (n * .7 % 4).toFixed(1) + 's" cx="' + x0.toFixed(0) + '" cy="' + y0.toFixed(0) + '" r="' + (2.5 + 4 * q).toFixed(1) + '" fill="#fff" opacity="' + (.5 + .35 * q).toFixed(2) + '"/>';
+      var r0 = 2.5 + 4 * q;
+      s += '<circle cx="' + x0.toFixed(0) + '" cy="' + y0.toFixed(0) + '" r="' + (r0 * 3).toFixed(1) + '" fill="url(#skGw)" opacity="' + (.35 + .4 * q).toFixed(2) + '"/>' +
+        '<circle class="sk-s" style="animation-delay:-' + (n * .7 % 4).toFixed(1) + 's" cx="' + x0.toFixed(0) + '" cy="' + y0.toFixed(0) + '" r="' + r0.toFixed(1) + '" fill="' + ["#fff", "#FFF1DC", "#E4ECFF"][n % 3] + '" opacity="' + (.6 + .35 * q).toFixed(2) + '"/>';
     });
     if (!meTop && top && !top.me && top.c) s += (mine ? '<path d="M' + MX + ' ' + MY + ' ' + TX + ' ' + TY + '" class="sk-ln" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/>' : '') +
-      '<circle cx="' + TX + '" cy="' + TY + '" r="8" fill="#FFF3C4"/><text x="' + TX + '" y="' + (TY - 16) + '" text-anchor="middle" font-size="11" fill="#FFF3C4">1등 · ' + top.c + '회</text>';
+      '<circle cx="' + TX + '" cy="' + TY + '" r="26" fill="url(#skGd)"/><path class="sk-top" d="M' + TX + ' ' + (TY - 17) + 'l3 14 14 3-14 3-3 14-3-14-14-3 14-3z" fill="#FFE9A6" opacity=".9"/><circle cx="' + TX + '" cy="' + TY + '" r="7" fill="#FFF6D6"/><text x="' + TX + '" y="' + (TY - 22) + '" text-anchor="middle" font-size="11" fill="#FFF3C4">1등 · ' + top.c + '회</text>';
+    var bg = '<defs><radialGradient id="skGw"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="skGd"><stop offset="0" stop-color="#FFD76A" stop-opacity=".5"/><stop offset="1" stop-color="#FFD76A" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="skMw"><stop offset="0" stop-color="#C9B8FF" stop-opacity=".2"/><stop offset=".6" stop-color="#8FA8FF" stop-opacity=".07"/><stop offset="1" stop-color="#8FA8FF" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="skSh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>' +
+      '<ellipse cx="163" cy="85" rx="200" ry="44" fill="url(#skMw)" transform="rotate(-18 163 85)"/>';
+    for (var d = 0; d < 46; d++) { var dx = ((d * .381966 + .23) % 1) * 326, dy = ((d * .569840 + .41) % 1) * 170, dr = .45 + ((d * .7548) % 1) * .75;
+      bg += '<circle' + (d % 4 === 0 ? ' class="sk-d" style="animation-delay:-' + (d * .37 % 5).toFixed(1) + 's"' : '') + ' cx="' + dx.toFixed(0) + '" cy="' + dy.toFixed(0) + '" r="' + dr.toFixed(2) + '" fill="#fff" opacity="' + (.25 + ((d * .618) % 1) * .4).toFixed(2) + '"/>'; }
+    bg += '<path d="M306 16a10 10 0 1 0 4 15 8 8 0 0 1-4-15z" fill="#FFF3C4" opacity=".85"/>' +
+      '<g class="sk-shoot"><path d="M0 0h46" stroke="url(#skSh)" stroke-width="1.6" stroke-linecap="round" transform="rotate(158)"/></g>';
+    s = bg + s;
     var mr = mine ? (5 + 3 * mine / max) : 4;
     s += '<circle class="sk-halo" cx="' + MX + '" cy="' + MY + '" r="' + (mr + 10).toFixed(1) + '"/>' +
       (mine ? '<circle class="sk-me" cx="' + MX + '" cy="' + MY + '" r="' + mr.toFixed(1) + '"/>' : '<circle class="sk-me0" cx="' + MX + '" cy="' + MY + '" r="4" fill="none" stroke-width="1.5" stroke-dasharray="2 3"/>') +

@@ -3835,6 +3835,26 @@ section.g4 .attcard > .panel { border: 0; box-shadow: none; border-radius: 0; ba
 @media (prefers-reduced-motion: reduce) { .wnp, .wnp-dots i { transition: none; } }
 html:has(.wnp) .pump-fab { opacity: 0 !important; pointer-events: none; }
 
+/* ===== 2026-12-07 "밤하늘 배경 감성있게" + "선생님 수업기록 토글" — 밤하늘: 깊은 남보라 그라데이션·은하수·먼지 별·초승달·별똥별·별 빛 번짐 / 수업 기록: 제목 줄 눌러 접기 ===== */
+.sky { background: radial-gradient(120% 70% at 50% 108%, color-mix(in srgb, var(--sky-halo) 42%, transparent), transparent 70%), linear-gradient(180deg, #070A1C 0%, #141334 48%, #2A1638 100%); box-shadow: var(--sh-float), inset 0 0 0 1px rgba(255, 255, 255, .08); overflow: hidden; }
+.sky-t { color: #D9D6FF; }
+.sky .sk-halo { opacity: .34; transform-box: fill-box; transform-origin: center; animation: skHalo 3.6s ease-in-out infinite; }
+.sky .sk-me { filter: drop-shadow(0 0 5px var(--sky-me)); }
+.sky .sk-top { transform-box: fill-box; transform-origin: center; animation: skTop 5s ease-in-out infinite; }
+.sky .sk-d { animation: skTw 5s ease-in-out infinite; }
+.sky .sk-shoot { opacity: 0; animation: skShoot 11s linear infinite 2s; }
+@keyframes skHalo { 0%, 100% { transform: scale(1); opacity: .3; } 50% { transform: scale(1.25); opacity: .16; } }
+@keyframes skTop { 0%, 100% { transform: scale(1) rotate(0deg); opacity: .9; } 50% { transform: scale(.82) rotate(8deg); opacity: .6; } }
+@keyframes skShoot { 0% { transform: translate(250px, -6px); opacity: 0; } 2% { opacity: 1; } 9% { transform: translate(120px, 46px); opacity: 0; } 100% { transform: translate(120px, 46px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sky .sk-halo, .sky .sk-top, .sky .sk-d, .sky .sk-shoot { animation: none; } }
+.clsnote > button.clsn-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.clsn-h > span { min-width: 0; }
+.clsn-h svg { flex: none; width: 20px; height: 20px; color: var(--sub); transition: transform .2s ease; }
+.clsnote.fold .clsn-h svg { transform: rotate(-90deg); }
+.clsn-bd { display: flex; flex-direction: column; gap: 8px; }
+.clsn-bd:empty, .clsnote.fold .clsn-bd { display: none; }
+@media (prefers-reduced-motion: reduce) { .clsn-h svg { transition: none; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }

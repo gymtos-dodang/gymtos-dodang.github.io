@@ -545,16 +545,24 @@
     CLSV = v; try { localStorage.setItem(CLS_SV, JSON.stringify(v)); } catch (e) {}
     if (view.getAttribute("data-tab") === "home" && !document.querySelector(".clsov")) rerender();
   }
+  var CLS_FOLD = "ptnote:" + SLUG + ":clsfold";
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-clsfold]"); if (!b) return;
+    var c = b.closest(".clsnote"), f = !c.classList.contains("fold");
+    c.classList.toggle("fold", f); b.setAttribute("aria-expanded", f ? "false" : "true");
+    try { if (f) localStorage.setItem(CLS_FOLD, b.getAttribute("data-clsfold")); else localStorage.removeItem(CLS_FOLD); } catch (e2) {}
+  });
   function clsHome() {
     if (!CLSV || !CLSV.d || DEMO || TRY) return "";
     var ds = Object.keys(CLSV.d).sort(), k = ds[ds.length - 1]; if (!k) return "";
     var p = k.split("-"), dt = new Date(+p[0], +p[1] - 1, +p[2]); if ((new Date() - dt) / 864e5 > 7) return "";
     var r = CLSV.d[k], its = r.it || [], ns = 0; its.forEach(function (x) { (x[1] || []).forEach(function (s) { if (s[2]) ns++; }); });
-    return '<div class="clsnote"><div class="clsn-h"><small>선생님 수업 기록 · ' + lgMd(k) + '</small><b>' + esc(r.p || "") + ' · ' + its.length + '종목 ' + ns + '세트' + (r.min ? ' · ' + r.min + '분' : '') + '</b></div>' +
+    var fold = false; try { fold = localStorage.getItem(CLS_FOLD) === k; } catch (e) {}   /* 2026-12-07 "선생님 수업기록 토글" — 제목 줄을 누르면 접힘·펼침, 접은 건 이 폰에 기억(새 수업 기록이 오면 다시 펼쳐짐) */
+    return '<div class="clsnote' + (fold ? ' fold' : '') + '"><button type="button" class="clsn-h" data-clsfold="' + k + '" aria-expanded="' + (fold ? 'false' : 'true') + '"><span><small>선생님 수업 기록 · ' + lgMd(k) + '</small><b>' + esc(r.p || "") + ' · ' + its.length + '종목 ' + ns + '세트' + (r.min ? ' · ' + r.min + '분' : '') + '</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="clsn-bd">' +
       (r.m ? '<p class="clsn-m">' + esc(r.m).replace(/\n/g, "<br>") + '</p>' : '') +
       (its.length ? '<div class="clsn-it">' + its.map(function (x) { var kg = 0; (x[1] || []).forEach(function (s) { if (s[2] && s[1] > kg) kg = s[1]; }); return '<span>' + esc(x[0]) + (kg ? ' <b>' + kg + 'kg</b>' : '') + '</span>'; }).join("") + '</div>' : '') +
       ((r.sw || []).length ? '<ul class="clsn-sw">' + r.sw.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ul>' : '') +
-      (CLS_OK ? '<button type="button" class="cls-rm" data-clswipe="' + k + '">선생님만 보여요 · 이 수업 기록 지우기</button>' : '') + '</div>';
+      (CLS_OK ? '<button type="button" class="cls-rm" data-clswipe="' + k + '">선생님만 보여요 · 이 수업 기록 지우기</button>' : '') + '</div></div>';
   }
 
   /* ---- WK2 선생님 루틴 고치기 (2026-11-27 장동욱 "선생님 루틴 고치기도 편하게 리메이크 — 무게·횟수 넣기, 종목 찾기, 버튼 많음, 순서 옮기기 + 회원님이 했던 종목 위주 추천 로테이션")
