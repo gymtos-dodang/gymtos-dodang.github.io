@@ -731,7 +731,7 @@
       if (ML_ON && ML && hr >= 12 && !ML.some(function (r) { return r && r.d === today; }))
         out.push({ k: "meal", ic: "📸", t: "오늘 식단 사진이 아직 없어요", h: "#diet-log", tip: "오늘 식단 사진 아직이에요 📸", mood: "eat", cd: 1 });
       if (EB_OK && EB_ON && EB && !EB.some(function (r) { return r && String(r.d).slice(0, 7) === today.slice(0, 7); }))
-        out.push({ k: "eye", ic: "🪞", t: "이번 달 눈바디를 아직 안 찍었어요", h: "#log", to: "eyebody", tip: "이번 달 눈바디 찍을 때예요 🪞", mood: "wink", cd: 3 });
+        out.push({ k: "eye", ic: "🪞", t: "이번 달 눈바디를 아직 안 찍었어요", h: "#eyebody", tip: "이번 달 눈바디 찍을 때예요 🪞", mood: "wink", cd: 3 });
       if (IB_ON && ibData && ibData.length) {
         var last = ibData.map(function (r) { return r && r.d || ""; }).sort().pop(), gap = last ? dayGap(last, today) : 0;
         if (gap >= 30) out.push({ k: "ib", ic: "📊", t: "인바디 잰 지 " + gap + "일 됐어요", h: "#body", tip: "인바디 잰 지 한 달 넘었어요 📊", mood: "think", cd: 7 });
@@ -968,7 +968,8 @@
     else if (hsh === "goal-badges" || hsh === "badges") { html = renderGoal(); tab = "goal"; jumpTo = "badges"; }
     else if (hsh === "goal-rank") { html = renderGoal(); tab = "goal"; jumpTo = "rank"; }
     else if (hsh === "log") { LG_TAB = "today"; html = renderLog(); tab = "log"; }
-    else if (hsh === "muscle") { LG_TAB = "mus"; html = renderLog(); tab = "log"; jumpTo = "muscle"; }
+    else if (hsh === "muscle") { html = renderLogSub("mus"); tab = "log"; }
+    else if (hsh === "eyebody") { html = EB_OK && EB_ON ? renderLogSub("eye") : renderLog(); tab = "log"; }
     else if (hsh === "growth") { html = renderGrowth(); tab = "log"; after = setupGrowth; }
     else if (hsh === "app") { html = renderInstall(); tab = "home"; after = setupInstall; }
     else if (hsh === "report" || /^report-\d{4}-\d{2}$/.test(hsh)) { html = renderReport(hsh.slice(7)); tab = "log"; after = setupReport; }

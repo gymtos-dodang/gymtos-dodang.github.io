@@ -3895,6 +3895,29 @@ html:has(.wnp) .pump-fab { opacity: 0 !important; pointer-events: none; }
 .rtm-how small { font-size: 11px; font-weight: 600; color: var(--sub); }
 @media (prefers-reduced-motion: reduce) { .rtsw, .rtsw i { transition: none; } }
 
+/* ===== 2026-12-07 기록 탭 리메이크 ("너무 난잡해 보이고 복잡해서 안 볼 듯") — 큰 제목 · 이번 주 한 칸(.l5-wk) · 오늘 운동(지난 기록 접기 .l5-past) · 내 변화 보기 줄 메뉴(.l5-m) / 근육 지도·눈바디는 한 장씩(#muscle·#eyebody) ===== */
+.l5-wk { display: flex; flex-direction: column; gap: 16px; }
+.lgweek.l5 { margin: 0; padding: 0; background: none; }
+.lgweek.l5 i { width: 34px; height: 34px; border-radius: 17px; background: var(--page); color: #fff; }
+.lgweek.l5 span.on i { background: var(--seal, #E1141E); }
+.lgweek.l5 span.now i { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+.lgweek.l5 small { font-size: 11px; opacity: 1; color: var(--sub); }
+.l5-td .lg-today li + li { border-top: 1px solid var(--hair); }
+.l5-td .lg-empty { padding: 12px 0 8px; }
+.l5-past summary { list-style: none; cursor: pointer; margin-top: 8px; padding: 12px 0 0; border-top: 1px solid var(--hair); font-size: 13px; color: var(--sub); text-align: center; }
+.l5-past summary::-webkit-details-marker { display: none; }
+.l5-past[open] summary { padding-bottom: 6px; }
+.l5-past .lg-past { border-top: 0; margin: 0; padding: 0; }
+.panel.l5-m { padding-top: 4px; padding-bottom: 4px; }
+.l5-m a { display: flex; align-items: center; gap: 12px; min-height: 68px; color: var(--ink); text-decoration: none; }
+.l5-m a + a { border-top: 1px solid var(--hair); }
+.l5-ic { flex: none; width: 40px; height: 40px; border-radius: var(--r-in); background: var(--page); display: grid; place-items: center; color: var(--ink); }
+.l5-ic svg { width: 20px; height: 20px; }
+.l5-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.l5-t b { font-size: 15px; font-weight: 700; }
+.l5-t small { font-size: 13px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.l5-m a > i { flex: none; font-style: normal; font-size: 22px; line-height: 1; color: var(--faint); }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }

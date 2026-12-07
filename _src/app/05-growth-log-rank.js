@@ -193,12 +193,12 @@
       wk += '<span class="' + (on ? 'on' : '') + (k === today ? ' now' : '') + '"><i>' + (on ? '✓' : '') + '</i><small>' + "월화수목금토일"[i] + '</small></span>';
     }
     var ym = today.slice(0, 7), mo = 0; Object.keys(L).forEach(function (k) { if (k.slice(0, 7) === ym) mo += L[k].length; });
-    var G = grData(), kp = G.lifts.length ? esc(G.lifts[0].name) + " 처음 " + grKg(G.lifts[0].a) + " → 지금 " + grKg(G.lifts[0].b) + "kg! 꾸준함이 무게가 됐어요" : "한 종목 끝날 때마다 ✓ 꾹 — 그게 다 기록이 돼요";
-    var h = '<div class="hero"><div class="hero-main"><div class="hero-l"><div class="eyebrow">MY LOG <b>· 운동 기록</b></div>' +
-      '<h1>이번 주 ' + wn + '일 운동했어요</h1><div class="en">' + esc(M.name) + ' 회원님 · 운동 탭에서 ✓한 종목이 여기 쌓여요</div>' +
-      '<div class="who"><strong>이번 달 ' + mo + '종목 완료</strong><span>담당 ' + esc(TRN) + ' 트레이너</span></div>' +
-      '<div class="lgweek">' + wk + '</div></div></div>' +
-      '<div class="keypoint"><small>KEY POINT</small><p>' + kp + '</p></div></div>';
+    /* 2026-12-07 기록 탭 리메이크("너무 난잡해 보이고 복잡해서 안 볼 듯"): 어두운 히어로·KEY POINT·번호 제목·세 칸 전환(.lg-seg)·인바디 표·눈바디 줄을 한 화면에 쌓던 것을
+       큰 제목 → 이번 주 한 칸 → 오늘 운동(지난 기록은 접어 둠) → 내 변화 보기(줄 메뉴)로. 근육 지도·눈바디는 한 장씩(#muscle·#eyebody = renderLogSub), 무게 변화 #growth · 인바디 #body · 리포트 #report */
+    var G = grData(), L0 = G.lifts[0], mm = now.getMonth() + 1;
+    var h = '<div class="w2-top"><h1>기록</h1><span>' + esc(M.name) + ' 회원님 · 운동 탭에서 ✓하면 여기 쌓여요</span></div>' +
+      '<div class="panel l5-wk"><div class="a3-row"><div><b>' + wn + '<i>일</i></b><small>이번 주 운동</small></div><div><b>' + mo + '<i>종목</i></b><small>이번 달 완료</small></div><div><b>' + G.att + '<i>회</i></b><small>누적 출석</small></div></div>' +
+      '<div class="lgweek l5">' + wk + '</div></div>';
     var rows = T.map(function (x) {
       return '<li><span class="lg-ck" aria-hidden="true">✓</span><b>' + esc(x[0]) + '</b><small>' + (x[2] || "") + '세트</small><em>' + (x[1] ? x[1] + 'kg' : '맨몸') + '</em></li>';
     }).join("");
@@ -206,25 +206,25 @@
       var a = L[k], top = a.slice().sort(function (x, y) { return (y[1] || 0) - (x[1] || 0); })[0];
       return '<li><span>' + lgMd(k) + '</span><b>' + a.length + '종목</b><em>' + esc(top[0]) + (top[1] ? ' ' + top[1] + 'kg' : '') + '</em></li>';
     }).join("");
-    /* 2026-11-27 장동욱 "기록탭 1,2,3항목 조화롭게 합쳐" — 오늘 한 운동·첫날 vs 오늘·근육 지도를 한 칸(01 운동 기록)에 세 칸 전환(LG_TAB)으로 */
-    var gl = G.lifts.length ? G.lifts : G.top, tb = LG_TAB;
-    var pToday = '<div class="lglist">' + (T.length ? '<ul class="lg-today">' + rows + '</ul>' :
-        '<div class="lg-empty"><p>아직 오늘 ✓한 종목이 없어요</p><a class="btn fill" href="#routine-' + todayKey() + '">오늘 운동하러 가기 →</a></div>') +
-      (past ? '<div class="lg-past"><h4>지난 기록</h4><ul>' + past + '</ul></div>' : '') + '</div>';
-    var pGrow = '<div class="lg-grow">' + (gl.length ? '<h4>' + (G.lifts.length ? '처음 무게 → 지금 무게' : '지금 나의 무게 · ✓할수록 처음 무게가 쌓여요') + '</h4>' + gl.map(function (l) {
-        return '<div class="lg-g"><b>' + esc(l.name) + '</b>' + (l.a != null ? '<span><i>' + grKg(l.a) + '</i> → <em>' + grKg(l.b) + 'kg</em></span><u>+' + grKg(l.up) + '</u>' : '<span><em>' + grKg(l.b) + 'kg</em></span>') + '</div>';
-      }).join("") : '<div class="lg-empty"><p>✓한 무게가 쌓이면 여기서 비교돼요</p></div>') + grLink() + '</div>';
-    var subs = { today: T.length ? "오늘 " + T.length + "종목 완료" : "운동 탭에서 ✓하면 여기 쌓여요", grow: "✓한 무게로 자동으로 채워져요", mus: "✓한 종목 · 출석한 날 부위가 칠해져요" };
-    var tbtn = function (k, lab, n) { return '<button type="button" data-lt="' + k + '" aria-pressed="' + (tb === k) + '">' + lab + (n ? '<i>' + n + '</i>' : '') + '</button>'; };
-    h += '<section id="muscle" class="lgwork">' + head("01", "운동 기록", subs[tb], '<a class="more" href="#report">' + (now.getMonth() + 1) + '월 리포트</a>') +
-      '<div class="panel lgw"><div class="lg-seg" role="group" aria-label="운동 기록 보기">' +
-      tbtn("today", "오늘 운동", T.length) + tbtn("grow", "무게 변화", G.lifts.length) + tbtn("mus", "근육 지도") + '</div>' +
-      '<div class="lg-pane" data-lp="today"' + (tb === "today" ? '' : ' hidden') + '>' + pToday + '</div>' +
-      '<div class="lg-pane" data-lp="grow"' + (tb === "grow" ? '' : ' hidden') + '>' + pGrow + '</div>' +
-      '<div class="lg-pane mmap" data-lp="mus"' + (tb === "mus" ? '' : ' hidden') + '>' + muscleInner() + '</div></div></section>';
-    if (IB_ON) h += '<section id="inbody">' + head("02", "몸 변화 · 인바디", "지난달과 비교해요", '<a class="more" href="#body">흐름 보기</a>') + ibPanel() + '</section>';
-    if (EB_OK && EB_ON) h += '<section id="eyebody">' + head(IB_ON ? "03" : "02", "눈바디", "달마다 같은 자세로 한 장") + ebPanel() + '</section>';
+    h += '<section class="g4 l5-td">' + head("", "오늘 운동", T.length ? T.length + "종목 완료" : "") + '<div class="panel">' +
+      (T.length ? '<ul class="lg-today">' + rows + '</ul>' : '<div class="lg-empty"><p>아직 오늘 ✓한 종목이 없어요</p><a class="btn fill" href="#routine-' + todayKey() + '">오늘 운동하러 가기 →</a></div>') +
+      (past ? '<details class="l5-past"><summary>지난 기록 보기</summary><div class="lg-past"><ul>' + past + '</ul></div></details>' : '') + '</div></section>';
+    var mrow = function (href, ic, t, d) {
+      return '<a href="' + href + '"><span class="l5-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ic + '</svg></span>' +
+        '<span class="l5-t"><b>' + t + '</b><small>' + d + '</small></span><i aria-hidden="true">›</i></a>';
+    };
+    h += '<section class="g4">' + head("", "내 변화 보기", "") + '<div class="panel l5-m">' +
+      mrow("#growth", '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', "무게 변화", L0 ? esc(L0.name) + " +" + grKg(L0.up) + "kg 늘었어요" : "처음 무게와 지금 무게를 비교해요") +
+      mrow("#muscle", '<circle cx="12" cy="5" r="2.5"/><path d="M6 10h12M12 10v6M9 21l3-5 3 5"/>', "근육 지도", mm + "월에 운동한 부위가 칠해져요") +
+      (IB_ON ? mrow("#body", '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9a4 4 0 0 1 6 0l-2 2.5"/>', "인바디", "지난달과 이번 달을 비교해요") : '') +
+      (EB_OK && EB_ON ? mrow("#eyebody", '<rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>', "눈바디", "달마다 같은 자세로 한 장") : '') +
+      mrow("#report", '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>', mm + "월 리포트", "한 달 운동을 한 장으로 정리해요") + '</div></section>';
     return h + remember();
+  }
+  function renderLogSub(k) {   /* 기록 탭에서 한 장씩 여는 화면: 근육 지도(#muscle) · 눈바디(#eyebody) */
+    var eye = k === "eye";
+    return '<a class="back" href="#log">← 기록</a><div class="w2-top"><h1>' + (eye ? '눈바디' : '근육 지도') + '</h1><span>' + (eye ? '달마다 같은 자세로 한 장' : '✓한 종목 · 출석한 날 부위가 칠해져요') + '</span></div>' +
+      (eye ? '<section id="eyebody">' + ebPanel() + '</section>' : '<section id="muscle"><div class="panel mmap">' + muscleInner() + '</div></section>');
   }
   function grServer(kv) {
     var v = kv && kv["pub:m:" + SLUG + ":growth"] || null;

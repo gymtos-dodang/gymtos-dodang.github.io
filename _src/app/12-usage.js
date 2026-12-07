@@ -56,6 +56,7 @@
     var t = e.target, b, k = null;
     if (!t || !t.closest) return;
     if ((b = t.closest('[data-db^="tab:"]'))) k = "식단:" + (b.textContent || b.getAttribute("data-db").slice(4)).trim().slice(0, 10);
+    else if ((b = t.closest(".l5-m a"))) k = "기록:" + ((b.querySelector("b") || b).textContent || "").trim().slice(0, 10);
     else if ((b = t.closest(".lg-seg button"))) k = "기록:" + (b.textContent || "").trim().slice(0, 10);
     else if (t.closest(".pfbag")) k = "펫 주머니";
     else if (t.closest(".pf-food")) k = "펫 먹이 주기";
