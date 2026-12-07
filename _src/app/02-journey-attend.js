@@ -226,23 +226,34 @@
     if (!now) return "";
     if (BP) return '<section>' + head("", "나의 바프 여정", "촬영날까지 함께 가는 " + JTN + "개월", '<a class="more" href="#goal">목표 자세히 →</a>') +
       '<div class="panel jpanel bp">' + bpStrip() + journeyChart(now) + stageCard(now.stage, now, true) + '</div></section>';
-    /* 2026-12-07 PT 여정 리메이크 — 시안 C "처음의 나, 지금의 나": 이미 쌓인 무게 기록·복습지·출석(grData)으로 처음(회색)·지금(빨강) 막대.
-       12개월 그래프(시안D 움직임)는 나 탭(#goal)에 그대로 */
+    /* 2026-12-07 PT 여정 리메이크 2차 — "스테이지 지도 + 다음 목표 한 줄"(시안 C "처음의 나, 지금의 나"를 바꿈):
+       12개월을 3줄 뱀길(1줄 = 1단계)로, 지난 달 ✓ · 이번 달 숨쉬는 점+"지금" · 아래 한 줄은 가장 가까운 배지. 12개월 그래프는 나 탭(#goal)에 그대로 */
     var G = grData(), s = now.stage, left = Math.max(0, Math.round((s.to - now.m) * 4.35)), per = left >= 8 ? Math.round(left / 4.35) + '개월' : left + '주';
-    var nx = s.no < 3 ? (s.no + 1) + '단계까지 약 ' + per : left ? '완주까지 약 ' + per : '12개월 완주!';
-    var up = function (n, step) { return Math.max(step, Math.ceil((n + 1) / step) * step); };
-    var row = function (lab, a, b, unit, gain, pa, pb) {
-      return '<div class="jc-r"><p><b>' + esc(lab) + '<small>' + (a == null ? '지금 ' : a + unit + ' → ') + b + unit + '</small></b>' + (gain ? '<em>+' + gain + unit + '</em>' : '') + '</p>' +
-        '<span class="jc-bar" aria-hidden="true"><i class="now" style="width:' + Math.max(3, Math.min(100, pb)) + '%"></i>' + (a == null ? '' : '<i class="was" style="width:' + Math.max(2, Math.min(100, pa)) + '%"></i>') + '</span></div>';
+    var fin = now.el >= JT, nx = fin ? '12개월 완주!' : s.no < 3 ? (s.no + 1) + '단계까지 약 ' + per : '완주까지 약 ' + per;
+    var pos = function (k) {
+      if (k <= 2) { var x1 = [140, 260][k - 1]; return { x: x1, y: 34, l: x1 - 36 }; }
+      if (k <= 7) { var x2 = 284 - (k - 3) * 62; return { x: x2, y: 112, l: 372.5 + 286 - x2 }; }
+      var x3 = 36 + (k - 8) * 62; return { x: x3, y: 190, l: 747 + x3 - 34 };
     };
-    var L = G.lifts[0], T = G.top[0], rows = "";
-    if (L) rows += row(L.name, grKg(L.a), grKg(L.b), "kg", grKg(L.up), L.a / L.b * 78, 78);
-    else if (T) rows += row(T.name, null, grKg(T.b), "kg", "", 0, 78);
-    rows += row("배운 종목", 0, G.forms, "개", G.forms, 0, G.forms / up(G.forms, 10) * 100);
-    rows += row("출석", 0, G.att, "회", G.att, 0, G.att / up(G.att, 25) * 100);
-    return '<section class="jc-sec">' + head("", "처음의 나, 지금의 나", "", '<a class="more" href="#goal">목표 자세히</a>') +
-      '<div class="panel jc"><div class="jc-top"><b>' + (now.el < 0 ? 'PT 곧 시작해요' : 'PT ' + G.days + '일째') + '</b><span>' + s.no + '단계 ' + esc(s.short) + ' · ' + nx + '</span></div>' + rows +
-      '<div class="jc-lg" aria-hidden="true"><span><i class="was"></i>처음</span><span><i class="now"></i>지금</span></div></div></section>';
+    var cur = fin ? 13 : now.month, pl = fin ? 997 : cur ? pos(cur).l : 0, d = 'M36 34H286a39 39 0 0 1 0 78H34a39 39 0 0 0 0 78H284';
+    var sv = '<svg class="jm-map" viewBox="-10 0 340 ' + (cur >= 8 && cur <= 12 ? 234 : 212) + '" role="img" aria-label="' + (fin ? '12개월 완주' : cur ? '12개월 가운데 ' + cur + '개월차' : '곧 시작') + '">' +
+      '<path class="tr" d="' + d + '"/>' + (pl ? '<path class="pg" d="' + d + '" style="--jl:' + pl + 'px"/>' : '') + '<circle class="st" cx="36" cy="34" r="5"/>';
+    JST.forEach(function (t, i) {
+      sv += '<text class="sl' + (t.no <= s.no ? ' on' : '') + '" x="' + (i === 1 ? 294 : 26) + '" y="' + (12 + i * 78) + '"' + (i === 1 ? ' text-anchor="end"' : '') + '>' + t.no + '단계 · ' + esc(t.name) + '</text>';
+    });
+    for (var k = 1; k <= 12; k++) {
+      var q = pos(k), stt = k < cur ? "done" : k === cur ? "cur" : "next";
+      sv += '<g class="nd ' + stt + '" transform="translate(' + q.x + ' ' + q.y + ')">' + (stt === "cur" ? '<circle class="rg" r="15"/>' : '') + '<circle class="c" r="' + (stt === "cur" ? 15 : 12) + '"/>' +
+        (stt === "done" ? '<path d="M-5 0l3.5 3.5L5-3.5"/>' : k === 12 ? '<path class="fl" d="M-4 7V-7M-4-7l9 3.5-9 3.5"/>' : '<text>' + k + '</text>') +
+        (stt === "cur" ? '<path class="bt" d="M0 19l-4 5h8z"/><rect class="bb" x="-20" y="23" width="40" height="18" rx="9"/><text class="bx" y="32">지금</text>' : '') + '</g>';
+    }
+    sv += '</svg>';
+    var nb = badgeList().filter(function (x) { return !x.on && x.goal > 1 && x.have < x.goal; }).sort(function (x, y) { return y.have / y.goal - x.have / x.goal || x.goal - y.goal; })[0];
+    var goalLine = nb ? '<a class="jm-nx" href="#goal"><span class="jm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.3l6-.7z"/></svg></span>' +
+      '<span class="jm-tx"><small>다음 목표</small><b>' + esc(nb.label) + ' 배지</b><i class="jm-bar"><i style="width:' + Math.max(4, Math.round(nb.have / nb.goal * 100)) + '%"></i></i></span>' +
+      '<em>' + nb.have + '<small> / ' + nb.goal + '</small></em></a>' : '';
+    return '<section class="jc-sec">' + head("", "나의 PT 여정", "", '<a class="more" href="#goal">목표 자세히</a>') +
+      '<div class="panel jm"><div class="jc-top"><b>' + (now.el < 0 ? 'PT 곧 시작해요' : 'PT ' + G.days + '일째') + '</b><span>' + s.no + '단계 ' + esc(s.short) + ' · ' + nx + '</span></div>' + sv + goalLine + '</div></section>';
   }
   function renderGoal() {
     var now = journeyNow();
