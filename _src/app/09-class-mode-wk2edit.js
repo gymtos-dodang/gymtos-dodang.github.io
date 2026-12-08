@@ -538,7 +538,7 @@
     var k = b.getAttribute("data-clswipe"), r = CLSV && CLSV.d && CLSV.d[k]; if (!r) return;
     clsWipeSheet(k, (r.it || []).map(function (x) { return x[0]; }), !!r.a, true, rerender);
   });
-  /* 회원님 홈 "선생님 수업 기록" 카드 — 최근 7일 안의 마지막 수업 (회원·선생님 둘 다 보임) */
+  /* 회원님 홈 "선생님 수업 기록" 카드 — 최근 7일 안의 마지막 수업 (2026-12-08부터 선생님 보기에서만 보임) */
   function clsServer(kv) {
     var v = kv && kv["mw:" + SLUG + ":cls"];
     if (!v || !v.d || (CLSV && (CLSV.at || 0) >= (v.at || 0))) return;
@@ -553,6 +553,7 @@
     try { if (f) localStorage.setItem(CLS_FOLD, b.getAttribute("data-clsfold")); else localStorage.removeItem(CLS_FOLD); } catch (e2) {}
   });
   function clsHome() {
+    if (!COACH_MODE) return "";   /* 2026-12-08 "선생님 수업기록 회원들 안뜨게" — 홈 수업 기록 카드는 선생님 보기에서만 */
     if (!CLSV || !CLSV.d || DEMO || TRY) return "";
     var ds = Object.keys(CLSV.d).sort(), k = ds[ds.length - 1]; if (!k) return "";
     var p = k.split("-"), dt = new Date(+p[0], +p[1] - 1, +p[2]); if ((new Date() - dt) / 864e5 > 7) return "";
