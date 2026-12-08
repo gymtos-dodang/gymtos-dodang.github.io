@@ -590,6 +590,11 @@
     "member": "이준서",
     "id": "1126-lat-pulldown",
     "img": "m/dyn/junseo/media/form-1126-lat-pulldown/step1.jpg"
+   },
+   {
+    "member": "문진주",
+    "id": "1208-latpulldown",
+    "img": "m/dyn/jinju/media/form-1208-latpulldown/step1.jpg"
    }
   ]
  },
@@ -621,6 +626,11 @@
     "member": "서경진",
     "id": "1203-nutek-seated-row",
     "img": "m/kyeongjin-bkwzy9/media/form-1203-nutek-seated-row/step1.jpg"
+   },
+   {
+    "member": "문진주",
+    "id": "1208-newtech-seated-row",
+    "img": "m/dyn/jinju/media/form-1208-newtech-seated-row/step1.jpg"
    }
   ]
  },
