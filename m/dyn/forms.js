@@ -2212,6 +2212,8 @@ window.DYN = {
  },
  "문진주": {
   "forms": [
+   {"id": "1210-lateral-raise-machine", "dir": "/m/dyn/jinju/media/form-1210-lateral-raise-machine/", "date": "2026. 12. 10 (목)", "exercise": "사이드 레터럴 레이즈 머신", "exercise_en": "Standing Lateral Raise Machine", "part": "어깨", "views": [{"label": "측면", "file": "form"}, {"label": "뒷모습", "file": "back"}], "targets": ["측면 삼각근 (옆 어깨)", "전면 삼각근 · 상부 승모근"], "benefit": "옆 어깨를 동그랗게 채워줘요. 어깨선이 넓어지면 허리가 더 얇아 보이고 상체 라인이 예뻐져요", "key_point": "손이 아니라 팔꿈치로 들고, 어깨 높이에서 멈춘다!", "good_points": [{"title": "어깨 높이까지 올렸어요", "desc": "팔이 바닥과 나란해질 때까지 올리고 그 이상은 안 올려서 옆 어깨에 정확히 들어갔어요"}, {"title": "양팔이 같은 높이로 올라갔어요", "desc": "뒤에서 봐도 좌우가 기울지 않고 같이 올라가서 양쪽 어깨가 고르게 일했어요"}, {"title": "몸 반동 없이 들었어요", "desc": "옆에서 봐도 상체가 앞뒤로 흔들리지 않고 곧게 선 채로 팔만 움직였어요"}], "primary_muscles": [{"name": "측면 삼각근", "where": "어깨 옆 동그란 부분"}], "secondary_muscles": "전면 삼각근 · 상부 승모근", "feel_good": "어깨 옆이 타는 듯 뻐근해요", "feel_stop": "목·승모근만 뻐근하거나, 어깨 안쪽이 찌릿해요", "steps": [{"title": "준비", "desc": "기구 가운데에 바르게 서서 양쪽 손잡이를 잡아요. 팔꿈치를 살짝 굽히고 어깨는 아래로 내려요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "들어 올리기", "desc": "팔꿈치로 옆으로 크게! 어깨 높이까지 들고 위에서 1초 멈춰요", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.avif", "loop": true}, {"title": "천천히 내리기", "desc": "무게에 끌려가지 말고 버티면서 처음 자리까지", "chip": "3초 · 들이마시며", "media": "step3.avif", "loop": true}], "do": ["어깨는 아래로 내린 채 시작", "팔꿈치가 손보다 먼저 올라가기", "어깨 높이에서 1초 멈추기"], "dont": ["어깨를 귀 쪽으로 으쓱하기", "몸을 흔들어 반동 쓰기", "팔을 어깨보다 높이 들기"], "also": ["스탠딩 사이드 레터럴 레이즈 머신", "레터럴 레이즈 머신"], "member": "문진주"},
+   {"id": "1210-db-shoulder-press", "dir": "/m/dyn/jinju/media/form-1210-db-shoulder-press/", "date": "2026. 12. 10 (목)", "exercise": "덤벨 숄더 프레스", "exercise_en": "DB Shoulder Press", "part": "어깨", "targets": ["삼각근 (앞·옆 어깨)", "삼두근 · 상부 승모근"], "benefit": "어깨 전체를 탄탄하게 채워줘요. 어깨선이 살아나면 상체 라인이 예뻐지고, 팔을 머리 위로 드는 동작도 편해져요", "key_point": "덤벨은 귀 옆까지 내리고, 머리 위로 곧게 밀어 올린다!", "good_points": [{"title": "귀 옆까지 충분히 내렸어요", "desc": "덤벨을 귀 높이까지 내린 뒤 밀어서 어깨가 넓은 범위로 일했어요"}, {"title": "머리 위로 곧게 밀었어요", "desc": "옆에서 보면 덤벨이 앞뒤로 흔들리지 않고 머리 위로 똑바로 올라갔어요"}, {"title": "양팔이 같이 올라갔어요", "desc": "뒤에서 봐도 좌우 덤벨이 같은 높이·같은 속도로 올라가서 양쪽 어깨가 고르게 일했어요"}], "primary_muscles": [{"name": "삼각근 전면·측면", "where": "어깨 앞과 옆, 동그란 부분"}], "secondary_muscles": "삼두근 · 상부 승모근 · 윗가슴", "feel_good": "어깨 앞·옆이 터질 듯 뻐근해요", "feel_stop": "허리가 찌릿하거나, 목·승모근만 뻐근해요", "steps": [{"title": "준비", "desc": "등받이를 세우고 앉아 허리를 붙여요. 덤벨을 귀 옆에 두고 팔꿈치는 손목 바로 아래", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "밀어 올리기", "desc": "어깨로 밀어 머리 위로! 위에서 덤벨이 살짝 모이고 팔꿈치는 살짝 굽힌 채", "chip": "1~2초 · 후~ 내쉬며", "media": "step2.avif", "loop": true}, {"title": "내리기", "desc": "버티면서 귀 옆까지 천천히. 어깨가 쭉 늘어나는 걸 느껴요", "chip": "2~3초 · 들이마시며", "media": "step3.avif", "loop": true}], "do": ["허리는 등받이에 붙이기", "손목은 팔꿈치 바로 위에", "덤벨은 귀 옆까지 내리기"], "dont": ["허리를 뒤로 젖혀서 밀기", "어깨를 귀 쪽으로 으쓱하기", "반만 내리고 빨리 올리기"], "member": "문진주", "views": [{"label": "측면", "file": "form"}, {"label": "뒷모습", "file": "back"}]},
    {
     "id": "1208-latpulldown",
     "dir": "/m/dyn/jinju/media/form-1208-latpulldown/",
@@ -2602,6 +2604,7 @@ window.DYN = {
    }
   ],
   "notices": [
+   {"date": "2026. 12. 10", "title": "어깨 자세 복습지 2개가 올라왔어요", "body": "사이드 레터럴 레이즈 머신 · 덤벨 숄더 프레스! 둘 다 측면·뒷모습 두 각도로 볼 수 있어요.", "link": "#form-1210-lateral-raise-machine"},
    {
     "date": "2026. 12. 8",
     "title": "등 자세 복습지 2개가 올라왔어요",

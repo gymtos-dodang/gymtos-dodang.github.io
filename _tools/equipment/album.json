@@ -187,6 +187,11 @@
    },
    {
     "member": "김지수",
+    "id": "1210-outer-thigh",
+    "img": "m/jisu-480xne/media/form-1210-outer-thigh/step1.jpg"
+   },
+   {
+    "member": "김지수",
     "id": "outer-thigh",
     "img": "m/jisu-480xne/media/form-outer-thigh/step1.jpg"
    },
@@ -781,6 +786,11 @@
     "member": "이준서",
     "id": "1202-db-shoulder-press",
     "img": "m/dyn/junseo/media/form-1202-db-shoulder-press/step1.jpg"
+   },
+   {
+    "member": "문진주",
+    "id": "1210-db-shoulder-press",
+    "img": "m/dyn/jinju/media/form-1210-db-shoulder-press/step1.jpg"
    }
   ]
  },
@@ -1055,6 +1065,11 @@
     "member": "염승완",
     "id": "1128-lateral-raise-machine",
     "img": "m/dyn/seungwan/media/form-1128-lateral-raise-machine/step1.jpg"
+   },
+   {
+    "member": "문진주",
+    "id": "1210-lateral-raise-machine",
+    "img": "m/dyn/jinju/media/form-1210-lateral-raise-machine/step1.jpg"
    }
   ]
  },
