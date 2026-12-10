@@ -305,3 +305,51 @@
     }, { passive: true });
   }
 
+  /* ── 크리스마스 꾸미기 (2026-12-11 장동욱 "플랜카드 크리스마스에 맞게 꾸미고 눈 내리는 효과") ──
+     12월 1일~25일에만 저절로 켜짐(26일부터 꺼짐), 미리보기는 주소에 ?xmas. 끄기: ⚙️ 설정 "크리스마스 꾸미기 끄기"(이 폰 ptnote:xmasoff).
+     홈 오늘 운동 카드(.thero)에 전구 줄·트리·쌓인 눈(.xm-deco, 글자 뒤 z -1) + 화면에 눈 내리기(body 바로 아래 .xm-snow — .view는 안 건드림). */
+  var XM_OFF_K = "ptnote:xmasoff";
+  function xmSeason() { var d = new Date(); return /[?&]xmas\b/.test(location.search) || (d.getMonth() === 11 && d.getDate() <= 25); }
+  function xmOff() { try { return localStorage.getItem(XM_OFF_K) === "1"; } catch (e) { return false; } }
+  function xmOn() { return xmSeason() && !xmOff(); }
+  function xmDecoSvg() {
+    var cols = ["#FF5A5F", "#FFD15C", "#5BD68A", "#6FB8FF", "#FF8AD1"], b = "", i, x, y;
+    for (i = 0; i < 9; i++) { x = 14 + i * 41.5; y = 16 + Math.sin(i * 1.9) * 2 + (i % 2 ? 7 : 3);
+      b += '<g class="xm-b" style="animation-delay:' + (i % 3 * 0.5) + 's"><rect x="' + (x - 2.2) + '" y="' + (y - 8.6) + '" width="4.4" height="3.6" rx="1" fill="#2B2B30"/><ellipse cx="' + x + '" cy="' + y + '" rx="5.2" ry="6.8" fill="' + cols[i % 5] + '"/><ellipse cx="' + (x - 1.3) + '" cy="' + (y - 1.8) + '" rx="1.3" ry="2" fill="#fff" opacity=".65"/></g>'; }
+    return '<svg class="xm-lights" viewBox="0 0 360 34" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M-4 4 Q 35 22 76 9 T 160 10 T 244 9 T 328 10 T 370 4" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>' + b + '</svg>' +
+      '<svg class="xm-tree" viewBox="0 0 64 78" aria-hidden="true"><rect x="28" y="62" width="8" height="10" rx="1.5" fill="#8A5A2B"/><path d="M32 6 46 26H40L52 44H44L58 64H6L20 44H12L24 26H18Z" fill="#1FA863"/><path d="M32 6 39 16H25Z M18 26h28l-6 4H26Z M12 44h40l-8 4H22Z" fill="#fff" opacity=".9"/><circle cx="27" cy="36" r="2.6" fill="#FF5A5F"/><circle cx="38" cy="54" r="2.6" fill="#FFD15C"/><circle cx="22" cy="56" r="2.4" fill="#6FB8FF"/><circle cx="36" cy="22" r="2.2" fill="#FFD15C"/><path class="xm-star" d="M32 0l2 4.4 4.8.5-3.6 3.2 1 4.7L32 10.400l-4.200 2.400 1-4.700-3.600-3.200 4.800-.5Z" fill="#FFD15C"/></svg>' +
+      '<svg class="xm-drift" viewBox="0 0 360 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26V14q28-12 62-3t70-2 74 4 68-5 86 6v12Z" fill="#fff" opacity=".3"/><path d="M0 26V20q40-9 88-2t92-3 90 4 90-3v10Z" fill="#fff" opacity=".42"/></svg>';
+  }
+  function xmDeco() {
+    var on = xmOn();
+    document.documentElement.classList.toggle("xmas", on);
+    Array.prototype.forEach.call(document.querySelectorAll(".thero"), function (el) {
+      var old = el.querySelector(":scope > .xm-deco");
+      if (!on) { if (old) old.remove(); return; }
+      if (old) return;
+      var d = document.createElement("div"); d.className = "xm-deco"; d.setAttribute("aria-hidden", "true"); d.innerHTML = xmDecoSvg(); el.appendChild(d);
+    });
+  }
+  function xmSnow() {
+    var old = document.querySelector("body > .xm-snow");
+    if (!xmOn()) { if (old) old.remove(); return; }
+    if (old) return;
+    var w = document.createElement("div"); w.className = "xm-snow"; w.setAttribute("aria-hidden", "true");
+    var h = "", i, sz, n = 22;
+    for (i = 0; i < n; i++) { sz = 4 + (i * 7 % 5);
+      h += '<i style="left:' + ((i * 37 + 5) % 100) + '%;animation-duration:' + (9 + (i * 5 % 9)) + 's;animation-delay:-' + (i * 1.7 % 14).toFixed(1) + 's"><b style="width:' + sz + 'px;height:' + sz + 'px;animation-duration:' + (3 + i % 4) + 's;opacity:' + (0.55 + (i % 4) * 0.12).toFixed(2) + ';background:#fff;box-shadow:0 0 0 1px rgba(130,155,195,.35),0 1px 4px rgba(70,95,140,.3)"></b></i>'; }
+    w.innerHTML = h; document.body.appendChild(w);
+  }
+  function xmApply() { xmDeco(); xmSnow(); }
+  (function () {
+    if (!xmSeason()) return;
+    var t = 0, v = document.getElementById("view");
+    xmApply();
+    if (v) new MutationObserver(function () { if (!t) t = requestAnimationFrame(function () { t = 0; xmDeco(); }); }).observe(v, { childList: true, subtree: true });
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest("[data-xmoff]"); if (!a) return;
+      e.preventDefault();
+      try { if (xmOff()) localStorage.removeItem(XM_OFF_K); else localStorage.setItem(XM_OFF_K, "1"); } catch (er) {}
+      xmApply();
+    });
+  })();

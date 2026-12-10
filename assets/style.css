@@ -3918,6 +3918,26 @@ html:has(.wnp) .pump-fab { opacity: 0 !important; pointer-events: none; }
 .l5-t small { font-size: 13px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .l5-m a > i { flex: none; font-style: normal; font-size: 22px; line-height: 1; color: var(--faint); }
 
+/* ── 크리스마스 꾸미기 (2026-12-11 "플랜카드 크리스마스에 맞게 + 눈 내리는 효과") — 12/1~25만, app.js xmDeco·xmSnow ── */
+.thero > .xm-deco { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.xm-deco svg { position: absolute; display: block; }
+.xm-deco .xm-lights { left: 0; top: 0; width: 100%; height: 34px; }
+.xm-deco .xm-tree { right: 18px; top: 62px; width: 44px; height: auto; opacity: .9; }
+html[data-skin] .xm-deco .xm-tree { display: none; }
+.xm-deco .xm-drift { left: 0; bottom: 0; width: 100%; height: 22px; }
+.xm-b { animation: xmTwinkle 1.5s ease-in-out infinite; }
+.xm-star { animation: xmTwinkle 1.2s ease-in-out infinite; }
+@keyframes xmTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+html.xmas .thero { padding-top: 38px; }
+html.xmas .thero > .stk-edit { top: 32px; }
+html.xmas[data-skin] .thero > .stk-edit { top: 96px; }
+.xm-snow { position: fixed; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; contain: strict; }
+.xm-snow i { position: absolute; top: -12px; display: block; animation: xmFall 12s linear infinite; will-change: transform; }
+.xm-snow b { display: block; border-radius: 50%; animation: xmSway 4s ease-in-out infinite alternate; }
+@keyframes xmFall { from { transform: translate3d(0, -4vh, 0); } to { transform: translate3d(0, 106vh, 0); } }
+@keyframes xmSway { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
+@media (prefers-reduced-motion: reduce) { .xm-snow { display: none; } .xm-b, .xm-star { animation: none; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }

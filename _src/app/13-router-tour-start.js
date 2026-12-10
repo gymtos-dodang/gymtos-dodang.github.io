@@ -505,6 +505,7 @@
       (WN.length ? '<a href="#home" role="menuitem" data-wn="1"><span>🆕</span><b>새 기능 둘러보기</b></a>' : '') +   /* 2026-11-20 "상단 설정 아이콘에도 새 기능 둘러보기" — 최신 업데이트 소식 */
       (document.querySelector(".pump-fab") ? '<a href="#" role="menuitem" data-pumpoff="1"><span>' + (pumpOff() ? '😈' : '🙈') + '</span><b>' + (pumpOff() ? '펌핑이 다시 부르기' : '펌핑이 숨기기') + '</b></a>' : '') +   /* 2026-11-27 펌핑이 끄기 */
       ((M.pet || PF_VIS) && !DEMO && !TRY ? '<a href="#" role="menuitem" data-petoff="1"><span>' + (petOff() ? '🐾' : '🏠') + '</span><b>' + (petOff() ? '펫 다시 꺼내기' : '펫 집어넣기') + '</b></a>' : '') +   /* 2026-11-20 펫 집어넣기 옵션 */
+      (typeof xmSeason === "function" && xmSeason() ? '<a href="#" role="menuitem" data-xmoff="1"><span>🎄</span><b>' + (xmOff() ? '크리스마스 꾸미기 켜기' : '크리스마스 꾸미기 끄기') + '</b></a>' : '') +   /* 2026-12-11 크리스마스 꾸미기·눈 끄기 */
       '<a href="#app" role="menuitem"><span>📲</span><b>' + (E.standalone ? '홈 화면 앱 설치 안내' : '홈 화면에 앱으로 추가하기') + '</b></a>' +
       '<div class="gm-theme" role="group" aria-label="다크 모드"><span>🌙</span><b>다크 모드</b><i>' +
       [["auto", "자동"], ["dark", "켜기"], ["light", "끄기"]].map(function (o) { return '<button type="button" data-th="' + o[0] + '"' + (themeGet() === o[0] ? ' aria-pressed="true"' : '') + '>' + o[1] + '</button>'; }).join("") + '</i></div>';   /* 2026-11-13 "앱아이콘 설치 옵션 왜 뺐냐" — 앱으로 열었어도 항상 보이게 */
