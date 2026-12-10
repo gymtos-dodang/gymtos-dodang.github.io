@@ -2952,16 +2952,6 @@
 "rhomboid": "P"
 }
 },
-"m/jisu-480xne/media/form-1210-outer-thigh/anatomy.png": {
-"sex": "F",
-"front": {
-"tfl": "S"
-},
-"back": {
-"glute_med": "P",
-"glute_max": "S"
-}
-},
 "m/dyn/jinju/media/form-1210-lateral-raise-machine/anatomy.png": {
 "sex": "F",
 "front": {
@@ -2991,6 +2981,18 @@
 "triceps_long": "S",
 "triceps_med": "S",
 "triceps_lat": "S"
+}
+},
+"m/jisu-480xne/media/form-1210-goodmorning-outer-thigh/anatomy.png": {
+"sex": "F",
+"front": {
+"tfl": "S"
+},
+"back": {
+"erector": "S",
+"glute_med": "P",
+"glute_max": "P",
+"erector_thoracic": "S"
 }
 }
 }
