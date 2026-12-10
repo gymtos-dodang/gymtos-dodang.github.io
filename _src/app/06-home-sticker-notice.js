@@ -307,7 +307,7 @@
 
   /* ── 크리스마스 꾸미기 (2026-12-11 장동욱 "플랜카드 크리스마스에 맞게 꾸미고 눈 내리는 효과") ──
      12월 1일~25일에만 저절로 켜짐(26일부터 꺼짐), 미리보기는 주소에 ?xmas. 끄기: ⚙️ 설정 "크리스마스 꾸미기 끄기"(이 폰 ptnote:xmasoff).
-     홈 오늘 운동 카드(.thero)에 전구 줄·트리·쌓인 눈(.xm-deco, 글자 뒤 z -1) + 화면에 눈 내리기(body 바로 아래 .xm-snow — .view는 안 건드림). */
+     홈 오늘 운동 카드(.thero)에 전구 줄·트리·쌓인 눈(.xm-deco, 글자 뒤 z -1) + 카드 안에서만 눈 내리기(.xm-sn — 같은 날 "눈은 플랜카드만", 화면 전체 눈은 뺌). */
   var XM_OFF_K = "ptnote:xmasoff";
   function xmSeason() { var d = new Date(); return /[?&]xmas\b/.test(location.search) || (d.getMonth() === 11 && d.getDate() <= 25); }
   function xmOff() { try { return localStorage.getItem(XM_OFF_K) === "1"; } catch (e) { return false; } }
@@ -327,19 +327,16 @@
       var old = el.querySelector(":scope > .xm-deco");
       if (!on) { if (old) old.remove(); return; }
       if (old) return;
-      var d = document.createElement("div"); d.className = "xm-deco"; d.setAttribute("aria-hidden", "true"); d.innerHTML = xmDecoSvg(); el.appendChild(d);
+      var d = document.createElement("div"); d.className = "xm-deco"; d.setAttribute("aria-hidden", "true"); d.innerHTML = xmDecoSvg() + xmSnowHtml(); el.appendChild(d);
     });
   }
-  function xmSnow() {
-    var old = document.querySelector("body > .xm-snow");
-    if (!xmOn()) { if (old) old.remove(); return; }
-    if (old) return;
-    var w = document.createElement("div"); w.className = "xm-snow"; w.setAttribute("aria-hidden", "true");
-    var h = "", i, sz, n = 22;
-    for (i = 0; i < n; i++) { sz = 4 + (i * 7 % 5);
-      h += '<i style="left:' + ((i * 37 + 5) % 100) + '%;animation-duration:' + (9 + (i * 5 % 9)) + 's;animation-delay:-' + (i * 1.7 % 14).toFixed(1) + 's"><b style="width:' + sz + 'px;height:' + sz + 'px;animation-duration:' + (3 + i % 4) + 's;opacity:' + (0.55 + (i % 4) * 0.12).toFixed(2) + ';background:#fff;box-shadow:0 0 0 1px rgba(130,155,195,.35),0 1px 4px rgba(70,95,140,.3)"></b></i>'; }
-    w.innerHTML = h; document.body.appendChild(w);
+  function xmSnowHtml() {   /* 2026-12-11 "눈은 플랜카드만 내리게" — 화면 전체 눈(.xm-snow)은 뺌, 카드 안(.xm-deco .xm-sn)에서만 내림 */
+    var h = "", i, sz, n = 14;
+    for (i = 0; i < n; i++) { sz = 3 + (i * 7 % 4);
+      h += '<i style="left:' + ((i * 37 + 6) % 96 + 2) + '%;animation-duration:' + (5 + (i * 5 % 6)) + 's;animation-delay:-' + (i * 1.3 % 9).toFixed(1) + 's"><b style="width:' + sz + 'px;height:' + sz + 'px;animation-duration:' + (3 + i % 3) + 's;opacity:' + (0.6 + (i % 4) * 0.1).toFixed(2) + ';background:#fff"></b></i>'; }
+    return '<div class="xm-sn">' + h + '</div>';
   }
+  function xmSnow() { var old = document.querySelector("body > .xm-snow"); if (old) old.remove(); }
   function xmApply() { xmDeco(); xmSnow(); }
   (function () {
     if (!xmSeason()) return;

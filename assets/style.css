@@ -3931,12 +3931,12 @@ html[data-skin] .xm-deco .xm-tree { display: none; }
 html.xmas .thero { padding-top: 38px; }
 html.xmas .thero > .stk-edit { top: 32px; }
 html.xmas[data-skin] .thero > .stk-edit { top: 96px; }
-.xm-snow { position: fixed; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; contain: strict; }
-.xm-snow i { position: absolute; top: -12px; display: block; animation: xmFall 12s linear infinite; will-change: transform; }
-.xm-snow b { display: block; border-radius: 50%; animation: xmSway 4s ease-in-out infinite alternate; }
-@keyframes xmFall { from { transform: translate3d(0, -4vh, 0); } to { transform: translate3d(0, 106vh, 0); } }
-@keyframes xmSway { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
-@media (prefers-reduced-motion: reduce) { .xm-snow { display: none; } .xm-b, .xm-star { animation: none; } }
+.xm-sn { position: absolute; inset: 0; }
+.xm-sn i { position: absolute; top: 0; height: 100%; width: 0; display: block; animation: xmFall 7s linear infinite; }
+.xm-sn b { display: block; border-radius: 50%; animation: xmSway 4s ease-in-out infinite alternate; }
+@keyframes xmFall { from { transform: translateY(-6%); } to { transform: translateY(104%); } }
+@keyframes xmSway { from { transform: translateX(-7px); } to { transform: translateX(7px); } }
+@media (prefers-reduced-motion: reduce) { .xm-sn { display: none; } .xm-b, .xm-star { animation: none; } }
 
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
