@@ -635,10 +635,10 @@
     fab.type = "button"; fab.setAttribute("aria-label", "펌핑이 — 오늘 챙길 것 보기");
     document.body.appendChild(fab);
     /* 2026-12-11 장동욱 "펌핑이 상단 설정 아이콘이랑 합치기" → 합친 안: 회원 화면은 위 막대 ⚙️ 자리에 펌핑이(빼꼼 안 함),
-       누르면 챙길 것 + 오류 제보 + 맨 아래 '⚙️ 설정'(gmItems) 한 창. 펌핑이를 숨긴 회원은 ⚙️가 다시 보임(html.pump-top:not(.pump-off) #gearBtn 숨김).
+       누르면 챙길 것 + 오류 제보 + 맨 아래 '⚙️ 설정'(gmItems) 한 창. 펌핑이를 숨긴 회원은 ⚙️가 다시 보임(html.pump-bar:not(.pump-off) #gearBtn 숨김).
        선생님 폰(COACH_MODE)도 회원과 똑같이 위 막대(12-11 "공지만 뜨고 펌핑이 안 보인다" — 선생님 폰은 늘 COACH_MODE라 예전 빼꼼으로 보였음). 예전 방식으로 되돌리려면 site.js pumpTop: false */
     var TOP = SITE.pumpTop !== false && !!document.getElementById("gearBtn");
-    if (TOP) document.documentElement.classList.add("pump-top");
+    if (TOP) document.documentElement.classList.add("pump-bar");
     /* 2026-11-27 "빼꼼 위치도 랜덤(플랜카드에 숨는다던지 아이콘에 숨는다던지)" — 화면이 바뀔 때·40초마다 숨을 곳을 새로 고름:
        edge = 왼쪽 화면 끝 / el = 플랜카드(.hero·.thero·.rp-home)나 아이콘 칸 위 모서리 뒤에서 머리만(.pk-el, 아래는 clip-path로 가림, 스크롤 따라감).
        숨은 칸이 화면 밖으로 나가면 잠깐 숨었다가 스크롤이 멈추면 다른 곳으로. 말풍선·목록 창은 pkNear로 펌핑이 옆에 */
@@ -773,7 +773,7 @@
     function fabSet(md) {
       var dot = !COACH_MODE && !card && !fresh() && todo().length > 0;
       fab.innerHTML = pumpFace(md || idle); var pkc = ["pk-el", "pk-hide", "pk-move"].filter(function (c) { return fab.classList.contains(c); }).join(" ");
-      fab.className = "pump-fab" + (TOP ? " pump-top" : "") + (md ? " is-" + md : "") + (dot ? " has-new" : "") + (md || card ? " is-out" : "") + (pkc ? " " + pkc : "");   /* 2026-11-27 빼꼼: 반응·목록 열릴 때만 쏙 나옴 */
+      fab.className = "pump-fab" + (TOP ? " pump-bar" : "") + (md ? " is-" + md : "") + (dot ? " has-new" : "") + (md || card ? " is-out" : "") + (pkc ? " " + pkc : "");   /* 2026-11-27 빼꼼: 반응·목록 열릴 때만 쏙 나옴 */
     }
     fabSet();
     function go(it) {

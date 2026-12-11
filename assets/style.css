@@ -4060,13 +4060,13 @@ html.xmas[data-skin] .thero > .stk-edit { top: 96px; }
 
 /* 2026-12-11 장동욱 "펌핑이 상단 설정 아이콘이랑 합치기" — 합친 안: 위 막대 ⚙️ 자리에 펌핑이(html.pump-top, app.js pumpInit TOP), 숨긴 회원은 ⚙️ 다시.
    누르면 .pump-card.pump-card-top = 챙길 것 + 오류 제보 + 맨 아래 .pump-gs(⚙️ 설정 항목 gmItems) */
-html.pump-top:not(.pump-off) #gearBtn { display: none; }
-.pump-fab.pump-top, .pump-fab.pump-top.is-out { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: 46px; height: 42px; margin: -1px -2px; padding: 0;
+html.pump-bar:not(.pump-off) #gearBtn { display: none; }
+.pump-fab.pump-bar, .pump-fab.pump-bar.is-out { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: 46px; height: 42px; margin: -1px -2px; padding: 0;
   rotate: 0deg; translate: 0 0; clip-path: none; animation: none; z-index: 1; flex: none; transition: transform .15s; }
-.pump-fab.pump-top svg { filter: drop-shadow(0 2px 3px rgba(0,0,0,.22)); overflow: visible; }
-.pump-fab.pump-top.is-dizzy { animation: pumpSpin .5s ease-in-out 2; }
-.pump-fab.pump-top.has-new::after { top: 0; right: 0; width: 12px; height: 12px; border-width: 2px; }
-html.pump-top .pump-fab.pump-top { opacity: 1 !important; pointer-events: auto; }   /* 위 막대 펌핑이는 다른 창이 떠도 자리 비우지 않음 */
+.pump-fab.pump-bar svg { filter: drop-shadow(0 2px 3px rgba(0,0,0,.22)); overflow: visible; }
+.pump-fab.pump-bar.is-dizzy { animation: pumpSpin .5s ease-in-out 2; }
+.pump-fab.pump-bar.has-new::after { top: 0; right: 0; width: 12px; height: 12px; border-width: 2px; }
+html.pump-bar .pump-fab.pump-bar { opacity: 1 !important; pointer-events: auto; }   /* 위 막대 펌핑이는 다른 창이 떠도 자리 비우지 않음 */
 .pump-card.pump-card-top { width: min(300px, calc(100vw - 20px)); }
 .pump-gs { margin-top: 8px; padding-top: 2px; border-top: 1px solid #F0F0F3; }
 .pump-gh { margin: 8px 6px 2px; font-size: 12px; font-weight: 800; color: var(--faint, #8A90A0); }
