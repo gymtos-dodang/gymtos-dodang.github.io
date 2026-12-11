@@ -1289,6 +1289,9 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
   function rankPub(rows) {
     if (!bnKey()) return;
     var ym = today.slice(0, 7), list = [];
+    /* 2026-12-11 "12월 출석 자리 다 1등으로 보이고 별들이 없어": 출석을 하나도 못 받은 상태(모든 회원 출석 0일)에서 올려 창고 순위가 빈 목록으로 덮어써졌음
+       → 회원 출석 기록이 하나도 없으면 올리지 않음 */
+    if (!rows.some(function (r) { return Object.keys(r.days || {}).length; })) return;
     rows.forEach(function (r) { var c = 0; Object.keys(r.days || {}).forEach(function (k) { if (k.slice(0, 7) === ym) c++; }); if (c) list.push({ s: r.slug, n: rkMask(r.M.name), c: c }); });
     list.sort(function (a, b) { return b.c - a.c; });
     /* 2026-11-19 이달의 출석왕 배지: 끝난 달마다 출석 1등(같은 횟수면 모두) → pub:all:rankwin = { "YYYY-MM": [주소, …] }
@@ -1301,15 +1304,17 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
         Object.keys(cm).forEach(function (m) { var b = byM[m] = byM[m] || { c: 0, s: [] }; if (cm[m] > b.c) { b.c = cm[m]; b.s = [r.slug]; } else if (cm[m] === b.c) b.s.push(r.slug); });
       });
       win = {}; Object.keys(byM).sort().forEach(function (m) { if (byM[m].c > 0) win[m] = byM[m].s.sort(); });
+      if (!Object.keys(win).length) win = null;   /* 빈 출석왕 기록으로 덮어쓰지 않게 */
     }
     var sig = ym + JSON.stringify(list) + JSON.stringify(win);
-    try { if (localStorage.getItem("ptcoach:rankpub") === sig) return; } catch (e) {}
+    /* 같은 내용이어도 30분 지나면 다시 올림 — 다른 기기·창이 창고를 잘못 덮어써도 선생님 페이지를 열면 다시 맞춰짐 (2026-12-11) */
+    try { var last = JSON.parse(localStorage.getItem("ptcoach:rankpub2") || "null"); if (last && last.sig === sig && Date.now() - last.at < 30 * 60000) return; } catch (e) {}
     clearTimeout(RK_T);
     RK_T = setTimeout(function () {
       var items = { "pub:all:rank": { ym: ym, at: Date.now(), list: list } };
       if (win) items["pub:all:rankwin"] = { at: Date.now(), w: win };
       nmPost({ a: "kv_set", items: items }).then(function (j) {
-        if (j && j.ok) try { localStorage.setItem("ptcoach:rankpub", sig); } catch (e) {}
+        if (j && j.ok) try { localStorage.setItem("ptcoach:rankpub2", JSON.stringify({ sig: sig, at: Date.now() })); } catch (e) {}
       }).catch(function () {});
     }, 1500);
   }
