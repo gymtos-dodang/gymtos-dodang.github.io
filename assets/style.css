@@ -4171,6 +4171,89 @@ html.pump-bar .pump-fab.pump-bar { opacity: 1 !important; pointer-events: auto; 
 @keyframes skSn2 { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: .55; } 50% { transform: translate(-9px, 90px); } 92% { opacity: .5; } 100% { transform: translate(5px, 182px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sky2 *, .sky2 .sk-sn { animation: none !important; } .sky2 .sk-sn, .sky2 .sk-shoot { display: none; } }
 
+/* 2026-12-11 펫 집 꾸미기 (app.js phInit·phOpen — 시안 캔버스 "펫 집 꾸미기 시안", 동물마다 집 컨셉) — 집·방은 따로 떠 있는 칸, 본문(.view) 영향 없음 */
+.phwrap { position: fixed; left: 12px; right: 12px; max-width: 560px; margin: 0 auto; bottom: calc(73px + env(safe-area-inset-bottom, 0px)); height: 84px; z-index: 19; pointer-events: none; }
+.phouse { position: absolute; left: 0; bottom: 0; width: 56px; height: 50px; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; transform-origin: 50% 100%; transition: transform .18s ease; }
+.phouse svg { display: block; filter: drop-shadow(0 1px 2px rgba(60, 30, 40, .22)); }
+.phouse.hot { transform: scale(1.18); }
+.phouse.wig { animation: phWig .5s ease; }
+@keyframes phWig { 30% { transform: scale(1.15, .9); } 60% { transform: scale(.95, 1.08); } }
+.ph-zz { position: absolute; left: 34px; top: -6px; font-size: 11px; font-weight: 900; color: #4C6E9A; animation: phZz 2.4s ease-in-out infinite; pointer-events: none; }
+.ph-zz i { font-style: normal; font-size: 8px; margin-left: 1px; vertical-align: super; }
+@keyframes phZz { 50% { transform: translateY(-3px); opacity: .6; } }
+.ph-dot { position: absolute; right: -4px; top: -2px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: var(--primary); color: #fff; font-size: 10.5px; line-height: 18px; font-weight: 800; }
+html.ph-on .petwalk .pet { touch-action: none; }
+.petwalk .pet.phheld { opacity: .25; }
+.phghost { position: fixed; z-index: 62; width: 58px; pointer-events: none; transform: translate(-50%, -80%) scale(1.15); transition: transform .25s ease, opacity .25s ease; }
+.phghost svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 8px rgba(40, 20, 30, .3)); }
+.phghost.in { transition: left .25s ease, top .25s ease, transform .25s ease, opacity .25s ease; transform: translate(-50%, -50%) scale(.2); opacity: 0; }
+html.pet-off .phwrap, html.pet-off .phghost { display: none !important; }
+@media print { .phwrap { display: none; } }
+
+.phroom-bg { position: fixed; inset: 0; z-index: 60; background: rgba(20, 12, 18, .5); display: flex; align-items: flex-end; justify-content: center; animation: rtsFade .18s ease; }
+.phroom-bg.out { opacity: 0; transition: opacity .15s; }
+.phroom { position: relative; width: min(480px, 100%); max-height: 100vh; max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); color: var(--ink); border-radius: 24px 24px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); animation: phUp .28s cubic-bezier(.2, .9, .3, 1.05) both; }
+@keyframes phUp { from { transform: translateY(40px) scale(.96); opacity: 0; } }
+.ph-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; }
+.ph-x { width: 44px; height: 44px; border: 0; border-radius: 22px; background: var(--page); color: var(--ink); display: flex; align-items: center; justify-content: center; }
+.ph-tt { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.ph-tt b { font-size: 17px; font-weight: 800; }
+.ph-tt small { font-size: 11.5px; color: var(--sub); }
+.ph-food { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 16px; background: var(--tint); color: var(--key); font-size: 14px; font-weight: 800; }
+.ph-sw { position: relative; width: 100%; overflow: hidden; }
+.ph-scene { position: absolute; left: 0; top: 0; width: 390px; height: 400px; transform: scale(var(--k, 1)); transform-origin: 0 0; }
+.ph-bg { position: absolute; inset: 0; }
+.ph-it, .ph-door, .ph-pet { position: absolute; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+.ph-it svg, .ph-door svg, .ph-pet svg { display: block; }
+.ph-it.flip > svg { transform: scaleX(-1); }
+.ph-door { left: 22px; top: 168px; cursor: pointer; transform-origin: 0 50%; transition: transform .3s ease; }
+.ph-door.open { transform: perspective(200px) rotateY(-55deg); }
+.ph-it.ph-rug { z-index: 1; } .ph-it.ph-win { z-index: 1; } .ph-it.ph-prod, .ph-it.ph-sig { z-index: 3; } .ph-it { z-index: 2; }
+.ph-pet { z-index: 4; cursor: pointer; width: 52px; }
+.ph-pet svg { width: 52px; height: auto; overflow: visible; }
+.ph-pet.sit .p-walk { display: none; }
+.ph-pet.sleep .b-eyes, .ph-pet.sleep .p-eyes, .ph-pet.sleep .b-happy, .ph-pet.sleep .p-happy { display: none; }
+.ph-pet.sleep .b-sleep, .ph-pet.sleep .p-sleep { display: inline; }
+.ph-pet.sleep::after { content: "z z"; position: absolute; right: -8px; top: -8px; font-size: 12px; font-weight: 900; color: #4C6E9A; animation: phZz 2.4s ease-in-out infinite; }
+.ph-pet.phpat { animation: phPat .5s ease; }
+@keyframes phPat { 30% { transform: scale(1.12, .9); } 60% { transform: translateY(-6px); } }
+.ph-pet.bye { transition: left .5s ease, opacity .5s ease; left: 30px !important; opacity: 0; }
+.ph-it.ph-prod { cursor: pointer; }
+.ph-it.ph-prod.ready > svg { animation: phBob 1.6s ease-in-out infinite; }
+@keyframes phBob { 50% { transform: translateY(-3px); } }
+.ph-bub { position: absolute; left: 50%; top: -24px; transform: translateX(-50%); white-space: nowrap; background: var(--primary); color: #fff; font-size: 11.5px; font-weight: 800; padding: 4px 9px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
+.ph-scene.edit .ph-it { outline: 2px dashed var(--primary); outline-offset: 3px; border-radius: 6px; cursor: grab; touch-action: none; }
+.ph-scene.edit .ph-it.drag { cursor: grabbing; z-index: 9; outline-style: solid; }
+.ph-scene.edit .ph-door, .ph-scene.edit .ph-pet { pointer-events: none; opacity: .5; }
+.ph-rm { position: absolute; right: -10px; top: -10px; width: 26px; height: 26px; border-radius: 13px; border: 2px solid #fff; background: #1E2330; color: #fff; font-size: 15px; font-weight: 800; line-height: 1; padding: 0; z-index: 2; }
+.ph-low { padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ph-btns { display: flex; gap: 8px; } .ph-btns .rtb { flex: 1; min-height: 46px; }
+.ph-info { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--page); }
+.ph-info > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ph-info b { font-size: 14px; } .ph-info span { font-size: 12px; color: var(--sub); line-height: 1.45; }
+.ph-tip { margin: 0; font-size: 12px; color: var(--faint); text-align: center; line-height: 1.5; }
+.ph-sub { font-size: 12.5px; font-weight: 700; color: var(--sub); }
+.ph-tray { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.ph-tr { flex: none; width: 88px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--page); color: var(--ink); }
+.ph-tr span { height: 54px; display: flex; align-items: center; } .ph-tr span svg { max-width: 76px; max-height: 54px; width: auto; height: auto; }
+.ph-tr small { font-size: 11px; text-align: center; line-height: 1.3; }
+.ph-none { margin: 0; font-size: 12.5px; color: var(--sub); }
+.ph-sh { display: flex; align-items: center; justify-content: space-between; } .ph-sh b { font-size: 18px; }
+.ph-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ph-card { display: flex; flex-direction: column; gap: 5px; padding: 10px; border-radius: 16px; border: 1px solid var(--line); background: var(--paper); }
+.ph-pic { height: 78px; border-radius: 12px; background: var(--tint); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ph-pic svg { max-width: 86%; max-height: 66px; width: auto; height: auto; }
+.ph-card b { font-size: 13.5px; } .ph-card small { font-size: 11.5px; color: var(--sub); line-height: 1.4; flex: 1; }
+.ph-buy { min-height: 40px; border: 0; border-radius: 12px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.ph-buy.sure { background: var(--key); }
+.ph-buy[disabled] { background: var(--line); color: var(--sub); }
+.ph-own { min-height: 40px; border-radius: 12px; border: 1.5px solid var(--line); color: var(--sub); font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.ph-toast { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); z-index: 10; background: rgba(30, 35, 48, .88); color: #fff; font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 16px; white-space: nowrap; animation: phT 1.8s ease both; pointer-events: none; }
+@keyframes phT { 0% { opacity: 0; transform: translate(-50%, 6px); } 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+@media (prefers-color-scheme: dark) { :where(html:not([data-theme="light"])) .ph-sw, :where(html:not([data-theme="light"])) .phouse svg { filter: brightness(.8) saturate(.92); } }
+:where(html[data-theme="dark"]) .ph-sw, :where(html[data-theme="dark"]) .phouse svg { filter: brightness(.8) saturate(.92); }
+@media (prefers-reduced-motion: reduce) { .ph-zz, .ph-it.ph-prod.ready > svg, .ph-pet.sleep::after { animation: none; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
@@ -4434,6 +4517,10 @@ html:where(:not([data-theme="light"]))[data-skin="sheep"] .stamp::after { backgr
 :where(html:not([data-theme="light"])) .pump-gs a + a { border-top-color: var(--line); }
 :where(html:not([data-theme="light"])) .pump-gs a:active { background: var(--paper); }
 :where(html:not([data-theme="light"])) .pump-gs a span, :where(html:not([data-theme="light"])) .pump-gs .gm-theme > span { background: var(--paper); }
+:where(html:not([data-theme="light"])) .ph-dot { background: var(--seal); }
+:where(html:not([data-theme="light"])) .ph-bub { background: var(--seal); }
+:where(html:not([data-theme="light"])) .ph-rm { border-color: var(--line); }
+:where(html:not([data-theme="light"])) .ph-buy { background: var(--seal); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html:not([data-theme="light"]) 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html:not([data-theme="light"]) {
@@ -4816,6 +4903,10 @@ html:where([data-theme="dark"])[data-skin="sheep"] .stamp::after { background: c
 :where(html[data-theme="dark"]) .pump-gs a + a { border-top-color: var(--line); }
 :where(html[data-theme="dark"]) .pump-gs a:active { background: var(--paper); }
 :where(html[data-theme="dark"]) .pump-gs a span, :where(html[data-theme="dark"]) .pump-gs .gm-theme > span { background: var(--paper); }
+:where(html[data-theme="dark"]) .ph-dot { background: var(--seal); }
+:where(html[data-theme="dark"]) .ph-bub { background: var(--seal); }
+:where(html[data-theme="dark"]) .ph-rm { border-color: var(--line); }
+:where(html[data-theme="dark"]) .ph-buy { background: var(--seal); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html[data-theme="dark"] 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html[data-theme="dark"] {

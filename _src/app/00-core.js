@@ -266,7 +266,7 @@
     else if (PET === "bunny") wrap.innerHTML = '<div class="pet hop sit">' + pfDeco(BNY_SVG, "main_b") + '</div>';
     else wrap.innerHTML = '<div class="pet sit pv-' + PET + '">' + pfDeco(petSvgOf(PET), PX[PET].key) + '</div>';
     document.body.appendChild(wrap);
-    var pet = wrap.firstChild, x = F ? 30 + Math.random() * 220 : 16, HMS = (F && F.hop) || 420, dir = 1, tm = 0, W = PET === "bunny" ? 48 : 52, HOP = PET === "bunny", FLIP = true;
+    var pet = wrap.firstChild, x = F ? 70 + Math.random() * 190 : 70, HMS = (F && F.hop) || 420, dir = 1, tm = 0, W = PET === "bunny" ? 48 : 52, HOP = PET === "bunny", FLIP = true;
     pet.insertAdjacentHTML("beforeend", '<span class="pzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>');
     if (petNight()) { pet.classList.add("sleep"); }
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -277,8 +277,8 @@
       if (petNight()) { if (!pet.classList.contains("sleep")) { pet.classList.remove("walk", "jump"); pet.classList.add("sit", "sleep"); dir = 1; place(0); } tm = setTimeout(next, 60000); return; }
       pet.classList.remove("sleep");
       if (still || document.hidden) { tm = setTimeout(next, 4000); return; }
-      var max = Math.max(20, wrap.clientWidth - W - 8), to = 8 + Math.random() * (max - 8);
-      if (Math.abs(to - x) < 60) to = x < max / 2 ? max - Math.random() * 30 : 8 + Math.random() * 30;
+      var max = Math.max(20, wrap.clientWidth - W - 8), lo = Math.min(phLo(), max - 20), to = lo + Math.random() * (max - lo);   /* 펫 집이 있으면 왼쪽 끝(집 자리)은 비움 */
+      if (Math.abs(to - x) < 60) to = x < max / 2 ? max - Math.random() * 30 : lo + Math.random() * 30;
       dir = to > x ? 1 : -1; place(0);
       if (HOP) {   /* 토끼는 미끄러지듯 걷지 않고 한 번에 한 칸씩 폴짝폴짝(뜀 420ms + 착지 110ms) */
         var n = Math.max(2, Math.round(Math.abs(to - x) / 46)), step = (to - x) / n;
@@ -297,7 +297,7 @@
     }
     /* 2026-11-17 장동욱 "만지면 좋아하거나 밥을 먹는다던지" — 동물을 누르면 멈춰서 반응: 쓰담쓰담(하트·웃는 눈) → 밥 먹기(당근·생선 냠냠) → 한마디(말풍선) 순서로 돌아가며.
        반응 그림(.petfx)은 화면 위 따로 떠 있는 칸이라 본문엔 영향 없음, 동물 몸만 눌림(.pet pointer-events auto) */
-    var tapN = 0, busy = 0;
+    var tapN = 0, busy = 0, HOME = false;
     var X = PX[PET] || PX.bunny, FOOD = X.ico(), LINES = X.lines;
     function fx(cls, html, dx, dy, ms) {
       var r = pet.getBoundingClientRect(), e = document.createElement("div");
@@ -341,9 +341,14 @@
       try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
       setTimeout(function () { pet.classList.remove("happy", "pat", "eat", "pethi", "shy", "blush"); busy = 0; tm = setTimeout(next, 1500 + Math.random() * 2500); }, end);
     }
-    /* 꾹(0.6초) 누르면 친구 도감 */
-    (function () { var lt = 0; pet.addEventListener("pointerdown", function () { lt = setTimeout(function () { lt = -1; frDex(); }, 600); });
-      ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { pet.addEventListener(ev, function () { if (lt > 0) clearTimeout(lt); }); });
+    /* 꾹(0.6초) 누르면 친구 도감 — 2026-12-11 펫 집: 꾹 누른 채 집으로 끌어 놓으면 집에 들어감(phGrab), 제자리에서 떼면 도감 그대로 */
+    (function () { var lt = 0, sx = 0, sy = 0, g = null;
+      pet.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; g = null;
+        lt = setTimeout(function () { lt = -1; g = phOn() ? phGrab(Q, sx, sy) : null; if (!g) frDex(); }, 600);
+        if (phOn()) try { pet.setPointerCapture(e.pointerId); } catch (x) {} });
+      pet.addEventListener("pointermove", function (e) { if (lt > 0 && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 12) { clearTimeout(lt); lt = 0; } if (g) g.move(e.clientX, e.clientY); });
+      pet.addEventListener("pointerup", function (e) { if (lt > 0) clearTimeout(lt); if (g) { var gg = g; g = null; gg.drop(e.clientX, e.clientY); } });
+      ["pointercancel", "pointerleave"].forEach(function (ev) { pet.addEventListener(ev, function () { if (lt > 0) clearTimeout(lt); if (g && ev === "pointercancel") { g.cancel(); g = null; } }); });
       pet.addEventListener("click", function (e) { if (lt === -1) { lt = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true); })();
     pet.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); react(); });
     /* 먹이주머니(2026-11-20): 동물 목록에 올림 — 레벨 치장(dress)·먹이 보고 달려가 먹기(goEat) */
@@ -353,6 +358,9 @@
     var Q = { id: F ? F.id : "main", name: F ? F.name : X.qn, el: pet, wrap: wrap,
       svg: function () { return F ? frSvg(F) : pfDeco(petSvgOf(PET), X.key); },
       busy: function () { return !!busy; },
+      hold: function (on) { clearTimeout(tm); if (on) { busy = 1; freeze(); } else { busy = 0; tm = setTimeout(next, 1200); } },   /* 펫 집(2026-12-11): 꾹 들어 올린 동안 멈춤 */
+      home: function (on) { HOME = !!on; clearTimeout(tm); if (on) { busy = 1; wrap.style.display = "none"; } else { wrap.style.display = ""; busy = 0; x = Math.max(8, phLo() - 34); dir = 1; place(0); tm = setTimeout(next, 600); } },
+      isHome: function () { return HOME; },
       dress: function () { var lv = pfLv(Q.id); pet.classList.remove("lv2", "lv3"); if (lv > 1) pet.classList.add("lv" + lv); },
       goEat: function (gx, n, pile) {
         busy = 1; freeze(); pet.classList.remove("sleep", "wake", "happy", "pat", "pethi", "shy");
@@ -397,6 +405,7 @@
         }
       } };
     PETS.push(Q); Q.dress();
+    if (phOn() && phIsIn(Q.id)) { Q.home(true); phDraw(); }
     wrap.removeAttribute("aria-hidden"); pet.setAttribute("role", "button"); pet.setAttribute("aria-label", (F ? F.name : X.lab) + " 쓰다듬기");
     tm = setTimeout(next, F ? 900 + Math.random() * 3000 : 2500);
     window.addEventListener("resize", function () { var max = Math.max(20, wrap.clientWidth - W - 8); if (x > max) { x = max; place(0); } });
