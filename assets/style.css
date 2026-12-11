@@ -4286,6 +4286,17 @@ html.pet-off .phwrap, html.pet-off .phghost { display: none !important; }
 .ph-door.hot { transform: perspective(200px) rotateY(-35deg) scale(1.08); filter: drop-shadow(0 0 8px rgba(255, 200, 80, .9)); }
 @media (prefers-reduced-motion: reduce) { .ph-pet.walk .lg, .ph-pet.walk .p-head, .ph-pet.walk .p-walk, .ph-pet.hop.walk > svg, .ph-pet.play > svg, .ph-say { animation: none; } }
 
+/* 펫 집 저녁 조명 — 7시~6시 방 어둡게, 버섯 램프 주변만 은은하게 (2026-12-11) */
+.ph-dim { position: absolute; inset: 0; z-index: 5; pointer-events: none; transition: background .4s ease; }
+.ph-it.ph-lamp { cursor: pointer; z-index: 6; }
+.ph-it.ph-lamp .lglow { transition: opacity .3s ease; }
+.ph-it.ph-lamp.off .lglow { opacity: 0; }
+.ph-scene.eve .ph-it.ph-lamp:not(.off) .lglow { opacity: .9; fill: #FFD98A; animation: phLamp 3.2s ease-in-out infinite; }
+.ph-scene.late .ph-it.ph-lamp:not(.off) .lglow { opacity: .6; }
+.ph-scene.eve .ph-it.ph-lamp.off svg { filter: brightness(.6); }
+@keyframes phLamp { 50% { opacity: .65; } }
+@media (prefers-reduced-motion: reduce) { .ph-scene.eve .ph-it.ph-lamp .lglow { animation: none; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }

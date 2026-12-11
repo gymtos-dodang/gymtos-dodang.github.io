@@ -504,7 +504,8 @@
      - 집 누르기 = 집 안(phOpen): 가구 놓기·꾸미기(옮기기·뒤집기·창고로)·가구 상점(먹이로 삼: PF.hs), 문 누르기 = 산책(밖으로)
      - 먹이 밭(prod): 하루 3개, 최대 9개 쌓임(PF.hl 마지막 받은 날·PF.hg 받은 합계) — 주머니 개수 = pfEarned - b0 - sp - hs + hg
      - 저장: PF.ho 산 가구 · PF.hp 자리 [x,y,뒤집기] · PF.ht 바꾼 시각(창고 합치기 때 최신 쪽) · 집 안 펫은 이 폰만(localStorage ptnote:<주소>:phin) */
-  var PH_IN_K = "ptnote:" + RT_SLUG + ":phin", PH_WN = 0, PH_K = 1, PH_EDIT = false, PH_VIEW = "room", PH_BUY = null, PH_PP = {}, PH_TM = [];
+  var PH_IN_K = "ptnote:" + RT_SLUG + ":phin", PH_WN = 0, PH_K = 1, PH_EDIT = false, PH_VIEW = "room", PH_BUY = null, PH_PP = {}, PH_TM = [], PH_LK = "ptnote:" + RT_SLUG + ":phlamp";
+  function phLampOn() { try { return localStorage.getItem(PH_LK) !== "0"; } catch (e) { return true; } }
   function phOn() { return !!document.querySelector(".phouse"); }
   function phLo() { return document.documentElement.classList.contains("ph-on") ? 62 : 8; }
   function phInMap() { try { return JSON.parse(localStorage.getItem(PH_IN_K) || "{}") || {}; } catch (e) { return {}; } }
@@ -524,7 +525,7 @@
     ward: function () { return '<svg viewBox="0 0 70 104" width="70" height="104"><path d="M50 8c4-6 10-6 12-2-4 0-7 2-8 6" fill="#6BC27A" stroke="#3E8E45" stroke-width="1.3"/><path d="M6 14v80c0 5 4 8 9 8h40c5 0 9-3 9-8V14z" fill="#A8744A" stroke="#6E4322" stroke-width="2"/><ellipse cx="35" cy="14" rx="29" ry="9" fill="#E8C597" stroke="#6E4322" stroke-width="2"/><ellipse cx="35" cy="14" rx="18" ry="5" fill="none" stroke="#B88A5A" stroke-width="1.3"/><path d="M12 30c2 20 0 40 3 64M58 30c-2 20 0 40-3 64" stroke="#6E4322" stroke-width="1.2" fill="none" opacity=".55"/><path d="M20 96V52a15 15 0 0 1 30 0v44z" fill="#C9935F" stroke="#6E4322" stroke-width="1.8"/><path d="M35 38v58" stroke="#6E4322" stroke-width="1.2"/><circle cx="31" cy="70" r="1.8" fill="#6E4322"/><circle cx="39" cy="70" r="1.8" fill="#6E4322"/></svg>'; },
     rug: function (T) { return '<svg viewBox="0 0 150 40" width="150" height="40"><path d="M8 22C20 6 52 2 75 4s54 4 67 18c-12 14-44 16-67 16S20 36 8 22z" fill="#A9D88E" stroke="#5E9A4A" stroke-width="2"/><path d="M14 22h122M40 22l-10-8M40 22l-10 8M70 22l-10-9M70 22l-10 9M100 22l-10-8M100 22l-10 8" stroke="#5E9A4A" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>'; },
     win: function () { return phWin(phNightSky()); },
-    lamp: function (T) { return '<svg viewBox="0 0 44 62" width="44" height="62"><ellipse cx="22" cy="20" rx="24" ry="20" fill="#FFE9A8" opacity=".45"/><path d="M19 30h6l2 28h-10z" fill="#FFF7EE" stroke="#A65438" stroke-width="1.6"/><path d="M3 28C3 14 12 6 22 6s19 8 19 22z" fill="' + T.acc + '" stroke="#5E2A3A" stroke-width="1.8"/><circle cx="14" cy="18" r="3" fill="#fff"/><circle cx="27" cy="13" r="2.4" fill="#fff"/><circle cx="31" cy="22" r="2" fill="#fff"/><ellipse cx="22" cy="59" rx="10" ry="3" fill="#8C5A33"/></svg>'; },
+    lamp: function (T) { return '<svg viewBox="0 0 44 62" width="44" height="62"><ellipse class="lglow" cx="22" cy="20" rx="24" ry="20" fill="#FFE9A8" opacity=".45"/><path d="M19 30h6l2 28h-10z" fill="#FFF7EE" stroke="#A65438" stroke-width="1.6"/><path d="M3 28C3 14 12 6 22 6s19 8 19 22z" fill="' + T.acc + '" stroke="#5E2A3A" stroke-width="1.8"/><circle cx="14" cy="18" r="3" fill="#fff"/><circle cx="27" cy="13" r="2.4" fill="#fff"/><circle cx="31" cy="22" r="2" fill="#fff"/><ellipse cx="22" cy="59" rx="10" ry="3" fill="#8C5A33"/></svg>'; },
     rack: function (T) { return '<svg viewBox="0 0 90 60" width="90" height="60"><rect x="10" y="44" width="8" height="14" rx="2" fill="#8C5A33" stroke="#5E3A1E" stroke-width="1.6"/><rect x="72" y="44" width="8" height="14" rx="2" fill="#8C5A33" stroke="#5E3A1E" stroke-width="1.6"/><rect x="4" y="34" width="82" height="14" rx="7" fill="#B77A4B" stroke="#5E3A1E" stroke-width="2"/><ellipse cx="80" cy="41" rx="5" ry="6.5" fill="#E8C597" stroke="#5E3A1E" stroke-width="1.6"/><rect x="12" y="20" width="7" height="14" rx="2" fill="' + T.acc + '"/><rect x="33" y="20" width="7" height="14" rx="2" fill="' + T.acc + '"/><path d="M19 27h14" stroke="#9AA0AA" stroke-width="2.4"/><rect x="48" y="24" width="6" height="10" rx="2" fill="#2E2E34"/><rect x="66" y="24" width="6" height="10" rx="2" fill="#2E2E34"/><path d="M54 29h12" stroke="#9AA0AA" stroke-width="2.2"/></svg>'; }
   };
   /* 먹이 밭(동물마다) — 그림 함수 c(남은 개수 0~9 → 열매 표시) */
@@ -680,11 +681,12 @@
       '<div class="ph-tt"><b>' + esc(T.t) + '</b><small>가구 ' + Object.keys(own).length + '개' + (RO ? ' · 보기만' : '') + '</small></div>' +
       '<div class="ph-food">' + pfIcon(18) + '<b>' + n + '</b></div></div>';
     /* 장면 */
-    h += '<div class="ph-sw"><div class="ph-scene' + (PH_EDIT ? ' edit' : '') + '" style="--k:' + PH_K + '"><svg class="ph-bg" viewBox="0 0 390 400" width="390" height="400" aria-hidden="true"><rect width="390" height="400" fill="' + T.out + '"/>' + T.bg(phNightSky()) + '</svg>';
+    var eve = phNightSky() && !PH_EDIT, lampAt = own.lamp && pos.lamp, lampOn = phLampOn();   /* 2026-12-11 "저녁 되면 램프" — 저녁 7시~새벽 6시 방이 어두워지고 버섯 램프 주변만 은은하게 */
+    h += '<div class="ph-sw"><div class="ph-scene' + (PH_EDIT ? ' edit' : '') + (eve ? ' eve' : '') + (night ? ' late' : '') + '" style="--k:' + PH_K + '"><svg class="ph-bg" viewBox="0 0 390 400" width="390" height="400" aria-hidden="true"><rect width="390" height="400" fill="' + T.out + '"/>' + T.bg(phNightSky()) + '</svg>';
     h += '<button type="button" class="ph-door" data-ph="door" aria-label="문 — 펫 산책 보내기"><svg viewBox="0 0 52 94" width="52" height="94" aria-hidden="true"><path d="M2 94V26a24 24 0 0 1 48 0v68z" fill="#A8744A" stroke="#5E3A1E" stroke-width="2.4"/><path d="M8 94V28a18 18 0 0 1 36 0v66z" fill="#C9935F" stroke="#5E3A1E" stroke-width="1.4"/><path d="M26 10v84M8 50h36" stroke="#5E3A1E" stroke-width="1.2" opacity=".5"/><circle cx="38" cy="60" r="2.6" fill="#F6C64A" stroke="#8C6A2A" stroke-width="1"/><circle cx="26" cy="30" r="6" fill="#BFE3FA" stroke="#5E3A1E" stroke-width="1.6"/></svg></button>';
     placed.forEach(function (c) {
       var p = pos[c.id];
-      h += '<div class="ph-it ph-' + c.id + (p[2] ? ' flip' : '') + (c.id === "prod" && phReady() ? ' ready' : '') + '" data-it="' + c.id + '" style="left:' + p[0] + 'px;top:' + p[1] + 'px">' + phSvg(c.id, T) +
+      h += '<div class="ph-it ph-' + c.id + (p[2] ? ' flip' : '') + (c.id === "lamp" && !lampOn ? ' off' : '') + (c.id === "prod" && phReady() ? ' ready' : '') + '" data-it="' + c.id + '" style="left:' + p[0] + 'px;top:' + p[1] + 'px">' + phSvg(c.id, T) +
         (c.id === "prod" && phReady() && !RO ? '<span class="ph-bub">' + esc(X.food) + ' ' + phReady() + '개 받기</span>' : '') +
         (PH_EDIT ? '<button type="button" class="ph-rm" data-rm="' + c.id + '" aria-label="' + esc(c.n) + ' 창고로">×</button>' : '') + '</div>';
     });
@@ -694,6 +696,10 @@
         px = onBed ? pos.bed[0] + 34 : pp ? pp[0] : night ? 46 + k * 56 : 96 + i * 64, py = onBed ? pos.bed[1] + (bn ? 32 : 42) - ph : pp ? pp[1] : (bn ? 374 : 384) - ph;
       h += '<button type="button" class="ph-pet pet sit' + (M.pet === "bunny" ? " hop" : "") + (night ? " sleep" : "") + ' lv' + pfLv(q.id) + '" data-pet="' + esc(q.id) + '" style="left:' + px + 'px;top:' + py + 'px;--pfc:' + ((PFI[pfKey(q.id)] || PFI.main_b).c) + '" aria-label="' + esc(q.name) + ' 쓰다듬기">' + q.svg() + '</button>';
     });
+    if (eve) {
+      var dk = night ? .56 : .42, glow = lampAt && lampOn ? 'radial-gradient(circle ' + (night ? 95 : 135) + 'px at ' + (pos.lamp[0] + 22) + 'px ' + (pos.lamp[1] + 22) + 'px, rgba(255,214,140,.16) 0, rgba(255,200,120,.06) 45%, rgba(26,18,42,' + dk + ') 100%)' : 'rgba(26,18,42,' + dk + ')';
+      h += '<div class="ph-dim" style="background:' + glow + '"></div>';
+    }
     h += '</div></div>';
     /* 아래 */
     if (PH_VIEW === "shop") h += phShopHtml(cat, own, n);
@@ -710,7 +716,7 @@
       h += '<div class="ph-low">' + (RO ? '<p class="ph-tip">선생님 폰은 구경만 할 수 있어요</p>' :
         '<div class="ph-btns"><button type="button" class="rtb" data-ph="edit">꾸미기</button><button type="button" class="rtb fill" data-ph="shop">가구 상점</button><button type="button" class="rtb" data-ph="door">' + (home.length ? '산책 가기' : '다 같이 들어오기') + '</button></div>' +
         '<div class="ph-info">' + pfIcon(28) + '<div>' + info + '</div></div>') +
-        '<p class="ph-tip">' + (home.length ? esc(home.map(function (q) { return q.name; }).join(", ")) + (night ? " 쿨쿨 자는 중이에요." : " 집에서 노는 중이에요. 꾹 눌러 문으로 끌면 산책 나가요.") : "밖에서 펫을 꾹 누른 채 집으로 끌어 오면 여기서 놀아요.") + '</p></div>';
+        '<p class="ph-tip">' + (home.length ? esc(home.map(function (q) { return q.name; }).join(", ")) + (night ? " 쿨쿨 자는 중이에요." : " 집에서 노는 중이에요. 꾹 눌러 문으로 끌면 산책 나가요.") + (eve && lampAt ? " 버섯 램프를 누르면 불을 켜고 꺼요." : "") : "밖에서 펫을 꾹 누른 채 집으로 끌어 오면 여기서 놀아요.") + '</p></div>';
     }
     box.innerHTML = h;
     var sw = box.querySelector(".ph-sw"); PH_K = Math.min(1.25, (sw.clientWidth || 390) / 390);
@@ -818,6 +824,7 @@
       var it = a.getAttribute("data-it");
       if (it === "prod") phHarvest(a);
       else if (it === "ward") frDex();
+      else if (it === "lamp") { var on = !phLampOn(); try { localStorage.setItem(PH_LK, on ? "1" : "0"); } catch (x) {} phRender(); phToast(on ? "버섯 램프를 켰어요" : "버섯 램프를 껐어요"); }
     };
     if (PH_EDIT) Array.prototype.forEach.call(box.querySelectorAll(".ph-it"), phDragBind);
     else if (!COACH_MODE) Array.prototype.forEach.call(box.querySelectorAll(".ph-pet"), phPetHold);
