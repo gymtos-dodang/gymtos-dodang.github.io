@@ -999,14 +999,14 @@
   function phCat() {
     var T = phT(), sig = PH_SIG[M.pet] || PH_SIG.bunny;
     return [
-      { id: "prod", n: T.prod[0], d: T.prod[1], p: 60, at: [236, 296] },
-      { id: "lamp", n: "버섯 램프", d: "굴 안이 은은하게 밝아져요", p: 30, at: [86, 198] },
-      { id: "rug", n: "클로버 잎 러그", d: "바닥이 포근해져요", p: 40, at: [92, 322] },
+      { id: "prod", n: T.prod[0], d: T.prod[1], p: 60, at: [160, 300] },
+      { id: "lamp", n: "버섯 램프", d: "굴 안이 은은하게 밝아져요", p: 30, at: [206, 198] },
+      { id: "rug", n: "클로버 잎 러그", d: "바닥이 포근해져요", p: 40, at: [40, 340] },
       { id: "win", n: "동그란 구멍 창", d: "낮엔 해, 밤엔 달이 떠요", p: 50, at: [150, 44] },
-      { id: "bed", n: "짚 둥지 침대", d: "집에 들어온 펫이 여기서 쉬어요", p: 80, at: [140, 206] },
-      { id: "sig", n: sig[0], d: sig[1], p: 90, at: [24, 286] },
-      { id: "ward", n: "그루터기 옷장", d: "누르면 치장 도감이 열려요", p: 100, at: [300, 158] },
-      { id: "rack", n: "통나무 덤벨 거치대", d: "펫이 가끔 와서 운동해요", p: 120, at: [222, 206] }
+      { id: "bed", n: "짚 둥지 침대", d: "집에 들어온 펫이 여기서 쉬어요", p: 80, at: [82, 206] },
+      { id: "sig", n: sig[0], d: sig[1], p: 90, at: [16, 290] },
+      { id: "ward", n: "그루터기 옷장", d: "누르면 치장 도감이 열려요", p: 100, at: [306, 158] },
+      { id: "rack", n: "통나무 덤벨 거치대", d: "펫이 가끔 와서 운동해요", p: 120, at: [270, 330] }
     ];
   }
   function phSvg(id, T, full) {
@@ -1059,7 +1059,7 @@
   }
   /* --- 집 안 --- */
   function phData() {   /* 처음 집에 들어오면 짚 둥지 침대 하나는 선물 */
-    if (!PF.ho) { PF.ho = { bed: 1 }; PF.hp = PF.hp || {}; PF.hp.bed = [140, 206, 0]; PF.ht = Date.now(); pfSave(true); }
+    if (!PF.ho) { PF.ho = { bed: 1 }; PF.hp = PF.hp || {}; PF.hp.bed = [82, 206, 0]; PF.ht = Date.now(); pfSave(true); }
     PF.ho = PF.ho || {}; PF.hp = PF.hp || {}; return PF;
   }
   function phSaveLayout() { PF.ht = Date.now(); pfSave(true); }
@@ -1092,7 +1092,7 @@
     });
     var bed = own.bed && pos.bed;
     home.forEach(function (q, i) {
-      var px = bed && i === 0 ? pos.bed[0] + 30 : 100 + i * 58, py = bed && i === 0 ? pos.bed[1] - 26 : 270;
+      var ph = M.pet === "bunny" ? 51 : 39, px = bed && i === 0 ? pos.bed[0] + 34 : 110 + i * 58, py = bed && i === 0 ? pos.bed[1] + 30 - ph : 346 - ph;
       h += '<button type="button" class="ph-pet pet sit' + (M.pet === "bunny" ? " hop" : "") + (night || (bed && i === 0) ? " sleep" : "") + ' lv' + pfLv(q.id) + '" data-pet="' + esc(q.id) + '" style="left:' + px + 'px;top:' + py + 'px;--pfc:' + ((PFI[pfKey(q.id)] || PFI.main_b).c) + '" aria-label="' + esc(q.name) + ' 쓰다듬기">' + q.svg() + '</button>';
     });
     h += '</div></div>';
