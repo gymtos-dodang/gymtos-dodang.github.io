@@ -1092,8 +1092,9 @@
     });
     var bed = own.bed && pos.bed;
     home.forEach(function (q, i) {
-      var ph = M.pet === "bunny" ? 51 : 39, px = bed && i === 0 ? pos.bed[0] + 34 : 110 + i * 58, py = bed && i === 0 ? pos.bed[1] + 30 - ph : 346 - ph;
-      h += '<button type="button" class="ph-pet pet sit' + (M.pet === "bunny" ? " hop" : "") + (night || (bed && i === 0) ? " sleep" : "") + ' lv' + pfLv(q.id) + '" data-pet="' + esc(q.id) + '" style="left:' + px + 'px;top:' + py + 'px;--pfc:' + ((PFI[pfKey(q.id)] || PFI.main_b).c) + '" aria-label="' + esc(q.name) + ' 쓰다듬기">' + q.svg() + '</button>';
+      var bn = M.pet === "bunny", ph = bn ? 51 : 39, k = bed ? i - 1 : i, onBed = bed && i === 0,   /* 첫째는 침대 위, 나머지는 러그 위 */
+        px = onBed ? pos.bed[0] + 34 : 46 + k * 56, py = onBed ? pos.bed[1] + (bn ? 32 : 42) - ph : (bn ? 374 : 384) - ph;
+      h += '<button type="button" class="ph-pet pet sit' + (M.pet === "bunny" ? " hop" : "") + (night || onBed ? " sleep" : "") + ' lv' + pfLv(q.id) + '" data-pet="' + esc(q.id) + '" style="left:' + px + 'px;top:' + py + 'px;--pfc:' + ((PFI[pfKey(q.id)] || PFI.main_b).c) + '" aria-label="' + esc(q.name) + ' 쓰다듬기">' + q.svg() + '</button>';
     });
     h += '</div></div>';
     /* 아래 */
