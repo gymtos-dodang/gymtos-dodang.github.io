@@ -237,12 +237,19 @@
       (n.wn ? '<a class="btn fill" href="#home" data-wn="' + esc(n.wn) + '">새 기능 둘러보기 →</a>' : '') +
       (n.link ? '<a class="btn" href="#' + esc(n.link) + '">바로 보기</a>' : '') + '</div>';
   }
-  function renderNotice() {
-    var h = meSeg("notice") + '<section>' + head("", "선생님 공지", "새 소식이 위에 있어요");
-    h += (M.notices && M.notices.length) ? M.notices.map(noticeCard).join("") :
-      '<div class="panel empty"><h3>아직 공지가 없어요</h3></div>';
-    return h + '</section>' + remember();
+  function renderNotice() {   /* 2026-12-11 개편 시안 적용 7단계: 큰 제목 + 공지를 카드 한 장에 줄로(.g5-nt), 안 본 공지는 빨간 점 '새 글' */
+    var nw = nUnseen().map(nKey);
+    var h = '<div class="g5">' + meSeg("notice") + g5Top("선생님 공지", "새 소식이 위에 있어요") + '<section>';
+    h += (M.notices && M.notices.length) ? '<div class="panel g5-nt">' + M.notices.map(function (n) {
+      return '<div class="notice" data-nkey="' + esc(nKey(n)) + '"><time>' + esc(n.date) + (nw.indexOf(nKey(n)) >= 0 ? '<span class="g5-new">새 글</span>' : '') +
+        (n.all ? '<span class="nall">전체 공지</span>' : '') + (n.wn ? '<span class="nall nup">업데이트</span>' : '') + '</time><h3>' + esc(n.title) + '</h3>' +
+        (n.body ? '<p>' + esc(n.body) + '</p>' : '') +
+        (n.wn ? '<a class="g5-go" href="#home" data-wn="' + esc(n.wn) + '">새 기능 둘러보기 ›</a>' : '') +
+        (n.link ? '<a class="g5-go" href="#' + esc(n.link) + '">바로 보기 ›</a>' : '') + '</div>';
+    }).join("") + '</div>' : '<div class="panel empty"><h3>아직 공지가 없어요</h3></div>';
+    return h + '</section>' + remember() + '</div>';
   }
+
 
   /* ---------------- 새 공지 팝업 (2026-11-05 장동욱 요청)
      안 본 새 공지가 있으면 페이지를 열 때 위에서 내려왔다가 몇 초 뒤 올라가며 사라짐. 누르면 공지 탭의 그 공지로 이동(반짝 표시).

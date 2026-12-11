@@ -296,18 +296,19 @@
     return '<a class="exr' + (f ? ' on' : '') + '" data-cat="' + esc(e.cat) + '" data-q="' + esc(fnorm(n + " " + e.en + " " + e.main + " " + e.gear + " " + e.cat)) + '" href="' + exHref(n) + '">' +
       '<span class="exr-c">' + img(iconOf({ name: n }), "icn exr-i") + (f ? '<i class="exr-tag">복습지</i>' : '') + '</span><b>' + esc(n) + '</b><small>' + esc(e.main) + '</small></a>';   /* 2026-11-28 "너무 길다" → 3칸 격자 */
   }
-  function renderEx(n) {
+  function renderEx(n) {   /* 2026-12-11 개편 시안 적용 7단계: 큰 제목 + 근육 칩 · 성공/멈춤은 ✓·X 줄 · 동작은 번호 줄 */
     var e = exGet(n), f = exFormOf(e.n);
-    var h = '<a class="back" href="#forms">← 자세 복습지</a><div class="exhero"><small>' + esc(e.en || "EXERCISE") + '</small><h1>' + esc(e.n) + '</h1><div class="exchips">' +
-      '<span class="on">주동근 · ' + esc(e.main) + '</span>' + (e.sub ? '<span>보조 · ' + esc(e.sub) + '</span>' : '') + '<span>' + esc(e.gear) + '</span></div></div>';
+    var h = '<div class="g5"><a class="back" href="#forms">← 자세 복습지</a>' + g5Top(e.n, '운동 사전' + (e.cat ? ' · ' + e.cat : '')) +
+      '<div class="g5-chips g5-exc"><span class="on">주동근 · ' + esc(e.main) + '</span>' + (e.sub ? '<span>보조 · ' + esc(e.sub) + '</span>' : '') + '<span>' + esc(e.gear) + '</span></div>';
     h += f ? '<a class="exmine" href="#form-' + esc(f.id) + '"><span class="thumb"><img src="' + esc(f.dir) + 'poster.jpg" alt="" loading="lazy"></span><span><b>내 복습지 보기</b><small>' + esc(f.date) + ' 수업 영상 · 잘한 점 · O/X</small></span><i aria-hidden="true">›</i></a>'
       : '<div class="exnot">아직 수업에서 배우지 않은 종목이에요. ' + esc(SITE.trainer || "선생님") + ' 선생님과 배우면 <b>내 영상으로 된 복습지</b>가 여기에 생겨요.</div>';
     h += exAltBtn(e.n);
-    h += '<section>' + head("", "이런 운동이에요", "") + '<p class="exwhat">' + esc(e.what) + '</p>' +
-      '<div class="exfeel"><div class="ok"><b>이 느낌이면 성공</b>' + esc(e.ok) + '</div><div class="no"><b>이 느낌이면 STOP</b>' + esc(e.stop) + '</div></div></section>';
-    h += '<section>' + head("", "동작 3단계", "처음엔 가벼운 무게로 감부터") + '<ol class="exsteps">' + e.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ol></section>';
-    return h + remember();
+    h += '<section>' + head("", "이런 운동이에요", "") + '<div class="panel g5-list"><p class="g5-what">' + esc(e.what) + '</p>' +
+      g5Row(G5OK, "", e.ok, "이 느낌이면 성공") + g5Row(G5NO, "", e.stop, "이 느낌이면 멈춰요") + '</div></section>';
+    h += '<section>' + head("", "동작 3단계", "처음엔 가벼운 무게로 감부터") + '<ol class="panel g5-num">' + e.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ol></section>';
+    return h + remember() + '</div>';
   }
+
   /* 오늘만 바꾸기 */
   var TSW_LS = "ptnote:" + SLUG + ":tsw", TSW = null;
   try { TSW = JSON.parse(localStorage.getItem(TSW_LS) || "null"); } catch (e) {}

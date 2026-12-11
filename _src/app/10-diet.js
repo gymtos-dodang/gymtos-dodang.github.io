@@ -621,7 +621,7 @@
     function sb(id, l) { return '<button type="button" class="' + (tab === id ? "on" : "") + '" data-db="tab:' + id + '">' + l + '</button>'; }
     var nb = 2 + (has ? 1 : 0) + (ML_ON ? 1 : 0);
     var seg = '<div class="db-tabs' + (nb > 3 ? ' n4' : '') + '">' + (has ? sb("coach", nb > 3 ? "선생님 식단" : "선생님 식단표") : "") + sb("my", "내 식단 짜기") + (ML_ON ? sb("log", "식단 기록") : "") + sb("guide", "식단 가이드") + '</div>';
-    return seg + (tab === "guide" ? dgSubSeg() + (DG_SUB === "supp" ? spView() : dgView()) + remember() : tab === "log" ? mlView() + remember() : tab === "my" ? dbBuilder() + remember() : renderDietCoach());
+    return '<div class="g5 g5d">' + seg + (tab === "guide" ? dgSubSeg() + (DG_SUB === "supp" ? spView() : dgView()) + remember() : tab === "log" ? mlView() + remember() : tab === "my" ? dbBuilder() + remember() : renderDietCoach()) + '</div>';
   }
   function renderDietCoach() {
     var D = M.diet;
@@ -634,19 +634,16 @@
       return h + '</section>' + remember();
     }
     var who = D.member || M.name;
-    var h = '<div class="hero"><div class="hero-main split"><div class="hero-l">' +
-      '<div class="eyebrow">MY MEAL NOTE <b>· 식단</b></div><h1>' + esc(D.title) + '</h1><div class="en">' + esc(D.title_en || "") + '</div>' +
-      '<div class="who"><strong>' + esc(who) + ' 회원님</strong>' + (D.updated ? '<span>' + esc(D.updated) + ' 업데이트</span>' : '') + '</div></div>' +
-      '<div class="hero-r"><div class="eyebrow">식단 규칙</div><ul class="dots small">' +
-      (D.rules || []).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ul>' +
-      (D.rules_note ? '<p class="benefit">' + esc(D.rules_note) + '</p>' : '') + '</div></div>' +
-      '<div class="keypoint"><small>KEY POINT</small><p>' + esc(D.key_point) + '</p></div></div>';
+    /* 2026-12-11 개편 시안 적용 7단계: 검은 히어로 → 작은 설명 위 큰 제목 + 흰 카드 '오늘의 한 줄'(식단 규칙 번호 줄) · 칸 번호 뺌 · 끼니는 흰 카드에 음식 한 줄씩 */
+    var h = g5Top(D.title, [D.meals ? '하루 ' + D.meals.length + '끼' : '', D.updated ? D.updated + ' 업데이트' : ''].filter(Boolean).join(' · ')) +
+      g5Key("오늘의 한 줄", D.key_point, ((D.rules || []).length ? '<small class="g5-lab">식단 규칙</small><ol class="g5-num g5-rules">' + D.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ol>' : '') +
+        (D.rules_note ? '<p class="g5-sub">' + esc(D.rules_note) + '</p>' : ''));
     if (D.stats) h += '<div class="dt-stats">' + D.stats.map(function (s) {
       return '<div><small>' + esc(s.label) + '</small><b>' + esc(s.value) + '</b><i>' + esc(s.unit) + '</i></div>';
     }).join("") + '</div>';
 
     var n = 0;
-    function no() { n++; return (n < 10 ? "0" : "") + n; }
+    function no() { n++; return ""; }   /* 2026-12-11 칸 번호 뺌 */
     if (D.formula) {
       h += '<section>' + head(no(), "한 끼는 이렇게", "아침·저녁은 이 공식대로 차려요") + '<div class="dt-formula">' +
         D.formula.map(function (f, i) {
@@ -659,7 +656,7 @@
       }).join("") + (gold ? '<div class="food gold"><span class="g1">1종</span><b>한 끼에 딱 1종만</b><i>끼니마다 바꿔도 OK</i></div>' : '') + '</div>';
     }
     /* 끼니별로 정해진 식단 (2026-11-05 이지환님): meals[{no, name?, tag?, note?, options[{label?, foods[{icon,name,amount?}]}]}] */
-    if (D.meals) h += '<section>' + head(no(), D.meals_title || "하루 " + D.meals.length + "끼", D.meals_sub || "'또는'은 둘 중 하나만 골라요") + '<div class="mp-list">' +
+    if (D.meals) h += '<section>' + head(no(), D.meals_title || "하루 " + D.meals.length + "끼", D.meals_sub || "'또는'은 둘 중 하나만 골라요") + '<div class="mp-list g5-mp">' +
       D.meals.map(function (ml) {
         return '<div class="mp' + (ml.tag ? ' hl' : '') + '"><div class="mp-h"><span class="mp-no">' + esc(ml.no) + '</span>' + (ml.name ? '<b>' + esc(ml.name) + '</b>' : '') +
           (ml.tag ? '<span class="mp-tag">' + esc(ml.tag) + '</span>' : '') + '</div>' +

@@ -388,17 +388,13 @@
     var D = f.dir;
     var h = '<a class="back" href="#forms">← 자세 복습지</a>';
     if (COACH_MODE) h += '<div class="fvline" data-fv="' + esc(f.id) + '" data-fvl>' + fvTag(f.id, true) + '</div>';
-    h += '<div class="hero"><div class="hero-main split"><div class="hero-l">' +
-      '<div class="eyebrow">MY FORM NOTE <b>· 자세 복습지</b></div><h1>' + esc(f.exercise) + '</h1>' +
-      '<div class="en">' + esc(f.exercise_en) + '</div>' +
-      '<div class="who"><strong>' + esc(f.member || M.name) + ' 회원님</strong><span>' + esc(f.date) + '</span></div></div>' +
-      '<div class="hero-r"><div class="eyebrow">오늘의 타깃</div><ul class="dots">' +
-      f.targets.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul>' +
-      '<div class="benefit">' + esc(f.benefit) + '</div></div></div>' +
-      '<div class="keypoint"><small>KEY POINT</small><p>' + esc(f.key_point) + '</p></div></div>';
-
+    /* 2026-12-11 개편 시안 적용 7단계: 검은 히어로 → 작은 설명 위 큰 제목 + 흰 카드 '오늘의 한 줄'(타깃 칩·설명) */
+    h = '<div class="g5">' + h;
+    h += g5Top(f.exercise, f.date + ' 수업') +
+      g5Key("오늘의 한 줄", f.key_point, '<div class="g5-chips">' + f.targets.map(function (t, i) { return '<span' + (i ? '' : ' class="on"') + '>' + esc(t) + '</span>'; }).join("") + '</div>' +
+        (f.benefit ? '<p class="g5-sub">' + esc(f.benefit) + '</p>' : ''));
     h += exAltBtn(f.exercise, 1);   /* 2026-11-28 종목 사전 · 기구 사용 중이에요(대체 종목) */
-    h += '<section>' + head("01", "오늘 내 자세", "영상으로 확인해요") +
+    h += '<section>' + head("", "오늘 내 자세", "영상을 누르면 멈춰요") +
       /* 2026-11-19 "영상 측면 추가" — data.js 복습지에 views:[{label:"정면",file:"form"},{label:"측면",file:"side"}] 넣으면 영상 위에 바꾸기 버튼(.vw-seg). 파일은 <file>.mp4·<file>.avif·<file>-poster.jpg(form은 poster.jpg) */
       (f.views && f.views.length > 1 ? '<div class="vw-seg" role="group" aria-label="영상 방향">' + f.views.map(function (w, i) {
         return '<button type="button" class="vw-b" data-vf="' + esc(w.file) + '" aria-pressed="' + (i ? "false" : "true") + '">' + esc(w.label) + '</button>'; }).join("") + '</div>' : '') +
@@ -414,33 +410,28 @@
         esc(f.compare.map(function (c) { return c.label; }).join(" · ")) + ' vs 지금 ' + esc(cmpLbl(f.date)) + ' · 나란히 같이 재생</small></span><i aria-hidden="true">›</i></button>' : '') +
       '</section>';
 
-    h += '<section>' + head("02", "오늘 잘한 점", "이대로만 하면 돼요") + '<div class="cards3">' +
-      f.good_points.map(function (g, i) {
-        return '<div class="good"><div class="tag">' + CHECK + 'POINT ' + (i + 1) + '</div><h3>' + esc(g.title) + '</h3><p>' + esc(g.desc) + '</p></div>';
-      }).join("") + '</div></section>';
+    h += '<section>' + head("", "오늘 잘한 점", "이대로만 하면 돼요") + '<div class="panel g5-list">' +
+      f.good_points.map(function (g) { return g5Row(G5OK, g.title, g.desc); }).join("") + '</div></section>';
 
-    h += '<section>' + head("03", "자극 부위", "여기에 자극이 와야 정상이에요") + '<div class="muscle">' +
+    h += '<section>' + head("", "자극 부위", "여기에 자극이 와야 정상이에요") + '<div class="muscle g5-mu">' +
       '<img src="' + esc(D) + 'anatomy.png" alt="자극 부위 인체 그림: 진한 분홍은 주동근, 연한 분홍은 보조근" loading="lazy"><div class="mcol">' +
       '<div class="mgroup"><div class="mrow"><span class="mchip p">주동근</span>여기가 메인!</div>' +
       f.primary_muscles.map(function (m) { return '<p class="mname"><button type="button" class="mbtn" data-mu="' + esc(m.name) + '" data-mr="p" data-mw="' + esc(m.where || "") + '">' + esc(m.name) + '</button><span>' + esc(m.where) + '</span></p>'; }).join("") + '</div>' +
       '<div class="mgroup"><div class="mrow"><span class="mchip s">보조근</span>같이 도와줘요</div><p class="mname s2">' + muSplit(f.secondary_muscles).map(function (t) { return /^없음/.test(t) ? esc(t) : '<button type="button" class="mbtn s" data-mu="' + esc(t) + '" data-mr="s">' + esc(t) + '</button>'; }).join('<i class="mdot">·</i>') + '</p></div>' +
       '<p class="mhint">근육 이름을 누르면 몸 어디인지 보여 줘요</p>' +
-      '<div class="feels"><div class="feel ok"><div class="tag">' + CHECK + '이 느낌이면 성공</div><p>' + esc(f.feel_good) + '</p></div>' +
-      '<div class="feel no"><div class="tag">' + XIC + '이 느낌이면 STOP</div><p>' + esc(f.feel_stop) + '</p></div></div></div></div></section>';
+      '<div class="g5-feels">' + g5Row(G5OK, "", f.feel_good, "이 느낌이면 성공") + g5Row(G5NO, "", f.feel_stop, "이 느낌이면 멈춰요") + '</div></div></div></section>';
 
-    h += '<section>' + head("04", "동작 3단계", "이 순서대로 따라 하세요") + '<div class="steps">' +
+    h += '<section>' + head("", "동작 3단계", "이 순서대로 따라 해요") + '<div class="steps g5-steps">' +
       f.steps.map(function (s, i) {
         return '<article class="step"><div class="step-media"><img src="' + esc(D + s.media) + '" alt="' + esc(s.title) + ' 동작" loading="lazy"' + (/\.avif$/.test(s.media) ? ' onerror="this.onerror=null;this.src=\'' + esc(D) + 'step1.jpg\'"' : '') + '>' +
           (s.loop ? '<span class="loop">반복 재생</span>' : '') + '</div><div class="step-body"><div class="step-no">STEP<b>0' + (i + 1) + '</b></div>' +
           '<h3>' + esc(s.title) + '</h3><p>' + esc(s.desc) + '</p><span class="breath">' + esc(s.chip) + '</span></div></article>';
       }).join("") + '</div></section>';
 
-    h += '<section>' + head("05", "이렇게 O · 이렇게 X", "헷갈릴 땐 여기만 보세요") + '<div class="ox">' +
-      '<div class="oxbox o"><h3><svg class="mark" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>이렇게 하세요</h3><ul>' +
-      f.do.map(function (t) { return '<li>' + CHECK + esc(t) + '</li>'; }).join("") + '</ul></div>' +
-      '<div class="oxbox x"><h3><svg class="mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 3.5l13 13M16.5 3.5l-13 13" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>이건 피하세요</h3><ul>' +
-      f.dont.map(function (t) { return '<li>' + XIC + esc(t) + '</li>'; }).join("") + '</ul></div></div></section>';
-    return h + remember();
+    h += '<section>' + head("", "이렇게 O · 이렇게 X", "헷갈릴 땐 여기만 봐요") + '<div class="panel g5-ox"><small class="g5-lab ok">이렇게 하세요</small>' +
+      f.do.map(function (t) { return g5Row(G5OK, "", t); }).join("") + '<small class="g5-lab no">이건 피하세요</small>' +
+      f.dont.map(function (t) { return g5Row(G5NO, "", t); }).join("") + '</div></section>';
+    return h + remember() + '</div>';
   }
 
   /* 앱을 나가거나 화면을 끌 때도 영상 멈춤 (아이폰이 재생 중인 영상을 PiP로 빼지 않게) */

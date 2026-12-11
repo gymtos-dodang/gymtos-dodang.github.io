@@ -525,19 +525,17 @@
     }).join("");
     return '<div class="ibtrend panel"><p class="ibt-when">' + a[0].d.replace(/-/g, ". ") + ' → ' + a[a.length - 1].d.replace(/-/g, ". ") + ' · 기록 ' + a.length + '개</p>' + rows + '</div>';
   }
-  function renderBody() {
-    var h = '<a class="back" href="#log">← 기록</a><div class="hero"><div class="hero-main"><div class="hero-l"><div class="eyebrow">MY BODY <b>· 몸 변화 기록</b></div>' +
-      '<h1>몸 변화 기록</h1><div class="en">' + esc(M.name) + ' 회원님 · 인바디로 지난달과 비교해요</div>' +
-      '<div class="who"><strong>한 달에 한 번</strong><span>담당 ' + esc(TRN) + ' 트레이너</span></div></div></div>' +
-      '<div class="keypoint"><small>KEY POINT</small><p>숫자는 한 달에 한 번! 같은 시간 · 같은 조건으로 재요</p></div></div>';
-    h += '<section>' + head("01", "지난달 vs 이번 달", "결과지 찍어 올리면 비교해 드려요") + ibPanel() + '</section>';
-    h += '<section>' + head("02", "한눈에 보는 흐름", "처음 기록부터 지금까지") + ibTrend() + '</section>';
-    h += '<section>' + head("03", "정확하게 재는 법", "조건이 같아야 비교가 정확해요") + '<div class="panel ibtips"><ul>' +
+  function renderBody() {   /* 2026-12-11 개편 시안 적용 7단계: 검은 히어로 → 큰 제목, 번호 없는 칸 제목, 비교 숫자는 칸(.g5b), 재는 법은 ✓ 줄 */
+    var h = '<div class="g5 g5b"><a class="back" href="#log">← 기록</a>' + g5Top("몸 변화 기록", "인바디로 지난달과 비교해요 · 한 달에 한 번");
+    h += '<section>' + head("", "지난달 vs 이번 달", "결과지 찍어 올리면 비교해 드려요") + ibPanel() + '</section>';
+    h += '<section>' + head("", "한눈에 보는 흐름", "처음 기록부터 지금까지") + ibTrend() + '</section>';
+    h += '<section>' + head("", "정확하게 재는 법", "조건이 같아야 비교가 정확해요") + '<div class="panel g5-list ibtips">' +
       ['아침 공복, 화장실 다녀온 뒤에 재요', '운동 · 샤워 · 사우나 직후는 피해요', '양말 벗고, 시계 · 반지 같은 금속은 빼요', '매번 같은 시간대, 같은 기계로 재요', '결과지는 평평하게 놓고 위에서 정면으로 찍어요'].map(function (x) {
-        return '<li>' + esc(x) + '</li>';
-      }).join("") + '</ul></div></section>';
-    return h + remember();
+        return g5Row(G5OK, "", x);
+      }).join("") + '</div></section>';
+    return h + remember() + '</div>';
   }
+
 
   /* 로테이션 날 (2026-11-06, 박찬영님 — 주말에 한 번 부위를 골라서): day.pick = ["mon","tue",…] 고를 수 있는 요일들, items 없음 */
   function pickList(d) {

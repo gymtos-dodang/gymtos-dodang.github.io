@@ -3938,6 +3938,126 @@ html.xmas[data-skin] .thero > .stk-edit { top: 96px; }
 @keyframes xmSway { from { transform: translateX(-7px); } to { transform: translateX(7px); } }
 @media (prefers-reduced-motion: reduce) { .xm-sn { display: none; } .xm-b, .xm-star { animation: none; } }
 
+/* ===== 2026-12-11 개편 시안 적용 7단계 — 복습지 한 장 · 식단 탭 · 몸 변화 기록 · 운동 사전 한 장 · 공지 ("남은 화면도 같이 ㄱㄱ", 시안 캔버스 FormNote·Diet·Body·Ex·Notice)
+   검은 히어로·영문 라벨·"01" 번호 → 작은 설명 위 큰 제목(.w2-top) + 흰 카드 '오늘의 한 줄'(.g5-key) · 칸 제목 17px · ✓/X 동그라미 줄(.g5-r). 전부 .g5 안에서만 ===== */
+.g5 { display: flex; flex-direction: column; gap: 24px; }
+.g5 > *, .g5 > section > * { margin-top: 0; margin-bottom: 0; }
+.g5 > .back { margin-bottom: -12px; font-size: 15px; color: var(--ink); }
+.g5 section { display: flex; flex-direction: column; gap: 10px; }
+.g5 section > .head { align-items: baseline; gap: 4px 8px; margin: 0; }
+.g5 section > .head h2 { font-size: 17px; font-weight: 900; letter-spacing: 0; }
+.g5 section > .head p { font-size: 13px; color: var(--sub); }
+.g5 .panel { border-radius: var(--r-card); box-shadow: var(--sh-card); }
+.g5-key { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; }
+.g5-key > small, .g5-lab { font-size: 13px; font-weight: 700; color: var(--pink-e, var(--key)); }
+.g5-key > p:not(.g5-sub) { margin: 0; font-size: 20px; font-weight: 900; line-height: 1.4; color: var(--ink); word-break: keep-all; }
+.g5-key > p + * { padding-top: 12px; border-top: 1px solid var(--hair); }
+.g5-key > .g5-lab { color: var(--sub); margin-bottom: -6px; }
+.g5-sub { margin: 0; font-size: 13px; line-height: 1.6; color: var(--sub); }
+.g5-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.g5-chips span { min-height: 30px; padding: 0 12px; border-radius: 99px; background: var(--tint); color: var(--ink); font-size: 13px; display: inline-flex; align-items: center; }
+.g5-chips span.on { background: var(--ink); color: var(--paper); font-weight: 700; }
+.g5-exc { margin-top: -12px; } .g5-exc span:not(.on) { background: var(--paper); box-shadow: var(--sh-card); }
+/* ✓ / X 동그라미 줄 */
+.g5-i { flex: none; width: 28px; height: 28px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; }
+.g5-i svg { width: 14px; height: 14px; }
+.g5-i.ok { background: var(--up, #1F6B43); color: #fff; }
+.g5-i.no { background: color-mix(in srgb, var(--key) 13%, transparent); color: var(--key); }
+.g5-r { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; }
+.g5-r + .g5-r { border-top: 1px solid var(--hair); }
+.g5-r > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-top: 3px; }
+.g5-r b { font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+.g5-r p { margin: 0; font-weight: 400; font-size: 13px; line-height: 1.55; color: var(--sub); }
+.g5-r b + p { margin-top: 2px; }
+.g5-r > div > p:only-child, .g5-r small + p { font-size: 15px; color: var(--ink); line-height: 1.5; }
+.g5-lab.ok { color: var(--up, #1F6B43); } .g5-lab.no { color: var(--key); }
+.g5-list { padding: 4px 18px; }
+.g5-what { margin: 12px 0 4px; font-size: 15px; line-height: 1.65; color: var(--ink); }
+/* 번호 줄 (운동 사전 동작 · 식단 규칙) */
+.g5-num { list-style: none; counter-reset: g5n; margin: 0; padding: 4px 18px; }
+.g5-num li { counter-increment: g5n; display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; font-size: 15px; line-height: 1.55; color: var(--ink); }
+.g5-num li + li { border-top: 1px solid var(--hair); }
+.g5-num li::before { content: counter(g5n); flex: none; width: 28px; height: 28px; margin-top: -2px; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
+.g5-rules { padding: 0; } .g5-rules li { padding: 6px 0; } .g5-rules li + li { border-top: 0; } .g5-rules li::before { width: 24px; height: 24px; font-size: 12px; margin-top: 0; }
+/* 운동 사전 · 기구 사용 중이에요 (흰 카드 두 개) */
+.g5 .exbar { margin: -12px 0 0; }
+.g5 .exbar-d { min-height: 52px; border-radius: var(--r-in); box-shadow: var(--sh-card); font-size: 15px; padding: 0 18px; }
+.g5 .exbar-a { border-radius: var(--r-in); background: var(--paper); color: var(--ink); box-shadow: var(--sh-card); }
+.g5 .exbar-a svg { stroke: var(--key); }
+.g5 .exbar-a small { color: var(--sub); }
+.g5 .exbar-a i { color: var(--sub); }
+.g5 .exmine, .g5 .exnot { margin: 0; border-radius: var(--r-in); box-shadow: var(--sh-card); }
+.g5 .exnot { border: 0; font-size: 15px; color: var(--ink); }
+.g5 .exmine + .exbar, .g5 .exnot + .exbar { margin-top: -16px; }
+/* 복습지 한 장: 영상 · 자극 부위 · 동작 3단계 · O/X */
+.g5 .vw-seg { max-width: none; margin: 0; background: var(--tint); }
+.g5 .vw-b { font-weight: 400; color: var(--sub); }
+.g5 .vw-b[aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 900; box-shadow: var(--sh-card); }
+.g5 .player { border-radius: var(--r-in); }
+.g5 .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.g5 .controls .btn { min-height: 36px; padding: 0 6px; border-radius: 99px; font-size: 13px; font-weight: 400; background: var(--paper); color: var(--ink); border: 0; box-shadow: var(--sh-card); }
+.g5 .controls .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); font-weight: 700; }
+.g5 .muscle.g5-mu { background: var(--paper); border-radius: var(--r-card); box-shadow: var(--sh-card); padding: 16px 18px; }
+.g5-feels { display: flex; flex-direction: column; border-top: 1px solid var(--hair); margin-top: 2px; }
+.g5-steps { gap: 0; background: var(--paper); border-radius: var(--r-card); box-shadow: var(--sh-card); padding: 4px 16px; }
+.g5-steps .step { flex-direction: row; gap: 12px; background: transparent; border-radius: 0; padding: 14px 0; overflow: visible; }
+.g5-steps .step + .step { border-top: 1px solid var(--hair); }
+.g5-steps .step-media { flex: none; width: 104px; aspect-ratio: 4 / 5; border-radius: var(--r-in); overflow: hidden; align-self: flex-start; }
+.g5-steps .step-media .loop { font-size: 10px; }
+.g5-steps .step-body { padding: 0; gap: 4px; }
+.g5-steps .step-no { font-size: 0; letter-spacing: 0; }
+.g5-steps .step-no b { font-size: 13px; margin: 0; width: 24px; height: 24px; border-radius: 99px; background: var(--ink); color: var(--paper); display: inline-flex; align-items: center; justify-content: center; }
+.g5-steps .step h3 { font-size: 15px; font-weight: 900; }
+.g5-steps .step p { font-size: 13px; line-height: 1.55; }
+.g5-steps .breath { align-self: flex-start; }
+.g5-ox { padding: 16px 18px; display: flex; flex-direction: column; }
+.g5-ox .g5-r { padding: 6px 0; align-items: center; } .g5-ox .g5-r + .g5-r { border-top: 0; }
+.g5-ox .g5-r > div { padding-top: 0; }
+.g5-ox > .g5-lab.no { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--hair); }
+.g5-ox > .g5-lab { margin-bottom: 4px; }
+/* 식단 탭: 알약 전환 칸 · 끼니 카드 */
+.g5d .db-tabs { border-radius: 99px; padding: 4px; gap: 0; margin: 0; background: var(--tint); }
+.g5d .db-tabs button { min-height: 40px; padding: 0 2px; border-radius: 99px; font-size: 13px; font-weight: 400; }
+.g5d .db-tabs button.on { background: var(--paper); font-weight: 900; box-shadow: var(--sh-card); }
+.g5-mp .mp { border-radius: var(--r-card); padding: 14px 18px; box-shadow: var(--sh-card); background: var(--paper); }
+.g5-mp .mp.hl { box-shadow: var(--sh-card); background: var(--paper); }
+.g5-mp .mp-h { gap: 8px; margin-bottom: 4px; }
+.g5-mp .mp-no, .g5-mp .mp.hl .mp-no { background: none; color: var(--ink); font-size: 17px; padding: 0; height: auto; }
+.g5-mp .mp-tag { margin-left: 0; color: #fff; background: var(--key); border: 0; height: 22px; font-size: 11px; }
+.g5-mp .mp-opt { background: none; padding: 0; border-radius: 0; }
+.g5-mp .mp-opt small { color: var(--sub); font-weight: 400; margin: 4px 0 0; }
+.g5-mp .mp-foods { display: flex; flex-direction: column; gap: 0; }
+.g5-mp .mp-f { flex-direction: row; gap: 12px; padding: 4px 0; min-height: 48px; background: none; border-radius: 0; text-align: left; }
+.g5-mp .mp-img { width: 40px; height: 40px; flex: none; }
+.g5-mp .mp-f b { flex: 1; font-size: 15px; font-weight: 700; }
+.g5-mp .mp-f .pill { background: none; color: var(--ink); font-size: 15px; font-weight: 900; padding: 0; }
+.g5-mp .mp-or { display: flex; align-items: center; gap: 10px; margin: 2px 0; }
+.g5-mp .mp-or::before, .g5-mp .mp-or::after { content: ""; flex: 1; height: 1px; background: var(--hair); }
+.g5-mp .mp-or span { font-size: 11px; font-weight: 700; color: var(--sub); background: var(--tint); padding: 3px 10px; border-radius: 99px; }
+.g5-mp .mp-note { font-size: 13px; color: var(--sub); }
+/* 몸 변화 기록: 비교 숫자를 칸으로 */
+.g5b .ib-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; background: none; border-radius: 0; overflow: visible; }
+.g5b .ib-row.ib-hd { display: none; }
+.g5b .ib-row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: var(--r-in); background: var(--tint); }
+.g5b .ib-row + .ib-row { border-top: 0; }
+.g5b .ib-name { order: 1; font-size: 13px; color: var(--sub); }
+.g5b .ib-cur { order: 2; font-size: 22px; font-weight: 900; color: var(--ink); }
+.g5b .ib-d { order: 3; font-size: 13px; font-weight: 700; }
+.g5b .ib-prev { order: 4; font-size: 11px; color: var(--sub); }
+.g5b .ib-prev::before { content: "지난달 "; }
+/* 공지: 카드 한 장에 줄로 */
+.g5-nt { padding: 4px 18px; }
+.g5-nt .notice { border: 0; border-radius: 0; padding: 14px 0; gap: 6px; background: none; box-shadow: none; }
+.g5-nt .notice + .notice { border-top: 1px solid var(--hair); }
+.g5-nt .notice time { font-size: 13px; font-weight: 400; color: var(--sub); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.g5-nt .notice time .nall { margin: 0; }
+.g5-new { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--key); }
+.g5-new::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: var(--key); }
+.g5-nt .notice h3 { margin: 0; font-size: 17px; font-weight: 900; line-height: 1.4; }
+.g5-nt .notice p { margin: 0; font-weight: 400; font-size: 15px; line-height: 1.55; color: var(--ink); }
+.g5-go { align-self: flex-start; min-height: 36px; padding: 0 14px; border-radius: 99px; background: var(--tint); color: var(--ink); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; text-decoration: none; }
+.g5 > .meseg { margin: 0; }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }

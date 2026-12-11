@@ -559,6 +559,12 @@
   }
   var CHECK = '<span class="ic ok"><svg aria-hidden="true"><use href="#i-check"/></svg></span>';
   var XIC = '<span class="ic no"><svg aria-hidden="true"><use href="#i-x"/></svg></span>';
+  /* 2026-12-11 개편 시안 적용 7단계(복습지 한 장·식단·몸 변화·운동 사전·공지) — 초록 ✓ / 빨강 X 동그라미 줄(.g5-r) */
+  var G5OK = '<i class="g5-i ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></i>';
+  var G5NO = '<i class="g5-i no" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></i>';
+  function g5Row(ic, t, d, lab) { return '<div class="g5-r">' + ic + '<div>' + (lab ? '<small class="g5-lab ' + (ic === G5NO ? 'no' : 'ok') + '">' + esc(lab) + '</small>' : '') + (t ? '<b>' + esc(t) + '</b>' : '') + (d ? '<p>' + esc(d) + '</p>' : '') + '</div></div>'; }
+  function g5Top(t, sub) { return '<div class="w2-top"><h1>' + esc(t) + '</h1>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>'; }
+  function g5Key(lab, txt, more) { return '<div class="panel g5-key"><small>' + esc(lab) + '</small>' + (txt ? '<p>' + esc(txt) + '</p>' : '') + (more || '') + '</div>'; }
   var view = document.getElementById("view");
   /* 아래 탭 (회원 페이지 공통 — 여기서 그림) */
   /* 2026-11-11 앱 화면(시안 A "라이트 네이티브"): 아래 탭 5개 — 목표·몸변화·공지는 '나' 탭(위 칸 전환)과 오른쪽 위 종으로 */
