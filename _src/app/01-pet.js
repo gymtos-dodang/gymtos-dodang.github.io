@@ -358,7 +358,7 @@
         pfMig(o);
         ["pl", "md", "wl", "ww", "dl", "hl"].forEach(function (f) { if ((v[f] || "") > (o[f] || "")) o[f] = v[f]; else if ((o[f] || "") > (v[f] || "")) more = true; });
         if (v.r2d && (!o.r2d || v.r2d < o.r2d)) o.r2d = v.r2d;
-        ["am", "bm", "im", "cb", "sp", "pk", "mm", "wc", "wb", "dk", "dn", "hs", "hg"].forEach(function (f) { if ((v[f] || 0) > (o[f] || 0)) o[f] = v[f]; else if ((o[f] || 0) > (v[f] || 0)) more = true; });
+        ["am", "bm", "im", "cb", "sp", "pk", "mm", "wc", "wb", "dk", "dn", "hs", "hg", "hv"].forEach(function (f) { if ((v[f] || 0) > (o[f] || 0)) o[f] = v[f]; else if ((o[f] || 0) > (v[f] || 0)) more = true; });
         if ((v.b0 || 0) > (o.b0 || 0)) o.b0 = v.b0; else if (o.b0 > v.b0) more = true;
         o.cd = o.cd || {}; o.xp = o.xp || {};
         for (k in (v.cd || {})) if (v.cd[k] > (o.cd[k] || 0)) o.cd[k] = v.cd[k];
@@ -502,9 +502,9 @@
      - 줄 왼쪽 끝 작은 집(.phwrap > .phouse) — 동물마다 모양(TH: 토롱이 풀 언덕 굴집·냥이 상자 둥지·뭉치 개집·너굴이 나무 구멍·곰곰이 동굴·달달이 통나무 둥지)
      - 펫 꾹(0.6초) 누른 채 집으로 끌어 놓기 = 들어감(phGrab → Q.home), 꾹 누르고 제자리에서 떼면 도감(예전 그대로)
      - 집 누르기 = 집 안(phOpen): 가구 놓기·꾸미기(옮기기·뒤집기·창고로)·가구 상점(먹이로 삼: PF.hs), 문 누르기 = 산책(밖으로)
-     - 먹이 밭(prod): 하루 3개, 최대 9개 쌓임(PF.hl 마지막 받은 날·PF.hg 받은 합계) — 주머니 개수 = pfEarned - b0 - sp - hs + hg
+     - 먹이 밭(prod): 하루 3개, 최대 9개 쌓임(PF.hl 마지막 받은 날·PF.hg 받은 합계) · PF.hv 밭 단계 Lv.2(100개: 하루 5·최대 15)·Lv.3(200개: 하루 8·최대 24), 단계마다 모양 바뀜(PH_PS) — 주머니 개수 = pfEarned - b0 - sp - hs + hg
      - 저장: PF.ho 산 가구 · PF.hp 자리 [x,y,뒤집기] · PF.ht 바꾼 시각(창고 합치기 때 최신 쪽) · 집 안 펫은 이 폰만(localStorage ptnote:<주소>:phin) */
-  var PH_IN_K = "ptnote:" + RT_SLUG + ":phin", PH_WN = 0, PH_K = 1, PH_EDIT = false, PH_VIEW = "room", PH_BUY = null, PH_PP = {}, PH_TM = [], PH_LK = "ptnote:" + RT_SLUG + ":phlamp";
+  var PH_IN_K = "ptnote:" + RT_SLUG + ":phin", PH_UPD = 0, PH_WN = 0, PH_K = 1, PH_EDIT = false, PH_VIEW = "room", PH_BUY = null, PH_PP = {}, PH_TM = [], PH_LK = "ptnote:" + RT_SLUG + ":phlamp";
   function phLampOn() { try { return localStorage.getItem(PH_LK) !== "0"; } catch (e) { return true; } }
   function phOn() { return !!document.querySelector(".phouse"); }
   function phLo() { return document.documentElement.classList.contains("ph-on") ? 62 : 8; }
@@ -512,7 +512,7 @@
   function phIsIn(id) { if (COACH_MODE || DEMO || TRY) return false; var m = phInMap(), v = m[id]; return !!v && (id === "main" || v === ymd(new Date())); }
   function phSetIn(id, on) { var m = phInMap(); if (on) m[id] = ymd(new Date()); else delete m[id]; try { localStorage.setItem(PH_IN_K, JSON.stringify(m)); } catch (e) {} }
   function phDays(a, b) { return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 864e5); }
-  function phReady() { if (!PF || !PF.ho || !PF.ho.prod) return 0; var t = ymd(new Date()); return Math.max(0, Math.min(9, 3 * phDays(PF.hl || t, t))); }
+  function phReady() { if (!PF || !PF.ho || !PF.ho.prod) return 0; var t = ymd(new Date()), L = PH_PL[phPLv() - 1]; return Math.max(0, Math.min(L.m, L.d * phDays(PF.hl || t, t))); }
   function phNightSky() { var h = new Date().getHours(); return h >= 19 || h < 6; }
   /* --- 그림 --- */
   function phWin(n) {
@@ -528,32 +528,88 @@
     lamp: function (T) { return '<svg viewBox="0 0 44 62" width="44" height="62"><ellipse class="lglow" cx="22" cy="20" rx="24" ry="20" fill="#FFE9A8" opacity=".45"/><path d="M19 30h6l2 28h-10z" fill="#FFF7EE" stroke="#A65438" stroke-width="1.6"/><path d="M3 28C3 14 12 6 22 6s19 8 19 22z" fill="' + T.acc + '" stroke="#5E2A3A" stroke-width="1.8"/><circle cx="14" cy="18" r="3" fill="#fff"/><circle cx="27" cy="13" r="2.4" fill="#fff"/><circle cx="31" cy="22" r="2" fill="#fff"/><ellipse cx="22" cy="59" rx="10" ry="3" fill="#8C5A33"/></svg>'; },
     rack: function (T) { return '<svg viewBox="0 0 90 60" width="90" height="60"><rect x="10" y="44" width="8" height="14" rx="2" fill="#8C5A33" stroke="#5E3A1E" stroke-width="1.6"/><rect x="72" y="44" width="8" height="14" rx="2" fill="#8C5A33" stroke="#5E3A1E" stroke-width="1.6"/><rect x="4" y="34" width="82" height="14" rx="7" fill="#B77A4B" stroke="#5E3A1E" stroke-width="2"/><ellipse cx="80" cy="41" rx="5" ry="6.5" fill="#E8C597" stroke="#5E3A1E" stroke-width="1.6"/><rect x="12" y="20" width="7" height="14" rx="2" fill="' + T.acc + '"/><rect x="33" y="20" width="7" height="14" rx="2" fill="' + T.acc + '"/><path d="M19 27h14" stroke="#9AA0AA" stroke-width="2.4"/><rect x="48" y="24" width="6" height="10" rx="2" fill="#2E2E34"/><rect x="66" y="24" width="6" height="10" rx="2" fill="#2E2E34"/><path d="M54 29h12" stroke="#9AA0AA" stroke-width="2.2"/></svg>'; }
   };
-  /* 먹이 밭(동물마다) — 그림 함수 c(남은 개수 0~9 → 열매 표시) */
-  function phProdSvg(t, n) {
-    var k = Math.min(3, Math.ceil(n / 3)), i, s = "";
-    if (t === "cat") {   /* 생선 바구니 + 낚싯대 */
-      for (i = 0; i < k; i++) s += '<path transform="translate(' + (20 + i * 18) + ',' + (16 - (i % 2) * 4) + ')" d="M0 8c4-7 14-8 20 0-6 8-16 7-20 0zM20 8l6-5v10z" fill="#8EC5E8" stroke="#4E8DB8" stroke-width="1.4"/>';
-      return '<svg viewBox="0 0 90 56" width="90" height="56"><path d="M74 4 86 2" stroke="#7A4A26" stroke-width="2"/><path d="M76 4C70 10 66 30 66 30" stroke="#7A4A26" stroke-width="2.4" fill="none"/>' + s + '<path d="M10 26h66l-6 26H16z" fill="#D9B45A" stroke="#8C6A2A" stroke-width="2" stroke-linejoin="round"/><path d="M14 34h58M16 42h54M26 26l-2 26M42 26v26M58 26l2 26" stroke="#8C6A2A" stroke-width="1.2" opacity=".6"/></svg>';
-    }
-    if (t === "dog") {   /* 뼈다귀 구덩이 */
-      for (i = 0; i < k; i++) s += '<g transform="translate(' + (22 + i * 16) + ',' + (14 + (i % 2) * 5) + ') rotate(' + (i * 30 - 30) + ')"><rect x="-10" y="-2.5" width="20" height="5" rx="2" fill="#FFF7EE" stroke="#9A8A70" stroke-width="1.2"/><circle cx="-10" cy="-3" r="3" fill="#FFF7EE" stroke="#9A8A70" stroke-width="1.2"/><circle cx="-10" cy="3" r="3" fill="#FFF7EE" stroke="#9A8A70" stroke-width="1.2"/><circle cx="10" cy="-3" r="3" fill="#FFF7EE" stroke="#9A8A70" stroke-width="1.2"/><circle cx="10" cy="3" r="3" fill="#FFF7EE" stroke="#9A8A70" stroke-width="1.2"/></g>';
-      return '<svg viewBox="0 0 90 50" width="90" height="50"><ellipse cx="45" cy="34" rx="42" ry="14" fill="#8C5A33" stroke="#5E3A1E" stroke-width="2"/><ellipse cx="45" cy="32" rx="30" ry="8" fill="#5E3A1E"/>' + s + '<path d="M70 18l8-12M74 8h8" stroke="#7A7A82" stroke-width="2.4" stroke-linecap="round"/><path d="M68 18c4 2 8 2 10-2l-4-4z" fill="#9AA0AA"/></svg>';
-    }
-    if (t === "raccoon") {   /* 사과나무 화분 */
-      for (i = 0; i < k; i++) s += '<circle cx="' + [32, 50, 42][i] + '" cy="' + [20, 22, 10][i] + '" r="5" fill="#E2483D" stroke="#A62A22" stroke-width="1.2"/>';
-      return '<svg viewBox="0 0 84 70" width="84" height="70"><path d="M42 34v18" stroke="#7A4A26" stroke-width="4"/><circle cx="42" cy="20" r="20" fill="#6BC27A" stroke="#3E8E45" stroke-width="1.8"/>' + s + '<path d="M26 50h32l-4 18H30z" fill="#C9935F" stroke="#7A4A26" stroke-width="1.8" stroke-linejoin="round"/></svg>';
-    }
-    if (t === "bear") {   /* 벌집 */
-      for (i = 0; i < k; i++) s += '<path d="M' + (24 + i * 12) + ' 60c0 4 4 4 4 0l-2-5z" fill="#F2B01E"/>';
-      return '<svg viewBox="0 0 70 70" width="70" height="70"><path d="M35 0v8" stroke="#7A4A26" stroke-width="2"/><path d="M35 8c16 0 24 10 24 24S50 58 35 58 11 46 11 32 19 8 35 8z" fill="#F6C64A" stroke="#B8860B" stroke-width="2"/><path d="M14 22h42M11 32h48M14 42h42M20 51h30" stroke="#B8860B" stroke-width="1.6"/><ellipse cx="35" cy="40" rx="5" ry="4" fill="#5E3A1E"/>' + s + '<circle cx="58" cy="14" r="3" fill="#F6C64A" stroke="#2E2E34" stroke-width="1"/><path d="M56 11c-2-3 2-4 2-1M60 11c2-3-2-4-2-1" stroke="#9DB4E0" stroke-width="1" fill="#DDE8F8"/></svg>';
-    }
-    if (t === "otter") {   /* 조개 웅덩이 */
-      for (i = 0; i < k; i++) s += '<path transform="translate(' + (24 + i * 18) + ',' + (24 + (i % 2) * 3) + ')" d="M-7 4C-7-4 7-4 7 4z" fill="#F8D7C2" stroke="#B87A5A" stroke-width="1.2"/>';
-      return '<svg viewBox="0 0 90 50" width="90" height="50"><ellipse cx="45" cy="32" rx="42" ry="15" fill="#8C8A7A" stroke="#5E5A4A" stroke-width="2"/><ellipse cx="45" cy="30" rx="34" ry="10" fill="#7EC3E3"/><path d="M22 30c4-2 8-2 12 0M54 34c4-2 8-2 12 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/>' + s + '</svg>';
-    }
-    /* 토롱이: 당근 밭 */
-    for (i = 0; i < k; i++) s += '<path transform="translate(' + [20, 42, 64][i] + ',0)" d="M0 30c-2-7 1-12 4-13 1 4 0 8-2 11M4 30c1-7 6-9 9-8-2 4-4 7-7 9" fill="#5DBB63" stroke="#3E8E45" stroke-width="1.3" stroke-linejoin="round"/><circle transform="translate(' + [20, 42, 64][i] + ',0)" cx="3" cy="32" r="4.5" fill="#FF8A3D" stroke="#D9601E" stroke-width="1.4"/>';
-    return '<svg viewBox="0 0 90 50" width="90" height="50"><ellipse cx="45" cy="34" rx="42" ry="14" fill="#8C5A33" stroke="#5E3A1E" stroke-width="2"/><ellipse cx="45" cy="31" rx="36" ry="9" fill="#A8744A"/>' + (s || '<path d="M28 31h4M44 30h4M60 31h4" stroke="#5E3A1E" stroke-width="2" stroke-linecap="round"/>') + '</svg>';
+  /* 먹이 밭 단계(2026-12-11 장동욱 "먹이 밭 구매하면 레벨2 레벨3 업그레이드, 외형도 단계마다") — d 하루 개수, m 최대 쌓임, p 키우는 값 */
+  var PH_PL = [{ d: 3, m: 9 }, { d: 5, m: 15, p: 100 }, { d: 8, m: 24, p: 200 }];
+  function phPLv() { return Math.max(1, Math.min(3, (PF && PF.hv) || 1)); }
+  function phSpk(x, y, s) { return '<path class="ph-spk" transform="translate(' + x + ',' + y + ') scale(' + (s || 1) + ')" d="M0-5 1.3-1.3 5 0 1.3 1.3 0 5-1.3 1.3-5 0-1.3-1.3z" fill="#FFF3B0" stroke="#E0A800" stroke-width=".8"/>'; }
+  var PH_IT = {   /* 열매 하나(x,y 자리, g 황금) */
+    bunny: function (x, y, g) { return '<path d="M' + (x - 3) + ' ' + y + 'c-2-7 1-12 4-13 1 4 0 8-2 11M' + (x + 1) + ' ' + y + 'c1-7 6-9 9-8-2 4-4 7-7 9" fill="#5DBB63" stroke="#3E8E45" stroke-width="1.3" stroke-linejoin="round"/><circle cx="' + x + '" cy="' + (y + 2) + '" r="' + (g ? 5.2 : 4.5) + '" fill="' + (g ? '#F6C64A' : '#FF8A3D') + '" stroke="' + (g ? '#B8860B' : '#D9601E') + '" stroke-width="1.4"/>' + (g ? '<circle cx="' + (x - 1.6) + '" cy="' + (y + .4) + '" r="1.3" fill="#fff"/>' : ''); },
+    cat: function (x, y, g) { return '<g transform="translate(' + x + ',' + y + ')"><path d="M0 8c4-7 14-8 20 0-6 8-16 7-20 0zM20 8l6-5v10z" fill="' + (g ? '#F6C64A' : '#8EC5E8') + '" stroke="' + (g ? '#B8860B' : '#4E8DB8') + '" stroke-width="1.4"/><circle cx="5" cy="7" r="1.1" fill="#2E2E34"/></g>'; },
+    dog: function (x, y, g, r) { var f = g ? '#F6C64A' : '#FFF7EE', s = g ? '#B8860B' : '#9A8A70', c = function (a, b) { return '<circle cx="' + a + '" cy="' + b + '" r="3" fill="' + f + '" stroke="' + s + '" stroke-width="1.2"/>'; };
+      return '<g transform="translate(' + x + ',' + y + ') rotate(' + (r || 0) + ')"><rect x="-10" y="-2.5" width="20" height="5" rx="2" fill="' + f + '" stroke="' + s + '" stroke-width="1.2"/>' + c(-10, -3) + c(-10, 3) + c(10, -3) + c(10, 3) + '</g>'; },
+    raccoon: function (x, y, g) { return '<circle cx="' + x + '" cy="' + y + '" r="' + (g ? 6 : 5) + '" fill="' + (g ? '#F6C64A' : '#E2483D') + '" stroke="' + (g ? '#B8860B' : '#A62A22') + '" stroke-width="1.2"/><path d="M' + x + ' ' + (y - 5) + 'l1-3" stroke="#7A4A26" stroke-width="1.2"/>'; },
+    bear: function (x, y, g) { return '<path d="M' + x + ' ' + y + 'c0 ' + (g ? 6 : 4) + ' ' + (g ? 6 : 4) + ' ' + (g ? 6 : 4) + ' ' + (g ? 6 : 4) + ' 0l-' + (g ? 3 : 2) + '-' + (g ? 7 : 5) + 'z" fill="' + (g ? '#FFD84A' : '#F2B01E') + '" stroke="' + (g ? '#B8860B' : 'none') + '" stroke-width="1"/>'; },
+    otter: function (x, y, g) { return g ? '<g transform="translate(' + x + ',' + y + ')"><path d="M-9 2C-9-9 9-9 9 2z" fill="#F8D7C2" stroke="#B87A5A" stroke-width="1.2"/><path d="M-9 2C-7 8 7 8 9 2z" fill="#F0C2A8" stroke="#B87A5A" stroke-width="1.2"/><circle cx="0" cy="1" r="3.6" fill="#FFF3B0" stroke="#E0A800" stroke-width="1"/></g>' :
+      '<path transform="translate(' + x + ',' + y + ')" d="M-7 4C-7-4 7-4 7 4z" fill="#F8D7C2" stroke="#B87A5A" stroke-width="1.2"/><path transform="translate(' + x + ',' + y + ')" d="M-3 3-4-1M0 3V-2M3 3l1-4" stroke="#B87A5A" stroke-width=".8"/>'; }
+  };
+  /* 동물마다 단계별 [가로, 세로, 뒤 그림, 앞 그림, 열매 자리 — 마지막 칸이 Lv.3 황금 열매] */
+  function phHive(x, y, s) { return '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')"><path d="M35 0v8" stroke="#7A4A26" stroke-width="2"/><path d="M35 8c16 0 24 10 24 24S50 58 35 58 11 46 11 32 19 8 35 8z" fill="#F6C64A" stroke="#B8860B" stroke-width="2"/><path d="M14 22h42M11 32h48M14 42h42M20 51h30" stroke="#B8860B" stroke-width="1.6"/><ellipse cx="35" cy="40" rx="5" ry="4" fill="#5E3A1E"/></g>'; }
+  function phBee(x, y) { return '<g transform="translate(' + x + ',' + y + ')"><circle r="3" fill="#F6C64A" stroke="#2E2E34" stroke-width="1"/><path d="M-1-3v6M1.2-2.6v5.2" stroke="#2E2E34" stroke-width=".9"/><path d="M-2-3c-2-3 2-4 2-1M2-3c2-3-2-4-2-1" stroke="#9DB4E0" stroke-width="1" fill="#DDE8F8"/></g>'; }
+  function phStraw(x, y, k) { return '<g transform="translate(' + x + ',' + y + ') scale(' + k + ')"><path d="M0 0l3-13 3 10 3-14 3 14 3-11 3 14z" fill="#E8C66A" stroke="#B8923A" stroke-width="1.1" stroke-linejoin="round"/><path d="M4-6l2 5M11-8l1 7" stroke="#B8923A" stroke-width=".8"/></g>'; }
+  function phPeb(a) { return '<g fill="#E9E2D6" stroke="#9A8A70" stroke-width="1">' + a.map(function (p) { return '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="5" ry="3"/>'; }).join("") + '</g>'; }
+  function phMush(x, y, k) { return '<g transform="translate(' + x + ',' + y + ') scale(' + k + ')"><path d="M4 6h3v8H4z" fill="#FFF7EE" stroke="#A65438" stroke-width="1"/><path d="M0 7C0 0 11 0 11 7z" fill="#D6204F" stroke="#7A2A40" stroke-width="1.1"/><circle cx="4" cy="4" r="1" fill="#fff"/><circle cx="8" cy="5" r=".8" fill="#fff"/></g>'; }
+  function phFlw(x, y, c) { return '<g transform="translate(' + x + ',' + y + ')"><circle cx="-2" cy="0" r="2" fill="' + c + '"/><circle cx="2" cy="0" r="2" fill="' + c + '"/><circle cx="0" cy="-2" r="2" fill="' + c + '"/><circle cx="0" cy="2" r="2" fill="' + c + '"/><circle r="1.2" fill="#F6C64A"/></g>'; }
+  function phAcorn(x, y, g) { return '<g transform="translate(' + x + ',' + y + ')"><path d="M0 4c0 9 18 9 18 0z" fill="#B77A4B" stroke="#5E3A1E" stroke-width="1.3"/><path d="M2 8h14" stroke="#5E3A1E" stroke-width=".8" stroke-dasharray="2 2"/><ellipse cx="9" cy="4" rx="9" ry="2.8" fill="#7EC3E3" stroke="' + (g ? '#B8860B' : '#5E3A1E') + '" stroke-width="' + (g ? 2 : 1.2) + '"/><path d="M5 3.5c2-1 4-1 6 0" stroke="#fff" stroke-width=".8" fill="none"/></g>'; }
+  var PH_PS = {
+    bunny: [
+      [90, 50, '<ellipse cx="45" cy="34" rx="42" ry="14" fill="#8C5A33" stroke="#5E3A1E" stroke-width="2"/><ellipse cx="45" cy="31" rx="36" ry="9" fill="#A8744A"/>', '', [[23, 30], [45, 30], [67, 30]]],
+      [110, 60, phStraw(2, 34, 1) + phStraw(90, 34, 1) + '<ellipse cx="55" cy="42" rx="52" ry="16" fill="#8C5A33" stroke="#5E3A1E" stroke-width="2"/><ellipse cx="55" cy="39" rx="45" ry="10" fill="#A8744A"/><path d="M18 42c14 3 60 3 74 0" stroke="#8C5A33" stroke-width="1.6" fill="none" opacity=".6"/>',
+        phPeb([[12, 51], [30, 56], [50, 58], [70, 57]]) + phMush(2, 40, 1) + phAcorn(88, 44, 0), [[20, 37], [37, 34], [55, 37], [72, 34], [88, 37]]],
+      [130, 70, '<path d="M46 0h38l18 46H28z" fill="#FFF3B0" opacity=".5"/><path d="M56 0h18l8 40H48z" fill="#FFF9D6" opacity=".6"/>' + phStraw(0, 40, 1.25) + phStraw(108, 40, 1.25) + '<g transform="translate(18,12)"><path d="M6 8v28" stroke="#7A4A26" stroke-width="2.4"/><path d="M0 0h12l-6 13z" fill="#FF8A3D" stroke="#D9601E" stroke-width="1.2"/><path d="M4 0c-1-4 1-6 2-6 0 2 0 4 0 6M7 0c1-3 3-4 5-3" stroke="#3E8E45" stroke-width="1.3" fill="none"/></g><ellipse cx="65" cy="50" rx="62" ry="18" fill="#8C5A33" stroke="#5E3A1E" stroke-width="2"/><ellipse cx="65" cy="47" rx="54" ry="12" fill="#A8744A"/><path d="M18 50c16 4 78 4 94 0" stroke="#8C5A33" stroke-width="1.6" fill="none" opacity=".6"/>',
+        phPeb([[16, 60], [36, 65], [58, 67], [80, 67], [100, 64]]) + phFlw(26, 64, '#FF8AB0') + phFlw(69, 68, '#FFF7EE') + phFlw(92, 67, '#FF8AB0') + phMush(0, 46, 1.2) + phMush(14, 52, .9) + phAcorn(106, 52, 1) + phSpk(30, 6) + phSpk(120, 12, .8) + phSpk(66, 4, .9),
+        [[24, 45], [38, 41], [52, 45], [80, 45], [94, 41], [108, 45], [65, 42]]]
+    ],
+    cat: [
+      [90, 56, '<path d="M74 4 86 2" stroke="#7A4A26" stroke-width="2"/><path d="M76 4C70 10 66 30 66 30" stroke="#7A4A26" stroke-width="2.4" fill="none"/>', '<path d="M10 26h66l-6 26H16z" fill="#D9B45A" stroke="#8C6A2A" stroke-width="2" stroke-linejoin="round"/><path d="M14 34h58M16 42h54M26 26l-2 26M42 26v26M58 26l2 26" stroke="#8C6A2A" stroke-width="1.2" opacity=".6"/>', [[20, 16], [38, 12], [56, 16]]],
+      [108, 62, '<path d="M90 4 104 2" stroke="#7A4A26" stroke-width="2"/><path d="M92 4C86 12 82 34 82 34" stroke="#7A4A26" stroke-width="2.4" fill="none"/><path d="M104 2v10" stroke="#9AA0AA" stroke-width=".8"/><circle cx="104" cy="14" r="2.6" fill="#F6C64A" stroke="#B8860B" stroke-width="1"/>',
+        '<path d="M8 30h80l-7 30H15z" fill="#D9B45A" stroke="#8C6A2A" stroke-width="2" stroke-linejoin="round"/><path d="M12 38h72M14 46h68M14 54h64M26 30l-2 30M48 30v30M70 30l2 30" stroke="#8C6A2A" stroke-width="1.2" opacity=".6"/><path d="M42 40c-8-7-12 2-4 4-7 3-2 10 4 3zM54 40c8-7 12 2 4 4 7 3 2 10-4 3z" fill="#E7899F" stroke="#B85A7A" stroke-width="1.2"/><circle cx="48" cy="44" r="3" fill="#E7899F" stroke="#B85A7A" stroke-width="1.2"/>',
+        [[10, 20], [28, 16], [46, 20], [62, 18], [34, 6]]],
+      [126, 68, '<path d="M104 4 120 2" stroke="#7A4A26" stroke-width="2"/><path d="M106 4C100 14 96 38 96 38" stroke="#7A4A26" stroke-width="2.6" fill="none"/><path d="M120 2v14" stroke="#9AA0AA" stroke-width=".8"/><path d="M117 16h6v5h-6z" fill="#D64545"/><path d="M117 21h6v4h-6z" fill="#FFF7EE" stroke="#9A8A70" stroke-width=".6"/>',
+        '<path d="M6 34h96l-8 32H14z" fill="#D9B45A" stroke="#8C6A2A" stroke-width="2" stroke-linejoin="round"/><path d="M12 50h84M14 58h80M28 34l-2 32M54 34v32M80 34l2 32" stroke="#8C6A2A" stroke-width="1.2" opacity=".6"/><path d="M7 40h94" stroke="#F6C64A" stroke-width="5"/><path d="M7 40h94" stroke="#B8860B" stroke-width="1" stroke-dasharray="2 6"/><path d="M48 46c-8-7-12 2-4 4-7 3-2 10 4 3zM60 46c8-7 12 2 4 4 7 3 2 10-4 3z" fill="#E7899F" stroke="#B85A7A" stroke-width="1.2"/><circle cx="54" cy="50" r="3" fill="#E7899F" stroke="#B85A7A" stroke-width="1.2"/>' + phSpk(8, 10) + phSpk(118, 40, .8) + phSpk(88, 6, .9),
+        [[8, 24], [26, 20], [44, 24], [62, 22], [78, 24], [18, 10], [42, 8]]]
+    ],
+    dog: [
+      [90, 50, '<ellipse cx="45" cy="34" rx="42" ry="14" fill="#8C5A33" stroke="#5E3A1E" stroke-width="2"/><ellipse cx="45" cy="32" rx="30" ry="8" fill="#5E3A1E"/>', '<path d="M70 18l8-12M74 8h8" stroke="#7A7A82" stroke-width="2.4" stroke-linecap="round"/><path d="M68 18c4 2 8 2 10-2l-4-4z" fill="#9AA0AA"/>', [[22, 14, -30], [38, 19, 0], [54, 14, 30]]],
+      [108, 58, '<ellipse cx="54" cy="40" rx="50" ry="16" fill="#8C5A33" stroke="#5E3A1E" stroke-width="2"/><ellipse cx="54" cy="38" rx="36" ry="9" fill="#5E3A1E"/>',
+        '<g fill="#BFC3CC" stroke="#5B6170" stroke-width="1"><ellipse cx="12" cy="44" rx="6" ry="4"/><ellipse cx="30" cy="52" rx="6" ry="4"/><ellipse cx="54" cy="55" rx="6" ry="4"/><ellipse cx="78" cy="52" rx="6" ry="4"/><ellipse cx="96" cy="44" rx="6" ry="4"/></g><path d="M92 26l6-20" stroke="#D64545" stroke-width="3" stroke-linecap="round"/><path d="M95 4h8" stroke="#D64545" stroke-width="3" stroke-linecap="round"/><path d="M88 26c4 4 10 4 12 0l-5-6z" fill="#9AA0AA" stroke="#5B6170" stroke-width="1"/>',
+        [[30, 22, -30], [46, 27, 0], [62, 22, 30], [76, 27, -15], [46, 14, 10]]],
+      [126, 66, '<path d="M12 6v36" stroke="#7A4A26" stroke-width="2.4"/><path d="M13 7h18l-4 6 4 6H13z" fill="#D64545" stroke="#8C2A2A" stroke-width="1.2"/><path d="M18 10l6 6M24 10l-6 6" stroke="#FFF7EE" stroke-width="1.4"/><ellipse cx="66" cy="46" rx="58" ry="18" fill="#8C5A33" stroke="#5E3A1E" stroke-width="2"/><ellipse cx="66" cy="44" rx="42" ry="11" fill="#5E3A1E"/>',
+        '<path d="M10 48c20 20 92 20 112 0" stroke="#C9935F" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M10 48c20 20 92 20 112 0" stroke="#7A4A26" stroke-width="1" fill="none" stroke-dasharray="1 9"/><path d="M110 30l6-22" stroke="#D64545" stroke-width="3" stroke-linecap="round"/><path d="M113 6h8" stroke="#D64545" stroke-width="3" stroke-linecap="round"/><path d="M106 30c4 4 10 4 12 0l-5-6z" fill="#F6C64A" stroke="#B8860B" stroke-width="1"/>' + phSpk(40, 8) + phSpk(98, 14, .8) + phSpk(70, 6, .9),
+        [[36, 30, -30], [52, 35, 0], [80, 35, 15], [94, 30, 30], [44, 20, 15], [86, 20, -15], [66, 26, 0]]]
+    ],
+    raccoon: [
+      [84, 70, '<path d="M42 34v18" stroke="#7A4A26" stroke-width="4"/><circle cx="42" cy="20" r="20" fill="#6BC27A" stroke="#3E8E45" stroke-width="1.8"/>', '<path d="M26 50h32l-4 18H30z" fill="#C9935F" stroke="#7A4A26" stroke-width="1.8" stroke-linejoin="round"/>', [[32, 20], [50, 22], [42, 10]]],
+      [96, 78, '<path d="M48 40v20" stroke="#7A4A26" stroke-width="5"/><circle cx="30" cy="32" r="13" fill="#6BC27A" stroke="#3E8E45" stroke-width="1.8"/><circle cx="66" cy="32" r="13" fill="#6BC27A" stroke="#3E8E45" stroke-width="1.8"/><circle cx="48" cy="24" r="22" fill="#6BC27A" stroke="#3E8E45" stroke-width="1.8"/><path d="M36 14c4-4 10-5 14-4" stroke="#9EDB9A" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+        '<path d="M28 58h40l-4 18H32z" fill="#C9935F" stroke="#7A4A26" stroke-width="1.8" stroke-linejoin="round"/><path d="M29 63h38" stroke="#5B6FA8" stroke-width="3"/>', [[36, 20], [56, 16], [46, 33], [64, 30], [28, 34]]],
+      [110, 86, '<path d="M55 44v24" stroke="#7A4A26" stroke-width="6"/><path d="M55 56l-10-8M55 52l9-7" stroke="#7A4A26" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="38" r="15" fill="#6BC27A" stroke="#3E8E45" stroke-width="1.8"/><circle cx="78" cy="38" r="15" fill="#6BC27A" stroke="#3E8E45" stroke-width="1.8"/><circle cx="55" cy="28" r="26" fill="#6BC27A" stroke="#3E8E45" stroke-width="1.8"/><path d="M40 14c5-5 12-6 18-5" stroke="#9EDB9A" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+        '<path d="M32 66h46l-5 18H37z" fill="#F6C64A" stroke="#B8860B" stroke-width="1.8" stroke-linejoin="round"/><path d="M33 71h44" stroke="#5B6FA8" stroke-width="3"/><path d="M48 76h14" stroke="#B8860B" stroke-width="1.4"/>' + phSpk(8, 12) + phSpk(102, 16, .8) + phSpk(56, 4, .9),
+        [[40, 20], [70, 18], [74, 36], [44, 40], [26, 38], [86, 42], [56, 28]]]
+    ],
+    bear: [
+      [70, 70, phHive(0, 0, 1), '<circle cx="58" cy="14" r="3" fill="#F6C64A" stroke="#2E2E34" stroke-width="1"/><path d="M56 11c-2-3 2-4 2-1M60 11c2-3-2-4-2-1" stroke="#9DB4E0" stroke-width="1" fill="#DDE8F8"/>', [[24, 60], [36, 60], [48, 60]]],
+      [96, 78, phHive(2, 30, .55) + phHive(26, 0, 1), '<g stroke="#3E8E45" stroke-width="1.4"><path d="M8 76v-8M16 76v-6M88 76v-8"/></g><circle cx="8" cy="66" r="3" fill="#FF8AB0"/><circle cx="16" cy="68" r="2.6" fill="#FFF7EE"/><circle cx="88" cy="66" r="3" fill="#FF8AB0"/>' + phBee(86, 12),
+        [[48, 60], [56, 62], [64, 60], [72, 62], [60, 68]]],
+      [110, 86, phHive(30, 0, 1),
+        '<g transform="translate(4,46)"><rect x="0" y="8" width="28" height="30" rx="7" fill="#F6C64A" stroke="#B8860B" stroke-width="1.8"/><rect x="-1" y="2" width="30" height="8" rx="3" fill="#A86E10" stroke="#6E4A0A" stroke-width="1.2"/><path d="M4 10c0 6 3 6 3 0" fill="#F2B01E"/><rect x="6" y="18" width="16" height="10" rx="2" fill="#FFF7EE"/><path d="M14 20v6M11 23h6" stroke="#C98A12" stroke-width="1.4"/></g>' + phBee(98, 14) + phBee(18, 30) + phSpk(104, 34, .8) + phSpk(30, 8) + phSpk(70, 4, .9),
+        [[54, 60], [62, 62], [70, 60], [78, 62], [56, 70], [74, 70], [64, 68]]]
+    ],
+    otter: [
+      [90, 50, '<ellipse cx="45" cy="32" rx="42" ry="15" fill="#8C8A7A" stroke="#5E5A4A" stroke-width="2"/><ellipse cx="45" cy="30" rx="34" ry="10" fill="#7EC3E3"/><path d="M22 30c4-2 8-2 12 0M54 34c4-2 8-2 12 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/>', '', [[24, 24], [42, 27], [60, 24]]],
+      [108, 58, '<path d="M8 36c-2-10 2-18 0-26M14 36c2-8-2-14 1-22" stroke="#3E8E45" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="54" cy="38" rx="50" ry="17" fill="#8C8A7A" stroke="#5E5A4A" stroke-width="2"/><ellipse cx="54" cy="36" rx="42" ry="11" fill="#7EC3E3"/><path d="M26 36c4-2 8-2 12 0M66 40c4-2 8-2 12 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/>',
+        '<g fill="#BFC3CC" stroke="#5B6170" stroke-width="1"><ellipse cx="10" cy="44" rx="6" ry="4"/><ellipse cx="32" cy="53" rx="6" ry="4"/><ellipse cx="76" cy="53" rx="6" ry="4"/><ellipse cx="98" cy="44" rx="6" ry="4"/></g>', [[24, 31], [40, 34], [56, 31], [72, 34], [88, 31]]],
+      [126, 66, '<path d="M98 4h20v30h-20z" fill="#9AA0AA" stroke="#5B6170" stroke-width="1.8" rx="4"/><path d="M104 30c0-8 2-14 0-22M110 30c0-8 2-14 0-22" stroke="#BFE3FA" stroke-width="3" stroke-linecap="round"/><path d="M8 40c-2-12 2-22 0-32M15 40c2-10-2-16 1-26" stroke="#3E8E45" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="63" cy="44" rx="59" ry="19" fill="#8C8A7A" stroke="#5E5A4A" stroke-width="2"/><ellipse cx="63" cy="42" rx="50" ry="13" fill="#7EC3E3"/><path d="M28 44c4-2 8-2 12 0M78 48c4-2 8-2 12 0M96 36c3-2 6-2 9 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/>',
+        '<g fill="#BFC3CC" stroke="#5B6170" stroke-width="1"><ellipse cx="10" cy="52" rx="6" ry="4"/><ellipse cx="34" cy="61" rx="6" ry="4"/><ellipse cx="90" cy="61" rx="6" ry="4"/><ellipse cx="116" cy="52" rx="6" ry="4"/></g>' + phSpk(30, 10) + phSpk(122, 40, .8) + phSpk(62, 8, .9),
+        [[24, 38], [40, 42], [56, 38], [74, 42], [90, 38], [104, 44], [62, 30]]]
+    ]
+  };
+  /* 먹이 밭 그림 — t 동물, n 남은 개수, lv 단계(없으면 지금 단계) */
+  function phProdSvg(t, n, lv) {
+    lv = lv || phPLv();
+    var P = (PH_PS[t] || PH_PS.bunny)[lv - 1], it = PH_IT[t] || PH_IT.bunny, sl = P[4], cap = PH_PL[lv - 1].m,
+      k = n <= 0 ? 0 : Math.max(1, Math.min(sl.length, Math.ceil(n / cap * sl.length))), s = "", i, g;
+    for (i = 0; i < k; i++) { g = lv === 3 && i === sl.length - 1; s += it(sl[i][0], sl[i][1], g, sl[i][2]); }
+    if (!k && t === "bunny") s = sl.map(function (p) { return '<path d="M' + (p[0] - 2) + ' ' + (p[1] + 1) + 'h4" stroke="#5E3A1E" stroke-width="2" stroke-linecap="round"/>'; }).join("");
+    return '<svg viewBox="0 0 ' + P[0] + ' ' + P[1] + '" width="' + P[0] + '" height="' + P[1] + '">' + P[2] + s + P[3] + '</svg>';
   }
   var PH_SIG = {
     bunny: ['당근 쿠션 소파', '토롱이가 낮잠 자는 자리', '<svg viewBox="0 0 110 60" width="110" height="60"><path d="M6 40c0-14 20-20 50-20s48 6 48 20-12 18-50 18S6 54 6 40z" fill="#FF8A3D" stroke="#D9601E" stroke-width="2"/><path d="M30 26l4 30M54 22v34M78 24l-3 32" stroke="#D9601E" stroke-width="1.4" opacity=".6"/><path d="M98 26c8-10 10-18 6-22-4 2-6 8-8 14M100 28c10-4 14-10 12-14-4 0-8 4-12 10" fill="#5DBB63" stroke="#3E8E45" stroke-width="1.4"/></svg>'],
@@ -599,7 +655,7 @@
     ];
   }
   function phSvg(id, T, full) {
-    if (id === "prod") return phProdSvg(M.pet, full ? 9 : phReady());
+    if (id === "prod") return phProdSvg(M.pet, full ? 99 : phReady());
     if (id === "sig") return (PH_SIG[M.pet] || PH_SIG.bunny)[2];
     return PH_SV[id] ? PH_SV[id](T) : "";
   }
@@ -686,8 +742,9 @@
     h += '<button type="button" class="ph-door" data-ph="door" aria-label="문 — 펫 산책 보내기"><svg viewBox="0 0 52 94" width="52" height="94" aria-hidden="true"><path d="M2 94V26a24 24 0 0 1 48 0v68z" fill="#A8744A" stroke="#5E3A1E" stroke-width="2.4"/><path d="M8 94V28a18 18 0 0 1 36 0v66z" fill="#C9935F" stroke="#5E3A1E" stroke-width="1.4"/><path d="M26 10v84M8 50h36" stroke="#5E3A1E" stroke-width="1.2" opacity=".5"/><circle cx="38" cy="60" r="2.6" fill="#F6C64A" stroke="#8C6A2A" stroke-width="1"/><circle cx="26" cy="30" r="6" fill="#BFE3FA" stroke="#5E3A1E" stroke-width="1.6"/></svg></button>';
     placed.forEach(function (c) {
       var p = pos[c.id];
-      h += '<div class="ph-it ph-' + c.id + (p[2] ? ' flip' : '') + (c.id === "lamp" && !lampOn ? ' off' : '') + (c.id === "prod" && phReady() ? ' ready' : '') + '" data-it="' + c.id + '" style="left:' + p[0] + 'px;top:' + p[1] + 'px">' + phSvg(c.id, T) +
+      h += '<div class="ph-it ph-' + c.id + (p[2] ? ' flip' : '') + (c.id === "lamp" && !lampOn ? ' off' : '') + (c.id === "prod" && phReady() ? ' ready' : '') + (c.id === "prod" && PH_UPD ? ' lvup' : '') + '" data-it="' + c.id + '" style="left:' + p[0] + 'px;top:' + p[1] + 'px">' + phSvg(c.id, T) +
         (c.id === "prod" && phReady() && !RO ? '<span class="ph-bub">' + esc(X.food) + ' ' + phReady() + '개 받기</span>' : '') +
+        (c.id === "prod" && phPLv() > 1 ? '<span class="ph-lvb">Lv.' + phPLv() + '</span>' : '') +
         (PH_EDIT ? '<button type="button" class="ph-rm" data-rm="' + c.id + '" aria-label="' + esc(c.n) + ' 창고로">×</button>' : '') + '</div>';
     });
     var bed = own.bed && pos.bed;
@@ -711,11 +768,11 @@
     } else {
       var info;
       if (!own.prod) info = '<b>' + esc(jo(T.prod[0], "을", "를")) + ' 들이면</b><span>' + esc(T.prod[1]) + '. 가구 상점에서 살 수 있어요.</span>';
-      else if (phReady()) info = '<b>' + esc(T.prod[0]) + '에 ' + esc(X.food) + ' ' + phReady() + '개가 있어요</b><span>눌러서 주머니에 넣어요. 하루 3개씩, 최대 9개까지 쌓여요.</span>';
-      else info = '<b>오늘 ' + esc(jo(X.food, "은", "는")) + ' 다 받았어요</b><span>내일 또 3개가 생겨요.</span>';
+      else if (phReady()) info = '<b>' + esc(T.prod[0]) + ' Lv.' + phPLv() + '에 ' + esc(X.food) + ' ' + phReady() + '개가 있어요</b><span>눌러서 주머니에 넣어요. 하루 ' + PH_PL[phPLv() - 1].d + '개씩, 최대 ' + PH_PL[phPLv() - 1].m + '개까지 쌓여요.</span>';
+      else info = '<b>오늘 ' + esc(jo(X.food, "은", "는")) + ' 다 받았어요</b><span>' + esc(T.prod[0]) + ' Lv.' + phPLv() + ' · 내일 또 ' + PH_PL[phPLv() - 1].d + '개가 생겨요.</span>';
       h += '<div class="ph-low">' + (RO ? '<p class="ph-tip">선생님 폰은 구경만 할 수 있어요</p>' :
         '<div class="ph-btns"><button type="button" class="rtb" data-ph="edit">꾸미기</button><button type="button" class="rtb fill" data-ph="shop">가구 상점</button><button type="button" class="rtb" data-ph="door">' + (home.length ? '산책 가기' : '다 같이 들어오기') + '</button></div>' +
-        '<div class="ph-info">' + pfIcon(28) + '<div>' + info + '</div></div>') +
+        '<div class="ph-info">' + pfIcon(28) + '<div>' + info + '</div></div>' + (own.prod ? phUpBtn(n, 0) : '')) +
         '<p class="ph-tip">' + (home.length ? esc(home.map(function (q) { return q.name; }).join(", ")) + (night ? " 쿨쿨 자는 중이에요." : " 집에서 노는 중이에요. 꾹 눌러 문으로 끌면 산책 나가요.") + (eve && lampAt ? " 버섯 램프를 누르면 불을 켜고 꺼요." : "") : "밖에서 펫을 꾹 누른 채 집으로 끌어 오면 여기서 놀아요.") + '</p></div>';
     }
     box.innerHTML = h;
@@ -798,7 +855,8 @@
     return '<div class="ph-low ph-shop"><div class="ph-sh"><b>가구 상점</b><button type="button" class="rtb" data-ph="room">닫기</button></div><div class="ph-grid">' +
       cat.map(function (c) {
         var have = own[c.id], btn;
-        if (have) btn = '<span class="ph-own">가지고 있어요</span>';
+        if (have && c.id === "prod" && phPLv() < 3) return '<div class="ph-card ph-cup"><div class="ph-pic">' + phProdSvg(M.pet, 99, phPLv() + 1) + '</div><b>' + esc(c.n) + ' <em>Lv.' + phPLv() + ' → Lv.' + (phPLv() + 1) + '</em></b><small>하루 ' + PH_PL[phPLv() - 1].d + '개 → ' + PH_PL[phPLv()].d + '개, 최대 ' + PH_PL[phPLv() - 1].m + '개 → ' + PH_PL[phPLv()].m + '개</small>' + phUpBtn(n, 1) + '</div>';
+        if (have) btn = '<span class="ph-own">' + (c.id === "prod" ? 'Lv.3 다 키웠어요' : '가지고 있어요') + '</span>';
         else if (COACH_MODE) btn = '<span class="ph-own">' + c.p + '개</span>';
         else if (n < c.p) btn = '<button type="button" class="ph-buy" disabled>' + pfIcon(15) + (c.p - n) + '개 더 모아요</button>';
         else btn = '<button type="button" class="ph-buy' + (PH_BUY === c.id ? ' sure' : '') + '" data-buy="' + c.id + '">' + pfIcon(15) + (PH_BUY === c.id ? '한 번 더 누르면 사요' : c.p + '개로 사기') + '</button>';
@@ -807,7 +865,7 @@
   }
   function phBind(box) {
     box.onclick = function (e) {
-      var a = e.target.closest("[data-ph],[data-buy],[data-put],[data-rm],[data-pet],[data-it]"); if (!a) return;
+      var a = e.target.closest("[data-ph],[data-buy],[data-up],[data-put],[data-rm],[data-pet],[data-it]"); if (!a) return;
       var k = a.getAttribute("data-ph");
       if (k === "close") return phClose();
       if (COACH_MODE) return;
@@ -817,6 +875,7 @@
       if (k === "room") { PH_VIEW = "room"; return phRender(); }
       if (k === "door") return phDoor();
       if (a.hasAttribute("data-buy")) return phBuy(a.getAttribute("data-buy"));
+      if (a.hasAttribute("data-up")) return phUp();
       if (a.hasAttribute("data-put")) { var c = phCat().filter(function (x) { return x.id === a.getAttribute("data-put"); })[0]; if (c) { PF.hp[c.id] = [c.at[0], c.at[1], 0]; phSaveLayout(); phRender(); } return; }
       if (a.hasAttribute("data-rm")) { delete PF.hp[a.getAttribute("data-rm")]; phSaveLayout(); return phRender(); }
       if (a.hasAttribute("data-pet")) { a.classList.remove("phpat"); void a.offsetWidth; a.classList.add("phpat"); return; }
@@ -863,6 +922,22 @@
     var r = phReady(); if (!r) { phToast("내일 또 생겨요"); return; }
     PF.hg = (PF.hg || 0) + r; PF.hl = ymd(new Date()); pfSave(true);
     pfBtnDraw(); pfGain(r, phT().prod[0] + "에서 " + pfFood() + " " + r + "개!"); phRender();
+  }
+  /* 2026-12-11 먹이 밭 키우기 — 두 번 눌러 확정(가구 사기와 같은 방식), 쌓인 열매는 먼저 받고 키움 */
+  function phUpBtn(n, card) {
+    var lv = phPLv(); if (lv >= 3 || COACH_MODE) return "";
+    var L = PH_PL[lv], nm = phT().prod[0];
+    if (n < L.p) return '<button type="button" class="ph-buy ph-upb" disabled>' + pfIcon(15) + (card ? '' : 'Lv.' + (lv + 1) + ' 키우기 · ') + (L.p - n) + '개 더 모아요</button>';
+    return '<button type="button" class="ph-buy ph-upb' + (PH_BUY === "up" ? ' sure' : '') + '" data-up="1">' + pfIcon(15) + (PH_BUY === "up" ? '한 번 더 누르면 키워요' : (card ? L.p + '개로 키우기' : esc(nm) + ' 키우기 → Lv.' + (lv + 1) + ' · ' + L.p + '개')) + '</button>';
+  }
+  function phUp() {
+    var lv = phPLv(); if (lv >= 3 || !PF.ho || !PF.ho.prod) return;
+    var L = PH_PL[lv]; if (PH_BUY !== "up") { PH_BUY = "up"; return phRender(); }
+    if (pfStock() < L.p) return;
+    var r = phReady(); if (r) { PF.hg = (PF.hg || 0) + r; PF.hl = ymd(new Date()); }
+    PF.hs = (PF.hs || 0) + L.p; PF.hv = lv + 1; PH_BUY = null; PH_VIEW = "room"; PF.ht = Date.now(); pfSave(true); pfBtnDraw();
+    PH_UPD = 1; phRender(); PH_UPD = 0;
+    phToast(jo(phT().prod[0], "이", "가") + " Lv." + (lv + 1) + "가 됐어요!" + (r ? " " + pfFood() + " " + r + "개도 받았어요" : ""));
   }
   function phDoor() {
     var home = phHomePets();
