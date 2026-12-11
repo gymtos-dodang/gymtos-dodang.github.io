@@ -130,36 +130,61 @@
     return '<a class="hw col hi rkh" id="rkHome" href="#goal-rank" aria-label="' + (now.getMonth() + 1) + '월 출석 순위' + (R.mine ? ' ' + R.my + '등, ' + R.mine + '회' : '') + '"><span class="hi-top">' + cup + no + '</span><small>' + (now.getMonth() + 1) + '월 출석 순위 · ' + R.mine + '회</small><span class="rkh-ch" aria-hidden="true">' + bars + '</span></a>';
   }
   var RK_VIEW = 0;   /* 0 밤하늘 · 1 순위표 (2026-12-07 개편 4단계 — 출석 순위 시안 B "밤하늘") */
-  function rkSky(R) {   /* 회원 한 명 = 별 하나, 출석이 많을수록 큰 별. 1등은 금빛, 내 별은 빨갛게 + 1등 별까지 점선 */
-    var L = R.L, mine = R.mine, my = R.my, max = Math.max(1, L[0].c), top = L[0], meTop = my === 1 && mine > 0, s = "";
+  function rkSky(R, mon) {   /* 2026-12-11 "밤하늘 생동감": 별이 하나씩 떠오름 · 별자리 선 · 2·3등 은·동빛 반짝임 · 1등 빛살 회전 · 먼지 별 천천히 흐름 · 오로라 물결 · 별똥별 3개 · 내 별 떠오름+맴도는 작은 별 · 1등까지 점선 흐름 · 겨울(12~2월) 눈 */
+    var L = R.L, mine = R.mine, my = R.my, max = Math.max(1, L[0].c), top = L[0], meTop = my === 1 && mine > 0, s = "", P = [];
     var TX = 220, TY = 66, MX = meTop ? 163 : 138, MY = meTop ? 80 : 98, n = 0;
+    function f(v) { return (+v).toFixed(1).replace(/\.0$/, ""); }
+    function glint(x, y, r, col, cls, dl) { return '<path class="' + cls + '" style="animation-delay:-' + dl + 's" d="M' + f(x) + ' ' + f(y - r) + 'l' + f(r * .16) + ' ' + f(r * .84) + ' ' + f(r * .84) + ' ' + f(r * .16) + '-' + f(r * .84) + ' ' + f(r * .16) + '-' + f(r * .16) + ' ' + f(r * .84) + '-' + f(r * .16) + '-' + f(r * .84) + '-' + f(r * .84) + '-' + f(r * .16) + ' ' + f(r * .84) + '-' + f(r * .16) + 'z" fill="' + col + '"/>'; }
     L.forEach(function (x, i) {
       if (x.me || (!meTop && i === 0)) return;
       var x0 = 14 + ((n * .618034 + .11) % 1) * 298, y0 = 18 + ((n * .754877 + .37) % 1) * 132, q = x.c / max; n++;
       [[TX, TY], [MX, MY], [300, 24]].forEach(function (c) { if (Math.abs(x0 - c[0]) < 46 && Math.abs(y0 - c[1]) < 34) y0 = c[1] + (y0 < c[1] ? -38 : 40); });
       y0 = Math.max(10, Math.min(160, y0));
-      var r0 = 2.5 + 4 * q;
-      s += '<circle cx="' + x0.toFixed(0) + '" cy="' + y0.toFixed(0) + '" r="' + (r0 * 3).toFixed(1) + '" fill="url(#skGw)" opacity="' + (.35 + .4 * q).toFixed(2) + '"/>' +
-        '<circle class="sk-s" style="animation-delay:-' + (n * .7 % 4).toFixed(1) + 's" cx="' + x0.toFixed(0) + '" cy="' + y0.toFixed(0) + '" r="' + r0.toFixed(1) + '" fill="' + ["#fff", "#FFF1DC", "#E4ECFF"][n % 3] + '" opacity="' + (.6 + .35 * q).toFixed(2) + '"/>';
+      var r0 = 2.5 + 4 * q, col = x.c && x.r === 2 ? "#E6EEFF" : x.c && x.r === 3 ? "#FFD2A8" : ["#fff", "#FFF1DC", "#E4ECFF"][n % 3];
+      P.push([x0, y0]);
+      s += '<g class="sk-in" style="animation-delay:' + (.15 + n * .07).toFixed(2) + 's">' +
+        '<circle cx="' + f(x0) + '" cy="' + f(y0) + '" r="' + f(r0 * 3) + '" fill="url(#skGw)" opacity="' + (.35 + .4 * q).toFixed(2) + '"/>' +
+        '<circle class="sk-s" style="animation-duration:' + (3 + (n * .37 % 1) * 3).toFixed(1) + 's;animation-delay:-' + (n * .7 % 4).toFixed(1) + 's" cx="' + f(x0) + '" cy="' + f(y0) + '" r="' + f(r0) + '" fill="' + col + '" opacity="' + (.6 + .35 * q).toFixed(2) + '"/>' +
+        (q >= .6 && x.c ? glint(x0, y0, r0 * 2.6, col, "sk-gl", (n * 1.3 % 6).toFixed(1)) : "") + '</g>';
     });
-    if (!meTop && top && !top.me && top.c) s += (mine ? '<path d="M' + MX + ' ' + MY + ' ' + TX + ' ' + TY + '" class="sk-ln" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/>' : '') +
-      '<circle cx="' + TX + '" cy="' + TY + '" r="26" fill="url(#skGd)"/><path class="sk-top" d="M' + TX + ' ' + (TY - 17) + 'l3 14 14 3-14 3-3 14-3-14-14-3 14-3z" fill="#FFE9A6" opacity=".9"/><circle cx="' + TX + '" cy="' + TY + '" r="7" fill="#FFF6D6"/><text x="' + TX + '" y="' + (TY - 22) + '" text-anchor="middle" font-size="11" fill="#FFF3C4">1등 · ' + top.c + '회</text>';
+    /* 별자리 선: 회원 별마다 가장 가까운 별과 잇기(같은 선 두 번 X, 너무 먼 건 X) */
+    var cn = "", seen = {};
+    P.forEach(function (p, i) {
+      var bj = -1, bd = 1e9; P.forEach(function (o, j) { if (i === j) return; var d = (p[0] - o[0]) * (p[0] - o[0]) + (p[1] - o[1]) * (p[1] - o[1]); if (d < bd) { bd = d; bj = j; } });
+      var k = Math.min(i, bj) + "-" + Math.max(i, bj); if (bj < 0 || seen[k] || bd > 95 * 95) return; seen[k] = 1;
+      cn += '<path class="sk-cn" d="M' + f(p[0]) + ' ' + f(p[1]) + ' ' + f(P[bj][0]) + ' ' + f(P[bj][1]) + '"/>';
+    });
+    var ray = "";
+    if (!meTop && top && !top.me && top.c) {
+      for (var k = 0; k < 8; k++) { var an = k * Math.PI / 4, r1 = 11, r2 = k % 2 ? 19 : 25; ray += '<path d="M' + f(TX + Math.cos(an) * r1) + ' ' + f(TY + Math.sin(an) * r1) + 'L' + f(TX + Math.cos(an) * r2) + ' ' + f(TY + Math.sin(an) * r2) + '"/>'; }
+      s += (mine ? '<path d="M' + MX + ' ' + MY + ' ' + TX + ' ' + TY + '" class="sk-ln sk-fl" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/>' : '') +
+        '<g class="sk-in" style="animation-delay:.05s"><circle class="sk-tg" cx="' + TX + '" cy="' + TY + '" r="26" fill="url(#skGd)"/><g class="sk-ray" stroke="#FFE9A6" stroke-width="1.2" stroke-linecap="round" opacity=".55">' + ray + '</g><path class="sk-top" d="M' + TX + ' ' + (TY - 17) + 'l3 14 14 3-14 3-3 14-3-14-14-3 14-3z" fill="#FFE9A6" opacity=".9"/><circle cx="' + TX + '" cy="' + TY + '" r="7" fill="#FFF6D6"/></g><text x="' + TX + '" y="' + (TY - 22) + '" text-anchor="middle" font-size="11" fill="#FFF3C4">1등 · ' + top.c + '회</text>';
+    }
     var bg = '<defs><radialGradient id="skGw"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
       '<radialGradient id="skGd"><stop offset="0" stop-color="#FFD76A" stop-opacity=".5"/><stop offset="1" stop-color="#FFD76A" stop-opacity="0"/></radialGradient>' +
       '<radialGradient id="skMw"><stop offset="0" stop-color="#C9B8FF" stop-opacity=".2"/><stop offset=".6" stop-color="#8FA8FF" stop-opacity=".07"/><stop offset="1" stop-color="#8FA8FF" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="skMn"><stop offset="0" stop-color="#FFF3C4" stop-opacity=".35"/><stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="skAu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sk-au0"/><stop offset="1" class="sk-au1"/></linearGradient>' +
       '<linearGradient id="skSh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>' +
-      '<ellipse cx="163" cy="85" rx="200" ry="44" fill="url(#skMw)" transform="rotate(-18 163 85)"/>';
+      '<ellipse class="sk-mw" cx="163" cy="85" rx="200" ry="44" fill="url(#skMw)" transform="rotate(-18 163 85)"/>' +
+      '<g class="sk-aur"><path fill="url(#skAu)" d="M0 148q40.75-12 81.5 0t81.5 0 81.5 0 81.5 0 81.5 0 81.5 0 81.5 0 81.5 0V170H0z"/></g>';
+    var dust = "";
     for (var d = 0; d < 46; d++) { var dx = ((d * .381966 + .23) % 1) * 326, dy = ((d * .569840 + .41) % 1) * 170, dr = .45 + ((d * .7548) % 1) * .75;
-      bg += '<circle' + (d % 4 === 0 ? ' class="sk-d" style="animation-delay:-' + (d * .37 % 5).toFixed(1) + 's"' : '') + ' cx="' + dx.toFixed(0) + '" cy="' + dy.toFixed(0) + '" r="' + dr.toFixed(2) + '" fill="#fff" opacity="' + (.25 + ((d * .618) % 1) * .4).toFixed(2) + '"/>'; }
-    bg += '<path d="M306 16a10 10 0 1 0 4 15 8 8 0 0 1-4-15z" fill="#FFF3C4" opacity=".85"/>' +
-      '<g class="sk-shoot"><path d="M0 0h46" stroke="url(#skSh)" stroke-width="1.6" stroke-linecap="round" transform="rotate(158)"/></g>';
-    s = bg + s;
+      dust += '<circle' + (d % 3 === 0 ? ' class="sk-d" style="animation-delay:-' + (d * .37 % 5).toFixed(1) + 's"' : '') + ' cx="' + dx.toFixed(0) + '" cy="' + dy.toFixed(0) + '" r="' + dr.toFixed(2) + '" fill="#fff" opacity="' + (.25 + ((d * .618) % 1) * .4).toFixed(2) + '"/>'; }
+    bg += '<g class="sk-far">' + dust + '<g transform="translate(326 0)">' + dust + '</g></g>';
+    bg += '<circle class="sk-mg" cx="302" cy="24" r="22" fill="url(#skMn)"/><path d="M306 16a10 10 0 1 0 4 15 8 8 0 0 1-4-15z" fill="#FFF3C4" opacity=".85"/>' +
+      '<g class="sk-shoot s1"><path d="M0 0h46" stroke="url(#skSh)" stroke-width="1.6" stroke-linecap="round" transform="rotate(158)"/></g>' +
+      '<g class="sk-shoot s2"><path d="M0 0h34" stroke="url(#skSh)" stroke-width="1.2" stroke-linecap="round" transform="rotate(150)"/></g>' +
+      '<g class="sk-shoot s3"><path d="M0 0h28" stroke="url(#skSh)" stroke-width="1" stroke-linecap="round" transform="rotate(166)"/></g>';
+    s = bg + cn + s;
     var mr = mine ? (5 + 3 * mine / max) : 4;
-    s += '<circle class="sk-halo" cx="' + MX + '" cy="' + MY + '" r="' + (mr + 10).toFixed(1) + '"/>' +
-      (mine ? '<circle class="sk-me" cx="' + MX + '" cy="' + MY + '" r="' + mr.toFixed(1) + '"/>' : '<circle class="sk-me0" cx="' + MX + '" cy="' + MY + '" r="4" fill="none" stroke-width="1.5" stroke-dasharray="2 3"/>') +
-      '<text x="' + MX + '" y="' + (MY + mr + 24).toFixed(0) + '" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">' + (meTop ? '나 · 1등 · ' + mine + '회' : mine ? '나 · ' + mine + '회' : '나 · 아직 0회') + '</text>';
+    s += '<g class="sk-rise"><circle class="sk-halo" cx="' + MX + '" cy="' + MY + '" r="' + (mr + 10).toFixed(1) + '"/>' +
+      (mine ? '<circle class="sk-me" cx="' + MX + '" cy="' + MY + '" r="' + mr.toFixed(1) + '"/>' + glint(MX, MY, mr * 2.2, "#fff", "sk-gl sk-mgl", "0") +
+        '<g class="sk-orb" style="transform-origin:' + MX + 'px ' + MY + 'px"><circle cx="' + MX + '" cy="' + f(MY - mr - 9) + '" r="1.6" fill="#fff"/></g>' : '<circle class="sk-me0" cx="' + MX + '" cy="' + MY + '" r="4" fill="none" stroke-width="1.5" stroke-dasharray="2 3"/>') +
+      '<text x="' + MX + '" y="' + (MY + mr + 24).toFixed(0) + '" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">' + (meTop ? '나 · 1등 · ' + mine + '회' : mine ? '나 · ' + mine + '회' : '나 · 아직 0회') + '</text></g>';
+    if (mon === 12 || mon === 1 || mon === 2) { for (var w = 0; w < 14; w++) s += '<circle class="sk-sn" style="animation-duration:' + (9 + (w * .53 % 1) * 7).toFixed(1) + 's;animation-delay:-' + (w * 1.37 % 14).toFixed(1) + 's" cx="' + (8 + ((w * .618034 + .05) % 1) * 310).toFixed(0) + '" cy="-4" r="' + (.8 + (w * .41 % 1) * 1.1).toFixed(1) + '" fill="#fff"/>'; }
     var big = !mine ? "도장을 찍으면 내 별이 떠요" : meTop ? "지금 내가 1등 별이에요" : "1등 별까지 " + (top.c - mine) + "회";
-    return '<div class="sky"><p class="sky-t">' + (L.length > 1 ? '이번 달 ' + L.length + '명이 같이 운동하고 있어요' : '다른 회원님 별은 곧 보여요') + '</p>' +
+    return '<div class="sky sky2"><p class="sky-t">' + (L.length > 1 ? '이번 달 ' + L.length + '명이 같이 운동하고 있어요' : '다른 회원님 별은 곧 보여요') + '</p>' +
       '<svg role="img" aria-label="회원 한 명이 별 하나, 출석이 많을수록 큰 별. 내 별은 빨갛게 빛나요" viewBox="0 0 326 170">' + s + '</svg>' +
       '<div class="sky-b"><b>' + big + '</b>' + (mine && L.length > 1 ? '<span>지금 ' + my + '등</span>' : '') + '</div>' +
       '<p class="sky-s">출석 도장을 찍을 때마다 내 별이 조금씩 커져요</p></div>';
@@ -168,7 +193,7 @@
     var now = new Date(), R = rkCalc(), L = R.L, max = Math.max(1, L[0].c);
     var show = L.filter(function (x, i) { return i < 5 || x.me; });
     var h = '<section id="rank" class="g4" data-num="' + num + '">' + head("", (now.getMonth() + 1) + "월의 밤하늘", "출석 순위", '<button type="button" class="more rkv-b" data-rkv>' + (RK_VIEW ? '밤하늘로 보기' : '순위표로 보기') + '</button>') +
-      '<div data-rkp="0"' + (RK_VIEW ? ' hidden' : '') + '>' + rkSky(R) + '</div><div class="panel rklist" data-rkp="1"' + (RK_VIEW ? '' : ' hidden') + '>';
+      '<div data-rkp="0"' + (RK_VIEW ? ' hidden' : '') + '>' + rkSky(R, now.getMonth() + 1) + '</div><div class="panel rklist" data-rkp="1"' + (RK_VIEW ? '' : ' hidden') + '>';
     h += show.map(function (x) {
       return '<div class="rk' + (x.me ? ' me' : '') + (x.r <= 3 && x.c ? ' r' + x.r : '') + '"><span class="no">' + (x.r <= 3 && x.c ? ["", "🥇", "🥈", "🥉"][x.r] : x.r) + '</span>' +
         '<span class="nm"><b>' + esc(x.n) + (x.me ? ' <i>나</i>' : '') + '</b><span class="rk-bar"><i style="width:' + Math.round(x.c / max * 100) + '%"></i></span></span><span class="cnt">' + x.c + '회</span></div>';

@@ -4128,6 +4128,48 @@ html.pump-bar .pump-fab.pump-bar { opacity: 1 !important; pointer-events: auto; 
 .rtsave-in { border-radius: 99px; padding: 8px 8px 8px 18px; }
 .rtsave .rtb { border-radius: 99px; }
 
+/* ===== 2026-12-11 "밤하늘 생동감" — rkSky2: 별이 하나씩 떠오름·별자리 선·은/동빛 반짝임·1등 빛살·먼지 별 흐름·오로라 물결·별똥별 3개·내 별 떠오름·겨울 눈 (transform·opacity만 움직여 폰에서 가볍게) ===== */
+.sky2 svg { overflow: hidden; }
+.sky2 .sk-in { transform-box: fill-box; transform-origin: center; animation: skIn .8s cubic-bezier(.3, 1.5, .5, 1) both; }
+.sky2 .sk-s { animation: skTw2 4s ease-in-out infinite; }
+.sky2 .sk-gl { transform-box: fill-box; transform-origin: center; opacity: .75; animation: skGl 6s ease-in-out infinite; }
+.sky2 .sk-mgl { opacity: .55; animation-duration: 4s; }
+.sky2 .sk-cn { stroke: #CFD6FF; stroke-width: .7; opacity: .22; fill: none; stroke-dasharray: 120; animation: skCn 1.6s ease-out .6s both; }
+.sky2 .sk-ray { transform-box: fill-box; transform-origin: center; animation: skRay 24s linear infinite; }
+.sky2 .sk-tg { transform-box: fill-box; transform-origin: center; animation: skPulse 4.5s ease-in-out infinite; }
+.sky2 .sk-fl { animation: skFlow 1.1s linear infinite; }
+.sky2 .sk-far { animation: skDrift 160s linear infinite; }
+.sky2 .sk-mw { animation: skMw 8s ease-in-out infinite alternate; }
+.sky2 .sk-mg { transform-box: fill-box; transform-origin: center; animation: skPulse 6s ease-in-out infinite; }
+.sky2 .sk-aur { animation: skDrift 22s linear infinite; }
+.sky2 .sk-aur path { opacity: .9; }
+.sky2 .sk-au0 { stop-color: #8FA8FF; stop-opacity: 0; }
+.sky2 .sk-au1 { stop-color: var(--sky-halo); stop-opacity: .38; }
+.sky2 .sk-shoot { opacity: 0; }
+.sky2 .sk-shoot.s1 { animation: skShoot 11s linear infinite 2s; }
+.sky2 .sk-shoot.s2 { animation: skShoot2 13s linear infinite 6.5s; }
+.sky2 .sk-shoot.s3 { animation: skShoot3 17s linear infinite 10s; }
+.sky2 .sk-rise { animation: skRise 1s cubic-bezier(.2, .9, .3, 1.2) 1.1s both; }
+.sky2 .sk-orb { transform-box: view-box; animation: skOrb 7s linear infinite; }
+.sky2 .sk-sn { opacity: 0; animation: skSn 12s linear infinite; }
+.sky2 .sk-sn:nth-child(odd) { animation-name: skSn2; }
+@keyframes skIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes skTw2 { 0%, 100% { opacity: 1; } 45% { opacity: .35; } 55% { opacity: .9; } }
+@keyframes skGl { 0%, 100% { transform: rotate(0deg) scale(.7); opacity: .25; } 50% { transform: rotate(45deg) scale(1.05); opacity: .8; } }
+@keyframes skCn { from { stroke-dashoffset: 120; } to { stroke-dashoffset: 0; } }
+@keyframes skPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.2); opacity: .65; } }
+@keyframes skRay { to { transform: rotate(360deg); } }
+@keyframes skFlow { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
+@keyframes skDrift { from { transform: translateX(0); } to { transform: translateX(-326px); } }
+@keyframes skMw { from { opacity: .65; } to { opacity: 1; } }
+@keyframes skShoot2 { 0% { transform: translate(120px, -4px); opacity: 0; } 2% { opacity: .9; } 8% { transform: translate(40px, 40px); opacity: 0; } 100% { transform: translate(40px, 40px); opacity: 0; } }
+@keyframes skShoot3 { 0% { transform: translate(330px, 40px); opacity: 0; } 2% { opacity: .8; } 7% { transform: translate(240px, 62px); opacity: 0; } 100% { transform: translate(240px, 62px); opacity: 0; } }
+@keyframes skRise { 0% { transform: translateY(26px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes skOrb { to { transform: rotate(360deg); } }
+@keyframes skSn { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: .7; } 50% { transform: translate(8px, 90px); } 92% { opacity: .6; } 100% { transform: translate(-4px, 182px); opacity: 0; } }
+@keyframes skSn2 { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: .55; } 50% { transform: translate(-9px, 90px); } 92% { opacity: .5; } 100% { transform: translate(5px, 182px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sky2 *, .sky2 .sk-sn { animation: none !important; } .sky2 .sk-sn, .sky2 .sk-shoot { display: none; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
