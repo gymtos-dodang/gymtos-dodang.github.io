@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <script>/* 페이지 넘어갈 때 부드럽게 (2026-11-12) */try{if(localStorage.getItem("ptcoach")||sessionStorage.getItem("ptcoach"))document.documentElement.classList.add("nosp")}catch(e){}addEventListener("pagereveal",function(e){if(!e.viewTransition)return;var d=null;try{d=sessionStorage.getItem("vtdir");sessionStorage.removeItem("vtdir")}catch(x){}var n=window.navigation&&navigation.activation;if(d==="back"||(d!=="fwd"&&n&&n.navigationType==="traverse"))document.documentElement.classList.add("vt-back");e.viewTransition.finished.then(function(){document.documentElement.classList.remove("vt-back")},function(){})});</script>
-<link rel="stylesheet" href="../../assets/style.css?v=x1">
+<link rel="stylesheet" href="../../assets/style.css?v=x2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -43,7 +43,8 @@
 <script src="/m/jihun-g9kgdo/data.js"></script>
 <script src="/assets/site.js?v=2612110015"></script>
 <script src="/assets/exicons.js?v=2612110015"></script>
-<script src="../../assets/app.js?v=x1"></script>
+<script src="../../assets/app.js?v=x2"></script>
 <script>setTimeout(function(){function g(e){if(!e)return'-';var c=getComputedStyle(e),r=e.getBoundingClientRect();return (e.tagName+'.'+e.className+' st='+(e.getAttribute('style')||'')+' w='+Math.round(r.left)+'~'+Math.round(r.right)+' cw='+c.width+' mw='+c.maxWidth+' ml='+c.marginLeft+' tf='+c.transform+' zm='+c.zoom+' pos='+c.position+' bg='+c.backgroundColor+' disp='+c.display)};var d=document.createElement('pre');d.id='dbgx';d.style.cssText='position:fixed;top:0;right:0;z-index:99999;font-size:10px;max-width:560px;white-space:pre-wrap;background:#ff0;';d.textContent=[g(document.documentElement),g(document.body),g(document.querySelector('.bar')),g(document.querySelector('.wrap')),g(document.getElementById('view'))].join('\n');document.documentElement.appendChild(d);},6000);</script>
+<script>setTimeout(function(){var out=[],h=document.documentElement;function walk(rs,src){for(var i=0;i<rs.length;i++){var r=rs[i];try{if(r.cssRules&&!r.selectorText)walk(r.cssRules,src+(r.conditionText?' @'+r.conditionText:''));else if(r.selectorText&&h.matches(r.selectorText)&&/display|background|padding/.test(r.style.cssText))out.push(src+' :: '+r.selectorText.slice(0,140)+' { '+r.style.cssText.slice(0,160)+' }')}catch(e){}}}for(var j=0;j<document.styleSheets.length;j++){var sh=document.styleSheets[j];try{walk(sh.cssRules,(sh.href||'inline').split('/').pop())}catch(e){out.push('x '+sh.href)}}var d=document.createElement('pre');d.style.cssText='position:fixed;bottom:0;right:0;z-index:99999;font-size:10px;max-width:560px;white-space:pre-wrap;background:#0ff;';d.textContent=out.join('\n')||'none';h.appendChild(d);},6500);</script>
 </body>
 </html>
