@@ -796,7 +796,7 @@
   function pfBtn() {
     if (document.querySelector(".pfbtn")) return;
     var b = document.createElement("button"); b.type = "button"; b.className = "pfbtn"; b.setAttribute("aria-label", "먹이주머니 열기");
-    document.body.appendChild(b); pfBtnDraw(); phInit();
+    document.body.appendChild(b); pfBtnDraw(); setTimeout(phInit, 0);
     var sx = null, sw = false;   /* 2026-12-02 "열고 옆으로 다시 슬라이드하면 닫히는 구조" — 탭을 누르거나 왼쪽으로 밀면 열림, 창을 오른쪽으로 밀면 닫힘 */
     b.addEventListener("pointerdown", function (e) { sx = e.clientX; sw = false; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
     b.addEventListener("pointermove", function (e) { if (sx == null || sw || e.clientX - sx > -12) return; sw = true; if (!document.querySelector(".pfbag")) pfOpen(); });
@@ -887,7 +887,7 @@
     if (!n || n > pfStock()) return;
     var best = null, bd = 1e9;
     PETS.forEach(function (q) { if (!q.wrap.isConnected || q.busy()) return; var r = q.el.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - cx); if (d < bd) { bd = d; best = q; } });
-    if (!best) { pfGain(0, "다들 먹는 중이에요! 조금 있다 줘요"); return; }
+    if (!best) { pfGain(0, PETS.some(function (q) { return q.isHome && q.isHome(); }) ? "다들 집에서 쉬는 중이에요! 집 문을 열어 줘요" : "다들 먹는 중이에요! 조금 있다 줘요"); return; }
     PF.sp = (PF.sp || 0) + n; pfSave(true); pfBtnDraw();
     var wr = best.wrap.getBoundingClientRect(), gx = Math.max(wr.left + 14, Math.min(wr.right - 14, cx)), gy = wr.bottom - 4;
     var pile = document.createElement("div"); pile.className = "pfpile";
