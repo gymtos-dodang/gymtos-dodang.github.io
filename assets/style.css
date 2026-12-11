@@ -4058,6 +4058,25 @@ html.xmas[data-skin] .thero > .stk-edit { top: 96px; }
 .g5-go { align-self: flex-start; min-height: 36px; padding: 0 14px; border-radius: 99px; background: var(--tint); color: var(--ink); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; text-decoration: none; }
 .g5 > .meseg { margin: 0; }
 
+/* 2026-12-11 장동욱 "펌핑이 상단 설정 아이콘이랑 합치기" — 합친 안: 위 막대 ⚙️ 자리에 펌핑이(html.pump-top, app.js pumpInit TOP), 숨긴 회원은 ⚙️ 다시.
+   누르면 .pump-card.pump-card-top = 챙길 것 + 오류 제보 + 맨 아래 .pump-gs(⚙️ 설정 항목 gmItems) */
+html.pump-top:not(.pump-off) #gearBtn { display: none; }
+.pump-fab.pump-top, .pump-fab.pump-top.is-out { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: 46px; height: 42px; margin: -1px -2px; padding: 0;
+  rotate: 0deg; translate: 0 0; clip-path: none; animation: none; z-index: 1; flex: none; transition: transform .15s; }
+.pump-fab.pump-top svg { filter: drop-shadow(0 2px 3px rgba(0,0,0,.22)); overflow: visible; }
+.pump-fab.pump-top.is-dizzy { animation: pumpSpin .5s ease-in-out 2; }
+.pump-fab.pump-top.has-new::after { top: 0; right: 0; width: 12px; height: 12px; border-width: 2px; }
+html.pump-top .pump-fab.pump-top { opacity: 1 !important; pointer-events: auto; }   /* 위 막대 펌핑이는 다른 창이 떠도 자리 비우지 않음 */
+.pump-card.pump-card-top { width: min(300px, calc(100vw - 20px)); }
+.pump-gs { margin-top: 8px; padding-top: 2px; border-top: 1px solid #F0F0F3; }
+.pump-gh { margin: 8px 6px 2px; font-size: 12px; font-weight: 800; color: var(--faint, #8A90A0); }
+.pump-gs a { display: flex; align-items: center; gap: 10px; padding: 9px 6px; border-radius: 12px; text-decoration: none; color: #1A1A1E; font-size: 14px; }
+.pump-gs a + a { border-top: 1px solid #F0F0F3; }
+.pump-gs a:active { background: #F2F2F4; }
+.pump-gs a span, .pump-gs .gm-theme > span { width: 30px; height: 30px; border-radius: 10px; background: #F2F2F4; display: grid; place-items: center; font-size: 15px; flex: none; }
+.pump-gs .gm-theme { padding: 9px 6px; font-size: 14px; }
+.pump-gs .gm-theme button { padding: 5px 7px; }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
@@ -4317,6 +4336,11 @@ html:where(:not([data-theme="light"]))[data-skin="sheep"] .stamp::after { backgr
 :where(html:not([data-theme="light"])) .rtsw i { background: var(--paper); }
 :where(html:not([data-theme="light"])) .rtsw[aria-checked="true"] { background: var(--seal); }
 :where(html:not([data-theme="light"])) .rtm-how i { background: var(--seal); }
+:where(html:not([data-theme="light"])) .pump-gs { border-top-color: var(--line); }
+:where(html:not([data-theme="light"])) .pump-gs a { color: var(--ink); }
+:where(html:not([data-theme="light"])) .pump-gs a + a { border-top-color: var(--line); }
+:where(html:not([data-theme="light"])) .pump-gs a:active { background: var(--paper); }
+:where(html:not([data-theme="light"])) .pump-gs a span, :where(html:not([data-theme="light"])) .pump-gs .gm-theme > span { background: var(--paper); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html:not([data-theme="light"]) 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html:not([data-theme="light"]) {
@@ -4431,6 +4455,11 @@ html:not([data-theme="light"]) .mu-bt { background: #3A3A42; }
 /* 2026-12-07 개편 홈: 오른 만큼(+N) 초록 글자·출석 완료 칸을 다크에서도 보이게 */
 html:not([data-theme="light"]) .jc-r p em { color: #6FD39B; }
 html:not([data-theme="light"]) .att3 .stamp.on { color: #8FE0B3; }
+/* 2026-12-11 펌핑이 목록 창 맨 아래 ⚙️ 설정 묶음 */
+html:not([data-theme="light"]) .pump-gs a, html:not([data-theme="light"]) .pump-gh { color: var(--ink); }
+html:not([data-theme="light"]) .pump-gs, html:not([data-theme="light"]) .pump-gs a + a { border-top-color: rgba(255, 255, 255, .07); }
+html:not([data-theme="light"]) .pump-gs a span, html:not([data-theme="light"]) .pump-gs .gm-theme > span { background: rgba(255, 255, 255, .08); }
+html:not([data-theme="light"]) .pump-gs a:active { background: rgba(255, 255, 255, .06); }
 
 }
 :where(html[data-theme="dark"]) .num { background: var(--seal); }
@@ -4690,6 +4719,11 @@ html:where([data-theme="dark"])[data-skin="sheep"] .stamp::after { background: c
 :where(html[data-theme="dark"]) .rtsw i { background: var(--paper); }
 :where(html[data-theme="dark"]) .rtsw[aria-checked="true"] { background: var(--seal); }
 :where(html[data-theme="dark"]) .rtm-how i { background: var(--seal); }
+:where(html[data-theme="dark"]) .pump-gs { border-top-color: var(--line); }
+:where(html[data-theme="dark"]) .pump-gs a { color: var(--ink); }
+:where(html[data-theme="dark"]) .pump-gs a + a { border-top-color: var(--line); }
+:where(html[data-theme="dark"]) .pump-gs a:active { background: var(--paper); }
+:where(html[data-theme="dark"]) .pump-gs a span, :where(html[data-theme="dark"]) .pump-gs .gm-theme > span { background: var(--paper); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html[data-theme="dark"] 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html[data-theme="dark"] {
@@ -4804,5 +4838,10 @@ html[data-theme="dark"] .mu-bt { background: #3A3A42; }
 /* 2026-12-07 개편 홈: 오른 만큼(+N) 초록 글자·출석 완료 칸을 다크에서도 보이게 */
 html[data-theme="dark"] .jc-r p em { color: #6FD39B; }
 html[data-theme="dark"] .att3 .stamp.on { color: #8FE0B3; }
+/* 2026-12-11 펌핑이 목록 창 맨 아래 ⚙️ 설정 묶음 */
+html[data-theme="dark"] .pump-gs a, html[data-theme="dark"] .pump-gh { color: var(--ink); }
+html[data-theme="dark"] .pump-gs, html[data-theme="dark"] .pump-gs a + a { border-top-color: rgba(255, 255, 255, .07); }
+html[data-theme="dark"] .pump-gs a span, html[data-theme="dark"] .pump-gs .gm-theme > span { background: rgba(255, 255, 255, .08); }
+html[data-theme="dark"] .pump-gs a:active { background: rgba(255, 255, 255, .06); }
 
 /* DARK-END */

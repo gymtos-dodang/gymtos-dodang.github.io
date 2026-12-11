@@ -287,7 +287,7 @@
       { s: '.tabs a[data-tab="log"]', t: "기록", b: "✓한 운동 · 첫날 vs 오늘 · 근육 지도 · 인바디가\n여기 쌓여요." },
       { s: '.tabs a[data-tab="me"]', t: "나", b: "출석률 · 배지 · PT 여정을\n한눈에 볼 수 있어요." },
       { s: ".bell", t: "선생님 공지", b: "선생님 소식이 오면 빨간 점이 떠요." },
-      { c: 1, t: "준비 끝! 💪", b: "새 루틴이나 복습지가 올라오면 아래 아이콘에 불이 켜져요.\n사용법은 오른쪽 위 ⚙️ 설정에서 언제든 다시 볼 수 있어요.", ok: "시작하기", app: E.mobile && !E.standalone }
+      { c: 1, t: "준비 끝! 💪", b: "새 루틴이나 복습지가 올라오면 아래 아이콘에 불이 켜져요.\n사용법은 오른쪽 위 펌핑이 → ⚙️ 설정에서 언제든 다시 볼 수 있어요.", ok: "시작하기", app: E.mobile && !E.standalone }
     ];
     return S.filter(function (x) { if (!x.s) return true; var el = document.querySelector(x.s); return el && el.getBoundingClientRect().width > 0; });
   }
@@ -444,7 +444,7 @@
     L.forEach(function (w) { items = items.concat(w.items || []); steps = steps.concat(w.steps || []); });
     return [{ c: 1, h: "#home", t: "새 기능이 생겼어요 🎉", b: tourName() + "님, PT노트가 업데이트됐어요!", l: items, ok: "보러 가기" }]   /* 2026-11-22 "뭐뭐 추가됐다부터 보여줘야지" — 소개 카드는 그대로 */
       .concat(steps)
-      .concat([{ c: 1, h: "#home", t: "업데이트 둘러보기 끝! 💪", b: "다시 보고 싶으면 오른쪽 위 ⚙️ 설정이나\n🔔 공지에서 '새 기능 둘러보기'를 누르면 돼요.", ok: "확인" }]);
+      .concat([{ c: 1, h: "#home", t: "업데이트 둘러보기 끝! 💪", b: "다시 보고 싶으면 오른쪽 위 펌핑이 → ⚙️ 설정이나\n🔔 공지에서 '새 기능 둘러보기'를 누르면 돼요.", ok: "확인" }]);
   }
   function wnStart(force) {   /* force: true = 최신 소식, "날짜 id" = 그 소식(공지의 '새 기능 둘러보기') */
     var L = force === true || force === "pop" ? WN.slice(0, 1) : force ? WN.filter(function (w) { return w.id === force; }) : wnList(); if (!L.length || TOUR_ON) return;
@@ -496,12 +496,9 @@
     if (!WN_WANT || TOUR_ON || TOUR_WANT) return;
     setTimeout(function () { if (WN_WANT && !TOUR_ON) wnStart(/[?&]wnpop\b/.test(location.search) ? "pop" : /[?&]wn\b/.test(location.search)); }, document.body.classList.contains("ready") ? 600 : 1500);
   }
-  /* 위 막대 ⚙️ 설정 (2026-11-13 "상단 지수 아이콘 옆에 설정 아이콘 — 앱 사용법·홈 화면 앱 추가, 기존 항목 없애고") */
-  function gearMenu() {
-    var old = document.getElementById("gearMenu"); if (old) { old.remove(); return; }
-    var E = typeof instEnv === "function" ? instEnv() : { standalone: true }, g = document.getElementById("gearBtn");
-    var m = document.createElement("div"); m.id = "gearMenu"; m.className = "gmenu"; m.setAttribute("role", "menu");
-    m.innerHTML = '<a href="#home" role="menuitem" data-tour="1"><span>🧭</span><b>앱 사용법 다시 보기</b></a>' +
+  /* 2026-12-11 장동욱 "펌핑이 상단 설정 아이콘이랑 합치기" — ⚙️ 메뉴 항목을 펌핑이 목록 창(맨 아래 '⚙️ 설정')에서도 같이 씀 */
+  function gmItems(E) {
+    return '<a href="#home" role="menuitem" data-tour="1"><span>🧭</span><b>앱 사용법 다시 보기</b></a>' +
       (WN.length ? '<a href="#home" role="menuitem" data-wn="1"><span>🆕</span><b>새 기능 둘러보기</b></a>' : '') +   /* 2026-11-20 "상단 설정 아이콘에도 새 기능 둘러보기" — 최신 업데이트 소식 */
       (document.querySelector(".pump-fab") ? '<a href="#" role="menuitem" data-pumpoff="1"><span>' + (pumpOff() ? '😈' : '🙈') + '</span><b>' + (pumpOff() ? '펌핑이 다시 부르기' : '펌핑이 숨기기') + '</b></a>' : '') +   /* 2026-11-27 펌핑이 끄기 */
       ((M.pet || PF_VIS) && !DEMO && !TRY ? '<a href="#" role="menuitem" data-petoff="1"><span>' + (petOff() ? '🐾' : '🏠') + '</span><b>' + (petOff() ? '펫 다시 꺼내기' : '펫 집어넣기') + '</b></a>' : '') +   /* 2026-11-20 펫 집어넣기 옵션 */
@@ -509,17 +506,27 @@
       '<a href="#app" role="menuitem"><span>📲</span><b>' + (E.standalone ? '홈 화면 앱 설치 안내' : '홈 화면에 앱으로 추가하기') + '</b></a>' +
       '<div class="gm-theme" role="group" aria-label="다크 모드"><span>🌙</span><b>다크 모드</b><i>' +
       [["auto", "자동"], ["dark", "켜기"], ["light", "끄기"]].map(function (o) { return '<button type="button" data-th="' + o[0] + '"' + (themeGet() === o[0] ? ' aria-pressed="true"' : '') + '>' + o[1] + '</button>'; }).join("") + '</i></div>';   /* 2026-11-13 "앱아이콘 설치 옵션 왜 뺐냐" — 앱으로 열었어도 항상 보이게 */
+  }
+  function gmTheme(m) {   /* 다크 모드 자동·켜기·끄기 — 메뉴는 열어 둔 채 바로 바뀜 */
+    m.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-th]"); if (!b) return;
+      try { if (b.getAttribute("data-th") === "auto") localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, b.getAttribute("data-th")); } catch (er) {}
+      themeApply();
+      Array.prototype.forEach.call(m.querySelectorAll("[data-th]"), function (x) { if (x === b) x.setAttribute("aria-pressed", "true"); else x.removeAttribute("aria-pressed"); });
+    });
+  }
+  /* 위 막대 ⚙️ 설정 (2026-11-13 "상단 지수 아이콘 옆에 설정 아이콘 — 앱 사용법·홈 화면 앱 추가, 기존 항목 없애고") */
+  function gearMenu() {
+    var old = document.getElementById("gearMenu"); if (old) { old.remove(); return; }
+    var E = typeof instEnv === "function" ? instEnv() : { standalone: true }, g = document.getElementById("gearBtn");
+    var m = document.createElement("div"); m.id = "gearMenu"; m.className = "gmenu"; m.setAttribute("role", "menu");
+    m.innerHTML = gmItems(E);
     document.body.appendChild(m);
     var r = g.getBoundingClientRect();
     m.style.top = (r.bottom + 8) + "px"; m.style.right = Math.max(10, window.innerWidth - r.right - 40) + "px";
     requestAnimationFrame(function () { m.classList.add("on"); });
     setTimeout(function () {
-      m.addEventListener("click", function (e) {   /* 다크 모드 자동·켜기·끄기 — 메뉴는 열어 둔 채 바로 바뀜 */
-        var b = e.target.closest("[data-th]"); if (!b) return;
-        try { if (b.getAttribute("data-th") === "auto") localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, b.getAttribute("data-th")); } catch (er) {}
-        themeApply();
-        Array.prototype.forEach.call(m.querySelectorAll("[data-th]"), function (x) { if (x === b) x.setAttribute("aria-pressed", "true"); else x.removeAttribute("aria-pressed"); });
-      });
+      gmTheme(m);
       document.addEventListener("click", function cl(e) { if (e.target.closest("#gearMenu .gm-theme")) return;
         /* 2026-11-18 장동욱 "설정 아이콘 누르면 켜지고 한 번 더 누르면 꺼지는 토글": 열린 채로 ⚙️를 또 누르면 닫히기만(전엔 닫혔다 바로 다시 열렸음) */
         if (e.target.closest("#gearBtn")) { e.stopPropagation(); e.preventDefault(); m.remove(); document.removeEventListener("click", cl, true); return; }
@@ -627,6 +634,11 @@
     var fab = document.createElement("button");
     fab.type = "button"; fab.setAttribute("aria-label", "펌핑이 — 오늘 챙길 것 보기");
     document.body.appendChild(fab);
+    /* 2026-12-11 장동욱 "펌핑이 상단 설정 아이콘이랑 합치기" → 합친 안: 회원 화면은 위 막대 ⚙️ 자리에 펌핑이(빼꼼 안 함),
+       누르면 챙길 것 + 오류 제보 + 맨 아래 '⚙️ 설정'(gmItems) 한 창. 펌핑이를 숨긴 회원은 ⚙️가 다시 보임(html.pump-top:not(.pump-off) #gearBtn 숨김).
+       선생님 보기(COACH_MODE)는 예전 빼꼼 그대로. 예전 방식으로 되돌리려면 site.js pumpTop: false */
+    var TOP = !COACH_MODE && SITE.pumpTop !== false && !!document.getElementById("gearBtn");
+    if (TOP) document.documentElement.classList.add("pump-top");
     /* 2026-11-27 "빼꼼 위치도 랜덤(플랜카드에 숨는다던지 아이콘에 숨는다던지)" — 화면이 바뀔 때·40초마다 숨을 곳을 새로 고름:
        edge = 왼쪽 화면 끝 / el = 플랜카드(.hero·.thero·.rp-home)나 아이콘 칸 위 모서리 뒤에서 머리만(.pk-el, 아래는 clip-path로 가림, 스크롤 따라감).
        숨은 칸이 화면 밖으로 나가면 잠깐 숨었다가 스크롤이 멈추면 다른 곳으로. 말풍선·목록 창은 pkNear로 펌핑이 옆에 */
@@ -643,6 +655,7 @@
       return out;
     }
     function pkPick() {
+      if (TOP) { pkPlace(); fab.classList.remove("pk-move", "pk-hide"); return; }
       if (card && !fab.classList.contains("pk-move")) return;
       var c = pkCands(), hs = c.filter(function (x) { return x.k === "hero"; }), ic = c.filter(function (x) { return x.k === "icon"; }), r = Math.random(), ch = null;
       if (r < .4 && hs.length) ch = pick(hs); else if (r < .8 && ic.length) ch = pick(ic); else if (r >= .8 && c.length && Math.random() < .5) ch = pick(c);
@@ -659,6 +672,7 @@
     function pkGo(ms) { clearTimeout(pkT); pkT = setTimeout(pkPick, ms); }
     function pkPlace() {
       pkRaf = 0;
+      if (TOP) { var gb = document.getElementById("gearBtn"); if (gb && fab.nextSibling !== gb) gb.parentNode.insertBefore(fab, gb); fab.classList.remove("pk-el", "pk-hide"); fab.style.left = fab.style.top = fab.style.bottom = ""; return; }
       if (PK.m !== "el") { if (fab.parentNode !== document.body) document.body.appendChild(fab); fab.classList.remove("pk-el", "pk-hide"); fab.style.left = fab.style.top = ""; fab.style.bottom = PK.y + "px"; return; }
       var el = PK.el; if (!el || !el.isConnected) { PK = { m: "edge", y: 210 }; pkPlace(); return; }
       var r = el.getBoundingClientRect(), bar = document.querySelector(".bar"), bt = bar ? bar.getBoundingClientRect().bottom : 0, W = 58;
@@ -691,7 +705,8 @@
     function pkNear(el) {   /* 말풍선·목록 창을 펌핑이 옆에 — 2026-11-27 "누르면 챙겨봤어요 칸에 가려진다" → 펌핑이(쏙 나온 모습까지)와 안 겹치게 위·아래 중 넓은 쪽, 모자라면 창 높이를 줄이고 안에서 스크롤 */
       el.style.maxHeight = ""; el.style.overflowY = "";
       var f = fab.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, top, bot, x, TOPM = 64, BOTM = window.innerHeight - 84;
-      if (PK.m === "el" && !fab.classList.contains("pk-hide")) { var isOut = fab.classList.contains("is-out"); top = isOut ? f.top : f.top - 28; bot = isOut ? f.bottom : f.top + PK_V; x = f.left; }
+      if (TOP) { top = f.top; bot = f.bottom; x = f.right - w + 6; }
+      else if (PK.m === "el" && !fab.classList.contains("pk-hide")) { var isOut = fab.classList.contains("is-out"); top = isOut ? f.top : f.top - 28; bot = isOut ? f.bottom : f.top + PK_V; x = f.left; }
       else { top = f.top; bot = f.bottom; x = 10; }
       var up = top - 10 - TOPM, dn = BOTM - (bot + 10), below, y;
       if (h <= up) { below = false; y = top - 10 - h; }
@@ -707,10 +722,10 @@
       clearTimeout(pkST); pkST = setTimeout(function () { if (fab.classList.contains("pk-hide")) pkGo(0); }, 900);
     }, { passive: true });
     window.addEventListener("resize", function () { pkPlace(); });
-    window.addEventListener("hashchange", function () { fab.classList.add("pk-move"); pkGo(700); });   /* 화면 바뀌면 먼저 쏙 숨고, 새 화면이 다 그려진 뒤 한 번만 나타남 */
+    window.addEventListener("hashchange", function () { if (TOP) return; fab.classList.add("pk-move"); pkGo(700); });   /* 화면 바뀌면 먼저 쏙 숨고, 새 화면이 다 그려진 뒤 한 번만 나타남 */
     pkGo(1200);
     setInterval(function () { if (!document.hidden && !card && !tipEl) pkGo(0); }, 60000);   /* 말풍선·목록이 떠 있을 땐 자리 안 바꿈 */
-    function pkLost() { if (fab.isConnected) return; fab.classList.add("pk-move"); PK = { m: "edge", y: PK.y || 210 }; pkPlace(); if (!card && !tipEl) pkGo(650); }   /* 본문이 새로 그려져 같이 지워졌으면 다시 붙임 */
+    function pkLost() { if (fab.isConnected) return; if (!TOP) fab.classList.add("pk-move"); PK = { m: "edge", y: PK.y || 210 }; pkPlace(); if (!card && !tipEl) pkGo(650); }   /* 본문이 새로 그려져 같이 지워졌으면 다시 붙임 */
     (function () { var v = document.getElementById("view"); if (v && window.MutationObserver) new MutationObserver(function () { if (!fab.isConnected) pkLost(); }).observe(v, { childList: true, subtree: true }); })();
     setInterval(function () { if (document.hidden) return; if (!fab.isConnected) { pkLost(); return; } if (PK.m === "el" && !card && !tipEl) pkPlace(); }, 1500);   /* 사진이 늦게 떠서 칸이 밀려도 따라감 */
     function awayDays() {
@@ -758,7 +773,7 @@
     function fabSet(md) {
       var dot = !COACH_MODE && !card && !fresh() && todo().length > 0;
       fab.innerHTML = pumpFace(md || idle); var pkc = ["pk-el", "pk-hide", "pk-move"].filter(function (c) { return fab.classList.contains(c); }).join(" ");
-      fab.className = "pump-fab" + (md ? " is-" + md : "") + (dot ? " has-new" : "") + (md || card ? " is-out" : "") + (pkc ? " " + pkc : "");   /* 2026-11-27 빼꼼: 반응·목록 열릴 때만 쏙 나옴 */
+      fab.className = "pump-fab" + (TOP ? " pump-top" : "") + (md ? " is-" + md : "") + (dot ? " has-new" : "") + (md || card ? " is-out" : "") + (pkc ? " " + pkc : "");   /* 2026-11-27 빼꼼: 반응·목록 열릴 때만 쏙 나옴 */
     }
     fabSet();
     function go(it) {
@@ -786,8 +801,15 @@
         bb.innerHTML = '<i>🐞</i><span>앱이 이상해요? 오류 제보하기<em>펌핑이가 동욱쌤한테 바로 전해 드려요</em></span><b>›</b>';
         bb.onclick = function (ev) { ev.stopPropagation(); bugForm(); }; card.appendChild(bb);
       }
+      if (TOP) {   /* 2026-12-11 합친 안: 맨 아래 ⚙️ 설정 묶음(펌핑이 숨기기도 여기 — 숨기면 위 막대에 ⚙️가 다시 보임) */
+        var gs = document.createElement("div"); gs.className = "pump-gs gmenu-in";
+        gs.innerHTML = '<p class="pump-gh">⚙️ 설정</p>' + gmItems(typeof instEnv === "function" ? instEnv() : { standalone: true });
+        gmTheme(gs); gs.addEventListener("click", function (e) { if (e.target.closest("a[role=menuitem]")) setTimeout(closeCard, 60); });
+        card.appendChild(gs); card.classList.add("pump-card-top");
+      } else {
       var off = document.createElement("button"); off.type = "button"; off.className = "pump-off-b"; off.textContent = "🙈 펌핑이 숨기기 (⚙️ 설정에서 다시 부를 수 있어요)";
       off.onclick = function (ev) { ev.stopPropagation(); pumpOffSet(true); }; card.appendChild(off);
+      }
       document.body.appendChild(card); pkNear(card);
       var ans = L.filter(function (x) { return x.ans; }).map(function (x) { return x.ans; }); if (ans.length && !COACH_MODE) lsAdd(LS_A, ans);
       if (!COACH_MODE) try { localStorage.setItem(LS_S, ymd(new Date())); } catch (e2) {}

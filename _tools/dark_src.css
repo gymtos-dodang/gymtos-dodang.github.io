@@ -111,3 +111,8 @@ D .mu-bt { background: #3A3A42; }
 /* 2026-12-07 개편 홈: 오른 만큼(+N) 초록 글자·출석 완료 칸을 다크에서도 보이게 */
 D .jc-r p em { color: #6FD39B; }
 D .att3 .stamp.on { color: #8FE0B3; }
+/* 2026-12-11 펌핑이 목록 창 맨 아래 ⚙️ 설정 묶음 */
+D .pump-gs a, D .pump-gh { color: var(--ink); }
+D .pump-gs, D .pump-gs a + a { border-top-color: rgba(255, 255, 255, .07); }
+D .pump-gs a span, D .pump-gs .gm-theme > span { background: rgba(255, 255, 255, .08); }
+D .pump-gs a:active { background: rgba(255, 255, 255, .06); }

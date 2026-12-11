@@ -58,6 +58,7 @@
   function wnW2Close() { var b = document.querySelector(".w2ov.w2d [data-w2x]"); if (b) b.click(); }
   function wnMuOpen() { return !!document.querySelector(".rtsheet .mu-map"); }
   function wnMuClose() { var b = document.querySelector(".rtsheet-bg .rts-x"); if (b && b.closest(".rtsheet-bg").querySelector(".mu-map")) b.click(); }
+  function wnPumpTop() { return !!document.querySelector(".pump-fab.pump-top"); }   /* 2026-12-11 펌핑이 + ⚙️ 설정 합치기 소식 */
   function wnPump() { return !!document.querySelector(".pump-fab"); }   /* 2026-11-26 펌핑이 알림이 소식 */
   function wnPumpOpen() { return typeof PUMP !== "undefined" && PUMP && PUMP.isOpen(); }
   function wnPumpClose() { if (typeof PUMP !== "undefined" && PUMP) PUMP.close(); }
@@ -67,6 +68,15 @@
   function wnEbOpen() { return !!document.querySelector(".ebsheet"); }
   function wnEbClose() { var b = document.querySelector(".ebsheet .ibs-x"); if (b) b.click(); }
   var WN = [
+    { id: "2026-12-11", t: "펌핑이 자리 이동",
+      items: ["😈 펌핑이가 오른쪽 위 ⚙️ 설정 자리로 왔어요", "👆 펌핑이를 누르면 오늘 챙길 것과 설정이 한 창에 나와요", "🙈 펌핑이를 숨기면 ⚙️ 설정 아이콘이 다시 보여요"],
+      pop: [
+        { t: "펌핑이가 위로 올라왔어요", b: "오른쪽 위 펌핑이를 누르면 오늘 챙길 것이 나오고,\n맨 아래에 ⚙️ 설정이 있어요.", art: '<svg viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" fill="#F2F2F4"/><rect x="16" y="16" width="64" height="12" rx="6" fill="#1E2330"/><circle cx="196" cy="22" r="15" fill="#fff"/><path d="M190 22a6 6 0 1 1 12 0c0 6 2.5 7 2.5 7h-17s2.5-1 2.5-7M194 32h4" fill="none" stroke="#1E2330" stroke-width="2" stroke-linecap="round"/><g transform="translate(240 22)"><path d="M-16 -9 L-20 -20 L-9 -12Z M16 -9 L20 -20 L9 -12Z" fill="#1A1A1A"/><rect x="-15" y="-12" width="30" height="26" rx="9" fill="#E1141E"/><ellipse cx="-5" cy="-1" rx="2" ry="3" fill="#1A1A1A"/><ellipse cx="5" cy="-1" rx="2" ry="3" fill="#1A1A1A"/><path d="M-5 6 Q0 10 5 6" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="-12" r="5" fill="#E1141E" stroke="#fff" stroke-width="2"/></g><circle cx="284" cy="22" r="15" fill="#1A1A1E"/><rect x="120" y="46" width="184" height="116" rx="14" fill="#fff"/><rect x="132" y="58" width="22" height="22" rx="7" fill="#FDECEC"/><rect x="162" y="64" width="110" height="9" rx="4.5" fill="#1E2330"/><rect x="132" y="86" width="22" height="22" rx="7" fill="#FDECEC"/><rect x="162" y="92" width="90" height="9" rx="4.5" fill="#1E2330"/><rect x="132" y="116" width="160" height="1.5" fill="#E8E8EC"/><text x="134" y="134" font-size="11" font-weight="800" fill="#8A90A0">⚙️ 설정</text><rect x="132" y="142" width="22" height="14" rx="5" fill="#F2F2F4"/><rect x="162" y="146" width="100" height="7" rx="3.5" fill="#B9B9C2"/></svg>' }
+      ],
+      steps: [
+        { h: "#home", need: wnPumpTop, s: ".pump-fab.pump-top", t: "😈 펌핑이 새 자리", b: "펌핑이가 오른쪽 위 ⚙️ 설정 자리로 왔어요.\n챙길 게 있으면 빨간 점이 떠요." },
+        { h: "#home", need: wnPumpTop, tap: ".pump-fab.pump-top", skipIf: wnPumpOpen, leave: wnPumpClose, s: ".pump-card-top", t: "⚙️ 설정은 맨 아래", b: "펌핑이를 누르면 오늘 챙길 것 아래에\n사용법 · 다크 모드 같은 설정이 있어요." }
+      ] },
     { id: "2026-12-07", t: "PT노트 새 단장",
       items: ["✨ 홈 · 운동 · 복습지 · 나 탭이 더 크고 깔끔해졌어요", "🗺️ 홈에 '나의 PT 여정' 지도가 생겼어요", "🌌 나 탭 출석 순위가 밤하늘로 바뀌었어요 — 출석할수록 내 별이 커져요"],
       pop: [
