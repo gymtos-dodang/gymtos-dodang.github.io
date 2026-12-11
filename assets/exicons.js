@@ -278,6 +278,12 @@
     hl: function (P) { return [seg(P.sh, P.hip, .08, .6, 13)]; },
     back: function () { return [floor(14, 90), L("eq2", [[61.5, 6], [61.5, 93]], 2.6)]; },
     front: function (P) { return [R("eq", P.ha, 8.5, 3.6), D("eq", P.ha, 2.4)]; } };
+  /* 케이블 리버스 플라이 (2026-12-11 이지환님): **옆에서 본 모습** — 서서 어깨 높이 케이블(양쪽 엇갈려 잡음)을
+     앞으로 뻗은 팔에서 어깨 높이 그대로 옆·뒤로 활짝 벌림. 리버스 펙덱과 같은 팔 궤적, 앞쪽 케이블 기둥·도르래. 어깨 뒤·등 위쪽 분홍 */
+  EX.cable_reverse_fly = { t: .85, hold: .5, p0: ext(stand(36), { kn: [35, 75], el: [49, 29], ha: [63, 29.5] }), p1: { el: [24, 28], ha: [14, 29.5] }, bones: SIDE,
+    hl: function (P) { return [seg(P.sh, P.hip, 0, .3, 13), { dot: off(P.sh, -1.5, 0), r: 6.2 }]; },
+    back: function (P) { return [floor(10, 94), L("eq2", [[91, 5], [91, 93]], 4), L("eq2", [[84, 93.5], [96, 93.5]], 4), L("eq2", [[91, 27], [86.5, 27]], 3), L("eq2", [[86.5, 27], P.ha], 1.8), D("eq2", [86.5, 27], 3.2)]; },
+    front: function (P) { return [D("eq", P.ha, 3.2)]; } };
   EX.face_pull = { t: .9, p0: ext(sit(34, 65), { el: [46, 33], ha: [60, 30] }), p1: { el: [21, 29], ha: [41, 27] }, bones: SIDE,
     hl: function (P) { return [{ dot: P.sh, r: 5.6 }]; },
     back: function (P) { return seatEq(34, 65, false).concat([L("eq2", [[89, 8], [89, 93]], 3.5), L("eq2", [P.ha, [87, 25]], 2), D("eq2", [87, 25], 3.2)]); },

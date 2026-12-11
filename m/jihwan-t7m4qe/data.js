@@ -8,6 +8,7 @@ window.MEMBER = {
 
   /* 공지 (최신이 위) */
   notices: [
+    {"date": "2026. 12. 11", "title": "어깨 자세 복습지가 올라왔어요", "link": "#form-1211-cable-reverse-fly", "body": "케이블 리버스 플라이! 뒷모습·측면 두 각도로 볼 수 있어요."},
     {"date": "2026. 12. 1", "title": "어깨 자세 복습지 2개가 올라왔어요", "link": "#form-1201-lateral-raise", "body": "사이드 레터럴 레이즈 · 시티드 레터럴 레이즈! 둘 다 두 각도(정면·측면 / 뒷모습·측면)로 볼 수 있어요."},
     {"date": "2026. 11. 30", "title": "등 자세 복습지가 올라왔어요", "link": "#form-1130-tbar-row", "body": "티바로우 머신! 측면·정면 두 각도로 볼 수 있어요."},
     {"date": "2026. 11. 23", "title": "등 자세 복습지 2개가 올라왔어요", "link": "#form-lat-pulldown", "body": "스트레이트 암 풀다운 · 랫풀다운! 랫풀다운은 측면·뒷모습 두 각도로 볼 수 있어요."},
@@ -31,6 +32,34 @@ window.MEMBER = {
 
   /* 자세 복습지 (최신이 위) */
   forms: [
+    {
+      id: "1211-cable-reverse-fly",
+      dir: "media/form-1211-cable-reverse-fly/",
+      date: "2026. 12. 11 (금)",
+      exercise: "케이블 리버스 플라이",
+      exercise_en: "Cable Reverse Fly",
+      part: "어깨 · 등",
+      views: [{ label: "뒷모습", file: "form" }, { label: "측면", file: "side" }],
+      targets: ["후면 삼각근 (뒷어깨)", "능형근 · 중부 승모근"],
+      benefit: "뒷어깨와 날개뼈 사이를 키워서 말린 어깨가 펴져요. 케이블이라 처음부터 끝까지 힘이 빠지지 않아요",
+      key_point: "케이블은 어깨 높이로 엇갈려 잡고, 팔꿈치로 옆으로 활짝 벌린다!",
+      good_points: [
+        { title: "어깨 높이를 지켰어요", desc: "벌릴 때도 모을 때도 손이 어깨 높이에서 움직여서 뒷어깨에 정확히 들어갔어요" },
+        { title: "팔을 옆으로 끝까지 벌렸어요", desc: "팔이 몸통과 일자가 될 때까지 벌려서 가동범위를 다 썼어요" },
+        { title: "상체가 흔들리지 않았어요", desc: "몸을 뒤로 젖히지 않고 반동 없이 팔만 움직였어요" }
+      ],
+      primary_muscles: [{ name: "후면 삼각근", where: "어깨 뒤쪽" }],
+      secondary_muscles: "능형근 · 중부 승모근 · 극하근 · 소원근",
+      feel_good: "어깨 뒤쪽과 날개뼈 사이가 뻐근해요",
+      feel_stop: "목·승모근만 뻐근하거나, 어깨 앞이 찌릿해요",
+      steps: [
+        { title: "준비", desc: "케이블을 어깨 높이로 맞추고 손잡이를 엇갈려 잡아요. 가슴 펴고 팔꿈치는 살짝 굽혀요", chip: "숨 들이마시기", media: "step1.jpg" },
+        { title: "벌리기", desc: "팔꿈치로 큰 원을 그리듯 옆으로! 팔이 몸통과 일자가 될 때까지 활짝 벌려요", chip: "1~2초 · 후~ 내쉬며", media: "step2.avif", loop: true },
+        { title: "천천히 모으기", desc: "케이블에 끌려가지 말고 버티면서 앞으로. 손이 엇갈리기 전에 다시 벌려요", chip: "2~3초 · 들이마시며", media: "step3.avif", loop: true }
+      ],
+      do: ["손은 어깨 높이 그대로", "팔꿈치 각도는 처음 그대로", "어깨는 아래로 내린 채"],
+      dont: ["어깨를 귀 쪽으로 으쓱하기", "몸을 뒤로 젖혀 반동 쓰기", "모을 때 케이블에 확 끌려가기"]
+    },
     {
       id: "1201-lateral-raise",
       dir: "media/form-1201-lateral-raise/",

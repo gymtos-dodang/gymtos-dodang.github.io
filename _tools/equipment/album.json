@@ -1237,6 +1237,17 @@
    }
   ]
  },
+ "케이블 리버스 플라이": {
+  "part": "등",
+  "en": "Cable Reverse Fly",
+  "shots": [
+   {
+    "member": "이지환",
+    "id": "1211-cable-reverse-fly",
+    "img": "m/jihwan-t7m4qe/media/form-1211-cable-reverse-fly/step1.jpg"
+   }
+  ]
+ },
  "티바로우 머신": {
   "part": "등",
   "en": "Chest-supported T-bar Row",

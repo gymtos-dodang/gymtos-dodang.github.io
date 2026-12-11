@@ -2994,5 +2994,16 @@
 "glute_max": "P",
 "erector_thoracic": "S"
 }
+},
+"m/jihwan-t7m4qe/media/form-1211-cable-reverse-fly/anatomy.png": {
+"sex": "M",
+"front": {},
+"back": {
+"trap_mid": "S",
+"infraspinatus": "S",
+"teres_minor": "S",
+"delt_post": "P",
+"rhomboid": "S"
+}
 }
 }
