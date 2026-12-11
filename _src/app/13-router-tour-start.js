@@ -431,7 +431,7 @@
   function wnSeen() { try { return localStorage.getItem(WN_K) || ""; } catch (e) { return ""; } }
   function wnSeenAll() { if (WN[0]) { try { localStorage.setItem(WN_K, WN[0].id); } catch (e) {} } }
   function wnFresh(w) { var d = new Date(String(w.id).slice(0, 10) + "T00:00:00"); return !isNaN(d) && (Date.now() - d) / 864e5 <= WN_DAYS; }
-  function wnList() { var seen = wnSeen(); return WN.filter(function (w) { return w.id > seen && wnFresh(w); }).slice(0, 2); }
+  function wnList() { var seen = wnSeen(); return WN.filter(function (w) { return w.id > seen && wnFresh(w) && (!w.need || w.need()); }).slice(0, 2); }
   try {
     if (!COACH_MODE && !DEMO && window.self === window.top) {
       if (TOUR_WANT) wnSeenAll();   /* 새 회원은 처음 둘러보기만 */

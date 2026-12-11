@@ -58,6 +58,19 @@
   function wnW2Close() { var b = document.querySelector(".w2ov.w2d [data-w2x]"); if (b) b.click(); }
   function wnMuOpen() { return !!document.querySelector(".rtsheet .mu-map"); }
   function wnMuClose() { var b = document.querySelector(".rtsheet-bg .rts-x"); if (b && b.closest(".rtsheet-bg").querySelector(".mu-map")) b.click(); }
+  /* 2026-12-11 펫 집 소식 — 동물이 있는 회원만(토롱이·고양이·찾아온 동물) */
+  function wnPhHas() {   /* 이 줄은 01-pet보다 먼저 돌 수 있어 PX·PF 대신 직접 봄 */
+    var t = M.pet; if (!t) { try { t = (JSON.parse(localStorage.getItem("ptnote:" + RT_SLUG + ":pet") || "null") || {}).vp; } catch (e) {} }
+    return ["bunny", "cat", "dog", "raccoon", "bear", "otter"].indexOf(t) >= 0 && !(typeof TRY !== "undefined" && TRY);
+  }
+  function wnPhOpen() { return !!document.querySelector(".phroom-bg"); }
+  function wnPhShop() { return !!document.querySelector(".ph-shop"); }
+  function wnPhClose() { if (typeof phClose === "function") phClose(); }
+  function wnPhArt(n) {
+    var T = phT(), pet = petSvgOf(M.pet).replace(/width="\d+" height="\d+"/, 'width="64" height="54"');
+    if (n === 1) return '<svg viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" fill="#F5F3F3"/><path d="M0 138h320v32H0z" fill="#E7E2E2"/><svg x="34" y="40" width="112" height="98" viewBox="0 0 56 46">' + T.o.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + '</svg><path d="M230 84c-30-34-60-34-80-10" fill="none" stroke="' + T.acc + '" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><path d="M146 66l2 14 12-6" fill="none" stroke="' + T.acc + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(206 76)">' + pet + '</g><text x="252" y="62" font-size="24">👆</text></svg>';
+    return '<svg viewBox="0 120 390 207" aria-hidden="true"><rect y="0" width="390" height="400" fill="' + T.out + '"/>' + T.bg(false) + '<svg x="82" y="206" width="120" height="70" viewBox="0 0 120 70">' + PH_SV.bed(T).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + '</svg><svg x="220" y="282" width="90" height="56" viewBox="0 0 90 56">' + phProdSvg(M.pet, 9).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + '</svg><svg x="306" y="158" width="70" height="104" viewBox="0 0 70 104">' + PH_SV.ward(T).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + '</svg></svg>';
+  }
   function wnPumpTop() { return !!document.querySelector(".pump-fab.pump-bar"); }   /* 2026-12-11 펌핑이 + ⚙️ 설정 합치기 소식 */
   function wnPump() { return !!document.querySelector(".pump-fab"); }   /* 2026-11-26 펌핑이 알림이 소식 */
   function wnPumpOpen() { return typeof PUMP !== "undefined" && PUMP && PUMP.isOpen(); }
@@ -68,6 +81,17 @@
   function wnEbOpen() { return !!document.querySelector(".ebsheet"); }
   function wnEbClose() { var b = document.querySelector(".ebsheet .ibs-x"); if (b) b.click(); }
   var WN = [
+    { id: "2026-12-11b", t: "펫 집 업데이트", need: wnPhHas,
+      items: ["🏠 펫이 다니는 줄 왼쪽 끝에 작은 집이 생겼어요", "👆 펫을 꾹 누른 채 집으로 끌어 놓으면 쏙 들어가요", "🛋️ 집을 누르면 가구를 놓고 꾸밀 수 있어요 (먹이로 사요)", "🌱 먹이 밭을 들이면 하루 3개씩 먹이가 자라요"],
+      pop: [
+        { t: "펫한테 집이 생겼어요", b: "펫을 꾹 누른 채 왼쪽 작은 집으로 끌어 놓으면 쏙 들어가요.\n집 안 문을 누르면 다시 산책 나가요.", need: wnPhHas, get art() { return wnPhArt(1); } },
+        { t: "먹이로 가구를 사서 꾸며요", b: "집을 누르면 가구 상점이 있어요.\n먹이 밭을 들이면 하루 3개씩 먹이가 자라요.", need: wnPhHas, get art() { return wnPhArt(2); } }
+      ],
+      steps: [
+        { h: "#home", need: wnPhHas, s: ".phouse", t: "🏠 펫 집", b: "펫이 다니는 줄 왼쪽 끝에 집이 생겼어요.\n펫을 꾹 누른 채 여기로 끌어 오면 쏙 들어가요." },
+        { h: "#home", need: wnPhHas, tap: ".phouse", skipIf: wnPhOpen, leave: wnPhClose, s: ".ph-sw", t: "🛋️ 집 안", b: "가구를 놓고 꾸밀 수 있어요.\n벽에 있는 문을 누르면 펫이 산책 나가요." },
+        { h: "#home", need: wnPhHas, tap: ".ph-btns [data-ph=shop]", skipIf: wnPhShop, leave: wnPhClose, s: ".ph-grid", t: "🥕 가구 상점", b: "주머니 먹이로 가구를 사요.\n먹이 밭을 들이면 하루 3개씩 먹이가 자라요." }
+      ] },
     { id: "2026-12-11", t: "펌핑이 자리 이동",
       items: ["😈 펌핑이가 오른쪽 위 ⚙️ 설정 자리로 왔어요", "👆 펌핑이를 누르면 오늘 챙길 것과 설정이 한 창에 나와요", "🙈 펌핑이를 숨기면 ⚙️ 설정 아이콘이 다시 보여요"],
       pop: [
@@ -154,7 +178,7 @@
   function nYmd(n) { var m = String(n.date || "").match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? +m[1] * 10000 + +m[2] * 100 + +m[3] : 0; }
   function nBuild() {   /* data.js 공지 + 전체 공지 + 폰에서 고친 루틴 공지 → 날짜 최신순(같은 날은 원래 순서) */
     var extra = BN.map(function (b) { return { date: b.date, title: b.title, body: b.body, link: b.link || "", all: 1 }; });
-    WN.forEach(function (w) { extra.push({ date: wnDate(w), title: w.t, body: (w.items || []).join("\n"), wn: w.id }); });   /* 업데이트 소식 = 공지 (2026-11-20) */
+    WN.forEach(function (w) { if (w.need && !w.need()) return; extra.push({ date: wnDate(w), title: w.t, body: (w.items || []).join("\n"), wn: w.id }); });   /* 업데이트 소식 = 공지 (2026-11-20) */
     var nt = RT_REC && RT_REC.notice;
     if (nt && nt.title) extra.push(nt);
     var list = NT_ORIG.slice();
@@ -342,13 +366,22 @@
       setTimeout(function () { pet.classList.remove("happy", "pat", "eat", "pethi", "shy", "blush"); busy = 0; tm = setTimeout(next, 1500 + Math.random() * 2500); }, end);
     }
     /* 꾹(0.6초) 누르면 친구 도감 — 2026-12-11 펫 집: 꾹 누른 채 집으로 끌어 놓으면 집에 들어감(phGrab), 제자리에서 떼면 도감 그대로 */
-    (function () { var lt = 0, sx = 0, sy = 0, g = null;
-      pet.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; g = null;
-        lt = setTimeout(function () { lt = -1; g = phOn() ? phGrab(Q, sx, sy) : null; if (!g) frDex(); }, 600);
-        if (phOn()) try { pet.setPointerCapture(e.pointerId); } catch (x) {} });
-      pet.addEventListener("pointermove", function (e) { if (lt > 0 && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 12) { clearTimeout(lt); lt = 0; } if (g) g.move(e.clientX, e.clientY); });
-      pet.addEventListener("pointerup", function (e) { if (lt > 0) clearTimeout(lt); if (g) { var gg = g; g = null; gg.drop(e.clientX, e.clientY); } });
-      ["pointercancel", "pointerleave"].forEach(function (ev) { pet.addEventListener(ev, function () { if (lt > 0) clearTimeout(lt); if (g && ev === "pointercancel") { g.cancel(); g = null; } }); });
+    (function () { var lt = 0, sx = 0, sy = 0, g = null;   /* 2026-12-11 "꾹 눌러도 안 집어져" — 폰은 터치 이벤트로(포인터는 길게 누르면 폰이 취소해 버림), 마우스·펜만 포인터 */
+      function start(x, y) { sx = x; sy = y; g = null; clearTimeout(lt); lt = setTimeout(function () { lt = -1; g = phOn() ? phGrab(Q, sx, sy) : null; if (!g) frDex(); }, 500); }
+      function move(x, y) { if (lt > 0 && Math.abs(x - sx) + Math.abs(y - sy) > 14) { clearTimeout(lt); lt = 0; } if (g) g.move(x, y); }
+      function end(x, y) { if (lt > 0) { clearTimeout(lt); lt = 0; } if (g) { var gg = g; g = null; gg.drop(x, y); } }
+      function cancel() { if (lt > 0) { clearTimeout(lt); lt = 0; } if (g) { var gg = g; g = null; gg.cancel(); } }
+      pet.addEventListener("touchstart", function (e) { var t = e.touches[0]; if (t) start(t.clientX, t.clientY); }, { passive: true });
+      pet.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (g || lt === -1) e.preventDefault(); if (t) move(t.clientX, t.clientY); }, { passive: false });
+      pet.addEventListener("touchend", function (e) { var t = e.changedTouches[0]; if (g || lt === -1) e.preventDefault(); end(t ? t.clientX : sx, t ? t.clientY : sy); });
+      pet.addEventListener("touchcancel", cancel);
+      pet.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      function mouse(e) { return e.pointerType === "mouse" || e.pointerType === "pen"; }
+      pet.addEventListener("pointerdown", function (e) { if (!mouse(e)) return; start(e.clientX, e.clientY); if (phOn()) try { pet.setPointerCapture(e.pointerId); } catch (x) {} });
+      pet.addEventListener("pointermove", function (e) { if (mouse(e)) move(e.clientX, e.clientY); });
+      pet.addEventListener("pointerup", function (e) { if (mouse(e)) end(e.clientX, e.clientY); });
+      pet.addEventListener("pointercancel", function (e) { if (mouse(e)) cancel(); });
+      pet.addEventListener("pointerleave", function (e) { if (mouse(e) && !g && lt > 0) { clearTimeout(lt); lt = 0; } });
       pet.addEventListener("click", function (e) { if (lt === -1) { lt = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true); })();
     pet.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); react(); });
     /* 먹이주머니(2026-11-20): 동물 목록에 올림 — 레벨 치장(dress)·먹이 보고 달려가 먹기(goEat) */

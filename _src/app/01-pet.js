@@ -633,16 +633,25 @@
       move: function (x, y) { moved = Math.max(moved, Math.hypot(x - x0, y - y0)); at(x, y); hb.classList.toggle("hot", over(x, y)); },
       drop: function (x, y) {
         if (over(x, y)) {
-          var r = hb.getBoundingClientRect(); g.classList.add("in"); at(r.left + r.width / 2, r.top + r.height * .7);
-          setTimeout(function () { end(); phPut(Q, true); }, 260); return;
+          var r = hb.getBoundingClientRect(); g.classList.add("in"); at(r.left + r.width / 2, r.top + r.height * .78);   /* 2026-12-11 "넣어지는 효과도 살짝" — 폴짝 뛰어 문으로 쏙 + 집 출렁 + 반짝 */
+          hb.classList.add("open");
+          setTimeout(function () { end(); phPut(Q, true); phPuff(hb, "쏙!"); }, 420); return;
         }
         end(); Q.hold(false); if (moved < 14) frDex();
       },
       cancel: function () { end(); Q.hold(false); }
     };
   }
+  function phPuff(hb, say) {   /* 집 위에 작은 반짝이 + 말풍선 */
+    if (!hb) return; var r = hb.getBoundingClientRect(), e = document.createElement("div"); e.className = "phpuff";
+    e.style.left = (r.left + r.width / 2) + "px"; e.style.top = (r.top + 6) + "px";
+    e.innerHTML = '<i>✦</i><i>♥</i><i>✦</i><i>·</i>' + (say ? '<b>' + esc(say) + '</b>' : '');
+    document.body.appendChild(e); setTimeout(function () { e.remove(); hb.classList.remove("open"); }, 1100);
+    try { navigator.vibrate && navigator.vibrate([10, 40, 10]); } catch (x) {}
+  }
   function phPut(Q, on, quiet) {
     phSetIn(Q.id, on); Q.home(on); phDraw();
+    if (!on && !quiet) { Q.el.classList.remove("phout"); void Q.el.offsetWidth; Q.el.classList.add("phout"); setTimeout(function () { Q.el.classList.remove("phout"); }, 700); }
     if (!quiet) { var hb = document.querySelector(".phouse"); if (hb) { hb.classList.remove("wig"); void hb.offsetWidth; hb.classList.add("wig"); } }
   }
   /* --- 집 안 --- */
@@ -780,7 +789,7 @@
     if (home.length) {
       var d = document.querySelector(".ph-door"); if (d) d.classList.add("open");
       Array.prototype.forEach.call(document.querySelectorAll(".ph-pet"), function (p) { p.classList.add("bye"); });
-      setTimeout(function () { home.forEach(function (q) { phPut(q, false, true); }); phRender(); phToast(home.map(function (q) { return q.name; }).join(", ") + " 산책 나갔어요!"); }, 520);
+      setTimeout(function () { home.forEach(function (q) { phPut(q, false, true); q.el.classList.add("phout"); setTimeout(function () { q.el.classList.remove("phout"); }, 700); }); phRender(); phToast(home.map(function (q) { return q.name; }).join(", ") + " 산책 나갔어요!"); }, 520);
     } else {
       var out = PETS.filter(function (q) { return q.home && !q.isHome() && q.wrap.isConnected; });
       out.forEach(function (q) { phPut(q, true, true); }); phRender();

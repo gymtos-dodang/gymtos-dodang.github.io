@@ -4182,7 +4182,7 @@ html.pump-bar .pump-fab.pump-bar { opacity: 1 !important; pointer-events: auto; 
 .ph-zz i { font-style: normal; font-size: 8px; margin-left: 1px; vertical-align: super; }
 @keyframes phZz { 50% { transform: translateY(-3px); opacity: .6; } }
 .ph-dot { position: absolute; right: -4px; top: -2px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: var(--primary); color: #fff; font-size: 10.5px; line-height: 18px; font-weight: 800; }
-html.ph-on .petwalk .pet { touch-action: none; }
+html.ph-on .petwalk .pet { touch-action: none; -webkit-touch-callout: none; }
 .petwalk .pet.phheld { opacity: .25; }
 .phghost { position: fixed; z-index: 62; width: 58px; pointer-events: none; transform: translate(-50%, -80%) scale(1.15); transition: transform .25s ease, opacity .25s ease; }
 .phghost svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 8px rgba(40, 20, 30, .3)); }
@@ -4253,6 +4253,21 @@ html.pet-off .phwrap, html.pet-off .phghost { display: none !important; }
 @media (prefers-color-scheme: dark) { :where(html:not([data-theme="light"])) .ph-sw, :where(html:not([data-theme="light"])) .phouse svg { filter: brightness(.8) saturate(.92); } }
 :where(html[data-theme="dark"]) .ph-sw, :where(html[data-theme="dark"]) .phouse svg { filter: brightness(.8) saturate(.92); }
 @media (prefers-reduced-motion: reduce) { .ph-zz, .ph-it.ph-prod.ready > svg, .ph-pet.sleep::after { animation: none; } }
+
+/* 2026-12-11 "넣어지는 효과도 살짝" — 집으로 폴짝 쏙 · 집 출렁 · 반짝 · 나올 때 폴짝 */
+.phghost.in { transition: left .4s cubic-bezier(.3, .6, .4, 1), top .4s cubic-bezier(.5, -0.6, .6, 1), transform .4s ease-in, opacity .35s ease-in .1s; transform: translate(-50%, -50%) scale(.15) rotate(-20deg); opacity: 0; }
+.phouse.open { animation: phIn .55s ease .3s both; }
+@keyframes phIn { 0% { transform: none; } 30% { transform: scale(1.18, .86); } 60% { transform: scale(.94, 1.08); } 100% { transform: none; } }
+.phpuff { position: fixed; z-index: 62; width: 0; height: 0; pointer-events: none; }
+.phpuff i { position: absolute; left: -6px; top: 0; font-style: normal; font-size: 13px; font-weight: 900; color: var(--primary); opacity: 0; animation: phSpark .9s ease-out forwards; }
+.phpuff i:nth-child(1) { --dx: -22px; --dy: -18px; animation-delay: .32s; } .phpuff i:nth-child(2) { --dx: 0px; --dy: -28px; animation-delay: .38s; color: #FF6F91; }
+.phpuff i:nth-child(3) { --dx: 22px; --dy: -16px; animation-delay: .44s; } .phpuff i:nth-child(4) { --dx: 12px; --dy: -34px; animation-delay: .5s; color: #F6C64A; }
+@keyframes phSpark { 0% { opacity: 0; transform: translate(0, 4px) scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.1); } }
+.phpuff b { position: absolute; left: 0; top: -40px; transform: translateX(-50%); white-space: nowrap; background: var(--paper); color: var(--key); border: 1.5px solid var(--primary); border-radius: 12px; padding: 2px 9px; font-size: 12px; font-weight: 900; opacity: 0; animation: phSay 1s ease .3s forwards; }
+@keyframes phSay { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.7); } 25%, 75% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
+.petwalk .pet.phout > svg { animation: phOut .6s cubic-bezier(.3, 1.6, .5, 1) both !important; }
+@keyframes phOut { 0% { transform: translateY(14px) scale(.3); opacity: 0; } 60% { transform: translateY(-8px) scale(1.05); opacity: 1; } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .phouse.open, .phpuff i, .phpuff b, .petwalk .pet.phout > svg { animation: none; } .phpuff i { opacity: 0; } }
 
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
