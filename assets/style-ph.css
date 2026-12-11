@@ -4269,6 +4269,23 @@ html.pet-off .phwrap, html.pet-off .phghost { display: none !important; }
 @keyframes phOut { 0% { transform: translateY(14px) scale(.3); opacity: 0; } 60% { transform: translateY(-8px) scale(1.05); opacity: 1; } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .phouse.open, .phpuff i, .phpuff b, .petwalk .pet.phout > svg { animation: none; } .phpuff i { opacity: 0; } }
 
+/* 펫 집 안에서 돌아다니며 놀기 + 꾹 눌러 문으로 내보내기 (2026-12-11) */
+.ph-pet { transition: left var(--ms, 0ms) linear, top var(--ms, 0ms) linear; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.ph-pet.lft > svg { transform: scaleX(-1); }
+.ph-pet.walk .p-sit { display: none; }
+.ph-pet.walk .lg { transform-box: fill-box; transform-origin: 50% 0; animation: petLeg .36s ease-in-out infinite alternate; }
+.ph-pet.walk .lg.b { animation-direction: alternate-reverse; }
+.ph-pet.walk .p-head, .ph-pet.walk .p-walk { animation: petBob .36s ease-in-out infinite alternate; }
+.ph-pet.hop.walk > svg { animation: phHopy .42s ease-in-out infinite; }
+.ph-pet.play > svg { animation: phPlay .52s ease-in-out 3; }
+@keyframes phHopy { 50% { translate: 0 -9px; } }
+@keyframes phPlay { 30% { translate: 0 -12px; rotate: -10deg; } 60% { translate: 0 0; rotate: 8deg; } }
+.ph-say { position: absolute; left: 50%; top: -14px; translate: -50% 0; font-size: 15px; font-weight: 900; color: #E1416A; pointer-events: none; animation: phSay 1.5s ease forwards; }
+@keyframes phSay { 0% { opacity: 0; translate: -50% 4px; } 20% { opacity: 1; translate: -50% -4px; } 100% { opacity: 0; translate: -50% -18px; } }
+.ph-pet.held { opacity: .25; transition: none; }
+.ph-door.hot { transform: perspective(200px) rotateY(-35deg) scale(1.08); filter: drop-shadow(0 0 8px rgba(255, 200, 80, .9)); }
+@media (prefers-reduced-motion: reduce) { .ph-pet.walk .lg, .ph-pet.walk .p-head, .ph-pet.walk .p-walk, .ph-pet.hop.walk > svg, .ph-pet.play > svg, .ph-say { animation: none; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }

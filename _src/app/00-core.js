@@ -69,7 +69,10 @@
   function wnPhArt(n) {
     var T = phT(), pet = petSvgOf(M.pet).replace(/width="\d+" height="\d+"/, 'width="64" height="54"');
     if (n === 1) return '<svg viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" fill="#F5F3F3"/><path d="M0 138h320v32H0z" fill="#E7E2E2"/><svg x="34" y="40" width="112" height="98" viewBox="0 0 56 46">' + T.o.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + '</svg><path d="M230 84c-30-34-60-34-80-10" fill="none" stroke="' + T.acc + '" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><path d="M146 66l2 14 12-6" fill="none" stroke="' + T.acc + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(206 76)">' + pet + '</g><text x="252" y="62" font-size="24">👆</text></svg>';
-    return '<svg viewBox="0 120 390 207" aria-hidden="true"><rect y="0" width="390" height="400" fill="' + T.out + '"/>' + T.bg(false) + '<svg x="82" y="206" width="120" height="70" viewBox="0 0 120 70">' + PH_SV.bed(T).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + '</svg><svg x="220" y="282" width="90" height="56" viewBox="0 0 90 56">' + phProdSvg(M.pet, 9).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + '</svg><svg x="306" y="158" width="70" height="104" viewBox="0 0 70 104">' + PH_SV.ward(T).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + '</svg></svg>';
+    return '<svg viewBox="0 120 390 207" aria-hidden="true"><rect y="0" width="390" height="400" fill="' + T.out + '"/>' + T.bg(false) + '<svg x="82" y="206" width="120" height="70" viewBox="0 0 120 70">' + PH_SV.bed(T).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + '</svg><svg x="220" y="282" width="90" height="56" viewBox="0 0 90 56">' + phProdSvg(M.pet, 9).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + '</svg><svg x="306" y="158" width="70" height="104" viewBox="0 0 70 104">' + PH_SV.ward(T).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") + '</svg>' +
+      '<g transform="translate(22 168)"><path d="M2 94V26a24 24 0 0 1 48 0v68z" fill="#A8744A" stroke="#5E3A1E" stroke-width="2.4"/><path d="M8 94V28a18 18 0 0 1 36 0v66z" fill="#C9935F" stroke="#5E3A1E" stroke-width="1.4"/><circle cx="38" cy="60" r="2.6" fill="#F6C64A"/></g>' +
+      '<path d="M196 262c-40-34-80-40-112-26" fill="none" stroke="' + T.acc + '" stroke-width="3.4" stroke-dasharray="8 7" stroke-linecap="round"/><path d="M92 226l-12 10 14 6" fill="none" stroke="' + T.acc + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<g transform="translate(176 250) scale(1.3)">' + pet + '</g><text x="236" y="258" font-size="26">👆</text><text x="150" y="226" font-size="22" font-weight="900" fill="' + T.acc + '">♪</text></svg>';
   }
   function wnPumpTop() { return !!document.querySelector(".pump-fab.pump-bar"); }   /* 2026-12-11 펌핑이 + ⚙️ 설정 합치기 소식 */
   function wnPump() { return !!document.querySelector(".pump-fab"); }   /* 2026-11-26 펌핑이 알림이 소식 */
@@ -81,15 +84,15 @@
   function wnEbOpen() { return !!document.querySelector(".ebsheet"); }
   function wnEbClose() { var b = document.querySelector(".ebsheet .ibs-x"); if (b) b.click(); }
   var WN = [
-    { id: "2026-12-11b", t: "펫 집 업데이트", need: wnPhHas,
-      items: ["🏠 펫이 다니는 줄 왼쪽 끝에 작은 집이 생겼어요", "👆 펫을 꾹 누른 채 집으로 끌어 놓으면 쏙 들어가요", "🛋️ 집을 누르면 가구를 놓고 꾸밀 수 있어요 (먹이로 사요)", "🌱 먹이 밭을 들이면 하루 3개씩 먹이가 자라요"],
+    { id: "2026-12-11c", t: "펫 집 업데이트", need: wnPhHas,   /* b → c: 집 안에서 놀기·꾹 눌러 문으로 내보내기 보완(같은 날) */
+      items: ["🏠 펫이 다니는 줄 왼쪽 끝에 작은 집이 생겼어요", "👆 펫을 꾹 누른 채 집으로 끌어 놓으면 쏙 들어가요", "🐾 집 안에서는 펫이 돌아다니며 놀아요", "🚪 집 안에서 펫을 꾹 눌러 문으로 끌면 산책 나가요", "🛋️ 집을 누르면 가구를 놓고 꾸밀 수 있어요 (먹이로 사요)", "🌱 먹이 밭을 들이면 하루 3개씩 먹이가 자라요"],
       pop: [
-        { t: "펫한테 집이 생겼어요", b: "펫을 꾹 누른 채 왼쪽 작은 집으로 끌어 놓으면 쏙 들어가요.\n집 안 문을 누르면 다시 산책 나가요.", need: wnPhHas, get art() { return wnPhArt(1); } },
-        { t: "먹이로 가구를 사서 꾸며요", b: "집을 누르면 가구 상점이 있어요.\n먹이 밭을 들이면 하루 3개씩 먹이가 자라요.", need: wnPhHas, get art() { return wnPhArt(2); } }
+        { t: "펫한테 집이 생겼어요", b: "펫을 꾹 누른 채 왼쪽 작은 집으로 끌어 놓으면 쏙 들어가요.\n집을 누르면 먹이로 가구를 사서 꾸밀 수 있어요.", need: wnPhHas, get art() { return wnPhArt(1); } },
+        { t: "집 안에서 뛰어놀아요", b: "들어간 펫은 집 안을 돌아다니며 놀아요.\n꾹 눌러 문으로 끌면 다시 산책 나가요.", need: wnPhHas, get art() { return wnPhArt(2); } }
       ],
       steps: [
         { h: "#home", need: wnPhHas, s: ".phouse", t: "🏠 펫 집", b: "펫이 다니는 줄 왼쪽 끝에 집이 생겼어요.\n펫을 꾹 누른 채 여기로 끌어 오면 쏙 들어가요." },
-        { h: "#home", need: wnPhHas, tap: ".phouse", skipIf: wnPhOpen, leave: wnPhClose, s: ".ph-sw", t: "🛋️ 집 안", b: "가구를 놓고 꾸밀 수 있어요.\n벽에 있는 문을 누르면 펫이 산책 나가요." },
+        { h: "#home", need: wnPhHas, tap: ".phouse", skipIf: wnPhOpen, leave: wnPhClose, s: ".ph-sw", t: "🛋️ 집 안", b: "펫이 돌아다니며 놀아요. 가구도 놓을 수 있어요.\n펫을 꾹 눌러 벽의 문으로 끌면 산책 나가요." },
         { h: "#home", need: wnPhHas, tap: ".ph-btns [data-ph=shop]", skipIf: wnPhShop, leave: wnPhClose, s: ".ph-grid", t: "🥕 가구 상점", b: "주머니 먹이로 가구를 사요.\n먹이 밭을 들이면 하루 3개씩 먹이가 자라요." }
       ] },
     { id: "2026-12-11", t: "펌핑이 자리 이동",

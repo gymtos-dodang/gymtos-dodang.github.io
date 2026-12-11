@@ -504,7 +504,7 @@
      - 집 누르기 = 집 안(phOpen): 가구 놓기·꾸미기(옮기기·뒤집기·창고로)·가구 상점(먹이로 삼: PF.hs), 문 누르기 = 산책(밖으로)
      - 먹이 밭(prod): 하루 3개, 최대 9개 쌓임(PF.hl 마지막 받은 날·PF.hg 받은 합계) — 주머니 개수 = pfEarned - b0 - sp - hs + hg
      - 저장: PF.ho 산 가구 · PF.hp 자리 [x,y,뒤집기] · PF.ht 바꾼 시각(창고 합치기 때 최신 쪽) · 집 안 펫은 이 폰만(localStorage ptnote:<주소>:phin) */
-  var PH_IN_K = "ptnote:" + RT_SLUG + ":phin", PH_WN = 0, PH_K = 1, PH_EDIT = false, PH_VIEW = "room", PH_BUY = null;
+  var PH_IN_K = "ptnote:" + RT_SLUG + ":phin", PH_WN = 0, PH_K = 1, PH_EDIT = false, PH_VIEW = "room", PH_BUY = null, PH_PP = {}, PH_TM = [];
   function phOn() { return !!document.querySelector(".phouse"); }
   function phLo() { return document.documentElement.classList.contains("ph-on") ? 62 : 8; }
   function phInMap() { try { return JSON.parse(localStorage.getItem(PH_IN_K) || "{}") || {}; } catch (e) { return {}; } }
@@ -669,10 +669,11 @@
     bg.addEventListener("click", function (e) { if (e.target === bg) phClose(); });
     phRender();
   }
-  function phClose() { var b = document.querySelector(".phroom-bg"); if (b) { b.classList.add("out"); setTimeout(function () { b.remove(); }, 160); } phDraw(); }
+  function phClose() { phStop(); var b = document.querySelector(".phroom-bg"); if (b) { b.classList.add("out"); setTimeout(function () { b.remove(); }, 160); } phDraw(); }
   function phHomePets() { return PETS.filter(function (q) { return q.isHome && q.isHome(); }); }
   function phRender() {
     var box = document.querySelector(".phroom"); if (!box) return;
+    phStop();
     var T = phT(), X = petX(), cat = phCat(), own = PF.ho || {}, pos = PF.hp || {}, n = pfStock(), RO = COACH_MODE;
     var placed = cat.filter(function (c) { return own[c.id] && pos[c.id]; }), home = phHomePets(), night = petNight();
     var h = '<div class="ph-top"><button type="button" class="ph-x" data-ph="close" aria-label="닫기"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>' +
@@ -688,10 +689,10 @@
         (PH_EDIT ? '<button type="button" class="ph-rm" data-rm="' + c.id + '" aria-label="' + esc(c.n) + ' 창고로">×</button>' : '') + '</div>';
     });
     var bed = own.bed && pos.bed;
-    home.forEach(function (q, i) {
-      var bn = M.pet === "bunny", ph = bn ? 51 : 39, k = bed ? i - 1 : i, onBed = bed && i === 0,   /* 첫째는 침대 위, 나머지는 러그 위 */
-        px = onBed ? pos.bed[0] + 34 : 46 + k * 56, py = onBed ? pos.bed[1] + (bn ? 32 : 42) - ph : (bn ? 374 : 384) - ph;
-      h += '<button type="button" class="ph-pet pet sit' + (M.pet === "bunny" ? " hop" : "") + (night || onBed ? " sleep" : "") + ' lv' + pfLv(q.id) + '" data-pet="' + esc(q.id) + '" style="left:' + px + 'px;top:' + py + 'px;--pfc:' + ((PFI[pfKey(q.id)] || PFI.main_b).c) + '" aria-label="' + esc(q.name) + ' 쓰다듬기">' + q.svg() + '</button>';
+    home.forEach(function (q, i) {   /* 2026-12-11 "자는 것보단 돌아다니거나 노는 게" — 낮엔 바닥을 돌아다니며 놀고, 밤(12시~6시)만 침대에서 쿨쿨 */
+      var bn = M.pet === "bunny", ph = bn ? 51 : 39, k = bed ? i - 1 : i, onBed = night && bed && i === 0, pp = !night && PH_PP[q.id],
+        px = onBed ? pos.bed[0] + 34 : pp ? pp[0] : night ? 46 + k * 56 : 96 + i * 64, py = onBed ? pos.bed[1] + (bn ? 32 : 42) - ph : pp ? pp[1] : (bn ? 374 : 384) - ph;
+      h += '<button type="button" class="ph-pet pet sit' + (M.pet === "bunny" ? " hop" : "") + (night ? " sleep" : "") + ' lv' + pfLv(q.id) + '" data-pet="' + esc(q.id) + '" style="left:' + px + 'px;top:' + py + 'px;--pfc:' + ((PFI[pfKey(q.id)] || PFI.main_b).c) + '" aria-label="' + esc(q.name) + ' 쓰다듬기">' + q.svg() + '</button>';
     });
     h += '</div></div>';
     /* 아래 */
@@ -709,12 +710,83 @@
       h += '<div class="ph-low">' + (RO ? '<p class="ph-tip">선생님 폰은 구경만 할 수 있어요</p>' :
         '<div class="ph-btns"><button type="button" class="rtb" data-ph="edit">꾸미기</button><button type="button" class="rtb fill" data-ph="shop">가구 상점</button><button type="button" class="rtb" data-ph="door">' + (home.length ? '산책 가기' : '다 같이 들어오기') + '</button></div>' +
         '<div class="ph-info">' + pfIcon(28) + '<div>' + info + '</div></div>') +
-        '<p class="ph-tip">' + (home.length ? esc(home.map(function (q) { return q.name; }).join(", ")) + (night ? " 쿨쿨 자는 중이에요." : " 집에서 쉬는 중이에요. 문을 누르면 산책 나가요.") : "밖에서 펫을 꾹 누른 채 집으로 끌어 오면 여기서 쉬어요.") + '</p></div>';
+        '<p class="ph-tip">' + (home.length ? esc(home.map(function (q) { return q.name; }).join(", ")) + (night ? " 쿨쿨 자는 중이에요." : " 집에서 노는 중이에요. 꾹 눌러 문으로 끌면 산책 나가요.") : "밖에서 펫을 꾹 누른 채 집으로 끌어 오면 여기서 놀아요.") + '</p></div>';
     }
     box.innerHTML = h;
     var sw = box.querySelector(".ph-sw"); PH_K = Math.min(1.25, (sw.clientWidth || 390) / 390);
     box.querySelector(".ph-scene").style.setProperty("--k", PH_K); sw.style.height = (400 * PH_K) + "px";
     phBind(box);
+    if (!night && !PH_EDIT) Array.prototype.forEach.call(box.querySelectorAll(".ph-pet"), phRoam);
+  }
+  /* 2026-12-11 집 안에서 돌아다니며 놀기 — 바닥(발 y 330~386) 안에서 걷기/깡충·놀기(♪)·쉬기를 번갈아 */
+  function phStop() { PH_TM.forEach(clearTimeout); PH_TM = []; }
+  function phLater(f, ms) { PH_TM.push(setTimeout(f, ms)); }
+  function phSay(el, t) { var s = document.createElement("span"); s.className = "ph-say"; s.textContent = t; el.appendChild(s); setTimeout(function () { s.remove(); }, 1500); }
+  function phRoam(el) {
+    var id = el.getAttribute("data-pet"), bn = M.pet === "bunny", ph = bn ? 51 : 39, SAY = ["♪", "♥", "♪", "!", "✦", "♫"];
+    function play(then) { el.classList.remove("walk"); el.classList.add("sit", "play"); phSay(el, SAY[Math.floor(Math.random() * SAY.length)]); phLater(function () { el.classList.remove("play"); then(); }, 1550); }
+    function step() {
+      if (!el.isConnected) return;
+      if (el.classList.contains("held")) return phLater(step, 800);
+      var r = Math.random();
+      if (r < .2) return phLater(step, 1400 + Math.random() * 2200);
+      if (r < .38) return play(function () { phLater(step, 600 + Math.random() * 900); });
+      var x0 = parseFloat(el.style.left), y0 = parseFloat(el.style.top),
+        tx = Math.round(78 + Math.random() * 250), ty = Math.round(330 + Math.random() * 56 - ph),
+        ms = Math.round(Math.max(600, Math.hypot(tx - x0, ty - y0) / (bn ? 80 : 60) * 1000));
+      el.classList.toggle("lft", tx < x0); el.classList.remove("sit", "play"); el.classList.add("walk");
+      el.style.setProperty("--ms", ms + "ms"); el.style.left = tx + "px"; el.style.top = ty + "px"; PH_PP[id] = [tx, ty];
+      phLater(function () { el.classList.remove("walk"); el.classList.add("sit"); if (Math.random() < .45) play(function () { phLater(step, 900 + Math.random() * 1600); }); else phLater(step, 1200 + Math.random() * 2400); }, ms + 60);
+    }
+    phLater(step, 400 + Math.random() * 1200);
+  }
+  /* 2026-12-11 "안에서도 집어서 밖으로 보낼 수 있게" — 집 안 펫 꾹(0.45초) → 문(또는 방 바깥)으로 끌면 혼자 산책, 바닥에 놓으면 그 자리로 */
+  function phPetHold(el) {
+    var id = el.getAttribute("data-pet"), Q = PETS.filter(function (q) { return q.id === id; })[0]; if (!Q) return;
+    var lt = 0, sx = 0, sy = 0, g = null, door = null;
+    function overDoor(x, y) {
+      var d = document.querySelector(".ph-door"), rm = document.querySelector(".phroom"); if (!d) return false;
+      var r = d.getBoundingClientRect(), b = rm && rm.getBoundingClientRect();
+      return (x > r.left - 24 && x < r.right + 24 && y > r.top - 24 && y < r.bottom + 24) || (b && (y < b.top || x < b.left || x > b.right));
+    }
+    function grab() {
+      g = document.createElement("div"); g.className = "phghost"; g.innerHTML = Q.svg(); document.body.appendChild(g);
+      g.style.left = sx + "px"; g.style.top = sy + "px"; el.classList.add("held"); el.classList.remove("walk", "play");
+      door = document.querySelector(".ph-door");
+      try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+    }
+    function move(x, y) {
+      if (lt > 0 && Math.hypot(x - sx, y - sy) > 12) { clearTimeout(lt); lt = 0; }
+      if (!g) return; g.style.left = x + "px"; g.style.top = y + "px"; if (door) door.classList.toggle("hot", overDoor(x, y));
+    }
+    function drop(x, y) {
+      var gg = g; g = null; if (door) door.classList.remove("hot");
+      if (overDoor(x, y)) {
+        var r = door.getBoundingClientRect(); door.classList.add("open"); gg.classList.add("in"); gg.style.left = (r.left + r.width / 2) + "px"; gg.style.top = (r.top + r.height * .6) + "px";
+        setTimeout(function () {
+          gg.remove(); delete PH_PP[id]; phPut(Q, false, true); Q.el.classList.add("phout"); setTimeout(function () { Q.el.classList.remove("phout"); }, 700);
+          phRender(); phToast(Q.name + " 산책 나갔어요!");
+        }, 450);
+        return;
+      }
+      gg.remove(); el.classList.remove("held");
+      var sc = document.querySelector(".ph-scene"); if (!sc) return;
+      var s = sc.getBoundingClientRect(), bn = M.pet === "bunny", ph = bn ? 51 : 39,
+        nx = Math.round(Math.max(70, Math.min(330, (x - s.left) / PH_K - 26))), ny = Math.round(Math.max(330 - ph, Math.min(386 - ph, (y - s.top) / PH_K - ph * .6)));
+      el.style.setProperty("--ms", "0ms"); el.style.left = nx + "px"; el.style.top = ny + "px"; PH_PP[id] = [nx, ny];
+      el.classList.remove("phpat"); void el.offsetWidth; el.classList.add("phpat");
+    }
+    function start(x, y) { if (g) return; sx = x; sy = y; clearTimeout(lt); lt = setTimeout(function () { lt = -1; grab(); }, 450); }
+    function end(x, y) { if (lt > 0) { clearTimeout(lt); lt = 0; } if (g) drop(x, y); }
+    el.addEventListener("touchstart", function (e) { var t = e.touches[0]; if (e.touches.length === 1) start(t.clientX, t.clientY); }, { passive: true });
+    el.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (g || lt === -1) e.preventDefault(); move(t.clientX, t.clientY); }, { passive: false });
+    el.addEventListener("touchend", function (e) { var t = e.changedTouches[0]; end(t.clientX, t.clientY); });
+    el.addEventListener("touchcancel", function () { if (lt > 0) clearTimeout(lt); lt = 0; if (g) { g.remove(); g = null; el.classList.remove("held"); if (door) door.classList.remove("hot"); } });
+    el.addEventListener("pointerdown", function (e) { if (e.pointerType === "touch") return; start(e.clientX, e.clientY);
+      function mv(ev) { move(ev.clientX, ev.clientY); } function up(ev) { document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); end(ev.clientX, ev.clientY); }
+      document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up); });
+    el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    el.addEventListener("click", function (e) { if (lt === -1) { lt = 0; e.stopPropagation(); e.preventDefault(); } }, true);
   }
   function phShopHtml(cat, own, n) {
     return '<div class="ph-low ph-shop"><div class="ph-sh"><b>가구 상점</b><button type="button" class="rtb" data-ph="room">닫기</button></div><div class="ph-grid">' +
@@ -748,6 +820,7 @@
       else if (it === "ward") frDex();
     };
     if (PH_EDIT) Array.prototype.forEach.call(box.querySelectorAll(".ph-it"), phDragBind);
+    else if (!COACH_MODE) Array.prototype.forEach.call(box.querySelectorAll(".ph-pet"), phPetHold);
   }
   function phDragBind(el) {
     var id = el.getAttribute("data-it"), sx, sy, ox, oy, on = false, mv = 0, last = 0;
