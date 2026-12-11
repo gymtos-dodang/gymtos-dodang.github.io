@@ -4145,6 +4145,7 @@ html.pump-bar .pump-fab.pump-bar { opacity: 1 !important; pointer-events: auto; 
 .sky2 .sk-aur path { opacity: .9; }
 .sky2 .sk-au0 { stop-color: #8FA8FF; stop-opacity: 0; }
 .sky2 .sk-au1 { stop-color: var(--sky-halo); stop-opacity: .38; }
+.sky2 .sk-au2 { stop-color: var(--sky-halo); stop-opacity: 0; }
 .sky2 .sk-shoot { opacity: 0; }
 .sky2 .sk-shoot.s1 { animation: skShoot 11s linear infinite 2s; }
 .sky2 .sk-shoot.s2 { animation: skShoot2 13s linear infinite 6.5s; }

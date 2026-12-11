@@ -164,10 +164,10 @@
       '<radialGradient id="skGd"><stop offset="0" stop-color="#FFD76A" stop-opacity=".5"/><stop offset="1" stop-color="#FFD76A" stop-opacity="0"/></radialGradient>' +
       '<radialGradient id="skMw"><stop offset="0" stop-color="#C9B8FF" stop-opacity=".2"/><stop offset=".6" stop-color="#8FA8FF" stop-opacity=".07"/><stop offset="1" stop-color="#8FA8FF" stop-opacity="0"/></radialGradient>' +
       '<radialGradient id="skMn"><stop offset="0" stop-color="#FFF3C4" stop-opacity=".35"/><stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="skAu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sk-au0"/><stop offset="1" class="sk-au1"/></linearGradient>' +
+      '<linearGradient id="skAu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sk-au0"/><stop offset=".6" class="sk-au1"/><stop offset="1" class="sk-au2"/></linearGradient><linearGradient id="skFx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".18" stop-color="#fff"/><stop offset=".82" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="skFd"><rect width="326" height="170" fill="url(#skFx)"/></mask>' +
       '<linearGradient id="skSh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>' +
       '<ellipse class="sk-mw" cx="163" cy="85" rx="200" ry="44" fill="url(#skMw)" transform="rotate(-18 163 85)"/>' +
-      '<g class="sk-aur"><path fill="url(#skAu)" d="M0 148q40.75-12 81.5 0t81.5 0 81.5 0 81.5 0 81.5 0 81.5 0 81.5 0 81.5 0V170H0z"/></g>';
+      '<g mask="url(#skFd)"><g class="sk-aur"><path fill="url(#skAu)" d="M0 148q40.75-12 81.5 0t81.5 0 81.5 0 81.5 0 81.5 0 81.5 0 81.5 0 81.5 0V170H0z"/></g></g>';
     var dust = "";
     for (var d = 0; d < 46; d++) { var dx = ((d * .381966 + .23) % 1) * 326, dy = ((d * .569840 + .41) % 1) * 170, dr = .45 + ((d * .7548) % 1) * .75;
       dust += '<circle' + (d % 3 === 0 ? ' class="sk-d" style="animation-delay:-' + (d * .37 % 5).toFixed(1) + 's"' : '') + ' cx="' + dx.toFixed(0) + '" cy="' + dy.toFixed(0) + '" r="' + dr.toFixed(2) + '" fill="#fff" opacity="' + (.25 + ((d * .618) % 1) * .4).toFixed(2) + '"/>'; }
