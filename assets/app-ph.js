@@ -267,7 +267,7 @@
     else if (PET === "bunny") wrap.innerHTML = '<div class="pet hop sit">' + pfDeco(BNY_SVG, "main_b") + '</div>';
     else wrap.innerHTML = '<div class="pet sit pv-' + PET + '">' + pfDeco(petSvgOf(PET), PX[PET].key) + '</div>';
     document.body.appendChild(wrap);
-    var pet = wrap.firstChild, x = F ? 30 + Math.random() * 220 : 16, HMS = (F && F.hop) || 420, dir = 1, tm = 0, W = PET === "bunny" ? 48 : 52, HOP = PET === "bunny", FLIP = true;
+    var pet = wrap.firstChild, x = F ? 70 + Math.random() * 190 : 70, HMS = (F && F.hop) || 420, dir = 1, tm = 0, W = PET === "bunny" ? 48 : 52, HOP = PET === "bunny", FLIP = true;
     pet.insertAdjacentHTML("beforeend", '<span class="pzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>');
     if (petNight()) { pet.classList.add("sleep"); }
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1009,8 +1009,8 @@
       { id: "rack", n: "통나무 덤벨 거치대", d: "펫이 가끔 와서 운동해요", p: 120, at: [222, 206] }
     ];
   }
-  function phSvg(id, T) {
-    if (id === "prod") return phProdSvg(M.pet, phReady());
+  function phSvg(id, T, full) {
+    if (id === "prod") return phProdSvg(M.pet, full ? 9 : phReady());
     if (id === "sig") return (PH_SIG[M.pet] || PH_SIG.bunny)[2];
     return PH_SV[id] ? PH_SV[id](T) : "";
   }
@@ -1058,7 +1058,10 @@
     if (!quiet) { var hb = document.querySelector(".phouse"); if (hb) { hb.classList.remove("wig"); void hb.offsetWidth; hb.classList.add("wig"); } }
   }
   /* --- 집 안 --- */
-  function phData() { PF.ho = PF.ho || {}; PF.hp = PF.hp || {}; return PF; }
+  function phData() {   /* 처음 집에 들어오면 짚 둥지 침대 하나는 선물 */
+    if (!PF.ho) { PF.ho = { bed: 1 }; PF.hp = PF.hp || {}; PF.hp.bed = [140, 206, 0]; PF.ht = Date.now(); pfSave(true); }
+    PF.ho = PF.ho || {}; PF.hp = PF.hp || {}; return PF;
+  }
   function phSaveLayout() { PF.ht = Date.now(); pfSave(true); }
   function phOpen() {
     if (!PF || document.querySelector(".phroom-bg")) return;
@@ -1123,7 +1126,7 @@
         else if (COACH_MODE) btn = '<span class="ph-own">' + c.p + '개</span>';
         else if (n < c.p) btn = '<button type="button" class="ph-buy" disabled>' + pfIcon(15) + (c.p - n) + '개 더 모아요</button>';
         else btn = '<button type="button" class="ph-buy' + (PH_BUY === c.id ? ' sure' : '') + '" data-buy="' + c.id + '">' + pfIcon(15) + (PH_BUY === c.id ? '한 번 더 누르면 사요' : c.p + '개로 사기') + '</button>';
-        return '<div class="ph-card"><div class="ph-pic">' + phSvg(c.id, phT()) + '</div><b>' + esc(c.n) + '</b><small>' + esc(c.d) + '</small>' + btn + '</div>';
+        return '<div class="ph-card"><div class="ph-pic">' + phSvg(c.id, phT(), 1) + '</div><b>' + esc(c.n) + '</b><small>' + esc(c.d) + '</small>' + btn + '</div>';
       }).join("") + '</div></div>';
   }
   function phBind(box) {
