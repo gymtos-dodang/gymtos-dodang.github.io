@@ -4310,6 +4310,99 @@ html.pet-off .phwrap, html.pet-off .phghost { display: none !important; }
 .ph-card.ph-cup b em { font-style: normal; color: var(--primary); }
 @media (prefers-reduced-motion: reduce) { .ph-it.ph-prod .ph-spk, .ph-it.ph-prod.lvup > svg, .ph-it.ph-prod.lvup::after { animation: none; } }
 
+/* ===== 2026-12-12 펫 움직임·놀이 (장동욱 시안 1·2·4·5·6·7번, 모든 펫) — .petwalk 칸 안에만, 본문(.view)엔 효과 없음 ===== */
+/* 1 발밑 그림자(깡충 뛸 때 작아짐) */
+.petwalk .pet .pshd { position: absolute; left: 14%; right: 14%; bottom: -3px; height: 6px; border-radius: 50%; background: rgba(90, 30, 50, .16); pointer-events: none; transform-origin: 50% 50%; }
+.petwalk .pet.hop.jump .pshd { animation: pShd var(--hop, .42s) linear both; }
+.petwalk .pet.sleep .pshd { transform: scaleX(1.15); }
+@keyframes pShd { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.5); opacity: .45; } }
+.p-yawn, .b-yawn, .p-paw { display: none; }
+.pet.slit .b-eyes, .pet.slit .p-eyes { display: none; } .pet.slit .b-slit, .pet.slit .p-slit { display: inline; }
+.b-paw, .p-paw, .p-yawn, .b-yawn { transform-box: fill-box; transform-origin: 50% 50%; }
+.petwalk .pet.still .lg { animation: none !important; }
+/* 2 쉴 때 행동 (a-이름) — 기본 숨쉬기·귀 쫑긋보다 앞서도록 [class] 붙임 */
+.petwalk .pet[class].a-sniff .b-head { animation: pSniff .16s ease-in-out 7 alternate; }
+.petwalk .pet[class].a-groom .b-ears { animation: pGroomEar .5s ease-in-out 3; }
+.petwalk .pet[class].a-groom .b-paw { animation: pGroomPaw .5s ease-in-out 3; }
+.petwalk .pet[class].a-groom .b-head { animation: pGroomHead .5s ease-in-out 3; }
+.petwalk .pet[class].a-shake svg { animation: pShake .09s linear 10 alternate; }
+.petwalk .pet[class].a-shake .b-ears { animation: pEarFlap .09s linear 10 alternate; }
+.petwalk .pet[class].a-stand svg { animation: pStand 1.8s ease-in-out both; }
+.petwalk .pet[class].a-stand .b-head { animation: pLook 1.8s ease-in-out both; }
+.petwalk .pet.hop[class].a-stretch svg { animation: pStretchB 1.4s ease-in-out both; }
+.petwalk .pet.hop[class].a-stretch .b-ears { animation: pEarsBack 1.4s ease-in-out both; }
+.petwalk .pet:not(.hop)[class].a-stretch svg { animation: pStretchC 1.5s ease-in-out both; }
+.petwalk .pet:not(.hop)[class].a-stretch .p-tail { animation: pTailUp 1.5s ease-in-out both; }
+.petwalk .pet[class].a-groomc .p-paw { display: inline; animation: pPawLick .42s ease-in-out 4 alternate; }
+.petwalk .pet[class].a-groomc .p-head { animation: pHeadLick .42s ease-in-out 4 alternate; }
+.pet.a-groomc .p-eyes { display: none; } .pet.a-groomc .p-happy { display: inline; }
+.petwalk .pet[class].a-yawn .p-yawn, .petwalk .pet[class].a-yawn .b-yawn { display: inline; animation: pYawnO 1.4s ease-in-out both; }
+.pet.a-yawn .p-eyes, .pet.a-yawn .b-eyes, .pet.a-yawn .b-mouth { display: none; } .pet.a-yawn .p-sleep, .pet.a-yawn .b-sleep { display: inline; }
+.petwalk .pet[class].a-yawn .p-head { animation: pYawnC 1.4s ease-in-out both; }
+.petwalk .pet[class].a-yawn .b-head { animation: pYawnB 1.4s ease-in-out both; }
+.petwalk .pet[class].a-swish .p-tail { animation: pSwish .22s ease-in-out 8 alternate; }
+.petwalk .pet[class].a-nod svg { animation: pNod 1.1s ease-in-out 2; }
+@keyframes pSniff { from { transform: rotate(-2deg); } to { transform: rotate(3deg) translateY(.6px); } }
+@keyframes pGroomEar { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(34deg) scaleY(.9); } }
+@keyframes pGroomPaw { 0%, 100% { transform: translate(-3px, -15px); } 50% { transform: translate(-1px, -20px); } }
+@keyframes pGroomHead { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(14deg); } }
+@keyframes pShake { from { transform: rotate(-8deg); } to { transform: rotate(8deg) translateY(-1px); } }
+@keyframes pEarFlap { from { transform: rotate(-22deg); } to { transform: rotate(18deg); } }
+@keyframes pStand { 0%, 100% { transform: none; } 20%, 80% { transform: rotate(-16deg) translateY(-6px) scale(.96, 1.08); } }
+@keyframes pLook { 0%, 25%, 100% { transform: none; } 35%, 50% { transform: rotate(-10deg); } 60%, 75% { transform: rotate(10deg); } }
+@keyframes pStretchB { 0%, 100% { transform: none; } 30%, 70% { transform: scale(1.2, .84) rotate(5deg); } }
+@keyframes pEarsBack { 0%, 100% { transform: none; } 30%, 70% { transform: rotate(38deg); } }
+@keyframes pStretchC { 0%, 100% { transform: none; } 25%, 70% { transform: rotate(10deg) scale(1.12, .92) translateY(2px); } }
+@keyframes pTailUp { 0%, 100% { transform: none; } 25%, 70% { transform: rotate(-30deg); } }
+@keyframes pPawLick { from { transform: translate(0, 0); } to { transform: translate(-1px, -6px); } }
+@keyframes pHeadLick { from { transform: translate(-9px, 9px) rotate(0); } to { transform: translate(-8px, 10px) rotate(-6deg); } }
+@keyframes pYawnO { 0%, 100% { transform: scale(.2); } 35%, 70% { transform: scale(1); } }
+@keyframes pYawnC { 0%, 100% { transform: translate(-9px, 9px); } 35%, 70% { transform: translate(-9px, 8px) rotate(-12deg); } }
+@keyframes pYawnB { 0%, 100% { transform: none; } 35%, 70% { transform: rotate(-12deg); } }
+@keyframes pSwish { from { transform: rotate(-24deg); } to { transform: rotate(26deg); } }
+@keyframes pNod { 0%, 30%, 100% { transform: none; } 55%, 75% { transform: rotate(5deg) translateY(1px) scale(1.02, .97); } }
+.petfx.pdust { width: 5px; height: 5px; border-radius: 50%; background: #E8C9D3; transform: translate(-50%, -100%); animation: pDust .7s ease-out both; }
+@keyframes pDust { to { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-100% + var(--dy))) scale(.4); } }
+/* 4 문질러 쓰다듬기 — 머리 위 하트 게이지 · 가득 차면 벌러덩(토끼 모양)·부르르(네 발 동물) */
+.petwalk .pet .prub { display: none; position: absolute; left: 6px; right: 6px; top: -10px; height: 6px; border-radius: 9px; background: rgba(255, 255, 255, .85); box-shadow: 0 0 0 1.5px #FF8FB0; overflow: hidden; pointer-events: none; }
+.petwalk .pet.rubon .prub { display: block; }
+.petwalk .pet .prub i { display: block; height: 100%; background: #FF5C8A; transform: scaleX(0); transform-origin: 50% 50%; transition: transform .2s; }
+.petwalk .pet.rub .b-head { animation: none !important; transform: rotate(9deg); }
+.petwalk .pet.rub .p-head { transform: translate(-8px, 10px) rotate(-8deg); }
+.petwalk .pet[class].purr svg { animation: pPurr .07s linear infinite alternate; }
+.petwalk .pet.purr .p-tail { animation: none; transform: rotate(-34deg); }
+.petwalk .pet[class].flop svg { animation: pFlop .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+.petwalk .pet.flop .b-ears { animation: none !important; transform: rotate(62deg); }
+@keyframes pPurr { from { transform: translateX(-.5px); } to { transform: translateX(.5px) scale(1.01, .99); } }
+@keyframes pFlop { to { transform: scale(1.22, .66) translateY(3px); } }
+/* 5 공놀이 */
+.pf-toy { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 9px 12px; border-radius: 16px; background: #FFF0F5; border: 2px dashed #F2A7C0; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+.pf-toy svg { flex: none; animation: pfBob 1.6s ease-in-out infinite alternate; }
+.pf-toy span { display: grid; } .pf-toy b { font-size: 14px; font-weight: 900; color: #A8325A; } .pf-toy small { font-size: 11.5px; font-weight: 700; color: #B86A86; }
+.pfball { position: fixed; z-index: 19; width: 20px; height: 20px; pointer-events: none; animation: pBallIn .55s cubic-bezier(.4, 0, .6, 1) both; }
+.pfball svg { display: block; filter: drop-shadow(0 1px 2px rgba(120, 30, 60, .25)); }
+.pfball.bye { opacity: 0; transition: opacity .4s; }
+@keyframes pBallIn { 0% { translate: 0 var(--fy, -90px); } 70% { translate: 0 0; } 85% { translate: 0 -8px; } 100% { translate: 0 0; } }
+.petwalk .pet[class].a-crouch svg { animation: pCrouch .14s ease-in-out 6 alternate; }
+.petwalk .pet[class].a-pounce svg { animation: pPounce .45s cubic-bezier(.3, 0, .4, 1) both; }
+.petwalk .pet[class].a-nudge svg { animation: pNudge .5s ease-in-out both; }
+@keyframes pCrouch { from { transform: scale(1.06, .86) rotate(4deg) translateX(-1px); } to { transform: scale(1.06, .86) rotate(4deg) translateX(1.5px); } }
+@keyframes pPounce { 0% { transform: scale(1.06, .86); } 45% { transform: translateY(-16px) rotate(-12deg) scale(.96, 1.06); } 100% { transform: scale(1.1, .88); } }
+@keyframes pNudge { 0%, 100% { transform: none; } 40% { transform: rotate(10deg) translateX(3px) scale(1.04, .94); } }
+/* 6 친구 코 인사 */
+.petwalk .pet[class].a-boop svg { animation: pBoop .7s ease-in-out both; }
+@keyframes pBoop { 0%, 100% { transform: none; } 40%, 60% { transform: translateX(5px) rotate(6deg); } }
+/* 7 같이 운동 — 스쿼트 한 개 · 다 끝내면 축하 점프 + 색종이 */
+.petwalk .pet[class].a-squat svg { animation: pSquat .62s cubic-bezier(.4, 0, .3, 1) both; }
+.petwalk .pet[class].a-cheer svg { animation: pCheer .5s cubic-bezier(.3, 0, .4, 1) 3; }
+@keyframes pSquat { 0%, 100% { transform: none; } 45%, 55% { transform: scale(1.08, .78); } }
+@keyframes pCheer { 0%, 100% { transform: none; } 15% { transform: scale(1.12, .86); } 50% { transform: translateY(-22px) scale(.94, 1.08) rotate(-6deg); } 85% { transform: scale(1.1, .9); } }
+.petfx.pcf { width: 6px; height: 9px; border-radius: 2px; animation: pCf 1.7s cubic-bezier(.2, .6, .4, 1) both; }
+@keyframes pCf { 0% { opacity: 1; transform: translate(-50%, -100%) rotate(0); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-100% + var(--dy))) rotate(540deg); } }
+@media (prefers-reduced-motion: reduce) { .petwalk .pet .pshd, .pfball, .pf-toy svg { animation: none !important; } }
+@media print { .pfball { display: none; } }
+html.pet-off .pfball { display: none !important; }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
@@ -4578,6 +4671,7 @@ html:where(:not([data-theme="light"]))[data-skin="sheep"] .stamp::after { backgr
 :where(html:not([data-theme="light"])) .ph-rm { border-color: var(--line); }
 :where(html:not([data-theme="light"])) .ph-buy { background: var(--seal); }
 :where(html:not([data-theme="light"])) .ph-lvb { border-color: var(--line); }
+:where(html:not([data-theme="light"])) .petwalk .pet .prub { background: var(--paper); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html:not([data-theme="light"]) 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html:not([data-theme="light"]) {
@@ -4965,6 +5059,7 @@ html:where([data-theme="dark"])[data-skin="sheep"] .stamp::after { background: c
 :where(html[data-theme="dark"]) .ph-rm { border-color: var(--line); }
 :where(html[data-theme="dark"]) .ph-buy { background: var(--seal); }
 :where(html[data-theme="dark"]) .ph-lvb { border-color: var(--line); }
+:where(html[data-theme="dark"]) .petwalk .pet .prub { background: var(--paper); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html[data-theme="dark"] 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html[data-theme="dark"] {

@@ -294,33 +294,60 @@
     else wrap.innerHTML = '<div class="pet sit pv-' + PET + '">' + pfDeco(petSvgOf(PET), PX[PET].key) + '</div>';
     document.body.appendChild(wrap);
     var pet = wrap.firstChild, x = F ? 70 + Math.random() * 190 : 70, HMS = (F && F.hop) || 420, dir = 1, tm = 0, W = PET === "bunny" ? 48 : 52, HOP = PET === "bunny", FLIP = true;
-    pet.insertAdjacentHTML("beforeend", '<span class="pzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>');
+    pet.insertAdjacentHTML("beforeend", '<span class="pzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span><span class="pshd" aria-hidden="true"></span><span class="prub" aria-hidden="true"><i></i></span>');
     if (petNight()) { pet.classList.add("sleep"); }
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function place(ms) { pet.style.transitionDuration = ms + "ms"; pet.style.transform = "translateX(" + x + "px) scaleX(" + (FLIP ? dir : 1) + ")"; }
+    function place(ms, ease) { pet.style.transitionDuration = ms + "ms"; pet.style.transitionTimingFunction = ease || ""; pet.style.transform = "translateX(" + x + "px) scaleX(" + (FLIP ? dir : 1) + ")"; }
     pet.style.setProperty("--hop", HMS / 1000 + "s");
     place(0);
+    /* 2026-12-12 장동욱 시안 1번 "부드럽게 걷고 돌아서기" — 출발·멈출 때 속도가 붙었다 줄고(ease), 방향 바꿀 땐 몸을 돌림(scaleX가 0을 지나며 0.23초), 깡충 폭도 조금씩 다르게 */
+    function face(d, cb) {
+      if (!FLIP || d === dir || still) { dir = d; place(0); cb(); return; }
+      dir = d; place(230, "cubic-bezier(.4,0,.2,1)"); tm = setTimeout(cb, 240);
+    }
+    function moveTo(to, fast, done) {
+      var max = Math.max(20, wrap.clientWidth - W - 8); to = Math.max(0, Math.min(max, to));
+      if (Math.abs(to - x) < 3) { done(); return; }
+      face(to > x ? 1 : -1, function () {
+        if (HOP) {   /* 토끼는 미끄러지듯 걷지 않고 한 번에 한 칸씩 폴짝폴짝 — 첫·마지막 깡충은 작게, 사이 쉼은 조금씩 다르게 */
+          var H = fast ? Math.min(HMS, 300) : HMS, tot = to - x, n = Math.max(fast ? 1 : 2, Math.round(Math.abs(tot) / (fast ? 44 : 42))), w = [], sw = 0, i = 0;
+          for (var k = 0; k < n; k++) { w.push(n > 2 && (k === 0 || k === n - 1) ? .7 : fast ? 1 : .85 + Math.random() * .35); sw += w[k]; }
+          pet.style.setProperty("--hop", H / 1000 + "s"); pet.classList.remove("sit");
+          (function hop() {
+            if (i >= n) { pet.classList.add("sit"); pet.style.setProperty("--hop", HMS / 1000 + "s"); done(); return; }
+            x += tot * w[i++] / sw; pet.classList.remove("jump"); void pet.offsetWidth; pet.classList.add("jump"); place(H, "cubic-bezier(.3,.1,.5,1)");
+            tm = setTimeout(function () { pet.classList.remove("jump"); tm = setTimeout(hop, fast ? 50 : 70 + Math.random() * 130); }, H);
+          })();
+          return;
+        }
+        var ms = Math.round(Math.abs(to - x) * (fast ? 9 : ((F && F.spd) || 26) * 1.1)); x = to;
+        pet.classList.remove("sit"); pet.classList.add("walk"); if (fast) pet.classList.add("run");
+        requestAnimationFrame(function () { requestAnimationFrame(function () { place(ms, fast ? "cubic-bezier(.3,0,.3,1)" : "cubic-bezier(.42,0,.36,1)"); }); });
+        tm = setTimeout(function () { pet.classList.remove("walk", "run"); pet.classList.add("sit"); done(); }, ms + 80);
+      });
+    }
+    /* 2026-12-12 시안 2번 "쉴 때 하는 행동" — 토끼 모양: 코 킁킁·귀 손질·몸 털기·두 발로 두리번·기지개·꾸벅 / 네 발 동물(고양이·뭉치·너굴이·곰곰이·달달이): 기지개·세수·하품·꼬리 살랑·꾸벅. 졸졸이·회색이는 하품·꾸벅 위주 */
+    var IDLE = HOP ? [["sniff", 1150], ["groom", 1550], ["shake", 950], ["stand", 1850], ["stretch", 1450], ["nod", 2200]] : [["stretch", 1550], ["groomc", 1750], ["yawn", 1450], ["swish", 1800], ["nod", 2200]];
+    if (F && /sleepy|c-gray/.test(F.id)) IDLE = HOP ? [["nod", 2600], ["stretch", 1450], ["sniff", 1150]] : [["nod", 2600], ["yawn", 1450], ["stretch", 1550]];
+    var atm = 0;
+    function clearAct() { clearTimeout(atm); pet.className = pet.className.replace(/(^|\s)(a-[a-z]+|still|slit|rub|purr|flop)(?=\s|$)/g, " ").replace(/\s+/g, " ").trim(); }
+    function doAct(name, ms, done) {
+      var four = !HOP && name === "stretch";   /* 네 발 동물 기지개는 선 자세로 */
+      if (name === "nod") pet.classList.add("slit");
+      if (four) { pet.classList.remove("sit"); pet.classList.add("walk", "still"); }
+      if (name === "shake") setTimeout(dust, 250);
+      pet.classList.add("a-" + name);
+      atm = setTimeout(function () { pet.classList.remove("a-" + name, "slit", "still"); if (four) { pet.classList.remove("walk"); pet.classList.add("sit"); } if (done) done(); }, ms);
+    }
+    function dust() { for (var i = 0; i < 6; i++) { var d = fx("pdust", "", (Math.random() - .5) * 30, pet.getBoundingClientRect().height - 4, 700); d.style.setProperty("--dx", ((Math.random() - .5) * 46) + "px"); d.style.setProperty("--dy", (-4 - Math.random() * 16) + "px"); } }
     function next() {
-      if (petNight()) { if (!pet.classList.contains("sleep")) { pet.classList.remove("walk", "jump"); pet.classList.add("sit", "sleep"); dir = 1; place(0); } tm = setTimeout(next, 60000); return; }
+      if (petNight()) { if (!pet.classList.contains("sleep")) { clearAct(); pet.classList.remove("walk", "jump"); pet.classList.add("sit", "sleep"); dir = 1; place(0); } tm = setTimeout(next, 60000); return; }
       pet.classList.remove("sleep");
       if (still || document.hidden) { tm = setTimeout(next, 4000); return; }
+      if (Math.random() < .4) { var a = IDLE[Math.floor(Math.random() * IDLE.length)]; doAct(a[0], a[1], function () { tm = setTimeout(next, 1400 + Math.random() * 2600); }); return; }
       var max = Math.max(20, wrap.clientWidth - W - 8), lo = Math.min(phLo(), max - 20), to = lo + Math.random() * (max - lo);   /* 펫 집이 있으면 왼쪽 끝(집 자리)은 비움 */
       if (Math.abs(to - x) < 60) to = x < max / 2 ? max - Math.random() * 30 : lo + Math.random() * 30;
-      dir = to > x ? 1 : -1; place(0);
-      if (HOP) {   /* 토끼는 미끄러지듯 걷지 않고 한 번에 한 칸씩 폴짝폴짝(뜀 420ms + 착지 110ms) */
-        var n = Math.max(2, Math.round(Math.abs(to - x) / 46)), step = (to - x) / n;
-        pet.classList.remove("sit");
-        (function hop() {
-          if (n-- <= 0) { pet.classList.add("sit"); tm = setTimeout(next, ((F && F.rest) || 3000) + Math.random() * 5500); return; }
-          x += step; pet.classList.remove("jump"); void pet.offsetWidth; pet.classList.add("jump"); place(HMS);
-          tm = setTimeout(function () { pet.classList.remove("jump"); tm = setTimeout(hop, 110); }, HMS);
-        })();
-        return;
-      }
-      var ms = Math.abs(to - x) * ((F && F.spd) || 26); x = to;
-      pet.classList.remove("sit"); pet.classList.add("walk");
-      requestAnimationFrame(function () { requestAnimationFrame(function () { place(ms); }); });
-      tm = setTimeout(function () { pet.classList.remove("walk"); pet.classList.add("sit"); tm = setTimeout(next, ((F && F.rest) || 3500) + Math.random() * 6000); }, ms + 80);
+      moveTo(to, false, function () { tm = setTimeout(next, ((F && F.rest) || (HOP ? 3000 : 3500)) + Math.random() * (HOP ? 5500 : 6000)); });
     }
     /* 2026-11-17 장동욱 "만지면 좋아하거나 밥을 먹는다던지" — 동물을 누르면 멈춰서 반응: 쓰담쓰담(하트·웃는 눈) → 밥 먹기(당근·생선 냠냠) → 한마디(말풍선) 순서로 돌아가며.
        반응 그림(.petfx)은 화면 위 따로 떠 있는 칸이라 본문엔 영향 없음, 동물 몸만 눌림(.pet pointer-events auto) */
@@ -337,7 +364,7 @@
     function freeze() {
       clearTimeout(tm);
       try { var mt = new DOMMatrix(getComputedStyle(pet).transform); x = mt.m41; } catch (e) {}
-      pet.classList.remove("walk", "jump"); pet.classList.add("sit"); place(0);
+      clearAct(); pet.classList.remove("walk", "jump"); pet.classList.add("sit"); place(0);
     }
     function react() {
       if (busy) { hearts(1); return; }
@@ -369,14 +396,43 @@
       setTimeout(function () { pet.classList.remove("happy", "pat", "eat", "pethi", "shy", "blush"); busy = 0; tm = setTimeout(next, 1500 + Math.random() * 2500); }, end);
     }
     /* 꾹(0.6초) 누르면 친구 도감 — 2026-12-11 펫 집: 꾹 누른 채 집으로 끌어 놓으면 집에 들어감(phGrab), 제자리에서 떼면 도감 그대로 */
-    (function () { var lt = 0, sx = 0, sy = 0, g = null;   /* 2026-12-11 "꾹 눌러도 안 집어져" — 폰은 터치 이벤트로(포인터는 길게 누르면 폰이 취소해 버림), 마우스·펜만 포인터 */
-      function start(x, y) { sx = x; sy = y; g = null; clearTimeout(lt); lt = setTimeout(function () { lt = -1; g = phOn() ? phGrab(Q, sx, sy) : null; if (!g) frDex(); }, 500); }
-      function move(x, y) { if (lt > 0 && Math.abs(x - sx) + Math.abs(y - sy) > 14) { clearTimeout(lt); lt = 0; } if (g) g.move(x, y); }
-      function end(x, y) { if (lt > 0) { clearTimeout(lt); lt = 0; } if (g) { var gg = g; g = null; gg.drop(x, y); } }
-      function cancel() { if (lt > 0) { clearTimeout(lt); lt = 0; } if (g) { var gg = g; g = null; gg.cancel(); } }
+    /* 2026-12-12 시안 4번 "문질러 쓰다듬기" — 동물 위를 손가락으로 좌우로 문지르면 머리 위 하트 게이지가 차고(하트 퐁퐁), 가득 차면 토끼 모양은 녹아내리듯 벌러덩, 네 발 동물은 몸을 떨며 좋아함(말은 동물·친구마다) */
+    var RUBV = 0, RUBF = 0, rubT = 0, rubD = 0, rubAcc = 0;
+    var RUBL = { shy: "히잉… 좋아…", grumpy: "…흥, 좋긴 하네.", sleepy: "스르르… zZ", muscle: "근육 마사지 최고!", "c-black": "…좋긴 하다냥.", "c-pink": "냐앙… 좋아…", "c-gray": "골골… zZ" };
+    function rubBar() { var b = pet.querySelector(".prub i"); if (b) b.style.transform = "scaleX(" + (RUBV / 100) + ")"; pet.classList.toggle("rubon", RUBV > 0); }
+    function rubStart() {
+      if (RUBF || pet.classList.contains("sleep") || (busy && busy !== 2)) return false;
+      clearInterval(rubD); clearTimeout(rubT); busy = 2; freeze(); pet.classList.add("rub", "happy"); return true;
+    }
+    function rubAdd(d) {
+      if (busy !== 2 || RUBF) return;
+      RUBV = Math.min(100, RUBV + d * .32); rubAcc += d; rubBar();
+      if (rubAcc > 34) { rubAcc = 0; hearts(1); }
+      if (RUBV >= 100) {
+        RUBF = 1; pet.classList.remove("rub"); hearts(4); pet.classList.add(HOP ? "flop" : "purr");
+        bubble((F && RUBL[F.id]) || X.rub, 2400); try { navigator.vibrate && navigator.vibrate([12, 40, 12]); } catch (e) {}
+        rubT = setTimeout(function () { pet.classList.remove("flop", "purr", "happy"); RUBF = 0; RUBV = 0; rubBar(); busy = 0; tm = setTimeout(next, 1500); }, 2600);
+      }
+    }
+    function rubEnd() {
+      if (busy !== 2 || RUBF) return;
+      rubT = setTimeout(function () { pet.classList.remove("rub", "happy"); }, 300);
+      rubD = setInterval(function () { RUBV = Math.max(0, RUBV - 4); rubBar(); if (!RUBV) clearInterval(rubD); }, 120);
+      busy = 0; clearTimeout(tm); tm = setTimeout(next, 1800);
+    }
+    (function () { var lt = 0, sx = 0, sy = 0, g = null, rb = null, eat = 0;   /* 2026-12-11 "꾹 눌러도 안 집어져" — 폰은 터치 이벤트로(포인터는 길게 누르면 폰이 취소해 버림), 마우스·펜만 포인터 */
+      function start(x, y) { rb = { lx: x, acc: 0, on: false }; sx = x; sy = y; g = null; clearTimeout(lt); lt = setTimeout(function () { lt = -1; g = phOn() ? phGrab(Q, sx, sy) : null; if (!g) frDex(); }, 500); }
+      function move(x, y) {
+        if (lt > 0 && Math.abs(x - sx) + Math.abs(y - sy) > 14) { clearTimeout(lt); lt = 0; }
+        if (g) { g.move(x, y); return; }
+        if (rb && lt !== -1) { var d = Math.abs(x - rb.lx); rb.lx = x; rb.acc += d; if (!rb.on && rb.acc > 22) { if (lt > 0) { clearTimeout(lt); lt = 0; } rb.on = rubStart(); if (rb.on) eat = 1; } if (rb.on) rubAdd(d); }
+      }
+      function rubOff() { if (rb && rb.on) rubEnd(); rb = null; }
+      function end(x, y) { rubOff(); if (lt > 0) { clearTimeout(lt); lt = 0; } if (g) { var gg = g; g = null; gg.drop(x, y); } }
+      function cancel() { rubOff(); if (lt > 0) { clearTimeout(lt); lt = 0; } if (g) { var gg = g; g = null; gg.cancel(); } }
       pet.addEventListener("touchstart", function (e) { var t = e.touches[0]; if (t) start(t.clientX, t.clientY); }, { passive: true });
-      pet.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (g || lt === -1) e.preventDefault(); if (t) move(t.clientX, t.clientY); }, { passive: false });
-      pet.addEventListener("touchend", function (e) { var t = e.changedTouches[0]; if (g || lt === -1) e.preventDefault(); end(t ? t.clientX : sx, t ? t.clientY : sy); });
+      pet.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (g || lt === -1 || (rb && rb.on)) e.preventDefault(); if (t) move(t.clientX, t.clientY); }, { passive: false });
+      pet.addEventListener("touchend", function (e) { var t = e.changedTouches[0]; if (g || lt === -1 || (rb && rb.on)) e.preventDefault(); end(t ? t.clientX : sx, t ? t.clientY : sy); });
       pet.addEventListener("touchcancel", cancel);
       pet.addEventListener("contextmenu", function (e) { e.preventDefault(); });
       function mouse(e) { return e.pointerType === "mouse" || e.pointerType === "pen"; }
@@ -384,8 +440,9 @@
       pet.addEventListener("pointermove", function (e) { if (mouse(e)) move(e.clientX, e.clientY); });
       pet.addEventListener("pointerup", function (e) { if (mouse(e)) end(e.clientX, e.clientY); });
       pet.addEventListener("pointercancel", function (e) { if (mouse(e)) cancel(); });
-      pet.addEventListener("pointerleave", function (e) { if (mouse(e) && !g && lt > 0) { clearTimeout(lt); lt = 0; } });
-      pet.addEventListener("click", function (e) { if (lt === -1) { lt = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true); })();
+      pet.addEventListener("pointerleave", function (e) { if (mouse(e) && !g) { if (lt > 0) { clearTimeout(lt); lt = 0; } rubOff(); } });
+      pet.addEventListener("click", function (e) { if (lt === -1 || eat) { lt = 0; eat = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+      pet.addEventListener("pointerdown", function () { eat = 0; }, true); })();
     pet.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); react(); });
     /* 먹이주머니(2026-11-20): 동물 목록에 올림 — 레벨 치장(dress)·먹이 보고 달려가 먹기(goEat) */
     var PI = PFI[F ? F.id : X.key] || PFI.main_b;
@@ -397,6 +454,52 @@
       hold: function (on) { clearTimeout(tm); if (on) { busy = 1; freeze(); } else { busy = 0; tm = setTimeout(next, 1200); } },   /* 펫 집(2026-12-11): 꾹 들어 올린 동안 멈춤 */
       home: function (on) { HOME = !!on; clearTimeout(tm); if (on) { busy = 1; wrap.style.display = "none"; } else { wrap.style.display = ""; busy = 0; x = Math.max(8, phLo() - 34); dir = 1; place(0); tm = setTimeout(next, 600); } },
       isHome: function () { return HOME; },
+      /* 2026-12-12 시안 5·6·7번(공놀이·친구 인사·같이 운동) — 01-pet.js(toyThrow·frMeet·petWorkout)가 부름 */
+      free: function () { return !busy && !HOME && wrap.isConnected && !pet.classList.contains("sleep") && !petNight() && !document.documentElement.classList.contains("pet-off"); },
+      kind: function () { return F ? F.id : "main"; },
+      getX: function () { try { var mt = new DOMMatrix(getComputedStyle(pet).transform); return mt.m41; } catch (e) { return x; } }, W: W,
+      walkTo: function (tx, fast, cb) { busy = 3; freeze(); pet.classList.remove("happy"); moveTo(tx, fast, cb || function () {}); },
+      face: function (d, cb) { face(d, cb || function () {}); },
+      act: function (n, ms, cb) { doAct(n, ms, cb); },
+      say: function (t, ms) { bubble(t, ms); }, hearts: function (n) { hearts(n); },
+      happy: function (on) { pet.classList.toggle("happy", !!on); },
+      rel: function (ms) { busy = 0; clearTimeout(tm); tm = setTimeout(next, ms || 1800 + Math.random() * 2000); },
+      squat: function (t) { if (!Q.free()) return; busy = 3; freeze(); if (t) bubble(t, 900); doAct("squat", 640, function () { Q.rel(1500); }); },
+      cheer: function (main) {
+        if (!Q.free()) return; busy = 3; freeze(); pet.classList.add("happy"); hearts(3);
+        if (main) { bubble(X.done || "오늘 운동 끝! 최고예요!", 2300); var C = ["#FF5C8A", "#FFB800", "#5CC8FF", "#7BD389", "#B48CFF"];
+          for (var i = 0; i < 24; i++) { var c = fx("pcf", "", (Math.random() - .5) * 20, 6, 1800); c.style.background = C[i % 5]; c.style.setProperty("--dx", ((Math.random() - .5) * 300) + "px"); c.style.setProperty("--dy", (-40 + Math.random() * 90) + "px"); c.style.animationDelay = (Math.random() * .25) + "s"; } }
+        doAct("cheer", 1520, function () { pet.classList.remove("happy"); Q.rel(1800); });
+      },
+      play: function (ball, bx0) {   /* 공놀이: 3번 쫓아가 툭 치면 굴러감 → "재밌다!" */
+        busy = 3; freeze(); pet.classList.remove("happy");
+        var bx = bx0, r = 0, rot = 0, sv = ball.firstChild;
+        function setBall(nx, ms) {
+          var mx = wrap.clientWidth - 24; bx = Math.max(4, Math.min(mx, nx)); rot += (bx > x ? 1 : -1) * 420;
+          ball.style.transition = ms ? "left " + ms + "ms cubic-bezier(.2,.7,.3,1)" : "none"; ball.style.left = (wrap.getBoundingClientRect().left + bx) + "px";
+          if (sv) { sv.style.transition = ms ? "transform " + ms + "ms cubic-bezier(.2,.7,.3,1)" : "none"; sv.style.transform = "rotate(" + rot + "deg)"; }
+        }
+        function kick() {
+          var away = dir * (90 + Math.random() * 80), nx = bx + away; if (nx < 6 || nx > wrap.clientWidth - 30) nx = bx - away;
+          setBall(nx, 700); bubble(["톡!", "얍!", "잡았다!"][r++], 800); tm = setTimeout(round, 760);
+        }
+        function round() {
+          if (!ball.isConnected || busy !== 3) return;
+          if (r >= 3) {
+            ball.classList.add("bye"); setTimeout(function () { ball.remove(); }, 450);
+            pet.classList.add("happy"); hearts(3); bubble(X.toy || "재밌어요!", 1700);
+            tm = setTimeout(function () { pet.classList.remove("happy"); Q.rel(2200); }, 1700); return;
+          }
+          var d = bx + 10 > x + W / 2 ? 1 : -1;
+          moveTo(d > 0 ? bx - W + 10 : bx + 16, true, function () {
+            face(d, function () {
+              if (HOP) { doAct("nudge", 500); tm = setTimeout(kick, 220); }
+              else doAct("crouch", 820, function () { doAct("pounce", 450); tm = setTimeout(kick, 240); });
+            });
+          });
+        }
+        tm = setTimeout(round, 420);
+      },
       dress: function () { var lv = pfLv(Q.id); pet.classList.remove("lv2", "lv3"); if (lv > 1) pet.classList.add("lv" + lv); },
       goEat: function (gx, n, pile) {
         busy = 1; freeze(); pet.classList.remove("sleep", "wake", "happy", "pat", "pethi", "shy");

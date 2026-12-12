@@ -49,7 +49,7 @@
     if (i >= 0) { t.splice(i, 1); if (!t.length) delete o.d[k]; }
     else { t.push([it.name, kg || null, rxOf(it).length]); if (kg > 0 && !(o.f[it.name] > 0)) o.f[it.name] = kg; }
     lgSave();
-    if (i < 0 && k === ymd(new Date())) pumpCheer("check");
+    if (i < 0 && k === ymd(new Date())) { pumpCheer("check"); try { petWorkout(); } catch (e) {} }
     return i < 0;
   }
   function lgServer(kv) {
