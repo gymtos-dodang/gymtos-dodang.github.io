@@ -4402,6 +4402,7 @@ html.pet-off .phwrap, html.pet-off .phghost { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .petwalk .pet .pshd, .pfball, .pf-toy svg { animation: none !important; } }
 @media print { .pfball { display: none; } }
 html.pet-off .pfball { display: none !important; }
+.wnp-art .p-sit { display: none; }   /* 소식 그림 속 네 발 동물은 선 자세만 */
 
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {

@@ -83,7 +83,36 @@
   function wnEbNeed() { return EB_OK && EB_ON; }
   function wnEbOpen() { return !!document.querySelector(".ebsheet"); }
   function wnEbClose() { var b = document.querySelector(".ebsheet .ibs-x"); if (b) b.click(); }
+  /* 2026-12-12 펫 움직임·놀이 소식 — 동물이 있는 회원만 */
+  function wnPfOpen() { return !!document.querySelector(".pfbag"); }
+  function wnPfClose() { if (typeof pfClose === "function" && document.querySelector(".pfbag")) pfClose(); }
+  function wnPlayArt(n) {
+    var pet = petSvgOf(M.pet).replace(/width="\d+" height="\d+"/, 'width="80" height="68"').replace(/<!--\w+-->/g, "");
+    if (n === 1) return '<svg viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" fill="#FFF3F6"/><path d="M0 140h320v30H0z" fill="#FBDDE6"/>' +
+      '<rect x="40" y="38" width="80" height="9" rx="4.5" fill="#fff" stroke="#FF8FB0" stroke-width="1.5"/><rect x="41.5" y="39.5" width="58" height="6" rx="3" fill="#FF5C8A"/>' +
+      '<g transform="translate(40 72)">' + pet + '</g><text x="22" y="74" font-size="16" fill="#FF5C8A">♥</text><text x="122" y="64" font-size="13" fill="#FF5C8A">♥</text>' +
+      '<text x="78" y="102" font-size="26">👆</text><path d="M62 124h52M62 124l6-4M62 124l6 4M114 124l-6-4M114 124l-6 4" stroke="#C2456E" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M150 128C190 60 240 60 262 118" fill="none" stroke="#C2456E" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>' +
+      '<g transform="translate(252 116)"><circle cx="10" cy="10" r="10" fill="#FF8FB0" stroke="#C2456E" stroke-width="1.6"/><path d="M1 9.5q9 4 18 0M10 0v20" stroke="#fff" stroke-width="1.8" fill="none"/></g></svg>';
+    var C = ["#FF5C8A", "#FFB800", "#5CC8FF", "#7BD389", "#B48CFF"], cf = "";
+    for (var i = 0; i < 14; i++) cf += '<rect x="' + (110 + (i * 37) % 120) + '" y="' + (18 + (i * 23) % 60) + '" width="6" height="9" rx="2" fill="' + C[i % 5] + '" transform="rotate(' + (i * 41 % 90 - 45) + ' ' + (113 + (i * 37) % 120) + ' ' + (22 + (i * 23) % 60) + ')"/>';
+    return '<svg viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" fill="#FFF7EC"/><path d="M0 140h320v30H0z" fill="#FCE6C4"/>' + cf +
+      '<g transform="translate(40 52)"><rect width="74" height="64" rx="14" fill="#fff" stroke="#E7B477" stroke-width="2"/><circle cx="37" cy="32" r="18" fill="#2FA36B"/><path d="M28 32l6 6 12-13" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+      '<path d="M126 84h26M146 78l6 6-6 6" stroke="#C98A12" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<g transform="translate(170 72) scale(1.08 .86)">' + pet + '</g><rect x="214" y="42" width="56" height="24" rx="12" fill="#fff" stroke="#E7B477" stroke-width="1.5"/><text x="242" y="59" font-size="13" font-weight="900" text-anchor="middle" fill="#7A4A22">하나!</text></svg>';
+  }
   var WN = [
+    { id: "2026-12-12", t: "펫 놀이 업데이트", need: wnPhHas,
+      items: ["🐾 펫이 더 자연스럽게 걷고, 쉴 때 기지개·세수·하품도 해요", "🤲 펫 위를 손가락으로 문지르면 하트 게이지가 차요", "🎾 먹이주머니 속 공을 던지면 펫이 쫓아가 놀아요 (먹이는 안 줄어요)", "💪 종목을 ✓하면 펫도 스쿼트, 오늘 운동을 다 끝내면 축하해요", "🐰 토롱이·냥이는 놀러 온 친구와 코 인사하고 술래잡기도 해요"],
+      pop: [
+        { t: "펫이랑 놀아 주세요", b: "펫 위를 손가락으로 좌우로 문지르면 하트가 차요.\n먹이주머니 속 공을 던지면 쫓아가 놀아요.", need: wnPhHas, get art() { return wnPlayArt(1); } },
+        { t: "펫도 같이 운동해요", b: "종목을 ✓할 때마다 펫도 스쿼트 한 개!\n오늘 운동을 다 끝내면 색종이로 축하해요.", need: wnPhHas, get art() { return wnPlayArt(2); } }
+      ],
+      steps: [
+        { h: "#home", need: wnPhHas, s: ".petwalk .pet", t: "🤲 문질러 쓰다듬기", b: "펫 위를 손가락으로 좌우로 문질러 보세요.\n하트 게이지가 가득 차면 엄청 좋아해요." },
+        { h: "#home", need: wnPhHas, tap: ".pfbtn", skipIf: wnPfOpen, leave: wnPfClose, s: ".pf-toy", t: "🎾 공 놀이", b: "주머니 속 공을 꾹 끌어서 던지면\n펫이 쫓아가 놀아요. 먹이는 안 줄어요." },
+        { h: "#routine", need: wnPhHas, s: ".exchk", t: "💪 같이 운동", b: "오늘 종목을 ✓하면 펫도 스쿼트 한 개!\n다 끝내면 색종이로 축하해요." }
+      ] },
     { id: "2026-12-11c", t: "펫 집 업데이트", need: wnPhHas,   /* b → c: 집 안에서 놀기·꾹 눌러 문으로 내보내기 보완(같은 날) */
       items: ["🏠 펫이 다니는 줄 왼쪽 끝에 작은 집이 생겼어요", "👆 펫을 꾹 누른 채 집으로 끌어 놓으면 쏙 들어가요", "🐾 집 안에서는 펫이 돌아다니며 놀아요", "🚪 집 안에서 펫을 꾹 눌러 문으로 끌면 산책 나가요", "🍄 저녁엔 방이 어두워지고 버섯 램프가 은은하게 켜져요", "🌱 먹이 밭은 Lv.2·Lv.3로 키울 수 있어요. 단계마다 모양이 바뀌고 먹이가 더 많이 자라요", "🛋️ 집을 누르면 가구를 놓고 꾸밀 수 있어요 (먹이로 사요)", "🌱 먹이 밭을 들이면 하루 3개씩 먹이가 자라요"],
       pop: [
