@@ -235,7 +235,7 @@
   function noticeCard(n) {
     return '<div class="panel notice" data-nkey="' + esc(nKey(n)) + '"><time>' + esc(n.date) + (n.all ? '<span class="nall">전체 공지</span>' : '') + (n.wn ? '<span class="nall nup">업데이트</span>' : '') + '</time><h3>' + esc(n.title) + '</h3><p' + (n.wn ? ' class="nup-p"' : '') + '>' + esc(n.body) + '</p>' +
       (n.wn ? '<a class="btn fill" href="#home" data-wn="' + esc(n.wn) + '">새 기능 둘러보기 →</a>' : '') +
-      (n.link ? '<a class="btn" href="#' + esc(n.link) + '">바로 보기</a>' : '') + '</div>';
+      (n.link ? '<a class="btn" href="#' + esc(nLink(n)) + '">바로 보기</a>' : '') + '</div>';
   }
   function renderNotice() {   /* 2026-12-11 개편 시안 적용 7단계: 큰 제목 + 공지를 카드 한 장에 줄로(.g5-nt), 안 본 공지는 빨간 점 '새 글' */
     var nw = nUnseen().map(nKey);
@@ -245,7 +245,7 @@
         (n.all ? '<span class="nall">전체 공지</span>' : '') + (n.wn ? '<span class="nall nup">업데이트</span>' : '') + '</time><h3>' + esc(n.title) + '</h3>' +
         (n.body ? '<p>' + esc(n.body) + '</p>' : '') +
         (n.wn ? '<a class="g5-go" href="#home" data-wn="' + esc(n.wn) + '">새 기능 둘러보기 ›</a>' : '') +
-        (n.link ? '<a class="g5-go" href="#' + esc(n.link) + '">바로 보기 ›</a>' : '') + '</div>';
+        (n.link ? '<a class="g5-go" href="#' + esc(nLink(n)) + '">바로 보기 ›</a>' : '') + '</div>';
     }).join("") + '</div>' : '<div class="panel empty"><h3>아직 공지가 없어요</h3></div>';
     return h + '</section>' + remember() + '</div>';
   }
@@ -257,6 +257,7 @@
      - 날짜가 NOTICE_DAYS일 넘은 공지는 새 공지로 치지 않음. 기록은 회원 휴대폰(localStorage)에만. */
   var NSEEN_KEY = "ptnote:" + SLUG + ":nseen", NPOP_KEY = "ptnote:" + SLUG + ":npop";
   var NOTICE_DAYS = 14, NPOP_MS = 5500, pendingNotice = null;
+  function nLink(n) { return String(n.link || "").replace(/^#+/, ""); }   /* 2026-12-12 "공지 바로가기 눌러도 복습지로 안 넘어감" — link를 "#form-…"로 적은 공지는 주소가 ##form-…이 돼서 못 갔음. 앞의 #은 떼고 씀 */
   function nKey(n) { return (n.date || "") + "|" + (n.title || ""); }
   function lsArr(k) { try { var a = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function lsAdd(k, add) {
