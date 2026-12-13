@@ -435,7 +435,7 @@ if OVL:
     except Exception: cv2 = None
     _y = np.arange(H, dtype=np.float32)
     G_TH = np.clip(np.clip((300 - _y) / 300, 0, 1) * 0.35 + np.clip((_y - 1000) / 900, 0, 1) ** 1.2 * 0.9, 0, 0.92)[:, None, None]
-    G_MAIN = np.clip(np.clip((560 - _y) / 560, 0, 1) * 0.5 + np.clip((_y - (PANEL_Y0 - 420)) / 700, 0, 1) ** 1.2 * 0.9, 0, 0.92)[:, None, None]
+    G_MAIN = np.clip(np.clip((560 - _y) / 560, 0, 1) * 0.5 + np.clip((_y - (PANEL_Y0 - 420)) / 700, 0, 1) ** 1.2 * 0.9 * SPEC.get("main_bottom_grad", 0.0), 0, 0.92)  # 본편 하단 그라데이션: 2026-12-13부터 기본 없음(썸네일에만), 되살리려면 spec 1.0[:, None, None]
     G_COL = np.array([14, 10, 12], np.float32)
     _tt = np.array(thumb_overlay(0.0), np.float32); TT_RGB, TT_A = _tt[..., :3], _tt[..., 3:] / 255
     _cx0, _cy0, _cx1, _cy1 = CARD
