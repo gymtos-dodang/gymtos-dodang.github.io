@@ -501,10 +501,10 @@
         doAct("cheer", 1520, function () { pet.classList.remove("happy"); Q.rel(1800); });
       },
       /* 2026-12-13 장동욱 "두 마리 이상 있으면 서로 공 찰려고" — 공놀이는 01-pet.js ballGame이 지휘, 펫은 쫓아가기·차기만 */
-      chase: function (bx, arrived) {   /* 공(왼쪽 bx, 폭 20) 옆으로 달려가서 공 쪽을 봄 → arrived(d) */
+      chase: function (bx, arrived, slot) {   /* 공(왼쪽 bx, 폭 20) 옆으로 달려가서 공 쪽을 봄 → arrived(d). slot 1·2… = 뒤에 줄 서서 기다리는 자리(겹치지 않게, 2026-12-13) */
         busy = 3; freeze(); pet.classList.remove("happy");
-        var d = bx + 10 > x + W / 2 ? 1 : -1;
-        moveTo(d > 0 ? bx - W + 10 : bx + 16, true, function () { face(bx + 10 > x + W / 2 ? 1 : -1, function () { arrived(dir); }); });
+        var d = bx + 10 > x + W / 2 ? 1 : -1, off = (slot || 0) * (W * .85 + 6);
+        moveTo(d > 0 ? bx - W + 10 - off : bx + 16 + off, true, function () { face(bx + 10 > x + W / 2 ? 1 : -1, function () { arrived(dir); }); });
       },
       kick: function (cb, quick) {   /* 냥이·네 발은 엉덩이 씰룩 후 덮치기(quick이면 바로), 토끼 모양은 코로 톡 → cb()가 공을 굴림 */
         busy = 3; clearTimeout(tm); clearAct();

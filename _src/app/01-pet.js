@@ -608,16 +608,22 @@
       var s = ++G.seq; G.claim = null;
       var A = G.started ? alive() : G.P; G.started = true;
       if (!A.length) { BG = null; return; }
+      /* 2026-12-13 "세 마리서 차니까 애들이 겹친다" — 공 양쪽에 한 마리씩만 공 옆, 나머지는 그 뒤로 줄 서서 기다림 */
+      var cx = b2._x + 10, sides = { l: [], r: [] };
+      A.forEach(function (q) { (q.getX() + q.W / 2 < cx ? sides.l : sides.r).push(q); });
+      sides.l.sort(function (p, q) { return q.getX() - p.getX(); }); sides.r.sort(function (p, q) { return p.getX() - q.getX(); });
+      var slot = {}; sides.l.forEach(function (q, i) { slot[q.id] = i; }); sides.r.forEach(function (q, i) { slot[q.id] = i; });
       A.forEach(function (q, i) {
         setTimeout(function () {
           if (s !== G.seq || !(q.playing() || q.free())) return;
-          q.chase(b2._x, function () { arrive(q, s); });
+          q.chase(b2._x, function () { arrive(q, s, slot[q.id]); }, slot[q.id]);
         }, i ? 90 + Math.random() * 260 : 0);
       });
     }
     G.go = go;
-    function arrive(q, s) {
+    function arrive(q, s, sl) {
       if (s !== G.seq || !q.playing() || BG !== G) return;
+      if (sl > 0) { if (Math.random() < .3) q.say(blPick(BL.mine), 800); return; }   /* 줄 선 펫은 공이 굴러가면 다시 쫓아감 */
       var c = G.claim;
       if (c && c.q !== q) {
         if (!c.quick && Math.random() < .3) {   /* 씰룩하는 사이 가로채기 */
