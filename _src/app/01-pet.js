@@ -430,7 +430,7 @@
     }).join("");
     p.innerHTML = '<div class="pf-top"><b>먹이주머니 <small>👉 옆으로 밀면 닫혀요</small></b><button type="button" class="pf-x" aria-label="닫기">✕</button></div>' +
       '<div class="pf-food' + (n && !COACH_MODE ? '' : ' empty') + (COACH_MODE ? ' coach' : '') + '">' + pfIcon(44) + '<b>' + (COACH_MODE ? '회원님 ' : '') + F + ' ' + n + '개</b><small>' + (COACH_MODE ? (PF ? '선생님 폰은 보기만 돼요 · 먹이는 회원님 폰에서' : '회원님이 아직 주머니를 안 열었어요') : n ? '꾹 누른 채로 끌어서 ' + petX().lab + '한테 뿌려요' : '운동하면 ' + jo(F, '이', '가') + ' 모여요!') + '</small></div>' +
-      (COACH_MODE ? '' : '<div class="pf-toy">' + TOY_SVG(30) + '<span><b>공 놀이</b><small>꾹 끌어서 던지면 쫓아가 놀아요 · 먹이는 안 줄어요</small></span></div>') +
+      (COACH_MODE ? '' : '<div class="pf-toy">' + TOY_SVG(30) + '<span><b>공 놀이' + (ballSt().s === "out" ? ' <i>밖에 있어요</i>' : ballSt().s === "home" ? ' <i>집에 있어요</i>' : '') + '</b><small>꾹 끌어서 던지면 다 같이 쫓아가 놀아요 · 바닥 공 꾹 = 집으로</small></span></div>') +
       '<div class="pf-how"><span>🏆 이번 주 루틴 완주 +40</span><span>🏅 배지 +4</span><span>📸 식단 기록 +4</span><span>🏁 오늘 운동 완료 +4</span><span>📊 인바디 +3</span><span>✅ 출석 +2</span><span>💪 종목 ✓ +1</span><span>😈 펌핑이 +1 (하루 1번)</span><span>🎁 깜짝 드랍 +1~3</span></div>' +
       (list ? '<div class="pf-pets">' + list + '</div>' : '') +
       '<p class="pf-note">많이 먹으면 레벨업! 친구마다 다른 치장이 생겨요</p>' +
@@ -488,6 +488,94 @@
     setTimeout(function () { best.goEat(gx - wr.left, n, pile); }, 420);
   }
   /* ===== 2026-12-12 장동욱 시안 5번 "장난감 공놀이"(모든 펫) — 주머니 창의 공을 꾹 끌어 놓은 자리(그냥 누르면 가운데)로 던짐 → 가장 가까운 안 바쁜 동물이 3번 쫓아가 툭(냥이·네 발 동물은 엉덩이 씰룩 후 덮치기, 토끼 모양은 코로 톡) → "재밌다!". 먹이·저장 없음 */
+  /* ===== 2026-12-13 장동욱 "같이 두 마리 이상 있으면 서로 공 찰려고 하고, 공 꾹 눌러서 집으로 보내거나 다시 공 눌러서 회수"
+     - 공은 놀고 나서도 바닥에 남음(이 폰만 기억 ptnote:<주소>:ball = {s:"out",x:비율} / {s:"home"} / {s:"bag"})
+     - 안 바쁜 펫이 다 같이 쫓아가서 먼저 닿은 펫이 참(냥이·네 발은 씰룩하는 사이 다른 펫이 가로채기도 함) → 많이 찬 펫이 "이겼다!"
+     - 바닥 공 누르기 = 툭 굴려서 다시 놀기(옆으로 밀면 그쪽으로) · 꾹(0.5초) = 데굴데굴 집으로 쏙(집 없으면 주머니로) · 집 옆 공 누르기 = 다시 꺼내서 놀기
+     - 공이 밖에 있으면 가끔(25초마다 30%) 펫들이 알아서 가지고 놂 · 먹이·창고 저장 없음 */
+  var BALL_K = "ptnote:" + RT_SLUG + ":ball", BG = null;
+  var BL = M.pet === "cat" ? { mine: ["내 거다냥!", "비켜라냥!", "내 차례냥!"], steal: ["냥냥 가로채기!", "슝냥!"], miss: ["냥?!", "앗냥!"], kick: ["냥!", "톡!", "냥냥 펀치!"], win: ["내가 이겼다냥!", "내가 최고다냥!"], lose: ["다음엔 내가냥!", "흥, 봐준 거다냥.", "헥헥…냥"] }
+    : { mine: ["내 거야!", "내가 찰래!", "비켜 비켜~", "내 차례!"], steal: ["가로채기!", "슝!", "내 거다!"], miss: ["앗!", "어라?", "에잇!"], kick: ["톡!", "얍!", "슛!", "뻥!"], win: ["내가 이겼다!", "내가 최고!"], lose: ["다음엔 내가!", "흥, 봐줬어!", "헥헥…"] };
+  function blPick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function ballSt() { try { return JSON.parse(localStorage.getItem(BALL_K) || "null") || { s: "bag" }; } catch (e) { return { s: "bag" }; } }
+  function ballSet(o) { try { localStorage.setItem(BALL_K, JSON.stringify(o)); } catch (e) {} }
+  function ballBox() { var w = document.querySelector(".petwalk"); return w ? w.getBoundingClientRect() : null; }
+  function ballLo() { return phOn() ? 60 : 4; }   /* 집 자리(왼쪽 끝)는 비움 */
+  function ballMax() { var r = ballBox(); return r ? Math.max(ballLo() + 20, r.width - 24) : 300; }
+  function ballEl() { return document.querySelector(".pfball"); }
+  function ballPos(b) { var r = ballBox(); if (!r || !b) return; b.style.left = (r.left + b._x) + "px"; b.style.top = (r.bottom - 22) + "px"; }
+  function ballMake(bx, fy) {
+    var old = ballEl(); if (old) old.remove();
+    var r = ballBox(); if (!r) return null;
+    var b = document.createElement("div"); b.className = "pfball"; b.innerHTML = TOY_SVG(20);
+    b.setAttribute("role", "button"); b.setAttribute("aria-label", "공 — 누르면 굴리기, 꾹 누르면 집으로");
+    b._x = Math.max(ballLo(), Math.min(ballMax(), bx)); b._r = 0; ballPos(b);
+    if (fy == null) b.classList.add("rest"); else b.style.setProperty("--fy", fy + "px");
+    document.body.appendChild(b); ballTouch(b); ballSet({ s: "out", x: b._x / Math.max(1, r.width) }); phDraw();
+    return b;
+  }
+  function ballMove(b, nx, ms) {   /* 데굴데굴 — 벽에 닿으면 통 튕김 */
+    var r = ballBox(); if (!r || !b) return;
+    var lo = ballLo(), mx = ballMax();
+    if (nx < lo) nx = lo + (lo - nx) * .5; if (nx > mx) nx = mx - (nx - mx) * .5;
+    nx = Math.max(lo, Math.min(mx, nx));
+    b._r += (nx - b._x) * 5.7; b._x = nx;   /* 공 둘레 63px = 한 바퀴 */
+    var ez = "cubic-bezier(.2,.7,.3,1)", sv = b.firstChild;
+    b.style.transition = ms ? "left " + ms + "ms " + ez : "none"; ballPos(b);
+    if (sv) { sv.style.transition = ms ? "transform " + ms + "ms " + ez : "none"; sv.style.transform = "rotate(" + b._r + "deg)"; }
+    ballSet({ s: "out", x: nx / Math.max(1, r.width) });
+  }
+  function ballTouch(b) {
+    var lt = 0, sx = 0, on = false, long = false;
+    b.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); e.stopPropagation(); on = true; long = false; sx = e.clientX;
+      try { b.setPointerCapture(e.pointerId); } catch (x) {}
+      b.classList.remove("press"); void b.offsetWidth; b.classList.add("press");
+      lt = setTimeout(function () { long = true; b.classList.remove("press"); ballHome(b); }, 520);
+    });
+    b.addEventListener("pointermove", function (e) { if (on && Math.abs(e.clientX - sx) > 16) { clearTimeout(lt); b.classList.remove("press"); } });
+    function up(e) { if (!on) return; on = false; clearTimeout(lt); b.classList.remove("press"); if (long || e.type === "pointercancel") return; ballTap(b, e.clientX - sx); }
+    b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
+    b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); });
+    b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+  function ballTap(b, dx) {   /* 툭 — 옆으로 밀었으면 그쪽으로, 그냥 누르면 펫 없는 쪽으로 */
+    var d = Math.abs(dx) > 12 ? (dx > 0 ? 1 : -1) : 0;
+    if (!d) { var near = null, nd = 1e9; PETS.forEach(function (q) { if (!q.wrap.isConnected) return; var dd = Math.abs(q.getX() + q.W / 2 - b._x); if (dd < nd) { nd = dd; near = q; } }); d = near && near.getX() + near.W / 2 > b._x ? -1 : 1; }
+    ballMove(b, b._x + d * (70 + Math.min(120, Math.abs(dx))), 650);
+    try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
+    setTimeout(function () { ballGame(); }, 200);
+  }
+  function ballStop() {
+    var G = BG; BG = null; if (!G) return; G.seq++;
+    G.P.forEach(function (q) { if (q.playing()) { q.stop(); q.rel(1400 + Math.random() * 900); } });
+  }
+  function ballHome(b) {   /* 꾹 → 데굴데굴 집으로 쏙 (집이 없으면 주머니로) */
+    ballStop();
+    var hb = document.querySelector(".phouse");
+    try { navigator.vibrate && navigator.vibrate(15); } catch (x) {}
+    if (hb && !COACH_MODE) {
+      var r = ballBox(), hr = hb.getBoundingClientRect(), tx = r ? hr.left + hr.width / 2 - 10 - r.left : 18, dist = Math.abs(b._x - tx);
+      var ms = Math.round(Math.min(1300, 300 + dist * 2.4)), sv = b.firstChild;
+      b._r -= dist * 5.7; b._x = tx; b.style.pointerEvents = "none";
+      b.style.transition = "left " + ms + "ms cubic-bezier(.4,0,.6,1)"; ballPos(b);
+      if (sv) { sv.style.transition = "transform " + ms + "ms cubic-bezier(.4,0,.6,1)"; sv.style.transform = "rotate(" + b._r + "deg)"; }
+      ballSet({ s: "home" });
+      setTimeout(function () { b.classList.add("in"); hb.classList.add("open"); }, ms);
+      setTimeout(function () { b.remove(); phDraw(); phPuff(hb, "공 쏙!"); }, ms + 380);
+      return;
+    }
+    ballSet({ s: "bag" }); b.classList.add("bye"); setTimeout(function () { b.remove(); }, 420); pfGain(0, "공을 주머니에 넣었어요");
+  }
+  function ballOut() {   /* 집 옆 공 누르기 → 집에서 데굴데굴 나와서 다 같이 놀기 */
+    var hb = document.querySelector(".phouse"), r = ballBox(); if (!r) return;
+    var x0 = hb ? hb.getBoundingClientRect().right - r.left - 14 : ballLo();
+    var b = ballMake(x0, 0); if (!b) return;
+    b._x = x0; ballPos(b); b.classList.add("out");
+    try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
+    requestAnimationFrame(function () { requestAnimationFrame(function () { ballMove(b, x0 + 110 + Math.random() * 90, 800); }); });
+    setTimeout(function () { ballGame(); }, 450);
+  }
   function TOY_SVG(w) { return '<svg viewBox="0 0 20 20" width="' + w + '" height="' + w + '" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#FF8FB0" stroke="#C2456E" stroke-width="1.4"/><path d="M1.5 9.5q8.5 3.5 17 0M10 1v18" stroke="#fff" stroke-width="1.6" fill="none"/></svg>'; }
   function toyHold(el, bag) {
     if (!el) return; var on = false, sx = 0, sy = 0, lx = 0, ly = 0, h = null;
@@ -498,16 +586,86 @@
       var moved = Math.abs(lx - sx) + Math.abs(ly - sy) > 24; pfClose(); toyThrow(moved ? lx : innerWidth / 2, moved ? ly : innerHeight - 140); }
     el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
   }
-  function toyThrow(cx, cy) {
-    if (document.querySelector(".pfball")) return;
-    var best = null, bd = 1e9;
-    PETS.forEach(function (q) { if (!q.free()) return; var r = q.el.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - cx); if (d < bd) { bd = d; best = q; } });
-    if (!best) { pfGain(0, PETS.some(function (q) { return q.isHome && q.isHome(); }) ? "다들 집에서 쉬는 중이에요! 집 문을 열어 줘요" : petNight() ? "다들 자는 중이에요 쉿!" : "다들 바빠요! 조금 있다 던져요"); return; }
-    var wr = best.wrap.getBoundingClientRect(), bx = Math.max(4, Math.min(wr.width - 24, cx - wr.left - 10));
-    var b = document.createElement("div"); b.className = "pfball"; b.innerHTML = TOY_SVG(20);
-    b.style.left = (wr.left + bx) + "px"; b.style.top = (wr.bottom - 22) + "px"; b.style.setProperty("--fy", Math.min(0, cy - wr.bottom) + "px");
-    document.body.appendChild(b); best.play(b, bx);
+  function toyThrow(cx, cy) {   /* 주머니에서 던지기 — 공이 밖·집에 있어도 그 공을 꺼내 던짐(공은 하나) */
+    var r = ballBox(); if (!r) return;
+    ballStop();
+    var b = ballMake(cx - r.left - 10, Math.min(0, cy - r.bottom)); if (!b) return;
+    setTimeout(function () { ballGame(); }, 420);
   }
+  /* 공놀이 판 — 안 바쁜 펫(최대 4마리)이 다 같이 쫓아감. 한 마리면 3번, 여럿이면 3+마리 수(최대 8번) 차고 끝 */
+  function ballGame(auto) {
+    var b = ballEl(); if (!b) return;
+    if (BG) { BG.left = Math.max(BG.left, 2); BG.go(); return; }   /* 노는 중에 공을 또 굴리면 이어서 */
+    var L = PETS.filter(function (q) { return q.free(); });
+    if (!L.length) { if (!auto) pfGain(0, PETS.some(function (q) { return q.isHome && q.isHome(); }) && !PETS.some(function (q) { return !(q.isHome && q.isHome()); }) ? "다들 집에서 쉬는 중이에요! 집 문을 열어 줘요" : petNight() ? "다들 자는 중이에요 쉿!" : "다들 바빠요! 조금 있다 굴려요"); return; }
+    L.sort(function (p, q) { return Math.abs(p.getX() + p.W / 2 - b._x) - Math.abs(q.getX() + q.W / 2 - b._x); });
+    L = L.slice(0, auto ? 3 : 4);
+    var n = L.length, G = BG = { P: L, k: {}, left: auto ? (n === 1 ? 2 : 2 + n) : (n === 1 ? 3 : Math.min(8, 3 + n)), seq: 0, claim: null };
+    function alive() { return G.P.filter(function (q) { return q.playing(); }); }
+    function go() {
+      if (BG !== G) return;
+      var b2 = ballEl(); if (!b2) { ballStop(); return; }
+      var s = ++G.seq; G.claim = null;
+      var A = G.started ? alive() : G.P; G.started = true;
+      if (!A.length) { BG = null; return; }
+      A.forEach(function (q, i) {
+        setTimeout(function () {
+          if (s !== G.seq || !(q.playing() || q.free())) return;
+          q.chase(b2._x, function () { arrive(q, s); });
+        }, i ? 90 + Math.random() * 260 : 0);
+      });
+    }
+    G.go = go;
+    function arrive(q, s) {
+      if (s !== G.seq || !q.playing() || BG !== G) return;
+      var c = G.claim;
+      if (c && c.q !== q) {
+        if (!c.quick && Math.random() < .3) {   /* 씰룩하는 사이 가로채기 */
+          G.claim = { q: q, quick: true }; c.q.say(blPick(BL.miss), 900);
+          q.say(blPick(BL.steal), 800); q.kick(function () { if (G.claim && G.claim.q === q) hit(q, s); }, true); return;
+        }
+        if (Math.random() < .4) q.say(blPick(BL.mine), 800); return;   /* 기다렸다가 공이 굴러가면 다시 쫓아감 */
+      }
+      if (c) return;
+      G.claim = { q: q, quick: false };
+      if (alive().length > 1 && Math.random() < .45) q.say(blPick(BL.mine), 700);
+      q.kick(function () { if (G.claim && G.claim.q === q) hit(q, s); }, false);
+    }
+    function hit(q, s) {
+      var b2 = ballEl(); if (s !== G.seq || !b2 || BG !== G) return;
+      G.claim = { q: q, quick: true, done: true };
+      G.k[q.id] = (G.k[q.id] || 0) + 1; G.left--;
+      q.say(blPick(BL.kick), 700);
+      ballMove(b2, b2._x + q.getDir() * (80 + Math.random() * 90), 700);
+      try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
+      if (G.left <= 0) { G.seq++; setTimeout(end, 820); return; }
+      setTimeout(go, 360 + Math.random() * 220);
+    }
+    function end() {
+      if (BG !== G) return; BG = null;
+      var P = alive(); if (!P.length) return;
+      var X = PX[M.pet] || PX.bunny, ids = Object.keys(G.k);
+      if (P.length === 1 || ids.length < 2) P.forEach(function (q) { q.happy(1); q.hearts(3); q.say(X.toy || "재밌어요!", 1700); });
+      else {
+        var top = Math.max.apply(null, P.map(function (q) { return G.k[q.id] || 0; })), W1 = P.filter(function (q) { return (G.k[q.id] || 0) === top; });
+        P.forEach(function (q) {
+          if (W1.length === 1 && q === W1[0]) { q.happy(1); q.hearts(3); q.say(blPick(BL.win) + " ×" + top, 1900); }
+          else if (W1.length > 1 && W1.indexOf(q) >= 0) { q.happy(1); q.hearts(2); q.say("비겼다!", 1500); }
+          else setTimeout(function () { q.say(blPick(BL.lose), 1500); }, 350);
+        });
+      }
+      setTimeout(function () { P.forEach(function (q) { q.happy(0); if (q.playing()) q.rel(2000 + Math.random() * 1500); }); }, 1800);
+    }
+    go();
+  }
+  function ballInit() {   /* 다시 들어오면 공을 놓아 둔 자리에 */
+    if (COACH_MODE || DEMO || TRY || ballEl() || !PETS.length) return;
+    var st = ballSt(), r = ballBox(); if (st.s !== "out" || !r) return;
+    ballMake((st.x || .5) * r.width);
+  }
+  setTimeout(function () { if (PX[M.pet] && !COACH_MODE && !DEMO && !TRY) { setTimeout(ballInit, 900);
+    window.addEventListener("resize", function () { var b = ballEl(); if (b) { b.style.transition = "none"; b._x = Math.max(ballLo(), Math.min(ballMax(), b._x)); ballPos(b); } });
+    setInterval(function () { if (!ballEl() || BG || document.hidden || petNight() || Math.random() > .3 || document.querySelector(".pfbag, .frpop-bg, .rtsheet-bg, .tour, .phroom-bg")) return; try { ballGame(true); } catch (e) {} }, 25000); } }, 0);
   /* ===== 시안 6번 "친구끼리 인사·술래잡기"(친구가 있는 토롱이·냥이) — 30초마다 반쯤 확률로 안 바쁜 두 마리가 가까이 와서 코 인사(하트) →
      보통은 술래잡기 두 바퀴 / 수줍이·수줍냥은 코 인사 후 도망 / 까칠이·까망이는 고개 휙 "흥." / 졸졸이·회색이는 하품만 */
   function frMeet() {
@@ -731,14 +889,14 @@
     var w = document.createElement("div"); w.className = "phwrap";
     w.innerHTML = '<button type="button" class="phouse" aria-label="' + esc(phT().t) + ' 들어가기"></button>';
     document.body.appendChild(w); document.documentElement.classList.add("ph-on");
-    w.firstChild.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); phOpen(); });
+    w.firstChild.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); if (e.target.closest && e.target.closest(".ph-ball")) { ballOut(); return; } phOpen(); });   /* 2026-12-13 집 옆 공 = 다시 꺼내기 */
     PETS.forEach(function (q) { if (phIsIn(q.id) && q.home) q.home(true); });
     phDraw();
   }
   function phDraw() {
     var b = document.querySelector(".phouse"); if (!b) return;
     var inN = PETS.filter(function (q) { return q.isHome && q.isHome(); }).length, r = COACH_MODE ? 0 : phReady();
-    b.innerHTML = phT().o + (inN ? '<span class="ph-zz" aria-hidden="true">z<i>z</i></span>' : '') + (r >= 3 ? '<b class="ph-dot">' + r + '</b>' : '');
+    b.innerHTML = phT().o + (inN ? '<span class="ph-zz" aria-hidden="true">z<i>z</i></span>' : '') + (r >= 3 ? '<b class="ph-dot">' + r + '</b>' : '') + (!COACH_MODE && !ballEl() && ballSt().s === "home" ? '<i class="ph-ball" role="button" aria-label="공 꺼내기">' + TOY_SVG(17) + '</i>' : '');
   }
   /* 펫 꾹 → 집으로 끌기 (00-core petSpawn에서 부름) */
   function phGrab(Q, x0, y0) {

@@ -4402,6 +4402,23 @@ html.pet-off .phwrap, html.pet-off .phghost { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .petwalk .pet .pshd, .pfball, .pf-toy svg { animation: none !important; } }
 @media print { .pfball { display: none; } }
 html.pet-off .pfball { display: none !important; }
+/* 2026-12-13 공놀이 개선 — 공이 바닥에 남음(누르기 = 툭 굴리기 · 꾹 = 집으로), 집 옆 공 누르기 = 다시 꺼내기 */
+.pfball { pointer-events: auto; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.pfball::before { content: ""; position: absolute; inset: -14px -12px -6px; }   /* 손가락으로 누르기 쉽게 */
+.pfball.rest { animation: none; }
+.pfball.out { animation: pBallOut .45s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes pBallOut { from { scale: .3; translate: 0 -6px; opacity: 0; } to { scale: 1; translate: 0 0; opacity: 1; } }
+.pfball::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2.5px solid #E1477A; opacity: 0; scale: .6; pointer-events: none; }
+.pfball.press::after { animation: pBallHold .52s linear both; }
+.pfball.press svg { scale: 1.18; transition: scale .5s ease; }
+@keyframes pBallHold { from { opacity: .2; scale: .6; } to { opacity: .9; scale: 1.25; } }
+.pfball.in { transition: scale .36s ease-in, opacity .36s ease-in, translate .36s ease-in !important; scale: .2; opacity: 0; translate: 0 -10px; }
+.phouse .ph-ball { position: absolute; right: -9px; bottom: -1px; width: 17px; height: 17px; animation: phBallBob 1.8s ease-in-out infinite alternate; }
+.phouse .ph-ball::before { content: ""; position: absolute; inset: -10px -10px -4px -6px; }
+.phouse .ph-ball svg { display: block; filter: drop-shadow(0 1px 1.5px rgba(120, 30, 60, .3)); }
+@keyframes phBallBob { from { translate: 0 0; } to { translate: 0 -3px; } }
+.pf-toy b i { font-style: normal; font-size: 11px; font-weight: 800; color: #fff; background: #E1477A; border-radius: 8px; padding: 1px 6px; margin-left: 4px; vertical-align: 1px; }
+@media (prefers-reduced-motion: reduce) { .phouse .ph-ball, .pfball.out { animation: none !important; } }
 .wnp-art .p-sit { display: none; }   /* 소식 그림 속 네 발 동물은 선 자세만 */
 
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */

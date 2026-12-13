@@ -500,35 +500,21 @@
           for (var i = 0; i < 24; i++) { var c = fx("pcf", "", (Math.random() - .5) * 20, 6, 1800); c.style.background = C[i % 5]; c.style.setProperty("--dx", ((Math.random() - .5) * 300) + "px"); c.style.setProperty("--dy", (-40 + Math.random() * 90) + "px"); c.style.animationDelay = (Math.random() * .25) + "s"; } }
         doAct("cheer", 1520, function () { pet.classList.remove("happy"); Q.rel(1800); });
       },
-      play: function (ball, bx0) {   /* 공놀이: 3번 쫓아가 툭 치면 굴러감 → "재밌다!" */
+      /* 2026-12-13 장동욱 "두 마리 이상 있으면 서로 공 찰려고" — 공놀이는 01-pet.js ballGame이 지휘, 펫은 쫓아가기·차기만 */
+      chase: function (bx, arrived) {   /* 공(왼쪽 bx, 폭 20) 옆으로 달려가서 공 쪽을 봄 → arrived(d) */
         busy = 3; freeze(); pet.classList.remove("happy");
-        var bx = bx0, r = 0, rot = 0, sv = ball.firstChild;
-        function setBall(nx, ms) {
-          var mx = wrap.clientWidth - 24; bx = Math.max(4, Math.min(mx, nx)); rot += (bx > x ? 1 : -1) * 420;
-          ball.style.transition = ms ? "left " + ms + "ms cubic-bezier(.2,.7,.3,1)" : "none"; ball.style.left = (wrap.getBoundingClientRect().left + bx) + "px";
-          if (sv) { sv.style.transition = ms ? "transform " + ms + "ms cubic-bezier(.2,.7,.3,1)" : "none"; sv.style.transform = "rotate(" + rot + "deg)"; }
-        }
-        function kick() {
-          var away = dir * (90 + Math.random() * 80), nx = bx + away; if (nx < 6 || nx > wrap.clientWidth - 30) nx = bx - away;
-          setBall(nx, 700); bubble(["톡!", "얍!", "잡았다!"][r++], 800); tm = setTimeout(round, 760);
-        }
-        function round() {
-          if (!ball.isConnected || busy !== 3) return;
-          if (r >= 3) {
-            ball.classList.add("bye"); setTimeout(function () { ball.remove(); }, 450);
-            pet.classList.add("happy"); hearts(3); bubble(X.toy || "재밌어요!", 1700);
-            tm = setTimeout(function () { pet.classList.remove("happy"); Q.rel(2200); }, 1700); return;
-          }
-          var d = bx + 10 > x + W / 2 ? 1 : -1;
-          moveTo(d > 0 ? bx - W + 10 : bx + 16, true, function () {
-            face(d, function () {
-              if (HOP) { doAct("nudge", 500); tm = setTimeout(kick, 220); }
-              else doAct("crouch", 820, function () { doAct("pounce", 450); tm = setTimeout(kick, 240); });
-            });
-          });
-        }
-        tm = setTimeout(round, 420);
+        var d = bx + 10 > x + W / 2 ? 1 : -1;
+        moveTo(d > 0 ? bx - W + 10 : bx + 16, true, function () { face(bx + 10 > x + W / 2 ? 1 : -1, function () { arrived(dir); }); });
       },
+      kick: function (cb, quick) {   /* 냥이·네 발은 엉덩이 씰룩 후 덮치기(quick이면 바로), 토끼 모양은 코로 톡 → cb()가 공을 굴림 */
+        busy = 3; clearTimeout(tm); clearAct();
+        if (HOP) { doAct("nudge", 500); tm = setTimeout(cb, 220); }
+        else if (quick) { doAct("pounce", 450); tm = setTimeout(cb, 200); }
+        else doAct("crouch", 820, function () { doAct("pounce", 450); tm = setTimeout(cb, 240); });
+      },
+      stop: function () { if (busy === 3) freeze(); },
+      playing: function () { return busy === 3 && !HOME && wrap.isConnected; },
+      getDir: function () { return dir; },
       dress: function () { var lv = pfLv(Q.id); pet.classList.remove("lv2", "lv3"); if (lv > 1) pet.classList.add("lv" + lv); },
       goEat: function (gx, n, pile) {
         busy = 1; freeze(); pet.classList.remove("sleep", "wake", "happy", "pat", "pethi", "shy");
