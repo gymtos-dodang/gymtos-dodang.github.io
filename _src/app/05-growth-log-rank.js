@@ -285,54 +285,59 @@
       lifts: lifts.slice(0, 4), top: top.slice(0, 4), ib: ib, ver: M.routine && M.routine.version, now: journeyNow() };
   }
   function grKg(n) { return (Math.round(n * 10) / 10) + ""; }
+  /* 2026-12-13 개편 시안 적용 9단계 — 성장 기록 · 월간 리포트 공유 카드(시안 캔버스 Growth·Report, "시안대로 적용")
+     검은 카드·영문 라벨(MY GROWTH) → 흰 카드 + 빨강 윗줄, 한글 제목, 회색 숫자 칸. 1080×1350 그림 크기는 그대로(인스타 4:5) */
+  function r9Tile(lab, v, unit, key) { return '<div class="r9-tile' + (key ? ' key' : '') + '"><span>' + lab + '</span><p><b>' + v + '</b><small>' + unit + '</small></p></div>'; }
+  function r9Head(right) { return '<div class="r9-top"><img src="' + BASE + 'logo-black.png" alt="' + esc(BRAND) + '"><span>' + right + '</span></div>'; }
+  function r9Quote(lab, txt) { return '<div class="r9-quote"><small>' + lab + '</small><p>' + txt + '</p></div>'; }
+  function r9Foot() { return '<div class="r9-foot">' + esc(BRN) + ' · 담당 ' + esc(TRN) + ' 트레이너</div>'; }
   function grCard(G) {
-    var tile = function (lab, v, unit, cls) { return '<div class="rp-tile ' + (cls || '') + '"><span>' + lab + '</span><p><b>' + v + '</b><small>' + unit + '</small></p></div>'; };
-    var left;
+    var lifts;
     if (G.lifts.length) {
-      left = '<div class="rp-box gr-lifts"><h4>처음 무게 → 지금 무게</h4>' + G.lifts.map(function (l) {
-        return '<div class="gr-l"><span>' + esc(l.name) + '</span><p><i>' + grKg(l.a) + '</i><em>→</em><b>' + grKg(l.b) + '<small>kg</small></b><u>+' + grKg(l.up) + 'kg</u></p></div>';
+      lifts = '<div class="r9-sec"><h4>처음 무게에서 지금 무게로</h4>' + G.lifts.slice(0, 3).map(function (l) {
+        return '<div class="r9-lift"><span>' + esc(l.name) + '</span><i>' + grKg(l.a) + ' →</i><b>' + grKg(l.b) + 'kg</b><u>+' + grKg(l.up) + '</u></div>';
       }).join("") + '</div>';
     } else {
-      left = '<div class="rp-box gr-lifts"><h4>지금 나의 무게</h4>' + (G.top.length ? G.top.map(function (l) {
-        return '<div class="gr-l"><span>' + esc(l.name) + '</span><p><b>' + grKg(l.b) + '<small>kg</small></b></p></div>';
-      }).join("") : '<p>루틴이 올라오면 여기에 무게가 쌓여요</p>') + '</div>';
+      lifts = '<div class="r9-sec"><h4>지금 나의 무게</h4>' + (G.top.length ? G.top.slice(0, 3).map(function (l) {
+        return '<div class="r9-lift"><span>' + esc(l.name) + '</span><b>' + grKg(l.b) + 'kg</b></div>';
+      }).join("") : '<p class="r9-empty">루틴이 올라오면 여기에 무게가 쌓여요</p>') + '</div>';
     }
-    var right = '';
+    var right = '<div class="r9-sec"><div class="r9-h"><h4>지금 나의 자리</h4><span>' +
+      [G.now ? (G.now.month ? G.now.month + '개월차' : '시작') : '', G.ver ? '루틴 ' + esc(G.ver) : ''].filter(Boolean).join(' · ') + '</span></div>';
+    if (G.now) {
+      right += '<div class="r9-stage">' + JST.map(function (s) { return '<i' + (s.no <= G.now.stage.no ? ' class="on"' : '') + '></i>'; }).join("") + '</div>' +
+        '<div class="r9-stagel">' + JST.map(function (s) { return s.no === G.now.stage.no ? '<b>' + s.no + '단계 ' + esc(s.short) + '</b>' : '<span>' + s.no + '단계 ' + esc(s.short) + '</span>'; }).join("") + '</div>';
+    }
+    right += '</div>';
     if (G.ib) {
-      right += '<div class="rp-box rp-ib"><h4>인바디 · 첫 기록 → 지금</h4>' + [["골격근량", "smm", 1], ["체지방량", "bfm", -1], ["체중", "w", 0]].map(function (r) {
-        var dl = Math.round((G.ib.b[r[1]] - G.ib.a[r[1]]) * 10) / 10, cls = !r[2] || !dl ? "" : (dl > 0) === (r[2] > 0) ? "up" : "down";
-        return '<div class="rp-ibr"><span>' + r[0] + '</span><b class="' + cls + '">' + (dl > 0 ? "+" : dl < 0 ? "−" : "") + ibFmt(Math.abs(dl)) + '<small> kg</small></b></div>';
-      }).join("") + '</div>';
+      right += '<div class="r9-sec"><div class="r9-h"><h4>인바디</h4><span>첫 기록과 비교</span></div><div class="r9-ibs">' + [["골격근량", "smm", 1], ["체지방량", "bfm", -1], ["체중", "w", 0]].map(function (r) {
+        var dl = Math.round((G.ib.b[r[1]] - G.ib.a[r[1]]) * 10) / 10, cls = !r[2] || !dl ? "" : (dl > 0) === (r[2] > 0) ? " up" : " down";
+        return '<div class="r9-ib"><span>' + r[0] + '</span><b>' + ibFmt(G.ib.b[r[1]]) + 'kg</b><em class="' + cls + '">' + (dl > 0 ? "▲ " : dl < 0 ? "▼ " : "") + ibFmt(Math.abs(dl)) + '</em></div>';
+      }).join("") + '</div></div>';
     }
-    right += '<div class="rp-box gr-path"><h4>지금 나의 자리</h4>' +
-      (G.now ? '<p><b>' + (G.now.month ? G.now.month + '개월차' : '시작') + '</b> · ' + G.now.stage.no + '단계 ' + esc(G.now.stage.short) + '</p>' : '') +
-      (G.ver ? (parseInt(String(G.ver).replace(/\D/g, ""), 10) > 1 ? '<p>루틴을 <b>' + esc(G.ver) + '</b>까지 함께 바꿔 왔어요</p>' : '<p>나만의 루틴 <b>' + esc(G.ver) + '</b>로 운동 중</p>') : '') +
-      '<p>배운 자세 <b>' + G.forms + '개</b> · 받은 배지 <b>' + G.badges + '개</b></p></div>';
     var quote, qwho;
     if (GR && GR.note) { quote = esc(GR.note).replace(/\n/g, "<br>"); qwho = TRN + " 트레이너의 한마디"; }
     else {
-      qwho = "지금까지 한 줄 요약";
-      quote = G.lifts.length ? "처음 " + esc(G.lifts[0].name) + " " + grKg(G.lifts[0].a) + "kg에서 지금 " + grKg(G.lifts[0].b) + "kg까지 왔어요.<br>다음 목표도 같이 만들어 가요!" :
-        G.days > 1 ? G.days + "일 동안 함께 걸어왔어요.<br>이 꾸준함이 몸을 바꿔요!" : "오늘이 첫날이에요.<br>여기서부터 같이 쌓아 가요!";
+      qwho = "지금까지 한 줄";
+      quote = G.lifts.length ? esc(G.lifts[0].name) + " " + grKg(G.lifts[0].a) + "kg에서 " + grKg(G.lifts[0].b) + "kg까지 왔어요. 다음 목표도 같이 만들어 가요!" :
+        G.days > 1 ? G.days + "일 동안 함께 걸어왔어요. 이 꾸준함이 몸을 바꿔요!" : "오늘이 첫날이에요. 여기서부터 같이 쌓아 가요!";
     }
     var d = new Date();
-    return '<div class="rp gr" id="rp"><i class="rp-stripe"></i><i class="rp-c1"></i><i class="rp-c2"></i>' +
-      '<div class="rp-top"><div class="rp-brand"><b>' + esc(BRAND) + '</b><span>' + esc(BRANCH) + '</span></div><span class="rp-k">MY GROWTH · ' + d.getFullYear() + '. ' + pad2(d.getMonth() + 1) + '. ' + pad2(d.getDate()) + '</span></div>' +
-      '<div class="rp-title"><span>' + esc(M.name) + ' 회원님의</span><h2>첫날 vs 오늘</h2>' +
-      (G.st ? '<em>' + G.st.getFullYear() + '. ' + (G.st.getMonth() + 1) + '. ' + G.st.getDate() + ' 시작 · 함께한 지 ' + G.days + '일</em>' : '') + '</div>' +
-      '<div class="rp-tiles">' + tile("함께한 날", G.days, "일", "pk") + tile("출석 도장", G.att, "회") + tile("배운 자세", G.forms, "개") + tile("받은 배지", G.badges, "개", "gd") + '</div>' +
-      '<div class="rp-mid gr-mid">' + left + '<div class="rp-side">' + right + '</div></div>' +
-      '<div class="rp-quote"><span aria-hidden="true">“</span><div><p>' + quote + '</p><small>' + qwho + '</small></div></div>' +
-      '<div class="rp-foot"><span><b>MY PT NOTE</b> · 나만의 운동 노트</span><span>' + esc(BRN) + ' · 담당 ' + esc(TRN) + ' 트레이너</span></div></div>';
+    return '<div class="rp r9 gr" id="rp">' + r9Head(d.getFullYear() + '. ' + pad2(d.getMonth() + 1) + '. ' + pad2(d.getDate())) +
+      '<div class="r9-title"><span>' + esc(M.name) + ' 회원님의</span><h2>첫날과 오늘</h2>' +
+      (G.st ? '<em>' + (G.st.getMonth() + 1) + '월 ' + G.st.getDate() + '일 시작 · 함께한 지 ' + G.days + '일</em>' : '') + '</div>' +
+      '<div class="r9-tiles">' + r9Tile("함께한 날", G.days, "일", 1) + r9Tile("출석 도장", G.att, "회") + r9Tile("배운 자세", G.forms, "개") + r9Tile("받은 배지", G.badges, "개") + '</div>' +
+      '<div class="r9-mid"><div class="r9-col">' + lifts + '</div><div class="r9-col">' + right + '</div></div>' +
+      r9Quote(qwho, quote) + r9Foot() + '</div>';
   }
   function renderGrowth() {
     var G = grData(), coach = COACH_MODE && !DEMO;
-    return '<div class="rp-nav"><a href="#log" class="rp-back">← 기록</a><b class="gr-navt">성장 기록</b></div>' +
-      '<div class="rp-frame" id="rpFrame">' + grCard(G) + '</div>' +
-      '<button type="button" class="btn fill rp-save" id="rpSave"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>이미지로 저장 · 공유</button>' +
+    return '<div class="g5 r9p"><a class="back" href="#log">← 기록</a>' + g5Top("성장 기록", "처음 왔던 날과 비교해요 · 숫자는 자동으로 바뀌어요") +
+      '<div class="rp-frame r9f" id="rpFrame">' + grCard(G) + '</div>' +
+      '<div class="r9p-act"><button type="button" class="btn fill rp-save" id="rpSave"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>이미지로 저장 · 공유</button>' +
       (coach ? '<button type="button" class="btn gr-edit" id="grEdit">✎ 처음 무게 · 선생님 한마디 넣기</button>' +
         '<p class="rp-hint">선생님 보기에만 보여요. 첫날 무게를 넣으면 "처음 → 지금"으로 비교돼요.' + (G.lifts.length ? '' : ' 지금은 처음 무게가 없어서 "지금 나의 무게"로 나와요.') + '</p>' :
-        '<p class="rp-hint">처음 왔던 날과 비교해 봐요. 숫자는 출석·루틴·인바디로 자동으로 바뀌어요.</p>') + remember();
+        '<p class="rp-hint">숫자는 출석 · 루틴 · 인바디로 자동으로 바뀌어요</p>') + '</div>' + remember() + '</div>';
   }
   function grSheet() {
     var nw = grNowW(), bw = grBase(), names = Object.keys(nw);

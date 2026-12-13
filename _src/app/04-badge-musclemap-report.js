@@ -917,58 +917,58 @@
       badges: L.filter(function (b) { return b.on && b.on.slice(0, 7) === ym; }), mc: mc, ib: ib,
       live: ym === ymOf(now), upto: md(ymd(to)) };
   }
-  function reportCard(R) {
+  function reportCard(R) {   /* 2026-12-13 개편 9단계 — 흰 카드(05 grCard 위 r9Tile 등 공통 조각) */
     var top = mgTop(R.mc.cnt), white = mgWhite(R.mc.cnt);
     var cm = M.reports && M.reports[R.ym], quote, qwho;
     if (cm) { quote = esc(cm).replace(/\n/g, "<br>"); qwho = TRN + " 트레이너의 한마디"; }
     else {
-      qwho = R.mo + "월 한 줄 요약";
-      quote = !R.done ? "이번 달은 쉬어 갔어요.<br>다음 달엔 하나씩 다시 채워 봐요!" :
+      qwho = R.mo + "월 한 줄";
+      quote = !R.done ? "이번 달은 쉬어 갔어요. 다음 달엔 하나씩 다시 채워 봐요!" :
         (top.length ? "이번 달 " + top[0].name + " 운동이 제일 성실했어요." : R.done + "번 출석, 잘 해냈어요.") +
-        "<br>" + (white.length ? "다음 달엔 " + white[0] + "까지 채워 봐요!" : "다음 달도 이 기세 그대로 가요!");
+        " " + (white.length ? "다음 달엔 " + white[0] + "까지 채워 봐요!" : "다음 달도 이 기세 그대로 가요!");
     }
-    var tile = function (lab, v, unit, cls) { return '<div class="rp-tile ' + (cls || '') + '"><span>' + lab + '</span><p><b>' + v + '</b><small>' + unit + '</small></p></div>'; };
-    var right;
+    var t3 = top.slice(0, 3), mx = t3.length ? t3[0].n : 1;
+    var parts = '<div class="r9-sec"><div class="r9-h"><h4>많이 한 부위</h4><span>이번 달 운동 횟수</span></div>' + (t3.length ? t3.map(function (t, i) {
+      return '<div class="r9-bar"><span>' + esc(t.name) + '</span><i><s style="width:' + Math.max(8, Math.round(t.n / mx * 100)) + '%"' + (i > 1 ? ' class="lt"' : '') + '></s></i><b>' + t.n + '</b></div>';
+    }).join("") : '<p class="r9-empty">출석하면 여기에 쌓여요</p>') + '</div>';
+    var right = '';
     if (R.ib) {
-      var rows = R.ib.prev ? [["골격근량", "smm", 1], ["체지방량", "bfm", -1], ["체중", "w", 0]].map(function (r) {
-        var dl = Math.round((R.ib.cur[r[1]] - R.ib.prev[r[1]]) * 10) / 10;
-        var cls = !r[2] || !dl ? "" : (dl > 0) === (r[2] > 0) ? "up" : "down";
-        return '<div class="rp-ibr"><span>' + r[0] + '</span><b class="' + cls + '">' + (dl > 0 ? "+" : dl < 0 ? "−" : "") + ibFmt(Math.abs(dl)) + '<small> kg</small></b></div>';
-      }).join("") : [["골격근량", "smm", "kg"], ["체지방량", "bfm", "kg"], ["체중", "w", "kg"]].map(function (r) {
-        return '<div class="rp-ibr"><span>' + r[0] + '</span><b>' + ibFmt(R.ib.cur[r[1]]) + '<small> ' + r[2] + '</small></b></div>';
-      }).join("");
-      right = '<div class="rp-box rp-ib"><h4>' + (R.ib.prev ? '인바디 · 지난번보다' : '인바디 · 첫 기록') + '</h4>' + rows + '</div>';
+      right += '<div class="r9-sec"><div class="r9-h"><h4>인바디</h4><span>' + (R.ib.prev ? '지난번과 비교' : '첫 기록') + '</span></div><div class="r9-ibs">' + [["골격근량", "smm", 1], ["체지방량", "bfm", -1], ["체중", "w", 0]].map(function (r) {
+        var v = R.ib.cur[r[1]], em = '';
+        if (R.ib.prev) {
+          var dl = Math.round((v - R.ib.prev[r[1]]) * 10) / 10, cls = !r[2] || !dl ? "" : (dl > 0) === (r[2] > 0) ? " up" : " down";
+          em = '<em class="' + cls + '">' + (dl > 0 ? "▲ " : dl < 0 ? "▼ " : "") + ibFmt(Math.abs(dl)) + '</em>';
+        }
+        return '<div class="r9-ib"><span>' + r[0] + '</span><b>' + ibFmt(v) + 'kg</b>' + em + '</div>';
+      }).join("") + '</div></div>';
     } else if (IB_ON) {
-      right = '<div class="rp-box rp-ib empty"><h4>인바디</h4><p>' + R.mo + '월 인바디 기록이 없어요.<br>몸변화 탭에 올리면<br>여기서 지난번과 비교돼요</p></div>';
-    } else {
-      right = '<div class="rp-box rp-ib"><h4>제일 많이 한 부위</h4>' + (top.length ? top.slice(0, 3).map(function (t, i) {
-        return '<div class="rp-ibr"><span>' + (i + 1) + '위 · ' + t.name + '</span><b>' + t.n + '<small> 회</small></b></div>';
-      }).join("") : '<p>출석하면 여기에 쌓여요</p>') + '</div>';
+      right += '<div class="r9-sec"><h4>인바디</h4><p class="r9-empty">' + R.mo + '월 인바디 기록이 없어요. 몸 변화 기록에 올리면 지난번과 비교돼요</p></div>';
     }
-    var bdgs = R.badges.slice(0, 4).map(function (b) { return bgIcon(b, "#0E0E10"); }).join("");
-    return '<div class="rp" id="rp"><i class="rp-stripe"></i><i class="rp-c1"></i><i class="rp-c2"></i>' +
-      '<div class="rp-top"><div class="rp-brand"><b>' + esc(BRAND) + '</b><span>' + esc(BRANCH) + '</span></div><span class="rp-k">MONTHLY REPORT · ' + R.y + '. ' + pad2(R.mo) + '</span></div>' +
-      '<div class="rp-title"><span>' + esc(M.name) + ' 회원님의</span><h2>' + R.mo + '월 운동 리포트</h2>' + (R.live ? '<em>' + R.upto + ' 기준 · 진행 중</em>' : '') + '</div>' +
-      '<div class="rp-tiles">' + tile("출석", R.done, "회", "pk") + tile("출석률", R.rate, "%") + tile("최고 연속", R.best, "회") + tile("새 배지", R.badges.length, "개", "gd") + '</div>' +
-      '<div class="rp-mid"><div class="rp-map"><h4>' + R.mo + '월 근육 지도</h4>' + mmFigure(R.mc.cnt, R.mo + "월 근육 지도") +
-      '<p>' + (top.length ? '가장 많이 한 부위 · ' + top.slice(0, 2).map(function (t) { return t.name; }).join(" · ") : '출석하면 부위가 색칠돼요') + '</p></div>' +
-      '<div class="rp-side">' + right + '<div class="rp-box rp-bd"><h4>' + (R.badges.length ? '이번 달 받은 배지' : '이번 달 배지') + '</h4>' +
-      (bdgs ? '<div class="rp-bds">' + bdgs + '</div>' : '<p>다음 달엔 배지 하나 받아 봐요!</p>') + '</div></div></div>' +
-      '<div class="rp-quote"><span aria-hidden="true">“</span><div><p>' + quote + '</p><small>' + qwho + '</small></div></div>' +
-      '<div class="rp-foot"><span><b>MY PT NOTE</b> · 나만의 운동 노트</span><span>' + esc(BRN) + ' · 담당 ' + esc(TRN) + ' 트레이너</span></div></div>';
+    right += '<div class="r9-sec"><h4>' + (R.badges.length ? '이번 달 받은 배지' : '이번 달 배지') + '</h4>' + (R.badges.length ? '<div class="r9-bds">' +
+      R.badges.slice(0, 4).map(function (b) { return '<span class="r9-bd">' + bgIcon(b) + '</span>'; }).join("") +
+      (R.badges.length > 4 ? '<span class="r9-more">+' + (R.badges.length - 4) + '개</span>' : '') + '</div>' : '<p class="r9-empty">다음 달엔 배지 하나 받아 봐요!</p>') + '</div>';
+    return '<div class="rp r9" id="rp">' + r9Head(R.y + '년 ' + R.mo + '월') +
+      '<div class="r9-title"><span>' + esc(M.name) + ' 회원님의</span><h2>' + R.mo + '월 운동 리포트</h2></div>' +
+      '<div class="r9-tiles">' + r9Tile("출석", R.done, "회", 1) + r9Tile("출석률", R.rate, "%") + r9Tile("최고 연속", R.best, "회") + r9Tile("새 배지", R.badges.length, "개") + '</div>' +
+      '<div class="r9-mid"><div class="r9-col">' + parts + '</div><div class="r9-col">' + right + '</div></div>' +
+      r9Quote(qwho, quote) + r9Foot() + '</div>';
   }
   function renderReport(ym) {
     var now = new Date(), curYm = ymOf(now), st = startDate(), firstYm = st ? ymOf(st) : curYm;
     if (!ym || ym > curYm) ym = curYm;
     if (ym < firstYm) ym = firstYm;
-    var R = reportData(ym), pv = ymAdd(ym, -1), nx = ymAdd(ym, 1);
-    return '<div class="rp-nav"><a href="#routine" class="rp-back">← 루틴</a><div class="rp-mo">' +
-      (pv >= firstYm ? '<a href="#report-' + pv + '" aria-label="' + (+pv.slice(5)) + '월 리포트">‹</a>' : '<span class="off">‹</span>') +
-      '<b>' + R.y + '년 ' + R.mo + '월</b>' +
-      (nx <= curYm ? '<a href="#report-' + nx + '" aria-label="' + (+nx.slice(5)) + '월 리포트">›</a>' : '<span class="off">›</span>') + '</div></div>' +
-      '<div class="rp-frame" id="rpFrame">' + reportCard(R) + '</div>' +
-      '<button type="button" class="btn fill rp-save" id="rpSave"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>이미지로 저장 · 공유</button>' +
-      '<p class="rp-hint">' + (R.live ? '이번 달은 아직 진행 중이라 숫자가 계속 바뀌어요. ' : '') + '카톡·인스타에 올려 자랑해 보세요!</p>' + remember();
+    var R = reportData(ym), mos = [], m = curYm;
+    while (m >= firstYm && mos.length < 4) { mos.unshift(m); m = ymAdd(m, -1); }
+    if (mos.indexOf(ym) < 0) mos[0] = ym;
+    var chips = '<div class="r9p-mo">' + mos.map(function (x) {
+      return x === ym ? '<b aria-current="page">' + (+x.slice(5)) + '월</b>' : '<a href="#report-' + x + '">' + (+x.slice(5)) + '월</a>';
+    }).join("") + '</div>';
+    return '<div class="g5 r9p"><a class="back" href="#log">← 기록</a>' +
+      g5Top("월간 리포트", "한 달 운동을 한 장으로" + (R.live ? ' · ' + R.upto + ' 기준 진행 중' : '')) + chips +
+      '<div class="rp-frame r9f" id="rpFrame">' + reportCard(R) + '</div>' +
+      '<div class="r9p-act"><button type="button" class="btn fill rp-save" id="rpSave"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>이미지로 저장 · 공유</button>' +
+      '<p class="rp-hint">' + (R.live ? '이번 달은 아직 진행 중이라 숫자가 계속 바뀌어요' : '카톡 · 인스타에 올려 자랑해 보세요!') + '</p>' +
+      '<a class="r9p-link" href="#muscle">' + R.mo + '월 근육 지도로 보기 ›</a></div>' + remember() + '</div>';
   }
   function rpFit() {
     var f = document.getElementById("rpFrame"), r = document.getElementById("rp");
@@ -1012,7 +1012,7 @@
       holder.appendChild(c); document.body.appendChild(holder);
       var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
       fontsReady.then(loadH2C).then(function (h2c) {
-        return h2c(c, { scale: 1, width: 1080, height: 1350, backgroundColor: "#121214", useCORS: true, logging: false });
+        return h2c(c, { scale: 1, width: 1080, height: 1350, backgroundColor: r.classList.contains("r9") ? "#FFFFFF" : "#121214", useCORS: true, logging: false });
       }).then(function (cv) {
         holder.remove();
         cv.toBlob(function (blob) {
