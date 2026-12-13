@@ -303,10 +303,10 @@
       }).join("") : '<p class="r9-empty">루틴이 올라오면 여기에 무게가 쌓여요</p>') + '</div>';
     }
     var right = '<div class="r9-sec"><div class="r9-h"><h4>지금 나의 자리</h4><span>' +
-      [G.now ? (G.now.month ? G.now.month + '개월차' : '시작') : '', G.ver ? '루틴 ' + esc(G.ver) : ''].filter(Boolean).join(' · ') + '</span></div>';
+      [G.now ? (G.now.month ? G.now.month + '개월차' : '시작') : '', G.now ? G.now.stage.no + '단계' : '', G.ver ? '루틴 ' + esc(G.ver) : ''].filter(Boolean).join(' · ') + '</span></div>';
     if (G.now) {
       right += '<div class="r9-stage">' + JST.map(function (s) { return '<i' + (s.no <= G.now.stage.no ? ' class="on"' : '') + '></i>'; }).join("") + '</div>' +
-        '<div class="r9-stagel">' + JST.map(function (s) { return s.no === G.now.stage.no ? '<b>' + s.no + '단계 ' + esc(s.short) + '</b>' : '<span>' + s.no + '단계 ' + esc(s.short) + '</span>'; }).join("") + '</div>';
+        '<div class="r9-stagel">' + JST.map(function (s) { return s.no === G.now.stage.no ? '<b>' + esc(s.short) + '</b>' : '<span>' + esc(s.short) + '</span>'; }).join("") + '</div>';
     }
     right += '</div>';
     if (G.ib) {

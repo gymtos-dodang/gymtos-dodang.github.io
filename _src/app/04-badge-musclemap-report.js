@@ -944,9 +944,8 @@
     } else if (IB_ON) {
       right += '<div class="r9-sec"><h4>인바디</h4><p class="r9-empty">' + R.mo + '월 인바디 기록이 없어요. 몸 변화 기록에 올리면 지난번과 비교돼요</p></div>';
     }
-    right += '<div class="r9-sec"><h4>' + (R.badges.length ? '이번 달 받은 배지' : '이번 달 배지') + '</h4>' + (R.badges.length ? '<div class="r9-bds">' +
-      R.badges.slice(0, 4).map(function (b) { return '<span class="r9-bd">' + bgIcon(b) + '</span>'; }).join("") +
-      (R.badges.length > 4 ? '<span class="r9-more">+' + (R.badges.length - 4) + '개</span>' : '') + '</div>' : '<p class="r9-empty">다음 달엔 배지 하나 받아 봐요!</p>') + '</div>';
+    right += '<div class="r9-sec"><div class="r9-h"><h4>' + (R.badges.length ? '이번 달 받은 배지' : '이번 달 배지') + '</h4>' + (R.badges.length > 3 ? '<span>모두 ' + R.badges.length + '개</span>' : '') + '</div>' +
+      (R.badges.length ? '<div class="r9-bds">' + R.badges.slice(0, 3).map(function (b) { return '<span class="r9-bd">' + bgIcon(b) + '</span>'; }).join("") + '</div>' : '<p class="r9-empty">다음 달엔 배지 하나 받아 봐요!</p>') + '</div>';
     return '<div class="rp r9" id="rp">' + r9Head(R.y + '년 ' + R.mo + '월') +
       '<div class="r9-title"><span>' + esc(M.name) + ' 회원님의</span><h2>' + R.mo + '월 운동 리포트</h2></div>' +
       '<div class="r9-tiles">' + r9Tile("출석", R.done, "회", 1) + r9Tile("출석률", R.rate, "%") + r9Tile("최고 연속", R.best, "회") + r9Tile("새 배지", R.badges.length, "개") + '</div>' +
