@@ -4434,30 +4434,31 @@ html.pet-off .pfball { display: none !important; }
    페이지 틀은 .g5(← 기록 · 작은 설명 위 큰 제목) · 리포트 달 바꾸기는 알약 칩(.r9p-mo) */
 .r9p .rp-frame.r9f { background: #fff; border-radius: 20px; box-shadow: 0 1px 2px rgba(20, 20, 30, .08), 0 6px 20px rgba(20, 20, 30, .08); }
 .r9p-act { display: flex; flex-direction: column; gap: 8px; }
-.r9p-act .rp-save { min-height: 52px; border-radius: 12px; font-size: 17px; font-weight: 900; background: var(--primary); border-color: var(--primary); color: #fff; }
+.r9p-act .rp-save { min-height: 52px; border-radius: 12px; font-size: 17px; font-weight: 900; }
 .r9p-act .rp-hint { margin: 0; font-size: 13px; color: var(--sub); }
 .r9p-act .gr-edit { min-height: 48px; }
 .r9p-link { align-self: center; font-size: 13px; color: var(--sub); text-decoration: underline; padding: 6px 4px; }
 .r9p-mo { display: flex; gap: 6px; flex-wrap: wrap; margin-top: -12px; }
 .r9p-mo a, .r9p-mo b { height: 36px; padding: 0 14px; border-radius: 99px; display: inline-flex; align-items: center; font-size: 13px; text-decoration: none; }
-.r9p-mo a { background: #fff; color: var(--ink); font-weight: 500; }
-.r9p-mo b { background: var(--primary); color: #fff; font-weight: 700; }
-.rp.r9 { background: #fff; color: #1E2330; padding: 60px 64px 44px; justify-content: space-between; line-height: 1.4; }
-.rp.r9::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 12px; background: #E1141E; }
+.r9p-mo a { background: var(--paper, #fff); color: var(--ink); font-weight: 500; box-shadow: 0 1px 2px rgba(20, 20, 30, .06); }
+.r9p-mo b { background: var(--ink); color: var(--paper, #fff); font-weight: 700; }
+.rp.r9 { --r9k: #E1141E; --r9kd: #C8101A; --r9kt: #FBE7E8; background: #fff; color: #1E2330; padding: 60px 64px 44px; justify-content: space-between; line-height: 1.4; }
+[data-sex="F"] .rp.r9 { --r9k: #D6204F; --r9kd: #B0173F; --r9kt: #FCE4EC; }
+.rp.r9::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 12px; background: var(--r9k); }
 .rp.r9 .r9-top { display: flex; justify-content: space-between; align-items: center; }
 .rp.r9 .r9-top img { height: 58px; width: auto; display: block; }
 .rp.r9 .r9-top span { font-size: 34px; color: #5B6170; }
 .rp.r9 .r9-title { display: flex; flex-direction: column; align-items: flex-start; }
 .rp.r9 .r9-title span { font-size: 40px; color: #5B6170; }
 .rp.r9 .r9-title h2 { margin: 2px 0 0; font-size: 72px; font-weight: 900; line-height: 1.2; letter-spacing: -2px; color: #1E2330; }
-.rp.r9 .r9-title em { font-style: normal; margin-top: 14px; padding: 6px 22px; border-radius: 99px; background: #FBE7E8; color: #B0101A; font-size: 30px; font-weight: 700; }
+.rp.r9 .r9-title em { font-style: normal; margin-top: 14px; padding: 6px 22px; border-radius: 99px; background: var(--r9kt); color: var(--r9kd); font-size: 30px; font-weight: 700; }
 .rp.r9 .r9-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .rp.r9 .r9-tile { background: #F7F6F6; border-radius: 32px; padding: 22px 26px; display: flex; flex-direction: column; gap: 4px; }
 .rp.r9 .r9-tile span { font-size: 30px; color: #5B6170; }
 .rp.r9 .r9-tile p { margin: 0; display: flex; align-items: baseline; gap: 4px; }
 .rp.r9 .r9-tile b { font-size: 72px; font-weight: 900; line-height: 1.1; color: #1E2330; }
 .rp.r9 .r9-tile small { font-size: 32px; font-weight: 900; color: #1E2330; }
-.rp.r9 .r9-tile.key b, .rp.r9 .r9-tile.key small { color: #C8101A; }
+.rp.r9 .r9-tile.key b, .rp.r9 .r9-tile.key small { color: var(--r9kd); }
 .rp.r9 .r9-mid { display: grid; grid-template-columns: minmax(0, 520fr) minmax(0, 392fr); gap: 48px; align-items: start; }
 .rp.r9 .r9-col { display: flex; flex-direction: column; gap: 36px; min-width: 0; }
 .rp.r9 .r9-sec { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -4473,9 +4474,9 @@ html.pet-off .pfball { display: none !important; }
 .rp.r9 .r9-lift u { grid-area: u; justify-self: end; text-decoration: none; min-width: 108px; text-align: center; padding: 4px 18px; border-radius: 99px; background: #E3F2EA; color: #1F6B43; font-size: 30px; font-weight: 700; }
 .rp.r9 .r9-stage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .rp.r9 .r9-stage i { display: block; height: 22px; border-radius: 99px; background: #ECE8E8; }
-.rp.r9 .r9-stage i.on { background: #E1141E; }
+.rp.r9 .r9-stage i.on { background: var(--r9k); }
 .rp.r9 .r9-stagel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: 28px; }
-.rp.r9 .r9-stagel b { color: #C8101A; font-weight: 900; }
+.rp.r9 .r9-stagel b { color: var(--r9kd); font-weight: 900; }
 .rp.r9 .r9-stagel span { color: #5B6170; }
 .rp.r9 .r9-ibs { display: flex; flex-direction: column; }
 .rp.r9 .r9-ib { display: flex; align-items: baseline; gap: 14px; padding: 8px 0; border-bottom: 3px solid #EFEDED; }
@@ -4488,7 +4489,7 @@ html.pet-off .pfball { display: none !important; }
 .rp.r9 .r9-bar { display: grid; grid-template-columns: 150px 1fr 70px; gap: 20px; align-items: center; min-height: 60px; }
 .rp.r9 .r9-bar span { font-size: 34px; color: #1E2330; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rp.r9 .r9-bar i { display: block; height: 28px; border-radius: 99px; background: #ECE8E8; overflow: hidden; }
-.rp.r9 .r9-bar s { display: block; height: 100%; border-radius: 99px; background: #E1141E; }
+.rp.r9 .r9-bar s { display: block; height: 100%; border-radius: 99px; background: var(--r9k); }
 .rp.r9 .r9-bar s.lt { background: #F08A8F; }
 .rp.r9 .r9-bar b { font-size: 40px; font-weight: 900; text-align: right; color: #1E2330; }
 .rp.r9 .r9-bds { display: flex; gap: 12px; align-items: center; }
@@ -4769,9 +4770,6 @@ html:where(:not([data-theme="light"]))[data-skin="sheep"] .stamp::after { backgr
 :where(html:not([data-theme="light"])) .ph-lvb { border-color: var(--line); }
 :where(html:not([data-theme="light"])) .petwalk .pet .prub { background: var(--paper); }
 :where(html:not([data-theme="light"])) .r9p .rp-frame.r9f { background: var(--paper); }
-:where(html:not([data-theme="light"])) .r9p-act .rp-save { background: var(--seal); }
-:where(html:not([data-theme="light"])) .r9p-mo a { background: var(--paper); }
-:where(html:not([data-theme="light"])) .r9p-mo b { background: var(--seal); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html:not([data-theme="light"]) 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html:not([data-theme="light"]) {
@@ -5161,9 +5159,6 @@ html:where([data-theme="dark"])[data-skin="sheep"] .stamp::after { background: c
 :where(html[data-theme="dark"]) .ph-lvb { border-color: var(--line); }
 :where(html[data-theme="dark"]) .petwalk .pet .prub { background: var(--paper); }
 :where(html[data-theme="dark"]) .r9p .rp-frame.r9f { background: var(--paper); }
-:where(html[data-theme="dark"]) .r9p-act .rp-save { background: var(--seal); }
-:where(html[data-theme="dark"]) .r9p-mo a { background: var(--paper); }
-:where(html[data-theme="dark"]) .r9p-mo b { background: var(--seal); }
 /* 손으로 쓴 다크 규칙 (_tools/dark_src.css) */
 /* 다크모드 손으로 쓴 규칙 — 앞머리 html[data-theme="dark"] 는 make_dark.py가 html 선택자로 바꿈 (2026-11-18) */
 html[data-theme="dark"] {
