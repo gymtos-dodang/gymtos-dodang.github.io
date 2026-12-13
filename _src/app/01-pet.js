@@ -430,7 +430,7 @@
     }).join("");
     p.innerHTML = '<div class="pf-top"><b>먹이주머니 <small>👉 옆으로 밀면 닫혀요</small></b><button type="button" class="pf-x" aria-label="닫기">✕</button></div>' +
       '<div class="pf-food' + (n && !COACH_MODE ? '' : ' empty') + (COACH_MODE ? ' coach' : '') + '">' + pfIcon(44) + '<b>' + (COACH_MODE ? '회원님 ' : '') + F + ' ' + n + '개</b><small>' + (COACH_MODE ? (PF ? '선생님 폰은 보기만 돼요 · 먹이는 회원님 폰에서' : '회원님이 아직 주머니를 안 열었어요') : n ? '꾹 누른 채로 끌어서 ' + petX().lab + '한테 뿌려요' : '운동하면 ' + jo(F, '이', '가') + ' 모여요!') + '</small></div>' +
-      (COACH_MODE ? '' : '<div class="pf-toy">' + TOY_SVG(30) + '<span><b>공 놀이' + (ballSt().s === "out" ? ' <i>밖에 있어요</i>' : ballSt().s === "home" ? ' <i>집에 있어요</i>' : '') + '</b><small>꾹 끌어서 던지면 다 같이 쫓아가 놀아요 · 바닥 공 꾹 = 집으로</small></span></div>') +
+      (COACH_MODE ? '' : '<div class="pf-toy">' + TOY_SVG(30) + '<span><b>공 놀이' + (ballSt().s === "out" ? ' <i>밖에 있어요</i>' : ballSt().s === "home" ? ' <i>집에 있어요</i>' : '') + '</b><small>꾹 끌어서 던지면 다 같이 쫓아가 놀아요 · 바닥 공 꾹 = 집 안에서 놀기</small></span></div>') +
       '<div class="pf-how"><span>🏆 이번 주 루틴 완주 +40</span><span>🏅 배지 +4</span><span>📸 식단 기록 +4</span><span>🏁 오늘 운동 완료 +4</span><span>📊 인바디 +3</span><span>✅ 출석 +2</span><span>💪 종목 ✓ +1</span><span>😈 펌핑이 +1 (하루 1번)</span><span>🎁 깜짝 드랍 +1~3</span></div>' +
       (list ? '<div class="pf-pets">' + list + '</div>' : '') +
       '<p class="pf-note">많이 먹으면 레벨업! 친구마다 다른 치장이 생겨요</p>' +
@@ -562,19 +562,19 @@
       if (sv) { sv.style.transition = "transform " + ms + "ms cubic-bezier(.4,0,.6,1)"; sv.style.transform = "rotate(" + b._r + "deg)"; }
       ballSet({ s: "home" });
       setTimeout(function () { b.classList.add("in"); hb.classList.add("open"); }, ms);
-      setTimeout(function () { b.remove(); phDraw(); phPuff(hb, "공 쏙!"); }, ms + 380);
+      setTimeout(function () { b.remove(); phDraw(); phPuff(hb, "공 쏙!"); if (document.querySelector(".phroom")) phRender(); }, ms + 380);
       return;
     }
     ballSet({ s: "bag" }); b.classList.add("bye"); setTimeout(function () { b.remove(); }, 420); pfGain(0, "공을 주머니에 넣었어요");
   }
-  function ballOut() {   /* 집 옆 공 누르기 → 집에서 데굴데굴 나와서 다 같이 놀기 */
+  function ballOut(quiet) {   /* 집 옆 공 누르기 → 집에서 데굴데굴 나와서 다 같이 놀기 */
     var hb = document.querySelector(".phouse"), r = ballBox(); if (!r) return;
     var x0 = hb ? hb.getBoundingClientRect().right - r.left - 14 : ballLo();
     var b = ballMake(x0, 0); if (!b) return;
     b._x = x0; ballPos(b); b.classList.add("out");
     try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
     requestAnimationFrame(function () { requestAnimationFrame(function () { ballMove(b, x0 + 110 + Math.random() * 90, 800); }); });
-    setTimeout(function () { ballGame(); }, 450);
+    setTimeout(function () { ballGame(quiet); }, 450);
   }
   function TOY_SVG(w) { return '<svg viewBox="0 0 20 20" width="' + w + '" height="' + w + '" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#FF8FB0" stroke="#C2456E" stroke-width="1.4"/><path d="M1.5 9.5q8.5 3.5 17 0M10 1v18" stroke="#fff" stroke-width="1.6" fill="none"/></svg>'; }
   function toyHold(el, bag) {
@@ -983,6 +983,7 @@
         px = onBed ? pos.bed[0] + 34 : pp ? pp[0] : night ? 46 + k * 56 : 96 + i * 64, py = onBed ? pos.bed[1] + (bn ? 32 : 42) - ph : pp ? pp[1] : (bn ? 374 : 384) - ph;
       h += '<button type="button" class="ph-pet pet sit' + (M.pet === "bunny" ? " hop" : "") + (night ? " sleep" : "") + ' lv' + pfLv(q.id) + '" data-pet="' + esc(q.id) + '" style="left:' + px + 'px;top:' + py + 'px;--pfc:' + ((PFI[pfKey(q.id)] || PFI.main_b).c) + '" aria-label="' + esc(q.name) + ' 쓰다듬기">' + q.svg() + '</button>';
     });
+    if (!PH_EDIT && !COACH_MODE && ballSt().s === "home" && !ballEl()) { var bp = rbPos(); h += '<button type="button" class="ph-ballin" style="left:' + bp[0] + 'px;top:' + bp[1] + 'px" aria-label="공 — 누르면 차기, 꾹 누르면 밖으로">' + TOY_SVG(22) + '</button>'; }   /* 2026-12-13 "집 안에서도 차고 놀기" */
     if (eve) {
       var dk = night ? .56 : .42, glow = lampAt && lampOn ? 'radial-gradient(circle ' + (night ? 95 : 135) + 'px at ' + (pos.lamp[0] + 22) + 'px ' + (pos.lamp[1] + 22) + 'px, rgba(255,214,140,.16) 0, rgba(255,200,120,.06) 45%, rgba(26,18,42,' + dk + ') 100%)' : 'rgba(26,18,42,' + dk + ')';
       h += '<div class="ph-dim" style="background:' + glow + '"></div>';
@@ -1009,6 +1010,7 @@
     var sw = box.querySelector(".ph-sw"); PH_K = Math.min(1.25, (sw.clientWidth || 390) / 390);
     box.querySelector(".ph-scene").style.setProperty("--k", PH_K); sw.style.height = (400 * PH_K) + "px";
     phBind(box);
+    RBG = null; var rb = box.querySelector(".ph-ballin"); if (rb) rbBind(rb);
     if (!night && !PH_EDIT) Array.prototype.forEach.call(box.querySelectorAll(".ph-pet"), phRoam);
   }
   /* 2026-12-11 집 안에서 돌아다니며 놀기 — 바닥(발 y 330~386) 안에서 걷기/깡충·놀기(♪)·쉬기를 번갈아 */
@@ -1020,8 +1022,9 @@
     function play(then) { el.classList.remove("walk"); el.classList.add("sit", "play"); phSay(el, SAY[Math.floor(Math.random() * SAY.length)]); phLater(function () { el.classList.remove("play"); then(); }, 1550); }
     function step() {
       if (!el.isConnected) return;
-      if (el.classList.contains("held")) return phLater(step, 800);
+      if (el.classList.contains("held") || el.classList.contains("ballg")) return phLater(step, 800);
       var r = Math.random();
+      if (r < .3 && document.querySelector(".ph-ballin") && !RBG) { rbGame(true); if (el.classList.contains("ballg")) return phLater(step, 800); }
       if (r < .2) return phLater(step, 1400 + Math.random() * 2200);
       if (r < .38) return play(function () { phLater(step, 600 + Math.random() * 900); });
       var x0 = parseFloat(el.style.left), y0 = parseFloat(el.style.top),
@@ -1032,6 +1035,105 @@
       phLater(function () { el.classList.remove("walk"); el.classList.add("sit"); if (Math.random() < .45) play(function () { phLater(step, 900 + Math.random() * 1600); }); else phLater(step, 1200 + Math.random() * 2400); }, ms + 60);
     }
     phLater(step, 400 + Math.random() * 1200);
+  }
+  /* ===== 2026-12-13 장동욱 "집 안에서도 차고 놀기" — 공을 꾹 눌러 집에 보내면 집 안 바닥에 공이 있음.
+     집에 있는 펫이 다 같이 쫓아가서 먼저 닿은 펫이 차고(뒤 펫은 줄 서기), 3+마리 수(최대 8)번 → 많이 찬 펫 "이겼다!". 가끔 알아서도 놂(phRoam 30%).
+     공 누르기 = 차기 · 꾹(0.5초) = 문으로 데굴데굴 → 밖으로(밖 펫들이 이어서 놂). 밤(12~6시)엔 펫이 자서 안 놂. 공 자리는 이 폰만(ball.rx·ry) */
+  var RBG = null, RB_X0 = 70, RB_X1 = 338, RB_F0 = 334, RB_F1 = 384;   /* 공 왼쪽 x 범위, 공 바닥(발) y 범위 — 방 바닥 */
+  function rbPos() { var st = ballSt(); return [st.rx != null ? st.rx : 230, st.ry != null ? st.ry : 356 - 22]; }
+  function rbSave(x, y) { ballSet({ s: "home", rx: Math.round(x), ry: Math.round(y) }); }
+  function rbMove(b, nx, nfy, ms) {   /* nfy = 공 바닥 y — 벽에 닿으면 통 튕김 */
+    var x0 = parseFloat(b.style.left), y0 = parseFloat(b.style.top);
+    if (nx < RB_X0) nx = RB_X0 + (RB_X0 - nx) * .5; if (nx > RB_X1) nx = RB_X1 - (nx - RB_X1) * .5;
+    if (nfy < RB_F0) nfy = RB_F0 + (RB_F0 - nfy) * .5; if (nfy > RB_F1) nfy = RB_F1 - (nfy - RB_F1) * .5;
+    nx = Math.max(RB_X0, Math.min(RB_X1, nx)); nfy = Math.max(RB_F0, Math.min(RB_F1, nfy));
+    var ny = nfy - 22, rot = (b._r || 0) + (nx - x0) * 5.2 + (ny - y0) * 2; b._r = rot;
+    b.style.transition = ms ? "left " + ms + "ms cubic-bezier(.2,.7,.3,1), top " + ms + "ms cubic-bezier(.2,.7,.3,1)" : "none";
+    b.style.left = nx + "px"; b.style.top = ny + "px";
+    var sv = b.firstChild; if (sv) { sv.style.transition = ms ? "transform " + ms + "ms cubic-bezier(.2,.7,.3,1)" : "none"; sv.style.transform = "rotate(" + rot + "deg)"; }
+    rbSave(nx, ny);
+  }
+  function rbBind(b) {
+    var lt = 0, sx = 0, sy = 0, on = false, long = false;
+    b.addEventListener("pointerdown", function (e) { if (COACH_MODE) return; e.preventDefault(); e.stopPropagation(); on = true; long = false; sx = e.clientX; sy = e.clientY;
+      try { b.setPointerCapture(e.pointerId); } catch (x) {}
+      b.classList.remove("press"); void b.offsetWidth; b.classList.add("press");
+      lt = setTimeout(function () { long = true; b.classList.remove("press"); rbOut(b); }, 520); });
+    b.addEventListener("pointermove", function (e) { if (on && Math.hypot(e.clientX - sx, e.clientY - sy) > 16) { clearTimeout(lt); b.classList.remove("press"); } });
+    function up(e) {
+      if (!on) return; on = false; clearTimeout(lt); b.classList.remove("press"); if (long || e.type === "pointercancel") return;
+      var dx = e.clientX - sx, dy = e.clientY - sy, far = Math.hypot(dx, dy) > 14, ang = far ? Math.atan2(dy, dx) : Math.random() * Math.PI * 2;
+      rbMove(b, parseFloat(b.style.left) + Math.cos(ang) * 95, parseFloat(b.style.top) + 22 + Math.sin(ang) * 40, 650);
+      try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
+      phLater(function () { if (RBG) RBG.go(); else rbGame(false); }, 200);
+    }
+    b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
+    b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); });
+    b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+  function rbStop() { var G = RBG; RBG = null; if (!G) return; G.seq++; G.P.forEach(function (el) { el.classList.remove("ballg", "walk", "play"); el.classList.add("sit"); }); }
+  function rbOut(b) {   /* 꾹 → 문으로 데굴데굴 → 밖으로 */
+    rbStop(); b.style.pointerEvents = "none";
+    try { navigator.vibrate && navigator.vibrate(15); } catch (x) {}
+    var door = document.querySelector(".ph-door");
+    b.style.transition = "left .7s cubic-bezier(.4,0,.6,1), top .7s cubic-bezier(.4,0,.6,1)"; b.style.left = "40px"; b.style.top = "240px";
+    var sv = b.firstChild; if (sv) { sv.style.transition = "transform .7s"; sv.style.transform = "rotate(" + ((b._r || 0) - 900) + "deg)"; }
+    if (door) door.classList.add("open");
+    setTimeout(function () { b.classList.add("in"); }, 650);
+    setTimeout(function () { b.remove(); if (door) door.classList.remove("open"); ballSet({ s: "bag" }); phToast("공을 밖으로 보냈어요"); ballOut(true); }, 1000);
+  }
+  function rbGame(auto) {
+    var box = document.querySelector(".phroom"), b = box && box.querySelector(".ph-ballin"); if (!b || petNight() || PH_EDIT) return;
+    if (RBG) { RBG.go(); return; }
+    var bn = M.pet === "bunny", PH = bn ? 51 : 39;
+    var L = Array.prototype.filter.call(box.querySelectorAll(".ph-pet"), function (el) { return !el.classList.contains("held") && !el.classList.contains("sleep"); });
+    if (!L.length) { if (!auto) phToast("펫을 집에 들이면 같이 공을 차요"); return; }
+    if (auto) L = L.slice(0, 1 + Math.floor(Math.random() * L.length));
+    var n = L.length, G = RBG = { P: L, k: {}, left: auto ? (n === 1 ? 2 : 2 + n) : (n === 1 ? 3 : Math.min(8, 3 + n)), seq: 0, claim: null };
+    L.forEach(function (el) { el.classList.add("ballg"); });
+    function alive() { return G.P.filter(function (el) { return el.isConnected && !el.classList.contains("held"); }); }
+    function cx(el) { return parseFloat(el.style.left) + 26; }
+    function go() {
+      if (RBG !== G || !b.isConnected) return;
+      var s = ++G.seq; G.claim = null;
+      var A = alive(); G.P.forEach(function (el) { if (A.indexOf(el) < 0) el.classList.remove("ballg"); }); if (!A.length) { RBG = null; return; }
+      var bx = parseFloat(b.style.left), fy = parseFloat(b.style.top) + 22, mid = bx + 11, sides = { l: [], r: [] };
+      A.forEach(function (el) { (cx(el) < mid ? sides.l : sides.r).push(el); });
+      sides.l.sort(function (p, q) { return cx(q) - cx(p); }); sides.r.sort(function (p, q) { return cx(p) - cx(q); });
+      [sides.l, sides.r].forEach(function (side, si) {
+        side.forEach(function (el, i) {
+          var left = si === 0, tx = left ? bx - 52 + 10 - i * 50 : bx + 12 + i * 50, ty = fy - PH + (i ? (i % 2 ? -10 : 8) : 0);
+          tx = Math.max(20, Math.min(350, tx)); ty = Math.max(RB_F0 - PH - 6, Math.min(RB_F1 - PH + 4, ty));
+          var x0 = parseFloat(el.style.left), y0 = parseFloat(el.style.top), ms = Math.round(Math.max(260, Math.hypot(tx - x0, ty - y0) / (bn ? 160 : 140) * 1000));
+          el.classList.toggle("lft", !left); el.classList.remove("sit", "play"); el.classList.add("walk");
+          el.style.setProperty("--ms", ms + "ms"); el.style.left = tx + "px"; el.style.top = ty + "px"; PH_PP[el.getAttribute("data-pet")] = [tx, ty];
+          phLater(function () { if (s !== G.seq) return; el.classList.remove("walk"); el.classList.add("sit"); arrive(el, s, i, left ? 1 : -1); }, ms + 40 + (i ? 0 : Math.random() * 120));
+        });
+      });
+    }
+    G.go = go;
+    function arrive(el, s, sl, d) {
+      if (s !== G.seq || RBG !== G || el.classList.contains("held")) return;
+      if (sl > 0 || G.claim) { if (Math.random() < .3) phSay(el, blPick(BL.mine)); return; }
+      G.claim = el; el.classList.add("play");
+      phLater(function () {
+        el.classList.remove("play"); if (s !== G.seq || G.claim !== el || !b.isConnected) return;
+        var id = el.getAttribute("data-pet"); G.k[id] = (G.k[id] || 0) + 1; G.left--; phSay(el, blPick(BL.kick));
+        rbMove(b, parseFloat(b.style.left) + d * (70 + Math.random() * 80), parseFloat(b.style.top) + 22 + (Math.random() - .5) * 60, 650);
+        try { navigator.vibrate && navigator.vibrate(8); } catch (x) {}
+        if (G.left <= 0) { G.seq++; phLater(end, 800); return; }
+        phLater(go, 360 + Math.random() * 220);
+      }, 300);
+    }
+    function end() {
+      if (RBG !== G) return; RBG = null;
+      var A = alive(), ids = Object.keys(G.k);
+      A.forEach(function (el) { el.classList.remove("ballg"); });
+      if (A.length < 2 || ids.length < 2) { A.forEach(function (el) { phSay(el, "♥"); el.classList.add("phpat"); }); return; }
+      var top = Math.max.apply(null, A.map(function (el) { return G.k[el.getAttribute("data-pet")] || 0; })), W1 = A.filter(function (el) { return (G.k[el.getAttribute("data-pet")] || 0) === top; });
+      A.forEach(function (el) { if (W1.length === 1 && el === W1[0]) { phSay(el, blPick(BL.win)); el.classList.remove("phpat"); void el.offsetWidth; el.classList.add("phpat"); } else if (W1.length > 1 && W1.indexOf(el) >= 0) phSay(el, "비겼다!"); else phLater(function () { phSay(el, blPick(BL.lose)); }, 350); });
+    }
+    go();
   }
   /* 2026-12-11 "안에서도 집어서 밖으로 보낼 수 있게" — 집 안 펫 꾹(0.45초) → 문(또는 방 바깥)으로 끌면 혼자 산책, 바닥에 놓으면 그 자리로 */
   function phPetHold(el) {
