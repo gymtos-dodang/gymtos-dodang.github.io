@@ -1026,6 +1026,22 @@
    }
   ]
  },
+ "바이킹 프레스": {
+  "part": "어깨",
+  "en": "Viking Press",
+  "shots": [
+   {
+    "member": "최지훈",
+    "id": "1214-viking-press",
+    "img": "m/jihun-g9kgdo/media/form-1214-viking-press/step1.jpg"
+   },
+   {
+    "member": "이지환",
+    "id": "viking-press",
+    "img": "m/jihwan-t7m4qe/media/form-viking-press/step1.jpg"
+   }
+  ]
+ },
  "시티드 레그프레스 머신": {
   "part": "하체",
   "en": "Seated Leg Press Machine",
@@ -1310,17 +1326,6 @@
     "member": "이지환",
     "id": "lateral-raise-machine",
     "img": "m/jihwan-t7m4qe/media/form-lateral-raise-machine/step1.jpg"
-   }
-  ]
- },
- "바이킹 프레스": {
-  "part": "어깨",
-  "en": "Viking Press",
-  "shots": [
-   {
-    "member": "이지환",
-    "id": "viking-press",
-    "img": "m/jihwan-t7m4qe/media/form-viking-press/step1.jpg"
    }
   ]
  },
