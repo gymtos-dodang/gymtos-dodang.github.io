@@ -622,12 +622,12 @@
     return s.length + "세트" + (rs ? " · " + rs : "") + (k.length ? " · " + rng(k, "kg") : isCardio(it.name) ? "" : " · 맨몸");
   }
   function w2mStep(kind, i, j, v) {
-    var at = ' data-i="' + i + '" data-j="' + j + '"', bump = W2M_BUMP === kind ? ' class="bump"' : '';
+    var at = ' data-i="' + i + '" data-j="' + j + '"', bump = W2M_BUMP === kind ? 'bump' : '';
     if (kind === "r") {
       var num = typeof v === "number";
-      return '<div class="w2-st w2m-st"><button type="button" data-w2a="r-"' + at + ' aria-label="' + (num ? '횟수' : '시간') + ' 줄이기">−</button><input' + bump + ' data-w2n="r"' + at + (num ? ' inputmode="numeric"' : '') + ' value="' + esc(v) + '" aria-label="' + (j + 1) + '세트 ' + (num ? '횟수' : '시간') + '">' + (num ? '<small>회</small>' : '') + '<button type="button" data-w2a="r+"' + at + ' aria-label="' + (num ? '횟수' : '시간') + ' 늘리기">+</button></div>';
+      return '<div class="w2-st w2m-st"><button type="button" data-w2a="r-"' + at + ' aria-label="' + (num ? '횟수' : '시간') + ' 줄이기">−</button><input class="' + bump + (num ? '' : ' c') + '" data-w2n="r"' + at + (num ? ' inputmode="numeric"' : '') + ' value="' + esc(v) + '" aria-label="' + (j + 1) + '세트 ' + (num ? '횟수' : '시간') + '">' + (num ? '<small>회</small>' : '') + '<button type="button" data-w2a="r+"' + at + ' aria-label="' + (num ? '횟수' : '시간') + ' 늘리기">+</button></div>';
     }
-    return '<div class="w2-st w2m-st"><button type="button" data-w2a="k-"' + at + ' aria-label="무게 줄이기">−</button><input' + bump + ' data-w2n="k"' + at + ' inputmode="decimal" value="' + (v == null ? '' : v) + '" placeholder="맨몸" aria-label="' + (j + 1) + '세트 무게"><small>kg</small><button type="button" data-w2a="k+"' + at + ' aria-label="무게 늘리기">+</button></div>';
+    return '<div class="w2-st w2m-st"><button type="button" data-w2a="k-"' + at + ' aria-label="무게 줄이기">−</button><input class="' + bump + '" data-w2n="k"' + at + ' inputmode="decimal" value="' + (v == null ? '' : v) + '" placeholder="맨몸" aria-label="' + (j + 1) + '세트 무게"><small>kg</small><button type="button" data-w2a="k+"' + at + ' aria-label="무게 늘리기">+</button></div>';
   }
   function w2mCard(it, i) {
     var open = i === W2E_OPEN, sel = open ? Math.max(0, Math.min(W2M_SEL, it.sets.length - 1)) : -1, s = sel >= 0 ? it.sets[sel] : null, cd = isCardio(it.name), nm = esc(it.name), pk = i === W2M_PEEK;

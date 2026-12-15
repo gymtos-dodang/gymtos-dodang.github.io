@@ -4558,7 +4558,7 @@ html.rt-editing .view { padding-bottom: 96px; }
 .w2m-st button { width: 42px; height: 48px; flex: none; border-radius: 14px; transition: background .15s, transform .15s; -webkit-tap-highlight-color: transparent; }
 .w2m-st button:active { background: color-mix(in srgb, var(--key) 16%, transparent); transform: scale(.9); }
 .w2m-st input { flex: 1; min-width: 0; width: 0; border: 0; background: none; text-align: right; font: 900 17px var(--font); color: var(--ink); padding: 0 2px 0 0; font-variant-numeric: tabular-nums; -webkit-user-select: text; user-select: text; }
-.w2m-st input:only-of-type:not([data-w2n="k"]) { text-align: center; }
+.w2m-st input.c { text-align: center; }
 .w2m-st small { flex: none; font-size: 11px; color: var(--sub); padding-right: 2px; }
 .w2m-st input.bump { animation: w2mBump .25s cubic-bezier(.22,1,.36,1); }
 @keyframes w2mBump { 40% { transform: scale(1.18); color: var(--key); } }
