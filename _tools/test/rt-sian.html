@@ -558,7 +558,7 @@ html[data-theme="dark"] .ic svg, html[data-theme="dark"] .ic img { filter:invert
   function setV(v) {
     V = v; reset(); try { history.replaceState(null, "", "#" + v + (document.documentElement.dataset.theme === "dark" ? "-dark" : "")); } catch (e) {}
     [].forEach.call(document.querySelectorAll("#seg button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === v)); });
-    app.innerHTML = ""; render(); app.insertAdjacentHTML("afterbegin", '<p class="why">' + WHY[v] + '</p>'); bar();
+    app.innerHTML = ""; render(); bar();
     [].forEach.call(document.querySelectorAll(".card"), function (c, k) { c.classList.add("enter"); c.style.animationDelay = (k * 45) + "ms"; });
   }
   var _render = render; render = function (f) { _render(f); if (!app.querySelector(".why")) app.insertAdjacentHTML("afterbegin", '<p class="why">' + WHY[V] + '</p>'); };
