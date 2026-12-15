@@ -615,7 +615,7 @@
     if (W2E_DAY !== sel) { W2E_DAY = sel; W2E_OPEN = -1; }
     var R = M.routine;
     var h = '<div class="w2e-recbar"><div><b>' + (MEM_EDIT ? '뭘 할지 모르겠다면' : '추천 루틴') + '</b><span>' + (MEM_EDIT ? '누르면 이날 종목을 알아서 골라 줘요 · 마음에 안 들면 한 번 더' : '누를 때마다 이날 종목을 랜덤으로 바꿔요 · 워밍업은 그대로') + '</span></div><button type="button" data-w2a="shuffle">🎲 추천 루틴</button></div>' +
-      (MEM_EDIT ? '<p class="w2e-hint">카드를 <b>꾹</b> 눌러 끌면 순서가 바뀌어요</p><div class="w2-list ed">' : '<p class="w2e-hint"><b>그림</b>을 누르거나 꾹 누르면 바로 종목 바꾸기 · 세트 줄을 누르면 숫자 고치기 · <b>×</b> 빼기 · 카드를 <b>꾹</b> 눌러 끌면 순서·요일</p><div class="w2-list ed">');
+      (MEM_EDIT ? '<p class="w2e-hint"><b>종목 이름이나 그림</b>을 누르면 다른 종목으로 바꿔요 · <b>숫자 줄</b>을 누르면 횟수·무게 · 카드를 <b>꾹</b> 눌러 끌면 순서</p><div class="w2-list ed">' : '<p class="w2e-hint"><b>그림</b>을 누르거나 꾹 누르면 바로 종목 바꾸기 · 세트 줄을 누르면 숫자 고치기 · <b>×</b> 빼기 · 카드를 <b>꾹</b> 눌러 끌면 순서·요일</p><div class="w2-list ed">');
     h += d.items.map(function (it, i) {
       var open = i === W2E_OPEN, step = w2Step(it) || 5;
       var chips = it.sets.map(function (s) { return '<span><b>' + (typeof s[0] === "string" ? esc(s[0]) : s[0] + '회') + '</b>' + (s[1] == null ? (isCardio(it.name) ? '' : '맨몸') : s[1] + 'kg') + '</span>'; }).join("");
@@ -631,7 +631,8 @@
         '<div class="w2e-pre"><small>빠른 세트</small>' + [["15·12·10·8", "15,12,10,8"], ["12 × 3", "12,12,12"], ["12 × 4", "12,12,12,12"], ["15 × 3", "15,15,15"], ["20·15", "20,15"]].map(function (p) { return '<button type="button" data-w2a="pre" data-i="' + i + '" data-p="' + p[1] + '">' + p[0] + '</button>'; }).join("") + '</div>' +
         (MEM_EDIT ? '</div>' : '<div class="w2e-pre"><small>구분</small>' + [["", "없음"], ["워밍업", "워밍업"], ["선행", "선행"], ["메인", "메인"], ["드랍", "드랍"]].map(function (t) { return '<button type="button" data-w2a="tag" data-i="' + i + '" data-v="' + t[0] + '" aria-pressed="' + ((it.tag || "") === t[0]) + '">' + t[1] + '</button>'; }).join("") + '</div></div>');
       return '<div class="ex rtdr w2e' + (open ? ' open' : '') + (it.tag === "메인" ? ' main' : '') + '" data-di="' + i + '"><div class="w2e-top"><span class="rtgrip" aria-hidden="true"><i></i><i></i><i></i></span><span class="w2e-ic" data-w2pick="' + i + '" role="button" tabindex="0" aria-label="' + esc(it.name) + ' 다른 종목으로 바꾸기">' + w2Tile(it, i) + '<em aria-hidden="true">⇄</em></span>' +
-        '<div class="w2b"><h3><span>' + esc(it.name) + '</span>' + tagChip(it.tag) + '</h3><p class="w2l">' + esc(it.tip || "팁 없음") + '</p></div>' +
+        '<div class="w2b"' + (MEM_EDIT ? ' data-w2name="' + i + '" role="button" tabindex="0" aria-label="' + esc(it.name) + ' 다른 종목으로 바꾸기"' : '') + '><h3><span>' + esc(it.name) + '</span>' + tagChip(it.tag) + '</h3>' +
+          (MEM_EDIT ? '<p class="w2l"><span class="w2e-chg">⇄ 종목 바꾸기</span>' + (it.tip ? ' ' + esc(it.tip) : '') + '</p>' : '<p class="w2l">' + esc(it.tip || "팁 없음") + '</p>') + '</div>' +
         '<button type="button" class="w2e-more" data-w2a="more" data-i="' + i + '" aria-label="' + esc(it.name) + ' 더보기">⋯</button>' +
         '<button type="button" class="w2e-more w2e-xb" data-w2a="del" data-i="' + i + '" aria-label="' + esc(it.name) + ' 빼기">×</button></div>' +
         '<button type="button" class="w2e-sets" data-w2a="open" data-i="' + i + '" aria-expanded="' + open + '">' + chips + '<i>' + (open ? '접기' : '고치기') + '</i></button>' + ed + '</div>';
@@ -731,6 +732,7 @@
   }
   /* 2026-12-02 장동욱 "종목 고치기에서 아이콘 꾹 누르면 종목 선택칸으로 바로(부드럽게)" — 고치는 중 카드 그림(.w2e-ic)을 누르거나 꾹(0.35초) 누르면 종목 고르기(rtPicker)로 바로.
      세트·구분은 그대로, 무게는 지난 기록이 있으면 그 무게. 그림 위에서는 끌기(rtDragDown)가 안 걸림 */
+  function w2Has(d) { var o = {}; (d.items || []).forEach(function (x) { o[x.name] = 1; }); return o; }
   function w2ePick(dk, i) {
     var d = dayByKey(dk), it = d && d.items && d.items[i]; if (!it || document.querySelector(".rtsheet-bg")) return;
     var c = w2Cat(it.name), cats = c ? [c] : w2DayCats(d), rec = w2Rec(d, cats, it.name).filter(function (r) { return w2Same(it.name, r.n); });
@@ -742,7 +744,7 @@
       else if ((o.kg || clsPrevSets(x.name)) && !isCardio(x.name)) out.sets = clsFill(out.sets, x.name, o.kg);
       d.items[i] = out; W2E_OPEN = i; rtDirty();
       attToast(it.name + " → " + x.name + " · " + (o.kg ? "무게는 지난 기록 " + o.kg + "kg" : "무게를 확인해 주세요"));
-    }, false, rec);
+    }, false, rec, { cur: it.name, has: w2Has(d), block: MEM_EDIT });
     var cb = c && !rec.length && sh && sh.querySelector('.rtp-f [data-g="' + c + '"]'); if (cb) cb.click();
   }
   var W2P_SUP = false;
@@ -763,6 +765,14 @@
     if (W2P_SUP) { W2P_SUP = false; return; }
     w2ePick(view.getAttribute("data-day"), +b.getAttribute("data-w2pick"));
   }, true);
+  /* 2026-12-15 회원님 "종목이 안 바뀐다" — 그림만 눌러야 바뀌어서 이름을 누르면 아무 일도 없었음 → 고치는 중(회원님)엔 이름 칸을 눌러도 종목 고르기 */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-w2name]");
+    if (!b || !RT_EDIT || !WK2 || !MEM_EDIT || rtDragEnd > Date.now() - 400) return;
+    e.preventDefault();
+    w2ePick(view.getAttribute("data-day"), +b.getAttribute("data-w2name"));
+  });
+  document.addEventListener("keydown", function (e) { var n = (e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-w2name]") && RT_EDIT ? e.target : null; if (n) { e.preventDefault(); w2ePick(view.getAttribute("data-day"), +n.getAttribute("data-w2name")); } });
   document.addEventListener("keydown", function (e) { var b = (e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-w2pick]") && RT_EDIT ? e.target : null; if (b) { e.preventDefault(); w2ePick(view.getAttribute("data-day"), +b.getAttribute("data-w2pick")); } });
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-w2a]");
@@ -774,7 +784,7 @@
       rtPicker(dayName(dk) + " · 종목 추가", function (x) {
         if (!x) { rtItemSheet(dk, -1, null); return; }
         d.items.push(w2NewItem(x)); W2E_OPEN = d.items.length - 1; rtDirty(); attToast(x.name + " 넣었어요 · 세트를 확인해 주세요");
-      }, true, w2Rec(d, cats));
+      }, true, w2Rec(d, cats), { has: w2Has(d), block: MEM_EDIT });
       return;
     }
     if (a === "shuffle") {

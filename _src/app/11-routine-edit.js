@@ -13,14 +13,16 @@
   var MEM_EDIT = RT_PERM && !COACH_MODE && !DEMO && !TRY;
   var CAN_EDIT = (COACH_MODE && !DEMO) || MEM_EDIT;
   function rtpServer(kv) {
-    var v = kv && kv["pub:m:" + SLUG + ":rtperm"], on = !!(v && v.on);
+    /* 2026-12-15 회원님 루틴 고치기 오류: 창고가 잠깐 바빠 kv를 빈 채로 주면 "권한 꺼짐"으로 읽어 고치던 루틴을 버렸음 → 키가 있을 때만 바꿈 */
+    if (!kv || !Object.keys(kv).length || !(("pub:m:" + SLUG + ":rtperm") in kv)) return;
+    var v = kv["pub:m:" + SLUG + ":rtperm"], on = !!(v && v.on);
     if (on === RT_PERM) return;
     RT_PERM = on;
     try { if (on) localStorage.setItem(RTP_LS, "1"); else localStorage.removeItem(RTP_LS); } catch (e) {}
     if (!COACH_MODE) {
       if (DEMO || TRY) return;
       MEM_EDIT = CAN_EDIT = on;
-      if (!on && RT_EDIT) { M.routine = RT_EDIT.saved; RT_EDIT = null; }
+      if (!on && RT_EDIT) { rtDraftSave(); M.routine = RT_EDIT.saved; RT_EDIT = null; attToast("선생님이 고치기를 껐어요 · 고치던 건 이 폰에 남겨 뒀어요"); }
       if (on) setupRtEdit();
     }
     if (!RT_EDIT && view.getAttribute("data-tab") !== "body") rerender();
@@ -77,7 +79,18 @@
     var m = String(rec && rec.at || "").match(/\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/);
     return m ? (+m[1]) + "/" + (+m[2]) + " " + m[3] : "";
   }
-  function rtDirty() { if (RT_EDIT) RT_EDIT.dirty++; rerender(); }
+  function rtDirty() { if (RT_EDIT) { RT_EDIT.dirty++; rtDraftSave(); } rerender(); }
+  /* 2026-12-15 고치던 루틴 임시 저장 — 저장 누르기 전에 화면이 새로 열리거나(앱 전환·새로고침) 창고 응답으로 다시 그려져도 안 사라지게.
+     ptnote:<주소>:rtdraft = { src: 고치기 시작한 루틴 표시, routine, dirty, at } — 그 사이 루틴이 바뀌었으면(src 다름) 버림 */
+  var RTD_LS = "ptnote:" + RT_SLUG + ":rtdraft";
+  function rtSrc() { return RT_BASE + "|" + (RT_REC && RT_REC.at || ""); }
+  function rtDraftSave() { if (!RT_EDIT || !RT_EDIT.dirty) return; try { localStorage.setItem(RTD_LS, JSON.stringify({ src: RT_EDIT.src, routine: M.routine, dirty: RT_EDIT.dirty, at: Date.now() })); } catch (e) {} }
+  function rtDraftClear() { try { localStorage.removeItem(RTD_LS); } catch (e) {} }
+  function rtDraftGet() {
+    var d = null; try { d = JSON.parse(localStorage.getItem(RTD_LS) || "null"); } catch (e) {}
+    if (!d || !d.routine || !Array.isArray(d.routine.days) || d.src !== rtSrc() || Date.now() - (d.at || 0) > 14 * 864e5) { if (d) rtDraftClear(); return null; }
+    return d;
+  }
   function rtVerUp(v) { var m = String(v || "v0").match(/^(\D*)(\d+)(.*)$/); return m ? m[1] + (+m[2] + 1) + m[3] : "v2"; }
   function rtNewRoutine() {
     return { version: "v1", updated: rtToday(), title: "주간 루틴", plan: [], key_point: "", note: "",
@@ -90,7 +103,10 @@
     if (!CAN_EDIT) return "";
     if (MEM_EDIT) {
       if (RT_EDIT) return '<div class="rtbar2 mem"><div class="rtb2-h"><b>✎ 내 루틴 고치는 중</b><span>다 고치면 아래 <em>저장</em>을 눌러요</span></div>' +
-        '<ol class="rtm-how"><li><i>1</i><span><b>그림</b> 누르기<small>다른 종목으로</small></span></li><li><i>2</i><span><b>숫자 줄</b> 누르기<small>횟수 · 무게</small></span></li><li><i>3</i><span><b>×</b> 누르기<small>종목 빼기</small></span></li></ol></div>';
+        '<ol class="rtm-how"><li><i>1</i><span><b>종목</b> 누르기<small>다른 종목으로</small></span></li><li><i>2</i><span><b>숫자 줄</b> 누르기<small>횟수 · 무게</small></span></li><li><i>3</i><span><b>×</b> 누르기<small>종목 빼기</small></span></li></ol></div>';
+      var dr = rtDraftGet();
+      if (dr) return '<div class="rtbar mem draft"><div><b>저장 안 한 고친 루틴이 있어요</b><span>이어서 고치고 아래 저장을 눌러야 바뀌어요</span></div>' +
+        '<button type="button" class="rtb" data-rt="dropdraft">버리기</button><button type="button" class="rtb fill" data-rt="start">✎ 이어서 고치기</button></div>';
       return '<div class="rtbar mem"><div><b>내 루틴, 내가 고칠 수 있어요</b><span>' + esc(RT_REC && RT_REC.by === "m" ? '내가 고친 루틴 · ' + rtAt(RT_REC) + ' 저장' : '선생님이 열어 줬어요 · 종목과 숫자를 바꿔 보세요') + '</span></div>' +
         '<button type="button" class="rtb fill" data-rt="start">✎ 내 루틴 고치기</button></div>';
     }
@@ -126,7 +142,9 @@
       (okText === false ? '' : '<button type="button" class="rtb fill" data-ok>' + esc(okText || "완료") + '</button>') + '</div></div>';
     document.body.appendChild(bg);
     document.documentElement.classList.add("rts-open");
-    var sh = bg.firstChild;
+    var sh = bg.firstChild, t0 = Date.now();
+    /* 2026-12-15 그림을 꾹 누르거나 두 번 누르면 손을 뗄 때 클릭이 방금 열린 창(종목 칸·바깥)에 떨어져 엉뚱한 종목이 골라지거나 창이 닫혔음 → 0.4초 동안은 무시 */
+    bg.addEventListener("click", function (e) { if (Date.now() - t0 < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
     function close() { bg.remove(); if (!document.querySelector(".rtsheet-bg")) document.documentElement.classList.remove("rts-open"); }
     bg.addEventListener("click", function (e) {
       if (e.target === bg || e.target.closest("[data-close]")) close();
@@ -323,6 +341,13 @@
     try { localStorage.setItem(TSW_LS, JSON.stringify(TSW)); } catch (e) {}
     if (ATT_API && !DEMO && !COACH_MODE) rtPost({ a: "kv_set", k: "mw:" + SLUG + ":tsw", v: TSW }).catch(function () {});
   }
+  /* 2026-12-15 회원님이 루틴을 직접 고쳐 저장하면 '오늘만 바꾸기'는 끔 — 고친 루틴 위에 예전 바꾸기가 겹쳐 "종목이 안 바뀐" 것처럼 보였음 */
+  function tswClear() {
+    if (!TSW || TSW.d !== ymd(new Date()) || !TSW.s || !Object.keys(TSW.s).length) return;
+    TSW = { d: TSW.d, k: TSW.k, s: {}, at: Date.now() };
+    try { localStorage.setItem(TSW_LS, JSON.stringify(TSW)); } catch (e) {}
+    if (ATT_API && !DEMO && !COACH_MODE) rtPost({ a: "kv_set", k: "mw:" + SLUG + ":tsw", v: TSW }).catch(function () {});
+  }
   function tswServer(kv) {
     var v = kv && kv["mw:" + SLUG + ":tsw"];
     if (!v || typeof v !== "object" || !v.s || typeof v.s !== "object") return;
@@ -370,19 +395,23 @@
     ((M.routine && M.routine.days) || []).forEach(function (d) { (d.items || []).forEach(function (it) { if (it.name && !seen[it.name]) { seen[it.name] = 1; out.push(it); } }); });
     return out;
   }
-  function rtPicker(title, onPick, allowFree, rec) {
+  function rtPicker(title, onPick, allowFree, rec, opt) {
     var mine = rtMine(), mineBy = {};
     mine.forEach(function (it) { mineBy[it.name] = it; });
+    /* 2026-12-15 opt = { cur: 지금 종목, has: {이날에 있는 종목: 1}, block: 이날에 있는 종목은 못 고름(회원님) } — 같은 종목을 골라 "안 바뀌는" 일 막기 */
+    opt = opt || {}; var has = opt.has || {};
+    function mark(n) { return n === opt.cur ? ' is-cur' : has[n] ? ' is-has' : ''; }
+    function badge(n) { return n === opt.cur ? '<i class="rtp-b">지금 종목</i>' : has[n] ? '<i class="rtp-b">이날에 있음</i>' : ''; }
     function tile(n) {
-      return '<button type="button" class="rtp-t" data-n="' + esc(n) + '"><span class="rtp-ic">' + img(iconOf({ name: n }), "", true) + '</span><span class="rtp-n">' + esc(n) + '</span></button>';
+      return '<button type="button" class="rtp-t' + mark(n) + '" data-n="' + esc(n) + '"><span class="rtp-ic">' + img(iconOf({ name: n }), "", true) + '</span><span class="rtp-n">' + esc(n) + '</span>' + badge(n) + '</button>';
     }
-    var chips = [["", "전체"]].concat(mine.length ? [["mine", "이 회원님"]] : []).concat(RT_CAT.map(function (c) { return [c[0], c[0]]; }));
+    var chips = [["", "전체"]].concat(mine.length ? [["mine", MEM_EDIT ? "내 루틴" : "이 회원님"]] : []).concat(RT_CAT.map(function (c) { return [c[0], c[0]]; }));
     var body = '<input class="rtp-q" type="search" placeholder="이름으로 찾기 (예: 로우, 레터럴)" aria-label="종목 이름으로 찾기">' +
       '<div class="rts-chips rtp-f">' + chips.map(function (c, i) { return '<button type="button" data-g="' + c[0] + '" aria-pressed="' + (i === 0) + '">' + c[1] + '</button>'; }).join("") + '</div>' +
       '<div class="rtp-list">' +
-      (rec && rec.length ? '<div class="rtp-sec" data-g="rec"><h4>추천 · 회원님이 했던 종목 (오래 안 한 것부터)</h4><div class="rtp-grid">' + rec.map(function (r) {
+      (rec && rec.length ? '<div class="rtp-sec" data-g="rec"><h4>추천 · ' + (MEM_EDIT ? '내가' : '회원님이') + ' 했던 종목 (오래 안 한 것부터)</h4><div class="rtp-grid">' + rec.map(function (r) {
         return '<button type="button" class="rtp-t" data-n="' + esc(r.n) + '"><span class="rtp-ic">' + img(iconOf({ name: r.n }), "", true) + '</span><span class="rtp-n">' + esc(r.n) + '<small class="w2e-s">' + esc(r.s) + '</small></span></button>'; }).join("") + '</div></div>' : '') +
-      (mine.length ? '<div class="rtp-sec" data-g="mine"><h4>이 회원님 루틴에 있는 종목</h4><div class="rtp-grid">' + mine.map(function (it) { return tile(it.name); }).join("") + '</div></div>' : '') +
+      (mine.length ? '<div class="rtp-sec" data-g="mine"><h4>' + (MEM_EDIT ? '내' : '이 회원님') + ' 루틴에 있는 종목</h4><div class="rtp-grid">' + mine.map(function (it) { return tile(it.name); }).join("") + '</div></div>' : '') +
       RT_CAT.map(function (c) { return '<div class="rtp-sec" data-g="' + c[0] + '"><h4>' + c[0] + '</h4><div class="rtp-grid">' + c[1].map(tile).join("") + '</div></div>'; }).join("") +
       '<p class="rtp-none" hidden>찾는 종목이 없어요. 아래 "직접 입력"으로 넣어 주세요</p></div>' +
       (allowFree ? '<button type="button" class="rtadd rtp-free">✎ 목록에 없는 종목 직접 입력</button>' : '');
@@ -415,6 +444,8 @@
     sh.querySelector(".rtp-list").addEventListener("click", function (e) {
       var t = e.target.closest(".rtp-t"); if (!t) return;
       var n = t.getAttribute("data-n"), src = mineBy[n];
+      if (n === opt.cur) { attToast("지금 이 종목이에요 · 바꿀 다른 종목을 골라 주세요"); return; }
+      if (has[n] && opt.block) { attToast(n + "은(는) 이날에 벌써 있어요 · 다른 종목을 골라 주세요"); return; }
       sh.close();
       onPick({ name: n, en: (src && src.en) || rtEnOf(n), tip: src ? src.tip || "" : "", sets: src ? clone(src.sets) : null });
     });
@@ -884,14 +915,14 @@
       rtPost({ a: "routine_save", rec: { base: RT_BASE, routine: out, by: "m" } }).then(function (j) {
         if (!j || !j.ok || !j.routine) {
           ok.disabled = false; ok.textContent = "저장하기";
-          sh.msg(j && (j.error === "key" || j.error === "perm") ? "지금은 선생님만 고칠 수 있어요 · 선생님께 말씀해 주세요" : j && j.error === "size" ? "루틴이 너무 길어요 · 종목을 조금 줄여 주세요" : "저장이 안 됐어요 · 다시 눌러 주세요");
+          sh.msg(j && (j.error === "key" || j.error === "perm") ? "지금은 선생님만 고칠 수 있어요 · 선생님께 말씀해 주세요" : j && j.error === "size" ? "루틴이 너무 길어요 · 종목을 조금 줄여 주세요" : "저장이 안 됐어요 · 다시 눌러 주세요 (고친 건 이 폰에 남아 있어요)");
           return;
         }
         try { localStorage.setItem(RT_LS, JSON.stringify(j.routine)); } catch (x) {}
-        RT_EDIT = null; rtUse(j.routine); RT_STALE = null;
+        RT_EDIT = null; rtDraftClear(); tswClear(); rtUse(j.routine); RT_STALE = null;
         sh.close(); rerender();
         attToast("저장했어요 · 선생님도 볼 수 있어요");
-      }).catch(function () { ok.disabled = false; ok.textContent = "저장하기"; sh.msg(rtNetMsg()); });
+      }).catch(function () { ok.disabled = false; ok.textContent = "저장하기"; sh.msg(rtNetMsg() + " · 고친 건 이 폰에 남아 있어요"); });
       return true;
     }, "저장하기");
   }
@@ -920,7 +951,7 @@
       rtPost({ a: "routine_save", key: key, rec: { base: RT_BASE, routine: out, notice: nt } }).then(function (j) {
         if (!j || !j.ok || !j.routine) { ok.disabled = false; ok.textContent = "반영하기"; rtErr(j && j.ok ? { error: "action" } : j, sh); return; }
         try { localStorage.setItem("ptkey", key); localStorage.setItem(RT_LS, JSON.stringify(j.routine)); } catch (x) {}
-        RT_EDIT = null; rtUse(j.routine); RT_STALE = null;
+        RT_EDIT = null; rtDraftClear(); rtUse(j.routine); RT_STALE = null;
         grSeed(key);
         sh.close(); rerender();
         attToast("회원님 노트에 바로 반영됐어요");
@@ -949,7 +980,7 @@
       rtPost({ a: "routine_reset", key: key }).then(function (j) {
         if (!j || !j.ok) { ok.disabled = false; ok.textContent = "되돌리기"; rtErr(j, sh); return; }
         try { localStorage.setItem("ptkey", key); localStorage.removeItem(RT_LS); } catch (x) {}
-        RT_EDIT = null; rtUse(null);
+        RT_EDIT = null; rtDraftClear(); rtUse(null);
         sh.close(); rerender();
         attToast("처음 루틴으로 돌아갔어요");
       }).catch(function () { ok.disabled = false; ok.textContent = "되돌리기"; sh.msg(rtNetMsg()); });
@@ -971,9 +1002,12 @@
       if (MEM_EDIT && /^(copy|createcopy|reset|info|item)$/.test(act)) return;
       if (act === "start" || act === "create") useMark(MEM_EDIT ? "내 루틴 고치기" : "");
       var d = dk && dayByKey(dk);
+      if (act === "dropdraft") { rtDraftClear(); rerender(); attToast("고치던 건 버렸어요"); return; }
       if (act === "start" || act === "create") {
+        var dr = act === "start" ? rtDraftGet() : null;
         if (act === "create") M.routine = rtNewRoutine();
-        RT_EDIT = { saved: act === "create" ? null : clone(M.routine), dirty: act === "create" ? 1 : 0 };
+        RT_EDIT = { saved: act === "create" ? null : clone(M.routine), dirty: act === "create" ? 1 : 0, src: rtSrc() };
+        if (dr) { M.routine = clone(dr.routine); RT_EDIT.dirty = dr.dirty || 1; attToast("저장 안 한 고친 내용을 이어서 보여 드려요"); }
         if (act === "create") { location.hash = "#routine-mon"; }
         rerender(); return;
       }
@@ -983,11 +1017,11 @@
           clearTimeout(rtDelTimer); rtDelTimer = setTimeout(function () { b.classList.remove("sure"); b.textContent = "취소"; }, 2500);
           return;
         }
-        M.routine = RT_EDIT.saved; RT_EDIT = null; rerender(); return;
+        M.routine = RT_EDIT.saved; RT_EDIT = null; rtDraftClear(); rerender(); return;
       }
       if (act === "save") { rtSaveSheet(); return; }
       if (act === "copy") { rtCopySheet(); return; }
-      if (act === "createcopy") { RT_EDIT = { saved: null, dirty: 0 }; M.routine = rtNewRoutine(); location.hash = ROT ? "#routine" : "#routine-mon"; rerender(); rtCopySheet(); return; }
+      if (act === "createcopy") { RT_EDIT = { saved: null, dirty: 0, src: rtSrc() }; M.routine = rtNewRoutine(); location.hash = ROT ? "#routine" : "#routine-mon"; rerender(); rtCopySheet(); return; }
       if (act === "reset") { rtResetSheet(); return; }
       if (act === "info") { rtInfoSheet(); return; }
       if (act === "week") { rtWeekSheet(); return; }

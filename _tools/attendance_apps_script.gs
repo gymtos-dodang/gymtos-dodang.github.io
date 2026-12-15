@@ -477,11 +477,12 @@ function doGet(e) {
   for (let i = 1; i < all.length; i++) {
     if (all[i][0] === m) days[txt_(all[i][2], 'yyyy-MM-dd')] = txt_(all[i][3], 'HH:mm');
   }
-  let routine = null, bnotices = [], kv = {};
-  try { routine = rtGet_(m); } catch (err) {}
+  let routine = null, bnotices = [], kv = {}, rtErr = 0, kvErr = 0;
+  // 2026-12-15 읽기 실패를 "없음"과 구분 — 회원님이 고친 루틴이 예전 걸로 되돌아가던 문제 (앱은 rtErr/kvErr면 그 칸을 무시)
+  try { routine = rtGet_(m); } catch (err) { rtErr = 1; }
   try { bnotices = bnList_(); } catch (err) {}
-  try { kv = kvFor_(m); } catch (err) {}
-  return json_({ ok: true, days: days, routine: routine, bnotices: bnotices, kv: kv, meal: 1, eye: 1 });   // meal: 1 = 먹은 기록을 쓸 수 있는 창고
+  try { kv = kvFor_(m); } catch (err) { kvErr = 1; }
+  return json_({ ok: true, days: days, routine: routine, bnotices: bnotices, kv: kv, rtErr: rtErr, kvErr: kvErr, meal: 1, eye: 1 });   // meal: 1 = 먹은 기록을 쓸 수 있는 창고
 }
 
 /* 선생님 페이지용: 회원 여러 명의 출석·폰 루틴·저장소를 시트 한 번씩만 읽어서 */

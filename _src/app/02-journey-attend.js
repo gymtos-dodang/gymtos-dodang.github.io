@@ -408,7 +408,11 @@
   function attCall(q) {
     return fetch(ATT_API + "?m=" + encodeURIComponent(SLUG) + (q || ""), { cache: "no-store" })
       .then(function (r) { return r.json(); })
-      .then(function (j) { if (!j || !j.ok) throw new Error("save"); mlFlag(j); ebFlag(j); attApply(j.days); if ("routine" in j) rtServer(j.routine); if ("bnotices" in j) bnServer(j.bnotices); if ("kv" in j) { grServer(j.kv); dbServer(j.kv); lgServer(j.kv); rxServer(j.kv); rtpServer(j.kv); flServer(j.kv); bgServer(j.kv); pfServer(j.kv); mvServer(j.kv); tswServer(j.kv); clsServer(j.kv); fvServer(j.kv); stkServer(j.kv); rkServer(j.kv); pumpServer(j.kv); useServer(j.kv); } return j; });
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error("save"); mlFlag(j); ebFlag(j); attApply(j.days);
+        /* 2026-12-15 창고가 잠깐 바빠 kv를 빈 채로(읽기 실패) 주면 루틴·권한·기록을 "없음"으로 읽어 회원님이 고친 루틴이 예전 걸로 되돌아갔음 → 빈 kv면 루틴 null·kv는 무시 */
+        var kvOk = !!(j.kv && typeof j.kv === "object" && Object.keys(j.kv).length) && !j.kvErr;
+        if ("routine" in j && !j.rtErr && (j.routine || kvOk)) rtServer(j.routine); if ("bnotices" in j) bnServer(j.bnotices); if ("kv" in j && kvOk) { grServer(j.kv); dbServer(j.kv); lgServer(j.kv); rxServer(j.kv); rtpServer(j.kv); flServer(j.kv); bgServer(j.kv); pfServer(j.kv); mvServer(j.kv); tswServer(j.kv); clsServer(j.kv); fvServer(j.kv); stkServer(j.kv); rkServer(j.kv); pumpServer(j.kv); useServer(j.kv); } return j; });
   }
   function attSync() {
     if (!ATT_API) return;

@@ -4500,6 +4500,19 @@ html.pet-off .pfball { display: none !important; }
 .rp.r9 .r9-quote p { margin: 0; font-size: 34px; font-weight: 700; line-height: 1.45; color: #1E2330; }
 .rp.r9 .r9-foot { font-size: 28px; color: #5B6170; text-align: right; }
 
+/* 2026-12-15 회원님 루틴 고치기 오류 고침 + 쉽게 — 종목 고르기 '지금 종목·이날에 있음' 표시, 이름 칸 눌러 바꾸기, 저장 안 한 루틴 띠, 알림이 저장 띠에 안 가리게 */
+.rtp-t { position: relative; }
+.rtp-t .rtp-b { position: absolute; top: 4px; right: 4px; font-style: normal; font-size: 10px; font-weight: 800; line-height: 1; padding: 3px 6px; border-radius: 999px; background: var(--ink); color: var(--paper); }
+.rtp-t.is-cur, .rtp-t.is-has { opacity: .5; }
+.rtp-t.is-cur { border-color: var(--ink); }
+.w2e .w2b[data-w2name] { cursor: pointer; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+.w2e .w2b[data-w2name]:active { background: var(--tint); }
+.w2e .w2e-chg { display: inline-block; font-size: 11.5px; font-weight: 800; color: var(--primary); background: var(--tint); border-radius: 999px; padding: 3px 9px; margin: 2px 4px 0 0; }
+.rtbar.mem.draft { border-style: dashed; flex-wrap: wrap; }
+.rtbar.mem.draft .rtb:not(.fill) { background: var(--paper); color: var(--ink); border: 1.5px solid var(--line); }
+html.rt-editing .atttoast { bottom: calc(164px + env(safe-area-inset-bottom, 0px)); }
+html.rt-editing .view { padding-bottom: 96px; }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
