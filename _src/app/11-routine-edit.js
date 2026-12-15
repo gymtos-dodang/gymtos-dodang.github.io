@@ -144,7 +144,7 @@
     document.documentElement.classList.add("rts-open");
     var sh = bg.firstChild, t0 = Date.now();
     /* 2026-12-15 그림을 꾹 누르거나 두 번 누르면 손을 뗄 때 클릭이 방금 열린 창(종목 칸·바깥)에 떨어져 엉뚱한 종목이 골라지거나 창이 닫혔음 → 0.4초 동안은 무시 */
-    bg.addEventListener("click", function (e) { if (Date.now() - t0 < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+    bg.addEventListener("click", function (e) { if (e.isTrusted && Date.now() - t0 < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
     function close() { bg.remove(); if (!document.querySelector(".rtsheet-bg")) document.documentElement.classList.remove("rts-open"); }
     bg.addEventListener("click", function (e) {
       if (e.target === bg || e.target.closest("[data-close]")) close();
