@@ -45,7 +45,10 @@ FVW, FVH = round(VW * S) // 2 * 2, round(VH * S) // 2 * 2
 
 # ---------- stages ----------
 # 인트로: 썸네일 화면(INTRO_HOLD초) → 영상이 줄어들며 카드 자리로 들어감(INTRO_TR초) → 본편
-INTRO_HOLD, INTRO_TR = SPEC.get("intro_hold", 1.5), 0.75
+# 인트로 (2026-12-15 "이 틀로 가자"): 기본은 훅 — 첫 프레임부터 움직이는 영상 위에 큰 질문형 훅, 해부도는 2단계부터
+# 예전 썸네일 인트로가 필요하면 spec "intro_style": "thumb"
+HOOKMODE = SPEC.get("intro_style", "hook") == "hook" and SPEC.get("style", "overlay") == "overlay"
+INTRO_HOLD, INTRO_TR = (SPEC.get("hook_hold", 2.2), 0.5) if HOOKMODE else (SPEC.get("intro_hold", 1.5), 0.75)
 T_MAIN = INTRO_HOLD + INTRO_TR
 cut = SPEC.get("stage_times") or [T_MAIN + (DUR - T_MAIN) * f for f in (0, 0.24, 0.485, 0.735)]
 BASE = [
@@ -155,7 +158,7 @@ def place(Lr):
     return np.array(out.convert("RGB"), dtype=np.uint8)
 LG = Image.open(LOGO).convert("RGBA"); LG = LG.resize((int(LG.width * 72 / LG.height), 72), Image.LANCZOS)
 
-def stage_layer_ov(si, blank=False):
+def stage_layer_ov(si, blank=False, part="all"):
     """overlay 스타일: 투명 바탕에 칩·해부도 카드·글자만 그린 RGBA(미리 곱한 알파) 배열"""
     st = STAGES[si]; L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
     T = Image.new("RGBA", (W, H), (0, 0, 0, 0)); t = ImageDraw.Draw(T)      # 그림자 받는 글자 층
@@ -165,7 +168,7 @@ def stage_layer_ov(si, blank=False):
         ws = [66 + text_w(d, s["key"], fc) + 12 + text_w(d, s["en"], fe, 2) + 28 for s in STAGES]
         if sum(ws) + 36 <= SAFE_R - SAFE_L: break
     x = SAFE_L + (SAFE_R - SAFE_L - sum(ws) - 36) / 2; y0, y1 = 190, 256
-    for i, s in enumerate(STAGES):
+    for i, s in enumerate(STAGES if part != "card" else []):
         w = ws[i]; act, done = i == si, i < si
         d.rounded_rectangle((x, y0, x + w, y1), 33, fill=(26, 26, 30, 215) if act else (30, 26, 28, 120), outline=(255, 255, 255, 55), width=2)
         cx, cy = x + 34, (y0 + y1) / 2
@@ -181,24 +184,25 @@ def stage_layer_ov(si, blank=False):
         spaced(d, (tx + text_w(d, s["key"], fc) + 12, cy - fe.size * 0.6), s["en"], fe, (255, 255, 255, 180 if act else 140), 2)
         x += w + 12
     # 해부도 카드(어두운 반투명) + 그림 + 범례
-    d.rounded_rectangle(CARD, 36, fill=(16, 14, 16, 105), outline=(255, 255, 255, 45), width=2)
     k = st["diag"]
-    for c, v in ((C1, "front"), (C2, "back")):
-        im = DIAG[(k, v)]; L.alpha_composite(im, (int(c - im.width / 2), DY + (DH - im.height)))
-    ly = DY + DH + 34
-    for c, a, b in ((C1, "FRONT", "앞"), (C2, "BACK", "뒤")):
-        f1, f2 = F("Bold", 21), F("Medium", 21)
-        x0 = c - (text_w(d, a, f1, 6) + 14 + text_w(d, b, f2)) / 2
-        e = spaced(d, (x0, ly), a, f1, (255, 255, 255, 210), 6)
-        d.text((e + 14, ly), b, font=f2, fill=(255, 255, 255, 210))
-    gy = ly + 84; lx = CARD[0] + 32
-    for col, a, b, on in ((MP_RGB, "주동근", "PRIME", k >= 2), ((237, 183, 185), "협력근", "SYNERGIST", k >= 3)):
-        al = 255 if on else 110
-        d.rounded_rectangle((lx, gy - 11, lx + 42, gy + 11), 11, fill=col + (al,))
-        d.text((lx + 56, gy), a, font=F("Bold", 28), fill=(255, 255, 255, al), anchor="lm")
-        spaced(d, (lx + 56 + text_w(d, a, F("Bold", 28)) + 12, gy - 9), b, F("Medium", 17), (255, 255, 255, min(al, 190)), 4)
-        gy += 58
-    if not blank:
+    if part != "text":
+      d.rounded_rectangle(CARD, 36, fill=(16, 14, 16, 105), outline=(255, 255, 255, 45), width=2)
+      for c, v in ((C1, "front"), (C2, "back")):
+          im = DIAG[(k, v)]; L.alpha_composite(im, (int(c - im.width / 2), DY + (DH - im.height)))
+      ly = DY + DH + 34
+      for c, a, b in ((C1, "FRONT", "앞"), (C2, "BACK", "뒤")):
+          f1, f2 = F("Bold", 21), F("Medium", 21)
+          x0 = c - (text_w(d, a, f1, 6) + 14 + text_w(d, b, f2)) / 2
+          e = spaced(d, (x0, ly), a, f1, (255, 255, 255, 210), 6)
+          d.text((e + 14, ly), b, font=f2, fill=(255, 255, 255, 210))
+      gy = ly + 84; lx = CARD[0] + 32
+      for col, a, b, on in ((MP_RGB, "주동근", "PRIME", k >= 2), ((237, 183, 185), "협력근", "SYNERGIST", k >= 3)):
+          al = 255 if on else 110
+          d.rounded_rectangle((lx, gy - 11, lx + 42, gy + 11), 11, fill=col + (al,))
+          d.text((lx + 56, gy), a, font=F("Bold", 28), fill=(255, 255, 255, al), anchor="lm")
+          spaced(d, (lx + 56 + text_w(d, a, F("Bold", 28)) + 12, gy - 9), b, F("Medium", 17), (255, 255, 255, min(al, 190)), 4)
+          gy += 58
+    if not blank and part != "card":
         # 헤더 (흰 글자)
         hy = 372; num, title, sub = st["num"], st["title"], st["sub"]
         t.text((SAFE_L, hy), num, font=SERIF(88), fill=LR + (255,), anchor="ls")
@@ -436,6 +440,7 @@ if OVL:
     _y = np.arange(H, dtype=np.float32)
     G_TH = np.clip(np.clip((300 - _y) / 300, 0, 1) * 0.35 + np.clip((_y - 1000) / 900, 0, 1) ** 1.2 * 0.9, 0, 0.92)[:, None, None]
     G_MAIN = np.clip(np.clip((560 - _y) / 560, 0, 1) * 0.5 + np.clip((_y - (PANEL_Y0 - 420)) / 700, 0, 1) ** 1.2 * 0.9 * SPEC.get("main_bottom_grad", 0.0), 0, 0.92)  # 본편 하단 그라데이션: 2026-12-13부터 기본 없음(썸네일에만), 되살리려면 spec 1.0[:, None, None]
+    G_MAIN = np.asarray(G_MAIN).reshape(-1, 1, 1)                     # 2026-12-15 수정: 주석 안에 들어가 있던 [:, None, None] 대신
     G_COL = np.array([14, 10, 12], np.float32)
     _tt = np.array(thumb_overlay(0.0), np.float32); TT_RGB, TT_A = _tt[..., :3], _tt[..., 3:] / 255
     _cx0, _cy0, _cx1, _cy1 = CARD
@@ -446,6 +451,7 @@ def _ov_put(img, lay, k=1.0):
     return img * (1 - a) + lay[..., :3].astype(np.float32) * k
 
 def frame_ov(i, full):
+    if HOOKMODE: return frame_hook(i, full)
     t = i / FPS
     img = full.astype(np.float32)
     p = ease(min(max((t - INTRO_HOLD) / INTRO_TR, 0), 1))
@@ -477,6 +483,107 @@ def frame_ov(i, full):
             k = pp * min((t - STAGES[3]["t0"]) / 0.35, 1) * 0.55
             img[GROI] = img[GROI] * (1 - gl_roi * k) + np.array([214, 52, 60], np.float32) * gl_roi * k
         # 진행 막대 (칩 바로 아래)
+        b0, b1 = 276, 282; bw = int((SAFE_R - SAFE_L) * min(i / max(N - 1, 1), 1))
+        img[b0:b1, SAFE_L:SAFE_R] = img[b0:b1, SAFE_L:SAFE_R] * (1 - 0.5 * q) + 110 * 0.5 * q
+        img[b0:b1, SAFE_L:SAFE_L + bw] = img[b0:b1, SAFE_L:SAFE_L + bw] * (1 - q) + 255 * q
+    return np.clip(img, 0, 255).astype(np.uint8)
+
+# ---------- 훅 인트로 (2026-12-15 확정: 첫 프레임부터 움직이는 영상 + 큰 질문형 훅) ----------
+if OVL and HOOKMODE:
+    TXT_L = [np.array(stage_layer_ov(i, False, "text")) for i in range(4)]
+    TXT_B = [np.array(stage_layer_ov(i, True, "text")) for i in range(4)]
+    CRD_L = [np.array(stage_layer_ov(i, True, "card")) for i in range(4)]
+    ANAT_T = SPEC.get("anat_from") or STAGES[1]["t0"]                 # 해부도 카드가 나오는 시각 (기본: 2단계 주동근부터)
+    _hk = SPEC.get("hook", ["", ""])
+    HOOK_LINES = SPEC.get("hook_lines") or [[SPEC["name_ko"] + ",", "s"], [_hk[0], "w"], [_hk[1], "r"]]
+    def _prem(im):
+        a = np.array(im, np.float32); a[..., :3] *= a[..., 3:] / 255; return a
+    def hook_layers():
+        lines = HOOK_LINES                                            # [[글자, "s"(작은 흰)|"w"(큰 흰)|"r"(레드 상자)], ...]
+        MW = SAFE_R - SAFE_L
+        g = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        y = np.arange(H, dtype=np.float32)
+        top = SPEC.get("hook_y", 330)
+        al = np.clip(1 - (y - (top + 700)) / 600, 0, 1) ** 1.3 * 0.68   # 훅 뒤 위쪽만 어둡게 (아래는 영상 그대로)
+        ga = np.zeros((H, W, 4), np.uint8); ga[..., :3] = (14, 10, 12); ga[..., 3] = (al * 255)[:, None]
+        G = Image.fromarray(ga, "RGBA")
+        outs = []
+        T = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(T)
+        # 종목 태그
+        ft = F("Bold", 30); tag = SPEC["name_en"]; tw = text_w(d, tag, ft, 6)
+        d.rounded_rectangle((SAFE_L, top - 54, SAFE_L + tw + 56, top), 27, fill=ROSE + (255,))
+        xx = SAFE_L + 28
+        for ch in tag: d.text((xx, top - 27), ch, font=ft, fill=(255, 255, 255, 255), anchor="lm"); xx += d.textlength(ch, font=ft) + 6
+        yy = top + 30
+        layers_ = []
+        for txt, kind in lines:
+            L_ = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dl = ImageDraw.Draw(L_)
+            st_ = {"s": ("Bold", 80), "w": ("Black", 158), "r": ("Black", 96)}[kind]
+            f = fit_font(txt, st_[0], st_[1], MW - (60 if kind == "r" else 0))
+            asc = -f.getbbox("가", anchor="ls")[1]
+            yy += asc + (14 if kind == "s" else 30 if kind == "w" else 64)
+            col = (255, 255, 255, 255) if kind != "r" else (232, 96, 104, 255)
+            if kind == "r":                                            # 답 줄: 딥 레드 상자 위 흰 글자
+                tw_ = dl.textlength(txt, font=f)
+                dl.rounded_rectangle((SAFE_L, yy - asc - 26, SAFE_L + tw_ + 60, yy + 30), 22, fill=ROSE + (240,))
+                dl.text((SAFE_L + 30, yy), txt, font=f, fill=(255, 255, 255, 255), anchor="ls")
+            else:
+                dl.text((SAFE_L, yy), txt, font=f, fill=col, anchor="ls")
+            layers_.append(L_)
+        # 그림자
+        res = []
+        for L_ in [T] + layers_:
+            sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            sh.putalpha(L_.split()[3].filter(ImageFilter.GaussianBlur(10)).point(lambda v: min(255, int(v * 1.4))))
+            o = Image.new("RGBA", (W, H), (0, 0, 0, 0)); o.alpha_composite(sh, (0, 6)); o.alpha_composite(L_)
+            res.append(_prem(o))
+        return _prem(G), res
+    HK_G, HK_T = hook_layers()
+    HK_DELAY = SPEC.get("hook_delays") or [0.0] + [0.45 if kd == "r" else 0.0 for _, kd in HOOK_LINES]   # 태그 + 줄마다 (레드 답 줄은 0.45초 뒤)
+
+def _put_prem(img, lay, k=1.0):
+    a = lay[..., 3:] * (k / 255)
+    return img * (1 - a) + lay[..., :3] * k
+
+def _shift(a, dy):
+    if dy <= 0: return a
+    o = np.zeros_like(a); o[dy:] = a[:-dy]; return o
+
+def frame_hook(i, full):
+    t = i / FPS
+    img = full.astype(np.float32)
+    p = ease(min(max((t - INTRO_HOLD) / INTRO_TR, 0), 1))
+    if t < T_MAIN:                                                     # 훅: 첫 프레임부터 동작 + 큰 질문
+        k = max(0.0, 1 - p * 2.2)                                      # 훅은 빨리 사라지고 본편 글자는 그 뒤에
+        img = _put_prem(img, HK_G, 1 - p)
+        for j, lay in enumerate(HK_T):
+            pj = 1.0 if HK_DELAY[j] <= 0 else min(max((t - HK_DELAY[j]) / 0.22, 0), 1)
+            if pj <= 0: continue
+            e = ease(pj); up = int(80 * p)
+            if up: l2 = np.concatenate([lay[up:], np.zeros_like(lay[:up])])      # 본편으로 넘어갈 때 위로 사라짐
+            else: l2 = _shift(lay, int((1 - e) * 26))                           # 등장할 때 살짝 올라오며
+            img = _put_prem(img, l2, e * k)
+    q = ease(min(max((p - 0.45) / 0.55, 0), 1)) if t < T_MAIN else 1.0
+    if q > 0:
+        g = G_MAIN * q; img = img * (1 - g) + G_COL * g
+        si = max(j for j, s in enumerate(STAGES) if t >= s["t0"]) if t >= T_MAIN else 0
+        ca = ease(min(max((t - ANAT_T) / 0.5, 0), 1))                  # 해부도 카드: 동작을 먼저 보여 준 뒤 등장
+        if ca > 0:
+            reg = img[_cy0:_cy1, _cx0:_cx1]
+            if cv2 is not None:
+                bl = cv2.GaussianBlur(reg, (0, 0), 24)
+                img[_cy0:_cy1, _cx0:_cx1] = reg * (1 - CARD_M * ca) + bl * (CARD_M * ca)
+            img = _put_prem(img, CRD_L[si], ca)
+        tr = (t - STAGES[si]["t0"]) / 0.45
+        if si > 0 and tr < 1:
+            if tr < 0.5: b = ease(tr * 2); img = _put_prem(img, TXT_L[si - 1] * (1 - b) + TXT_B[si] * b)
+            else: b = ease(tr * 2 - 1); img = _put_prem(img, TXT_B[si] * (1 - b) + TXT_L[si] * b)
+        else:
+            img = _put_prem(img, TXT_L[si], q)
+        if si == 3 and GROI and t >= STAGES[3]["t0"]:
+            pp = 0.5 - 0.5 * np.cos(2 * np.pi * (t - STAGES[3]["t0"]) / 1.1)
+            k = pp * min((t - STAGES[3]["t0"]) / 0.35, 1) * 0.55
+            img[GROI] = img[GROI] * (1 - gl_roi * k) + np.array([214, 52, 60], np.float32) * gl_roi * k
         b0, b1 = 276, 282; bw = int((SAFE_R - SAFE_L) * min(i / max(N - 1, 1), 1))
         img[b0:b1, SAFE_L:SAFE_R] = img[b0:b1, SAFE_L:SAFE_R] * (1 - 0.5 * q) + 110 * 0.5 * q
         img[b0:b1, SAFE_L:SAFE_L + bw] = img[b0:b1, SAFE_L:SAFE_L + bw] * (1 - q) + 255 * q
@@ -528,7 +635,7 @@ if len(_cv) >= FS:
     print("cover ->", COVER)
 
 if PREVIEW:
-    want = {int(STAGES[s]["t0"] * FPS + 0.6 * FPS) for s in range(4)} | {int(x * FPS) for x in (0.2, INTRO_HOLD + INTRO_TR * 0.3, INTRO_HOLD + INTRO_TR * 0.7)}
+    want = {int(STAGES[s]["t0"] * FPS + 0.6 * FPS) for s in range(4)} | {int(x * FPS) for x in (0.0, 0.2, 0.5, 1.0, INTRO_HOLD + INTRO_TR * 0.3, INTRO_HOLD + INTRO_TR * 0.7) } | ({int(ANAT_T * FPS), int((ANAT_T + 0.3) * FPS)} if HOOKMODE else set())
     i = 0
     while True:
         raw = dec.stdout.read(FS)
