@@ -418,9 +418,14 @@
     if (!ATT_API) return;
     attCall("").then(function () { attRefresh(); badgeCheck(); }).catch(function () {});
   }
-  function attToast(msg) {
-    var t = document.createElement("div"); t.className = "atttoast"; t.textContent = msg;
-    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600);
+  function attToast(msg, act, fn) {   /* act·fn: 2026-12-15 회원님 루틴 고치기 '되돌리기' 버튼 달린 알림 */
+    var t = document.createElement("div"); t.className = "atttoast" + (act ? " act" : ""); t.textContent = msg;
+    if (act) {
+      Array.prototype.forEach.call(document.querySelectorAll(".atttoast.act"), function (x) { x.remove(); });
+      var b = document.createElement("button"); b.type = "button"; b.textContent = act;
+      b.addEventListener("click", function () { t.remove(); if (fn) fn(); }); t.appendChild(b);
+    }
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, act ? 4500 : 2600);
   }
   function setupAttCheck() {
     var b = document.getElementById("attBtn");

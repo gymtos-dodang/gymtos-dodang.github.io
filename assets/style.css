@@ -4513,6 +4513,63 @@ html.pet-off .pfball { display: none !important; }
 html.rt-editing .atttoast { bottom: calc(164px + env(safe-area-inset-bottom, 0px)); }
 html.rt-editing .view { padding-bottom: 96px; }
 
+/* 2026-12-15 회원님 루틴 고치기 = 시안 B "바로 고치기" (선생님 화면은 .w2e 그대로) — 세트 칸 눌러 숫자, 왼쪽으로 밀면 바꾸기·빼기, ≡ 끌어서 순서, 되돌리기 알림 */
+.w2m-hint { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 2px 10px; }
+.w2m-hint span { font-size: 11.5px; font-weight: 700; color: var(--sub); background: var(--paper); border-radius: 99px; padding: 5px 10px; box-shadow: var(--sh-card); }
+.w2-list.ed.w2m-list { gap: 10px; }
+.ex.w2m { display: block; position: relative; background: none; border: 0; padding: 0; margin: 0; min-height: 0; gap: 0; animation: none; border-radius: var(--r-card); overflow: hidden; box-shadow: var(--sh-card); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ex.w2m.rt-fly { position: fixed !important; overflow: hidden; }
+.w2m-act { position: absolute; inset: 0; display: flex; justify-content: flex-end; align-items: stretch; visibility: hidden; background: var(--tint); }
+.ex.w2m.peek .w2m-act, .ex.w2m.swiping .w2m-act { visibility: visible; }
+.w2m-act button { width: 84px; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 800 13px var(--font); cursor: pointer; }
+.w2m-act button em { font-style: normal; font-size: 20px; font-weight: 900; line-height: 1; }
+.w2m-act .w2m-sw { background: var(--ink); color: var(--paper); }
+.w2m-act .w2m-rm { background: var(--key); color: #fff; }
+.w2m-card { position: relative; z-index: 1; background: var(--paper); border-radius: var(--r-card); padding: 12px 12px 12px 6px; touch-action: pan-y; transition: transform .34s cubic-bezier(.22,1,.36,1), box-shadow .2s; }
+.ex.w2m.peek .w2m-card { transform: translateX(-168px); }
+.ex.w2m.open .w2m-card { box-shadow: inset 0 0 0 2px var(--ink); }
+.ex.w2m.rt-press .w2m-card { background: var(--tint); }
+.w2m-card .w2e-top { gap: 8px; }
+.w2m-ham { flex: none; width: 30px; height: 46px; display: grid; place-items: center; color: var(--faint); cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.w2m-ham i { display: block; width: 16px; height: 2px; border-radius: 2px; background: currentColor; box-shadow: 0 5px 0 currentColor, 0 -5px 0 currentColor; }
+.w2m-ham:active { color: var(--ink); }
+.w2m-card .w2b { flex: 1; min-width: 0; cursor: pointer; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+.w2m-card .w2b:active { background: var(--tint); }
+.w2m-sum { font-size: 12px; color: var(--sub); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.w2m-sets { display: flex; gap: 6px; overflow-x: auto; margin: 10px 0 0 6px; padding-bottom: 2px; scrollbar-width: none; }
+.w2m-sets::-webkit-scrollbar { display: none; }
+.w2m-set { flex: none; min-width: 70px; min-height: 48px; padding: 6px 10px; border: 1.5px solid transparent; border-radius: 14px; background: var(--tint); color: var(--ink); text-align: center; font-family: var(--font); cursor: pointer; transition: background .25s, border-color .25s, transform .15s; -webkit-tap-highlight-color: transparent; }
+.w2m-set b { display: block; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.w2m-set small { display: block; font-size: 11px; color: var(--sub); font-variant-numeric: tabular-nums; }
+.w2m-set:active { transform: scale(.95); }
+.w2m-set[aria-pressed="true"] { border-color: var(--ink); background: var(--paper); }
+.w2m.main .w2m-set:not(.add) { background: var(--gold-bg); }
+.w2m.main .w2m-set[aria-pressed="true"] { background: var(--paper); }
+.w2m-set.add { min-width: 50px; font-size: 20px; font-weight: 500; color: var(--sub); }
+.w2m-ed { display: grid; grid-template-rows: 0fr; margin-left: 6px; transition: grid-template-rows .36s cubic-bezier(.22,1,.36,1); }
+.w2m-ed.on, .w2m-ed.go { grid-template-rows: 1fr; }
+.w2m-ed.go { animation: w2mOpen .36s cubic-bezier(.22,1,.36,1); }
+@keyframes w2mOpen { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
+.w2m-ed > div { overflow: hidden; min-height: 0; }
+.w2m-in { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 10px; }
+.w2m-in > div > p { margin: 0 0 4px 4px; font-size: 11px; font-weight: 800; color: var(--sub); }
+.w2m-in > div:only-of-type { grid-column: 1 / -1; }
+.w2m-st { min-height: 48px; border-radius: 14px; }
+.w2m-st button { width: 42px; height: 48px; flex: none; border-radius: 14px; transition: background .15s, transform .15s; -webkit-tap-highlight-color: transparent; }
+.w2m-st button:active { background: color-mix(in srgb, var(--key) 16%, transparent); transform: scale(.9); }
+.w2m-st input { flex: 1; min-width: 0; width: 0; border: 0; background: none; text-align: right; font: 900 17px var(--font); color: var(--ink); padding: 0 2px 0 0; font-variant-numeric: tabular-nums; -webkit-user-select: text; user-select: text; }
+.w2m-st input:only-of-type:not([data-w2n="k"]) { text-align: center; }
+.w2m-st small { flex: none; font-size: 11px; color: var(--sub); padding-right: 2px; }
+.w2m-st input.bump { animation: w2mBump .25s cubic-bezier(.22,1,.36,1); }
+@keyframes w2mBump { 40% { transform: scale(1.18); color: var(--key); } }
+.w2m-row { grid-column: 1 / -1; display: flex; gap: 6px; }
+.w2m-row button { flex: 1; min-height: 44px; border: 0; border-radius: 99px; background: var(--tint); color: var(--ink); font: 800 12.5px var(--font); cursor: pointer; }
+.w2m-row button:disabled { opacity: .4; cursor: default; }
+.w2m-row .w2m-sx { color: var(--bad); }
+.atttoast.act { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 16px; text-align: left; }
+.atttoast.act button { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--key); color: #fff; font: 800 13px var(--font); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .w2m-card, .w2m-ed, .w2m-set { transition: none; } .w2m-ed.go, .w2m-st input.bump { animation: none; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }

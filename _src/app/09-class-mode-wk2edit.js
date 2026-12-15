@@ -611,12 +611,89 @@
     var o = w2DoneMap()[e.name] || {}, k = o.kg || null;
     return { name: e.name, en: e.en || rtEnOf(e.name), tip: e.tip || "", sets: e.sets && e.sets.length ? clone(e.sets) : isCardio(e.name) ? [["20분", null]] : [[15, k], [12, k], [10, k]] };
   }
+  /* ---- 2026-12-15 장동욱 "루틴 수정할때 직관적이고 간편하고 부드럽게" → 시안 셋 중 B "바로 고치기"로 결정. 회원님 고치기 화면만 이걸로 (선생님 화면은 그대로)
+     세트 칸을 누르면 그 세트만 −/+ (아래로 부드럽게 열림, 같은 칸 다시 누르면 닫힘) · 카드를 왼쪽으로 밀거나 ⋯ → 바꾸기·빼기
+     ≡ 를 잡으면 바로 끌어서 순서 · 이름/그림 누르면 종목 바꾸기(그대로) · 빼기·바꾸기는 알림의 '되돌리기'. 시안 페이지: _tools/test/rt-sian.html */
+  var W2M_SEL = 0, W2M_PEEK = -1, W2M_GO = false, W2M_BUMP = "", W2M_SUP = 0, W2M_SW = null;
+  function w2mSum(it) {
+    var s = it.sets || [], r = s.map(function (x) { return x[0]; }), k = s.map(function (x) { return x[1]; }).filter(function (x) { return x != null; });
+    function rng(a, u) { if (!a.length) return ""; var f = a[0], l = a[a.length - 1]; return (f === l ? f : f + "→" + l) + u; }
+    var rs = r.length && r.every(function (x) { return typeof x === "number"; }) ? rng(r, "회") : esc(String(r[0] == null ? "" : r[0]));
+    return s.length + "세트" + (rs ? " · " + rs : "") + (k.length ? " · " + rng(k, "kg") : isCardio(it.name) ? "" : " · 맨몸");
+  }
+  function w2mStep(kind, i, j, v) {
+    var at = ' data-i="' + i + '" data-j="' + j + '"', bump = W2M_BUMP === kind ? ' class="bump"' : '';
+    if (kind === "r") {
+      var num = typeof v === "number";
+      return '<div class="w2-st w2m-st"><button type="button" data-w2a="r-"' + at + ' aria-label="' + (num ? '횟수' : '시간') + ' 줄이기">−</button><input' + bump + ' data-w2n="r"' + at + (num ? ' inputmode="numeric"' : '') + ' value="' + esc(v) + '" aria-label="' + (j + 1) + '세트 ' + (num ? '횟수' : '시간') + '">' + (num ? '<small>회</small>' : '') + '<button type="button" data-w2a="r+"' + at + ' aria-label="' + (num ? '횟수' : '시간') + ' 늘리기">+</button></div>';
+    }
+    return '<div class="w2-st w2m-st"><button type="button" data-w2a="k-"' + at + ' aria-label="무게 줄이기">−</button><input' + bump + ' data-w2n="k"' + at + ' inputmode="decimal" value="' + (v == null ? '' : v) + '" placeholder="맨몸" aria-label="' + (j + 1) + '세트 무게"><small>kg</small><button type="button" data-w2a="k+"' + at + ' aria-label="무게 늘리기">+</button></div>';
+  }
+  function w2mCard(it, i) {
+    var open = i === W2E_OPEN, sel = open ? Math.max(0, Math.min(W2M_SEL, it.sets.length - 1)) : -1, s = sel >= 0 ? it.sets[sel] : null, cd = isCardio(it.name), nm = esc(it.name), pk = i === W2M_PEEK;
+    return '<div class="ex rtdr w2m' + (pk ? ' peek' : '') + (open ? ' open' : '') + (it.tag === "메인" ? ' main' : '') + '" data-di="' + i + '">' +
+      '<div class="w2m-act"><button type="button" class="w2m-sw" data-w2a="pick" data-i="' + i + '"' + (pk ? '' : ' tabindex="-1"') + '><em aria-hidden="true">⇄</em>바꾸기</button><button type="button" class="w2m-rm" data-w2a="del" data-i="' + i + '"' + (pk ? '' : ' tabindex="-1"') + '><em aria-hidden="true">×</em>빼기</button></div>' +
+      '<div class="w2m-card"><div class="w2e-top"><span class="w2m-ham" data-w2grip="' + i + '" title="끌어서 순서 바꾸기" aria-hidden="true"><i></i></span>' +
+        '<span class="w2e-ic" data-w2pick="' + i + '" role="button" tabindex="0" aria-label="' + nm + ' 다른 종목으로 바꾸기">' + w2Tile(it, i) + '<em aria-hidden="true">⇄</em></span>' +
+        '<div class="w2b" data-w2name="' + i + '" role="button" tabindex="0" aria-label="' + nm + ' 다른 종목으로 바꾸기"><h3><span>' + nm + '</span>' + tagChip(it.tag) + '</h3><p class="w2l w2m-sum">' + w2mSum(it) + '</p></div>' +
+        '<button type="button" class="w2e-more" data-w2a="peek" data-i="' + i + '" aria-label="' + nm + ' 바꾸기·빼기 보기" aria-expanded="' + pk + '">⋯</button></div>' +
+      '<div class="w2m-sets">' + it.sets.map(function (x, j) {
+        return '<button type="button" class="w2m-set" data-w2a="sel" data-i="' + i + '" data-j="' + j + '" aria-pressed="' + (j === sel) + '" aria-label="' + (j + 1) + '세트 고치기"><b>' + (typeof x[0] === "string" ? esc(x[0]) : x[0] + '회') + '</b><small>' + (x[1] == null ? (cd ? '유산소' : '맨몸') : x[1] + 'kg') + '</small></button>';
+      }).join("") + '<button type="button" class="w2m-set add" data-w2a="sadd" data-i="' + i + '" aria-label="' + nm + ' 세트 더하기">+</button></div>' +
+      '<div class="w2m-ed' + (open ? (W2M_GO ? ' go' : ' on') : '') + '"><div>' + (s ? '<div class="w2m-in"><div><p>' + (sel + 1) + '세트 ' + (typeof s[0] === "number" ? '횟수' : '시간') + '</p>' + w2mStep("r", i, sel, s[0]) + '</div>' +
+        (cd ? '' : '<div><p>무게</p>' + w2mStep("k", i, sel, s[1]) + '</div>') +
+        '<div class="w2m-row"><button type="button" data-w2a="copy" data-i="' + i + '" data-j="' + sel + '"' + (it.sets.length > 1 ? '' : ' disabled') + '>이 숫자로 전체 세트</button><button type="button" class="w2m-sx" data-w2a="sx" data-i="' + i + '" data-j="' + sel + '"' + (it.sets.length > 1 ? '' : ' disabled') + '>이 세트 빼기</button></div></div>' : '') + '</div></div></div></div>';
+  }
+  function w2mPeek(i) {   /* 다시 그리지 않고 밀린 카드만 바꿈(부드럽게) */
+    W2M_PEEK = i;
+    Array.prototype.forEach.call(document.querySelectorAll(".ex.w2m"), function (w) {
+      var on = +w.getAttribute("data-di") === i;
+      w.classList.toggle("peek", on);
+      Array.prototype.forEach.call(w.querySelectorAll(".w2m-act button"), function (b) { if (on) b.removeAttribute("tabindex"); else b.setAttribute("tabindex", "-1"); });
+      var m = w.querySelector(".w2e-more"); if (m) m.setAttribute("aria-expanded", String(on));
+    });
+  }
+  /* 카드 왼쪽으로 밀기 */
+  document.addEventListener("pointerdown", function (e) {
+    W2M_SW = null;
+    var c = e.target.closest && e.target.closest(".w2m-card");
+    if (!c || !RT_EDIT || !MEM_EDIT || (e.button && e.button !== 0) || e.target.closest(".w2m-ed, [data-w2grip], input")) return;
+    var w = c.parentNode, i = +w.getAttribute("data-di");
+    W2M_SW = { c: c, w: w, i: i, x0: e.clientX, y0: e.clientY, dx: 0, lock: 0, pid: e.pointerId, base: W2M_PEEK === i ? -168 : 0 };
+  });
+  document.addEventListener("pointermove", function (e) {
+    var S = W2M_SW; if (!S || e.pointerId !== S.pid) return;
+    if (RT_DRAG) { W2M_SW = null; return; }
+    var mx = e.clientX - S.x0, my = e.clientY - S.y0;
+    if (!S.lock) { if (Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my) * 1.2) S.lock = 1; else if (Math.abs(my) > 8) { W2M_SW = null; return; } else return; }
+    S.dx = Math.max(-190, Math.min(0, mx + S.base));
+    S.c.style.transition = "none"; S.w.classList.add("swiping"); S.c.style.transform = "translateX(" + S.dx + "px)";
+  });
+  function w2mUp(e) {
+    var S = W2M_SW; if (!S || e.pointerId !== S.pid) return; W2M_SW = null;
+    if (!S.lock) return;
+    W2M_SUP = Date.now();
+    S.c.style.transition = ""; S.c.style.transform = "";
+    w2mPeek(S.dx < -70 ? S.i : (W2M_PEEK === S.i ? -1 : W2M_PEEK));
+    setTimeout(function () { S.w.classList.remove("swiping"); }, 360);
+  }
+  document.addEventListener("pointerup", w2mUp); document.addEventListener("pointercancel", w2mUp);
+  document.addEventListener("click", function (e) {   /* 민 뒤 손 뗄 때 눌림 막기 · 밀린 카드는 아무 데나 누르면 닫힘 */
+    if (!RT_EDIT || !MEM_EDIT) return;
+    var w = e.target.closest && e.target.closest(".ex.w2m");
+    if (w && W2M_SUP > Date.now() - 350 && e.target.closest(".w2m-card")) { e.preventDefault(); e.stopPropagation(); return; }
+    if (W2M_PEEK < 0 || (e.target.closest && e.target.closest(".w2m-act, [data-w2a=peek]"))) return;
+    var pk = w && +w.getAttribute("data-di") === W2M_PEEK;
+    w2mPeek(-1);
+    if (pk) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
   function w2EditList(d, sel) {
-    if (W2E_DAY !== sel) { W2E_DAY = sel; W2E_OPEN = -1; }
+    if (W2E_DAY !== sel) { W2E_DAY = sel; W2E_OPEN = -1; W2M_PEEK = -1; }
     var R = M.routine;
     var h = '<div class="w2e-recbar"><div><b>' + (MEM_EDIT ? '뭘 할지 모르겠다면' : '추천 루틴') + '</b><span>' + (MEM_EDIT ? '누르면 이날 종목을 알아서 골라 줘요 · 마음에 안 들면 한 번 더' : '누를 때마다 이날 종목을 랜덤으로 바꿔요 · 워밍업은 그대로') + '</span></div><button type="button" data-w2a="shuffle">🎲 추천 루틴</button></div>' +
-      (MEM_EDIT ? '<p class="w2e-hint"><b>종목 이름이나 그림</b>을 누르면 다른 종목으로 바꿔요 · <b>숫자 줄</b>을 누르면 횟수·무게 · 카드를 <b>꾹</b> 눌러 끌면 순서</p><div class="w2-list ed">' : '<p class="w2e-hint"><b>그림</b>을 누르거나 꾹 누르면 바로 종목 바꾸기 · 세트 줄을 누르면 숫자 고치기 · <b>×</b> 빼기 · 카드를 <b>꾹</b> 눌러 끌면 순서·요일</p><div class="w2-list ed">');
+      (MEM_EDIT ? '<div class="w2m-hint"><span>이름 누르면 바꾸기</span><span>세트 눌러 숫자</span><span>← 밀면 바꾸기·빼기</span><span>≡ 끌어서 순서</span></div><div class="w2-list ed w2m-list">' : '<p class="w2e-hint"><b>그림</b>을 누르거나 꾹 누르면 바로 종목 바꾸기 · 세트 줄을 누르면 숫자 고치기 · <b>×</b> 빼기 · 카드를 <b>꾹</b> 눌러 끌면 순서·요일</p><div class="w2-list ed">');
     h += d.items.map(function (it, i) {
+      if (MEM_EDIT) return w2mCard(it, i);
       var open = i === W2E_OPEN, step = w2Step(it) || 5;
       var chips = it.sets.map(function (s) { return '<span><b>' + (typeof s[0] === "string" ? esc(s[0]) : s[0] + '회') + '</b>' + (s[1] == null ? (isCardio(it.name) ? '' : '맨몸') : s[1] + 'kg') + '</span>'; }).join("");
       var ed = !open ? '' : '<div class="w2e-ed">' + it.sets.map(function (s, j) {
@@ -742,8 +819,9 @@
       if (it.tag) out.tag = it.tag;
       if (isCardio(x.name) !== isCardio(it.name)) out.sets = w2NewItem(x).sets;
       else if ((o.kg || clsPrevSets(x.name)) && !isCardio(x.name)) out.sets = clsFill(out.sets, x.name, o.kg);
-      d.items[i] = out; W2E_OPEN = i; rtDirty();
-      attToast(it.name + " → " + x.name + " · " + (o.kg ? "무게는 지난 기록 " + o.kg + "kg" : "무게를 확인해 주세요"));
+      d.items[i] = out; W2E_OPEN = MEM_EDIT ? -1 : i; rtDirty();
+      var msg = it.name + " → " + x.name + " · " + (o.kg ? "무게는 지난 기록 " + o.kg + "kg" : "무게를 확인해 주세요");
+      if (MEM_EDIT) { W2E_UNDO = { dk: dk, at: i, it: it, now: out, swap: 1 }; attToast(msg, "되돌리기", function () { w2eUndo(dk); }); } else attToast(msg);
     }, false, rec, { cur: it.name, has: w2Has(d), block: MEM_EDIT });
     var cb = c && !rec.length && sh && sh.querySelector('.rtp-f [data-g="' + c + '"]'); if (cb) cb.click();
   }
@@ -783,7 +861,7 @@
       var cats = w2DayCats(d);
       rtPicker(dayName(dk) + " · 종목 추가", function (x) {
         if (!x) { rtItemSheet(dk, -1, null); return; }
-        d.items.push(w2NewItem(x)); W2E_OPEN = d.items.length - 1; rtDirty(); attToast(x.name + " 넣었어요 · 세트를 확인해 주세요");
+        d.items.push(w2NewItem(x)); W2E_OPEN = d.items.length - 1; W2M_SEL = 0; W2M_GO = true; rtDirty(); W2M_GO = false; attToast(x.name + " 넣었어요 · " + (MEM_EDIT ? "세트를 눌러 무게를 정해요" : "세트를 확인해 주세요"));
       }, true, w2Rec(d, cats), { has: w2Has(d), block: MEM_EDIT });
       return;
     }
@@ -793,22 +871,53 @@
       rtDirty(); attToast("종목 " + (r.n - r.add) + "개를 바꿨어요" + (r.add ? " · " + r.add + "개 채움(최소 " + W2E_MIN + "종목)" : "") + (r.noKg ? " · 무게 확인이 필요한 종목 " + r.noKg + "개" : "") + " · 한 번 더 누르면 또 바뀌어요");
       return;
     }
-    if (a === "undo") { var U = W2E_UNDO; W2E_UNDO = null; if (U && U.dk === dk) { var ua = Math.min(U.at, d.items.length); d.items.splice(ua, 0, U.it); W2E_OPEN = -1; rtDirty(); attToast(U.it.name + " 되돌렸어요"); } return; }
+    if (a === "undo") { w2eUndo(dk); return; }
     var it = d.items[i]; if (!it) return;
-    if (a === "del") { W2E_UNDO = { dk: dk, at: i, it: it }; d.items.splice(i, 1); W2E_OPEN = -1; rtDirty(); attToast(it.name + " 뺐어요 · '되돌리기'로 다시 넣어요"); return; }
+    if (a === "del") {
+      W2E_UNDO = { dk: dk, at: i, it: it }; d.items.splice(i, 1); W2E_OPEN = -1; W2M_PEEK = -1; rtDirty();
+      if (MEM_EDIT) attToast(it.name + " 뺐어요", "되돌리기", function () { w2eUndo(dk); }); else attToast(it.name + " 뺐어요 · '되돌리기'로 다시 넣어요");
+      return;
+    }
     if (a === "open") { W2E_OPEN = W2E_OPEN === i ? -1 : i; rerender(); return; }
     if (a === "more") { w2eMenu(d, dk, i); return; }
+    /* 회원님 B 화면 (2026-12-15) */
+    if (a === "peek") { w2mPeek(W2M_PEEK === i ? -1 : i); return; }
+    if (a === "pick") { w2mPeek(-1); w2ePick(dk, i); return; }
+    if (a === "sel") {
+      var card = b.closest(".ex.w2m"), ed = card && card.querySelector(".w2m-ed");
+      if (W2E_OPEN === i && W2M_SEL === j) {   /* 같은 세트 다시 누름 → 다시 그리지 않고 부드럽게 닫기 */
+        W2E_OPEN = -1; if (ed) ed.classList.remove("on", "go"); if (card) card.classList.remove("open");
+        Array.prototype.forEach.call(card ? card.querySelectorAll(".w2m-set") : [], function (x) { x.setAttribute("aria-pressed", "false"); });
+        return;
+      }
+      W2M_GO = W2E_OPEN !== i; W2E_OPEN = i; W2M_SEL = j; W2M_PEEK = -1; rerender(); W2M_GO = false; return;
+    }
     var step = w2Step(it) || 5, s = it.sets[j];
+    if (a === "copy") {
+      if (!s) return; it.sets = it.sets.map(function () { return [s[0], s[1]]; }); rtDirty();
+      attToast("세트 " + it.sets.length + "개 모두 " + (typeof s[0] === "number" ? s[0] + "회" : s[0]) + (s[1] == null ? "" : " · " + s[1] + "kg") + "로 맞췄어요"); return;
+    }
     if (a === "tag") { var v = b.getAttribute("data-v"); if (v) it.tag = v; else delete it.tag; }
-    else if (a === "r-" || a === "r+") s[0] = Math.max(1, Math.min(100, s[0] + (a === "r+" ? 1 : -1)));
-    else if (a === "k-" || a === "k+") { var k = (s[1] || 0) + (a === "k+" ? step : -step); s[1] = k <= 0 ? null : Math.round(k * 10) / 10; }
-    else if (a === "sx") it.sets.splice(j, 1);
-    else if (a === "sadd") { var l = it.sets[it.sets.length - 1]; it.sets.push([l[0], l[1]]); }
+    else if (a === "r-" || a === "r+") {
+      if (typeof s[0] === "number") s[0] = Math.max(1, Math.min(100, s[0] + (a === "r+" ? 1 : -1)));
+      else { var mm = parseInt(String(s[0]).replace(/[^\d]/g, ""), 10); if (!mm) return; s[0] = String(s[0]).replace(/\d+/, Math.max(5, Math.min(180, mm + (a === "r+" ? 5 : -5)))); }   /* "20분" → ±5분 */
+      W2M_BUMP = "r";
+    }
+    else if (a === "k-" || a === "k+") { var k = (s[1] || 0) + (a === "k+" ? step : -step); s[1] = k <= 0 ? null : Math.round(k * 10) / 10; W2M_BUMP = "k"; }
+    else if (a === "sx") { it.sets.splice(j, 1); W2M_SEL = Math.max(0, Math.min(j, it.sets.length - 1)); }
+    else if (a === "sadd") { var l = it.sets[it.sets.length - 1]; it.sets.push([l[0], l[1]]); if (MEM_EDIT) { W2M_GO = W2E_OPEN !== i; W2E_OPEN = i; W2M_SEL = it.sets.length - 1; W2M_PEEK = -1; } }
     else if (a === "ak-" || a === "ak+") it.sets.forEach(function (x) { if (x[1] != null || a === "ak+") { var k2 = (x[1] || 0) + (a === "ak+" ? step : -step); x[1] = k2 <= 0 ? null : Math.round(k2 * 10) / 10; } });
     else if (a === "pre") { var k0 = it.sets.map(function (x) { return x[1]; }), rp = b.getAttribute("data-p").split(","); it.sets = rp.map(function (r, q) { return [+r, k0[q] !== undefined ? k0[q] : (k0.length ? k0[k0.length - 1] : null)]; }); }
     else return;
-    rtDirty();
+    rtDirty(); W2M_GO = false; W2M_BUMP = "";
   });
+  function w2eUndo(dk) {
+    var U = W2E_UNDO, d = dayByKey(dk); W2E_UNDO = null;
+    if (!U || U.dk !== dk || !d || !d.items) return;
+    if (U.swap) { if (d.items[U.at] !== U.now) return; d.items[U.at] = U.it; }
+    else d.items.splice(Math.min(U.at, d.items.length), 0, U.it);
+    W2E_OPEN = -1; rtDirty(); attToast(U.it.name + " 되돌렸어요");
+  }
   document.addEventListener("change", function (e) {
     var n = e.target.closest && e.target.closest("input[data-w2n]");
     if (!n || !RT_EDIT || !WK2) return;

@@ -103,7 +103,7 @@
     if (!CAN_EDIT) return "";
     if (MEM_EDIT) {
       if (RT_EDIT) return '<div class="rtbar2 mem"><div class="rtb2-h"><b>✎ 내 루틴 고치는 중</b><span>다 고치면 아래 <em>저장</em>을 눌러요</span></div>' +
-        '<ol class="rtm-how"><li><i>1</i><span><b>종목</b> 누르기<small>다른 종목으로</small></span></li><li><i>2</i><span><b>숫자 줄</b> 누르기<small>횟수 · 무게</small></span></li><li><i>3</i><span><b>×</b> 누르기<small>종목 빼기</small></span></li></ol></div>';
+        '<ol class="rtm-how"><li><i>1</i><span><b>이름</b> 누르기<small>다른 종목으로</small></span></li><li><i>2</i><span><b>세트</b> 누르기<small>횟수 · 무게</small></span></li><li><i>3</i><span><b>← 밀기</b><small>바꾸기 · 빼기</small></span></li></ol></div>';
       var dr = rtDraftGet();
       if (dr) return '<div class="rtbar mem draft"><div><b>저장 안 한 고친 루틴이 있어요</b><span>이어서 고치고 아래 저장을 눌러야 바뀌어요</span></div>' +
         '<button type="button" class="rtb" data-rt="dropdraft">버리기</button><button type="button" class="rtb fill" data-rt="start">✎ 이어서 고치기</button></div>';
@@ -723,6 +723,8 @@
   function rtListByKey(k) { var L = rtDayList(); return L[ROT ? +k.slice(1) - 1 : ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].indexOf(k)] || null; }
   function rtDragDown(e) {
     if (!RT_EDIT || RT_DRAG || (e.button && e.button !== 0) || e.target.closest("button, input, .rtsheet, .w2e-ic")) return;
+    var gr = e.target.closest("[data-w2grip]");   /* 2026-12-15 회원님 B 화면: ≡ 를 잡으면 꾹 안 눌러도 바로 끌기 */
+    if (gr) { var ge = gr.closest(".ex.rtdr"); if (ge) { e.preventDefault(); rtDragStart(ge, e.clientX, e.clientY, e.pointerId); } return; }
     var el = e.target.closest(".ex.rtdr, .day-tile.rtdk"); if (!el) return;
     var x0 = e.clientX, y0 = e.clientY, tm, pid = e.pointerId;
     function off() { clearTimeout(tm); document.removeEventListener("pointermove", mv0); document.removeEventListener("pointerup", off); document.removeEventListener("pointercancel", off); }
