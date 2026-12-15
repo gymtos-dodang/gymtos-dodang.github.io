@@ -141,12 +141,13 @@ html[data-theme="dark"] .ic svg, html[data-theme="dark"] .ic img { filter:invert
 
 /* ===== 시안 B: 바로 고치는 카드 ===== */
 .b-wrap { position:relative; border-radius:20px; overflow:hidden; }
-.b-act { position:absolute; inset:0; display:flex; justify-content:flex-end; align-items:stretch; border-radius:20px; background:var(--card2); }
+.b-act { position:absolute; inset:0; display:flex; visibility:hidden; justify-content:flex-end; align-items:stretch; border-radius:20px; background:var(--card2); }
 .b-act button { width:84px; font-size:13px; font-weight:900; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:#fff; }
 .b-act .sw { background:var(--dark); color:var(--paper); }
 .b-act .rm { background:var(--key); }
 .b-act button em { font-style:normal; font-size:20px; }
 .b-card { position:relative; z-index:1; padding:12px; touch-action:pan-y; }
+.b-wrap.peek .b-act { visibility:visible; }
 .b-card.drag { transition:none; }
 .b-top { display:flex; align-items:center; gap:12px; }
 .b-top .tx { flex:1; min-width:0; }
@@ -421,7 +422,7 @@ html[data-theme="dark"] .ic svg, html[data-theme="dark"] .ic img { filter:invert
     if (d.rest && !d.items.length) h += '<div class="empty"><b>쉬는 날</b>운동을 넣으면 운동하는 날이 돼요</div>';
     h += '<div class="list" id="blist">' + d.items.map(function (it, i) {
       var open = B.open === i, sel = open ? B.sel : -1, s = it.sets[sel];
-      return '<div class="b-wrap" data-i="' + i + '"><div class="b-act"><button type="button" class="sw" data-b="swap" data-i="' + i + '"><em>⇄</em>바꾸기</button><button type="button" class="rm" data-b="del" data-i="' + i + '"><em>×</em>빼기</button></div>' +
+      return '<div class="b-wrap' + (B.swiped === i ? ' peek' : '') + '" data-i="' + i + '"><div class="b-act"><button type="button" class="sw" data-b="swap" data-i="' + i + '"><em>⇄</em>바꾸기</button><button type="button" class="rm" data-b="del" data-i="' + i + '"><em>×</em>빼기</button></div>' +
         '<div class="card b-card' + (flash === i ? ' flash' : '') + '"><div class="b-top"><span class="b-ham" data-b="drag" aria-label="끌어서 순서"><i></i></span>' + ico(it.name) + '<div class="tx"><div class="nm">' + esc(it.name) + tagH(it.tag) + '</div><div class="sum">' + sumOf(it) + '</div></div><button type="button" class="b-more" data-b="peek" data-i="' + i + '" aria-label="바꾸기·빼기 보기">⋯</button></div>' +
         '<div class="b-sets">' + it.sets.map(function (x, j) { return '<button type="button" class="b-set" data-b="set" data-i="' + i + '" data-j="' + j + '" aria-pressed="' + (j === sel) + '"><b>' + (typeof x[0] === "string" ? esc(x[0]) : x[0] + '회') + '</b><small>' + (x[1] == null ? (isCardio(it.name) ? "유산소" : "맨몸") : x[1] + 'kg') + '</small></button>'; }).join("") + '<button type="button" class="b-set add" data-b="sadd" data-i="' + i + '" aria-label="세트 더하기">+</button></div>' +
         '<div class="b-ed' + (open ? ' on' : '') + '"><div>' + (s ? '<div class="in"><div><p class="lab">' + (sel + 1) + '세트 횟수</p>' + stepper("r", i, sel, s[0], typeof s[0] === "string" ? "" : "회") + '</div>' + (isCardio(it.name) ? '<div></div>' : '<div><p class="lab">무게</p>' + stepper("k", i, sel, s[1], "kg") + '</div>') +
@@ -448,9 +449,9 @@ html[data-theme="dark"] .ic svg, html[data-theme="dark"] .ic img { filter:invert
       c.addEventListener("pointermove", function (e) {
         if (x0 == null) return; var mx = e.clientX - x0, my = e.clientY - y0;
         if (!lock) { if (Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my)) lock = 1; else if (Math.abs(my) > 8) { x0 = null; return; } else return; }
-        dx = Math.max(-190, Math.min(0, mx + (B.swiped === i ? -168 : 0))); c.classList.add("drag"); c.style.transform = "translateX(" + dx + "px)";
+        dx = Math.max(-190, Math.min(0, mx + (B.swiped === i ? -168 : 0))); c.classList.add("drag"); w.classList.add("peek"); c.style.transform = "translateX(" + dx + "px)";
       });
-      function up() { if (x0 == null) return; x0 = null; c.classList.remove("drag"); if (!lock) return; var open = dx < -70; B.swiped = open ? i : (B.swiped === i ? null : B.swiped); c.style.transform = open ? "translateX(-168px)" : ""; c.dataset.sw = "1"; setTimeout(function () { delete c.dataset.sw; }, 60); }
+      function up() { if (x0 == null) return; x0 = null; c.classList.remove("drag"); if (!lock) return; var open = dx < -70; B.swiped = open ? i : (B.swiped === i ? null : B.swiped); c.style.transform = open ? "translateX(-168px)" : ""; if (!open) setTimeout(function () { w.classList.remove("peek"); }, 360); c.dataset.sw = "1"; setTimeout(function () { delete c.dataset.sw; }, 60); }
       c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
     });
   }
