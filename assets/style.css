@@ -4959,6 +4959,10 @@ html:not([data-theme="light"]) .pump-gs a, html:not([data-theme="light"]) .pump-
 html:not([data-theme="light"]) .pump-gs, html:not([data-theme="light"]) .pump-gs a + a { border-top-color: rgba(255, 255, 255, .07); }
 html:not([data-theme="light"]) .pump-gs a span, html:not([data-theme="light"]) .pump-gs .gm-theme > span { background: rgba(255, 255, 255, .08); }
 html:not([data-theme="light"]) .pump-gs a:active { background: rgba(255, 255, 255, .06); }
+/* 루틴 고치기 저장 띠(.rtsave-in): 바탕이 var(--ink)라 다크에선 흰 바탕+흰 글씨 → 짙은 바탕 — 2026-12-15 */
+html:not([data-theme="light"]) .rtsave-in { background: #2A2A30; color: var(--ink); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .5); }
+html:not([data-theme="light"]) .rtsave-in b { color: var(--gold); }
+html:not([data-theme="light"]) .rtsave .rtb:not(.fill):not(.sure) { color: var(--ink); border-color: rgba(255, 255, 255, .35); }
 
 }
 :where(html[data-theme="dark"]) .num { background: var(--seal); }
@@ -5348,5 +5352,9 @@ html[data-theme="dark"] .pump-gs a, html[data-theme="dark"] .pump-gh { color: va
 html[data-theme="dark"] .pump-gs, html[data-theme="dark"] .pump-gs a + a { border-top-color: rgba(255, 255, 255, .07); }
 html[data-theme="dark"] .pump-gs a span, html[data-theme="dark"] .pump-gs .gm-theme > span { background: rgba(255, 255, 255, .08); }
 html[data-theme="dark"] .pump-gs a:active { background: rgba(255, 255, 255, .06); }
+/* 루틴 고치기 저장 띠(.rtsave-in): 바탕이 var(--ink)라 다크에선 흰 바탕+흰 글씨 → 짙은 바탕 — 2026-12-15 */
+html[data-theme="dark"] .rtsave-in { background: #2A2A30; color: var(--ink); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .5); }
+html[data-theme="dark"] .rtsave-in b { color: var(--gold); }
+html[data-theme="dark"] .rtsave .rtb:not(.fill):not(.sure) { color: var(--ink); border-color: rgba(255, 255, 255, .35); }
 
 /* DARK-END */

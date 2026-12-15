@@ -116,3 +116,7 @@ D .pump-gs a, D .pump-gh { color: var(--ink); }
 D .pump-gs, D .pump-gs a + a { border-top-color: rgba(255, 255, 255, .07); }
 D .pump-gs a span, D .pump-gs .gm-theme > span { background: rgba(255, 255, 255, .08); }
 D .pump-gs a:active { background: rgba(255, 255, 255, .06); }
+/* 루틴 고치기 저장 띠(.rtsave-in): 바탕이 var(--ink)라 다크에선 흰 바탕+흰 글씨 → 짙은 바탕 — 2026-12-15 */
+D .rtsave-in { background: #2A2A30; color: var(--ink); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .5); }
+D .rtsave-in b { color: var(--gold); }
+D .rtsave .rtb:not(.fill):not(.sure) { color: var(--ink); border-color: rgba(255, 255, 255, .35); }
