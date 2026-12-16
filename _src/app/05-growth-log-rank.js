@@ -65,9 +65,16 @@
       rtPost({ a: "log_op", ops: ops, f: f }).then(function (j) {
         LG_BUSY = false;
         if (j && j.ok && j.kv) { lgQSave(); lgServer(j.kv, true); }
-        else { back(); if (!(j && j.error === "action")) setTimeout(lgPush, 20000); }   /* action = 예전 창고(아직 배포 전) → 다음에 열 때 다시 */
+        else if (j && j.error === "action") { back(); lgOldPush(); }   /* 예전 창고(아직 배포 전): 예전 방식(한 칸 통째)으로도 올려 두고, 큐는 남겨서 새 창고가 되면 다시 보냄 */
+        else { back(); setTimeout(lgPush, 20000); }
       }).catch(function () { LG_BUSY = false; back(); setTimeout(lgPush, 20000); });
     }, 900);
+  }
+  function lgOldPush() {
+    var o = lgObj(), v = { d: {}, f: o.f, at: o.at || Date.now() }, ds = Object.keys(o.d).sort();
+    ds.forEach(function (d) { v.d[d] = o.d[d]; });
+    while (ds.length > 1 && JSON.stringify(v).length > 3800) delete v.d[ds.shift()];
+    rtPost({ a: "kv_set", k: "mw:" + SLUG + ":log", v: v }).catch(function () {});
   }
   function lgSave() {
     var o = lgObj(); o.at = Date.now();
