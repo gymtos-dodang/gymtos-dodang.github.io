@@ -377,10 +377,11 @@
         });
         }
         out.updated = rtToday();
-        return rtPost({ a: "routine_save", key: key, rec: { base: RT_BASE, routine: out, notice: RT_REC && RT_REC.notice || null } }).then(function (j2) {
+        return rtPost(rtSaveBody({ a: "routine_save", key: key, rec: { base: RT_BASE, routine: out, notice: RT_REC && RT_REC.notice || null } })).then(function (j2) {
+          if (j2 && j2.error === "stale") { rtStaleMsg(j2); throw new Error("stale"); }   /* 2026-12-16 3번: 회원님이 그사이 루틴을 고침 → 덮어쓰지 않음 */
           if (!j2 || !j2.ok || !j2.routine) { var e2 = new Error(j2 && j2.error === "key" ? "key" : j2 && j2.ok ? "action" : (j2 && j2.error) || "routine"); throw e2; }
           try { localStorage.setItem("ptkey", key); localStorage.setItem(RT_LS, JSON.stringify(j2.routine)); } catch (x) {}
-          rtUse(j2.routine); RT_STALE = null; grSeed(key);
+          RT_REV = rtRevOf(j2.routine); rtUse(j2.routine); RT_STALE = null; grSeed(key);
           return FR ? -1 : R.length;
         });
       }).then(function (nR) {
@@ -390,7 +391,7 @@
       }).catch(function (e) {
         var m0 = e && e.message;
         if (m0 === "key") { try { localStorage.removeItem("ptkey"); } catch (x) {} draw(); var mg = ov.querySelector(".cls-msg"); if (mg) mg.textContent = "수업 기록은 저장됐어요 · 선생님 열쇠가 맞지 않아요. 다시 넣고 저장해 주세요"; return; }
-        if (CLSV === v) fail(m0 === "day" ? "수업 기록은 저장됐어요 · 루틴에서 그날을 못 찾아 루틴은 못 바꿨어요" : m0 === "action" ? "수업 기록은 저장됐어요 · 창고를 새 버전으로 배포해야 루틴이 바뀌어요" : "수업 기록은 저장됐어요 · 루틴 반영은 다시 눌러 주세요");
+        if (CLSV === v) fail(m0 === "stale" ? "수업 기록은 저장됐어요 · 방금 회원님 루틴이 다른 곳에서 바뀌어서 루틴 반영은 멈췄어요. 새 루틴을 보고 다시 저장해 주세요" : m0 === "day" ? "수업 기록은 저장됐어요 · 루틴에서 그날을 못 찾아 루틴은 못 바꿨어요" : m0 === "action" ? "수업 기록은 저장됐어요 · 창고를 새 버전으로 배포해야 루틴이 바뀌어요" : "수업 기록은 저장됐어요 · 루틴 반영은 다시 눌러 주세요");
         else fail(rtNetMsg());
       });
     }

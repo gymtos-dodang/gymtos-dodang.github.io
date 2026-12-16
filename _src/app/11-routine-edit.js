@@ -51,12 +51,19 @@
   }
   var RT_EDIT = null;   /* 고치는 중이면 { saved: 고치기 전 루틴, dirty: 고친 횟수 } */
   var RT_STALE = null;  /* data.js 루틴이 새로 올라와서 꺼진 '폰에서 고친 루틴' */
+  /* 2026-12-16 장동욱 3번 "동시에 저장하면 한쪽이 사라져요": 창고에서 받은 루틴 번호(rev, 예전 기록은 at). 저장할 때 prev로 같이 보내면
+     그사이 다른 곳(선생님·회원님)에서 먼저 저장했을 때 창고가 덮어쓰지 않고 error "stale"로 돌려줌(창고 버전 26~). null = 아직 못 받음(예전처럼 저장) */
+  var RT_REV = null;
+  function rtRevOf(rec) { return rec ? String(rec.rev || rec.at || "") : ""; }
+  function rtSaveBody(b) { if (RT_REV !== null) b.prev = RT_REV; return b; }
+  function rtStaleMsg(j) { if (!(j && j.error === "stale")) return ""; RT_REV = rtRevOf(j.routine); try { rtServer(j.routine || null); } catch (e) {} return "방금 다른 곳(선생님·회원님)에서 루틴을 먼저 저장했어요 · 지금 보시는 내용으로 덮어쓰려면 한 번 더 눌러 주세요"; }
   function rtKey() { try { return localStorage.getItem("ptkey") || ""; } catch (e) { return ""; } }
   function rtToday() { var d = new Date(); return d.getFullYear() + ". " + (d.getMonth() + 1) + ". " + d.getDate(); }
   function vSig2() { try { return JSON.stringify([LG && LG.d, MV, RT_REC && RT_REC.at]); } catch (e) { return ""; } }   /* 탭으로 돌아올 때: 운동 ✓·요일 옮기기·루틴이 바뀌었으면 떼어 둔 화면을 버리고 새로 그림 */
   function vSig() { try { return attLoad().join(",") + JSON.stringify(attTimes); } catch (e) { return ""; } }
   function rerender() { VCACHE = {}; var y = window.scrollY; route(); window.scrollTo(0, y); }
   function rtServer(rec) {   /* 창고에서 받은 '폰에서 고친 루틴' (null = 없음) */
+    RT_REV = rtRevOf(rec);
     var ok = rec && rec.routine && rec.base === RT_BASE ? rec : null;
     RT_STALE = rec && !ok ? rec : null;
     try { if (ok) localStorage.setItem(RT_LS, JSON.stringify(ok)); else localStorage.removeItem(RT_LS); } catch (e) {}
@@ -914,13 +921,15 @@
     rtSheet("이대로 저장할까요?", '<p class="rts-p">고친 곳 ' + RT_EDIT.dirty + '개 · 저장하면 내 루틴이 바로 바뀌고, 선생님도 볼 수 있어요.</p>', function (sh) {
       var out = clone(R); out.updated = rtToday();
       var ok = sh.querySelector("[data-ok]"); ok.disabled = true; ok.textContent = "저장 중…"; sh.msg("");
-      rtPost({ a: "routine_save", rec: { base: RT_BASE, routine: out, by: "m" } }).then(function (j) {
+      rtPost(rtSaveBody({ a: "routine_save", rec: { base: RT_BASE, routine: out, by: "m" } })).then(function (j) {
         if (!j || !j.ok || !j.routine) {
           ok.disabled = false; ok.textContent = "저장하기";
+          var stl = rtStaleMsg(j); if (stl) { sh.msg(stl); return; }
           sh.msg(j && (j.error === "key" || j.error === "perm") ? "지금은 선생님만 고칠 수 있어요 · 선생님께 말씀해 주세요" : j && j.error === "size" ? "루틴이 너무 길어요 · 종목을 조금 줄여 주세요" : "저장이 안 됐어요 · 다시 눌러 주세요 (고친 건 이 폰에 남아 있어요)");
           return;
         }
         try { localStorage.setItem(RT_LS, JSON.stringify(j.routine)); } catch (x) {}
+        RT_REV = rtRevOf(j.routine);
         RT_EDIT = null; rtDraftClear(); tswClear(); rtUse(j.routine); RT_STALE = null;
         sh.close(); rerender();
         attToast("저장했어요 · 선생님도 볼 수 있어요");
@@ -950,9 +959,10 @@
         nt = { date: rtToday(), title: t, body: fv(sh, "sNtB"), link: "routine" };
       }
       var ok = sh.querySelector("[data-ok]"); ok.disabled = true; ok.textContent = "저장 중…"; sh.msg("");
-      rtPost({ a: "routine_save", key: key, rec: { base: RT_BASE, routine: out, notice: nt } }).then(function (j) {
-        if (!j || !j.ok || !j.routine) { ok.disabled = false; ok.textContent = "반영하기"; rtErr(j && j.ok ? { error: "action" } : j, sh); return; }
+      rtPost(rtSaveBody({ a: "routine_save", key: key, rec: { base: RT_BASE, routine: out, notice: nt } })).then(function (j) {
+        if (!j || !j.ok || !j.routine) { ok.disabled = false; ok.textContent = "반영하기"; var stl = rtStaleMsg(j); if (stl) { sh.msg(stl); return; } rtErr(j && j.ok ? { error: "action" } : j, sh); return; }
         try { localStorage.setItem("ptkey", key); localStorage.setItem(RT_LS, JSON.stringify(j.routine)); } catch (x) {}
+        RT_REV = rtRevOf(j.routine);
         RT_EDIT = null; rtDraftClear(); rtUse(j.routine); RT_STALE = null;
         grSeed(key);
         sh.close(); rerender();

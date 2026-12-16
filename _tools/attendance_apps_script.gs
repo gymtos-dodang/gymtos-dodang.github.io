@@ -375,8 +375,80 @@ function kvSet_(k, val) {   // val === null 이면 지움
 }
 
 /* ---------------- GET: 출석 + 인바디 보기·사진·삭제 */
+/* ---------------- 백업 (2026-12-16 장동욱 "백업이 루틴만 있어요" → 4번 작업)
+   일주일에 한 번, 누가 노트를 열 때(doGet) 시트 전체를 드라이브 "PT노트 백업" 폴더에 복사. 최근 8개만 두고 오래된 건 휴지통(30일 동안 되살릴 수 있음).
+   새 권한이 필요 없게 이미 쓰는 DriveApp만 씀(시간 트리거 X). */
+const BK_FOLDER = 'PT노트 백업', BK_DAYS = 7, BK_KEEP = 8;
+function bkFolder_() {
+  const P = PropertiesService.getScriptProperties(), id = P.getProperty('BKF');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder(BK_FOLDER);
+  P.setProperty('BKF', f.getId());
+  return f;
+}
+function backupNow() {   // 편집기에서 직접 실행해도 됨
+  const ss = book_(), f = bkFolder_();
+  const name = 'PT노트 백업 ' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HHmm');
+  const id = DriveApp.getFileById(ss.getId()).makeCopy(name, f).getId();
+  PropertiesService.getScriptProperties().setProperty('BK', String(Date.now()));
+  const it = f.getFiles(), list = [];
+  while (it.hasNext()) { const x = it.next(); if (x.getName().indexOf('PT노트 백업 ') === 0) list.push(x); }
+  list.sort(function (a, b) { return b.getDateCreated() - a.getDateCreated(); });
+  for (let i = BK_KEEP; i < list.length; i++) { try { list[i].setTrashed(true); } catch (e) {} }
+  return id;
+}
+function backupMaybe_() {
+  try {
+    const P = PropertiesService.getScriptProperties(), last = Number(P.getProperty('BK') || 0);
+    if (Date.now() - last < BK_DAYS * 864e5) return;
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(1000)) return;
+    try {
+      if (Date.now() - Number(P.getProperty('BK') || 0) < BK_DAYS * 864e5) return;
+      backupNow();
+    } finally { lock.releaseLock(); }
+  } catch (e) {}
+}
+
+/* ---------------- 운동 기록 (2026-12-16 장동욱 2·3번 작업)
+   예전: mw:<회원>:log 한 칸(4KB)에 통째로 → 3,800자 넘으면 오래된 날이 지워지고, 선생님·회원님이 같이 저장하면 한쪽이 사라짐.
+   이제: 달마다 mw:<회원>:log:YYYY-MM {d:{날짜:[[종목,무게,세트]…]}, at} (한 달 20KB까지) + mw:<회원>:log {f:{처음 무게}, at}.
+   앱은 바뀐 종목만 log_op로 보냄 → 창고가 잠근 채 한 줄씩 끼워 넣음(통째로 덮어쓰지 않음). 예전 칸에 남은 d는 달별 칸으로 옮김(이미 있는 날짜는 그대로). */
+function logOp_(m, ops, f) {
+  const main = 'mw:' + m + ':log', all = kvAll_(), now = Date.now(), months = {};
+  function mon(ym) { const k = main + ':' + ym; if (!months[k]) { const v = all[k]; months[k] = v && typeof v === 'object' && v.d ? v : { d: {}, at: 0 }; } return months[k]; }
+  let mv = all[main] && typeof all[main] === 'object' ? all[main] : { f: {}, at: 0 }, mainCh = false;
+  if (mv.d && typeof mv.d === 'object') {   // 예전 칸 옮기기
+    Object.keys(mv.d).forEach(function (d) { if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !Array.isArray(mv.d[d])) return; const o = mon(d.slice(0, 7)); if (!o.d[d]) o.d[d] = mv.d[d]; });
+    delete mv.d; mainCh = true;
+  }
+  mv.f = mv.f && typeof mv.f === 'object' ? mv.f : {};
+  (Array.isArray(ops) ? ops : []).slice(0, 200).forEach(function (op) {
+    const d = String(op && op.d || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    const o = mon(d.slice(0, 7)), t = (o.d[d] || []).slice();
+    (Array.isArray(op.del) ? op.del : []).forEach(function (n) { for (let i = t.length - 1; i >= 0; i--) if (t[i][0] === String(n)) t.splice(i, 1); });
+    (Array.isArray(op.set) ? op.set : []).forEach(function (r) {
+      if (!Array.isArray(r) || !r[0]) return;
+      const row = [String(r[0]).slice(0, 60), r[1] == null || !isFinite(+r[1]) ? null : +r[1], isFinite(+r[2]) ? +r[2] : 0];
+      let i = -1; t.forEach(function (x, j) { if (x[0] === row[0]) i = j; });
+      if (i >= 0) t[i] = row; else t.push(row);
+    });
+    if (t.length) o.d[d] = t; else delete o.d[d];
+    o.at = now;
+  });
+  if (f && typeof f === 'object') Object.keys(f).slice(0, 100).forEach(function (n) { const kg = +f[n]; if (kg > 0 && !(+mv.f[n] > 0)) { mv.f[String(n).slice(0, 60)] = kg; mainCh = true; } });
+  Object.keys(months).forEach(function (k) { if (months[k].at === now || mainCh) { if (JSON.stringify(months[k]).length > 45000) throw new Error('size'); kvSet_(k, months[k]); } });
+  if (mainCh || !all[main]) { mv.at = now; kvSet_(main, mv); }
+  const out = {}; Object.keys(all).forEach(function (k) { if (k.indexOf(main + ':') === 0) out[k] = all[k]; });
+  Object.keys(months).forEach(function (k) { out[k] = months[k]; });
+  out[main] = mv;
+  return out;
+}
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
+  backupMaybe_();
   const m = String(p.m || '').trim();
   if (!memberOk_(m)) return json_({ ok: false, error: 'member' });
 
@@ -405,28 +477,8 @@ function doGet(e) {
       lock.releaseLock();
     }
   }
-  if (p.a === 'eye') return json_({ ok: true, eye: ebList_(m) });
-  if (p.a === 'eye_img') {
-    const r = ebRow_(ebSheet_(), m, String(p.id || ''));
-    if (!r || !r.photo) return json_({ ok: false, error: 'photo' });
-    const blob = DriveApp.getFileById(r.photo).getBlob();
-    return json_({ ok: true, data: 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(blob.getBytes()) });
-  }
-  if (p.a === 'eye_del') {
-    const lock = LockService.getScriptLock();
-    lock.waitLock(10000);
-    try {
-      const s = ebSheet_();
-      const r = ebRow_(s, m, String(p.id || ''));
-      if (r) {
-        if (r.photo) { try { DriveApp.getFileById(r.photo).setTrashed(true); } catch (err) {} }
-        s.deleteRow(r.row);
-      }
-      return json_({ ok: true, eye: ebList_(m) });
-    } finally {
-      lock.releaseLock();
-    }
-  }
+  // 2026-12-16 장동욱 "눈바디 없애버리자" — 눈바디 보기·사진·지우기 길을 막음(이미 올라간 사진은 드라이브·시트에 그대로, 지울지는 장동욱이 정함)
+  if (p.a === 'eye' || p.a === 'eye_img' || p.a === 'eye_del') return json_({ ok: false, error: 'gone' });
   if (p.a === 'inbody_img') {
     const r = ibRow_(ibSheet_(), m, String(p.id || ''));
     if (!r || !r.photo) return json_({ ok: false, error: 'photo' });
@@ -482,7 +534,7 @@ function doGet(e) {
   try { routine = rtGet_(m); } catch (err) { rtErr = 1; }
   try { bnotices = bnList_(); } catch (err) {}
   try { kv = kvFor_(m); } catch (err) { kvErr = 1; }
-  return json_({ ok: true, days: days, routine: routine, bnotices: bnotices, kv: kv, rtErr: rtErr, kvErr: kvErr, meal: 1, eye: 1 });   // meal: 1 = 먹은 기록을 쓸 수 있는 창고
+  return json_({ ok: true, days: days, routine: routine, bnotices: bnotices, kv: kv, rtErr: rtErr, kvErr: kvErr, meal: 1, log2: 1 });   // log2: 운동 기록 달별 저장(log_op)을 쓰는 창고 · 2026-12-16 눈바디(eye) 없앰   // meal: 1 = 먹은 기록을 쓸 수 있는 창고
 }
 
 /* 선생님 페이지용: 회원 여러 명의 출석·폰 루틴·저장소를 시트 한 번씩만 읽어서 */
@@ -517,7 +569,6 @@ function allFor_(ms) {
     o.mln++; if (d > o.ml) o.ml = d;
     if (d >= t7) { const x = o.md[d] || (o.md[d] = [0, 0, 0]); x[0]++; x[1] += Math.round(Number(r[5]) || 0); x[2] |= MLB[String(r[3])] || 0; }
   }); } catch (e) {}
-  try { scan(ebSheet_(), 3, function (o, d) { o.ebn++; if (d > o.eb) o.eb = d; }); } catch (e) {}
   try { scan(ibSheet_(), 3, function (o, d) { o.ibn++; if (d > o.ib) o.ib = d; }); } catch (e) {}
   list.forEach(function (m) { const o = st(m); o.mlw = Object.keys(o.md).length; });
   return out;
@@ -613,23 +664,7 @@ function doPost(e) {
       return json_({ ok: false, error: 'ai', msg: String(err).slice(0, 200) });
     }
   }
-  if (b.a === 'eye_add') {   // 2026-11-24 눈바디 사진 올리기 — 큰 사진(img)은 드라이브, 작은 사진(th)은 시트
-    const d = String(b.d || '');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return json_({ ok: false, error: 'date' });
-    if (!b.img || String(b.img).length >= 8000000) return json_({ ok: false, error: 'photo' });
-    const w = num_(b.w, 20, 300);
-    const lock = LockService.getScriptLock();
-    lock.waitLock(20000);
-    try {
-      const blob = Utilities.newBlob(Utilities.base64Decode(String(b.img)), 'image/jpeg', m + '_' + d + '_' + Date.now() + '.jpg');
-      const photo = ebFolder_().createFile(blob).getId();
-      ebSheet_().appendRow([m, String(b.n || ''), "'" + d, w === null ? '' : w, photo, String(b.th || '').slice(0, 40000), Utilities.getUuid().replace(/-/g, '').slice(0, 10), new Date(), String(b.memo || '').slice(0, 100)]);
-      SpreadsheetApp.flush();
-      return json_({ ok: true, eye: ebList_(m) });
-    } finally {
-      lock.releaseLock();
-    }
-  }
+  if (b.a === 'eye_add') return json_({ ok: false, error: 'gone' });   // 2026-12-16 눈바디 없앰
   if (b.a === 'meal_add') {   // 새 기록 또는 고치기(id) — 회원·선생님 모두. 선생님 열쇠가 맞으면 쓴사람 c, 한마디(cm)도 저장
     const d = String(b.d || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return json_({ ok: false, error: 'date' });
@@ -707,6 +742,19 @@ function doPost(e) {
       lock.releaseLock();
     }
   }
+  if (b.a === 'log_op') {   // 2026-12-16 운동 기록 달별 저장 — 회원·선생님 모두(회원 주소로만)
+    const lock = LockService.getScriptLock();
+    lock.waitLock(25000);
+    try {
+      const kv = logOp_(m, b.ops, b.f);
+      SpreadsheetApp.flush();
+      return json_({ ok: true, kv: kv });
+    } catch (err) {
+      return json_({ ok: false, error: String(err && err.message || err).slice(0, 100) });
+    } finally {
+      lock.releaseLock();
+    }
+  }
   if (b.a === 'routine_key') return json_({ ok: keyOk_(b.key), error: keyOk_(b.key) ? '' : 'key' });
   if (b.a === 'routine_save' || b.a === 'routine_reset') {
     // 2026-12-07 회원님도 루틴 고치기: 선생님이 pub:m:<회원>:rtperm {on:1}을 켜 둔 회원은 열쇠 없이 저장 가능(되돌리기는 선생님만)
@@ -721,11 +769,19 @@ function doPost(e) {
       if (JSON.stringify(rec).length > 45000) return json_({ ok: false, error: 'size' });
       rec.at = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
       rec.by = coach ? 'c' : 'm';
-      if (!coach) { const old = rtGet_(m); rec.notice = old && old.notice || null; }   // 회원 저장은 공지를 못 바꿈
+      rec.rev = Date.now();   // 2026-12-16 3번: 저장할 때마다 바뀌는 번호
+      delete rec.prev;
     }
     const lock = LockService.getScriptLock();
     lock.waitLock(25000);
     try {
+      /* 2026-12-16 장동욱 3번 "동시에 저장하면 한쪽이 사라져요": 앱이 불러올 때 본 루틴 번호(prev)를 같이 보내면,
+         그사이 다른 곳(선생님·회원님)에서 먼저 저장했는지 보고 덮어쓰지 않음 → error 'stale' + 지금 루틴을 돌려줌. prev가 없는 예전 앱은 예전처럼 저장. */
+      if (b.a === 'routine_save' && 'prev' in b) {
+        const cur = rtGet_(m), curRev = cur ? String(cur.rev || cur.at || '') : '';
+        if (curRev !== String(b.prev || '')) return json_({ ok: false, error: 'stale', routine: cur });
+      }
+      if (rec && !coach) { const old = rtGet_(m); rec.notice = old && old.notice || null; }   // 회원 저장은 공지를 못 바꿈
       rtSet_(m, String(b.n || ''), rec);
       SpreadsheetApp.flush();
       return json_({ ok: true, routine: rec });

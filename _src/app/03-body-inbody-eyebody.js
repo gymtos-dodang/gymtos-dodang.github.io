@@ -309,7 +309,8 @@
      기록 탭 인바디 아래 05. 창고 시트 "눈바디" + 드라이브 "PT노트 눈바디 사진"(작은 사진은 시트에) — a=eye / eye_add / eye_img / eye_del.
      창고가 새 버전일 때만 보임(출석 응답 eye:1 → ebFlag). 그룹 PT 노트·PT 안내서 체험(DEMO·TRY·?demo)에서는 안 보임 — 몸 사진이라 손님·다른 회원에게 보이면 안 됨.
      선생님 폰은 보기만(올리기·지우기 없음). */
-  var EB_OK = !/·/.test(M.name || "") && M.eyebody !== false && !DEMO && !TRY && !/[?&]demo\b/.test(location.search);
+  /* 2026-12-16 장동욱 "눈바디 없애버리자" — 회원 화면에서 눈바디를 모두 끔(창고도 eye 길을 막음). 되살리려면 앞의 false && 를 빼고 창고도 되돌릴 것 */
+  var EB_OK = false && !/·/.test(M.name || "") && M.eyebody !== false && !DEMO && !TRY && !/[?&]demo\b/.test(location.search);
   var EB_ON = false, EB = null, EB_ERR = false, EB_BUSY = false;
   try { EB_ON = EB_OK && localStorage.getItem("ptnote:ebon") === "1"; } catch (e) {}
   function ebFlag(j) {

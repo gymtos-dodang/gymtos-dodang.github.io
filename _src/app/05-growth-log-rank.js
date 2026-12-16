@@ -5,10 +5,40 @@
   try { GR = JSON.parse(localStorage.getItem(GR_LS) || "null"); } catch (e) {}
   /* ---- 운동 기록 (2026-11-14 장동욱 "운동 탭에서 한 종목 끝날 때마다 체크 → 기록 탭에 저장, 첫날 vs 오늘도 기록에 연동")
      창고 저장소 mw:<주소>:log = { d: {"YYYY-MM-DD": [[종목, 가장 무거운 kg, 세트 수], …]}, f: {종목: 처음 ✓한 kg}, at }
-     회원 폰도 쓸 수 있는 칸(mw:)이라 창고 재배포 필요 없음. 4천 자 넘으면 오래된 날부터 지움. 무게는 루틴에 적힌 무게 그대로(고치기 X) */
-  var LG_LS = "ptnote:" + SLUG + ":log", LG = null, LG_PEND = false, LG_T = 0;
+     회원 폰도 쓸 수 있는 칸(mw:)이라 창고 재배포 필요 없음. 무게는 루틴에 적힌 무게 그대로(고치기 X)
+     2026-12-16 장동욱 2·3번: 예전엔 한 칸(4천 자)에 통째로 → 오래된 날이 지워지고, 선생님·회원님이 같이 저장하면 한쪽이 사라졌음.
+     이제 창고 log_op(창고 버전 26~) — 바뀐 종목만 보내고(LG_Q, 폰에 남아 있다가 올라가면 지움) 창고가 달별 칸 mw:<주소>:log:YYYY-MM에 끼워 넣음.
+     화면이 쓰는 LG = {d: 모든 달을 합친 것, f, at}은 그대로 — lgObj().d를 고치고 lgSave()만 부르면 됨(LG_SNAP과 비교해 바뀐 것만 큐에). */
+  var LG_LS = "ptnote:" + SLUG + ":log", LG_QS = "ptnote:" + SLUG + ":logq", LG = null, LG_PEND = false, LG_T = 0, LG_Q = {}, LG_SNAP = {}, LG_BUSY = false;
   try { LG = JSON.parse(localStorage.getItem(LG_LS) || "null"); LG_PEND = !!(LG && LG.pend); } catch (e) {}
+  try { LG_Q = JSON.parse(localStorage.getItem(LG_QS) || "null") || {}; } catch (e) { LG_Q = {}; }
+  if (LG && LG.d && !LG.pend) LG_SNAP = JSON.parse(JSON.stringify(LG.d));
   function lgObj() { if (!LG || typeof LG !== "object") LG = { d: {}, f: {}, at: 0 }; LG.d = LG.d || {}; LG.f = LG.f || {}; return LG; }
+  function lgQAdd(d, cur, old) {   /* 그날 바뀐 종목만 큐에: set(새로·바뀜) · del(없어짐) */
+    var q = LG_Q[d] = LG_Q[d] || { set: {}, del: {} }, on = {};
+    (cur || []).forEach(function (r) { on[r[0]] = 1; var o = null; (old || []).forEach(function (x) { if (x[0] === r[0]) o = x; }); if (!o || JSON.stringify(o) !== JSON.stringify(r)) { q.set[r[0]] = r; delete q.del[r[0]]; } });
+    (old || []).forEach(function (x) { if (!on[x[0]]) { q.del[x[0]] = 1; delete q.set[x[0]]; } });
+    if (!Object.keys(q.set).length && !Object.keys(q.del).length) delete LG_Q[d];
+  }
+  function lgQApply(d0) {   /* 창고 것 위에 아직 안 올라간 큐를 다시 얹음 */
+    Object.keys(LG_Q).forEach(function (d) {
+      var q = LG_Q[d], t = (d0[d] || []).filter(function (x) { return !q.del[x[0]] && !q.set[x[0]]; });
+      Object.keys(q.set).forEach(function (n) { t.push(q.set[n]); });
+      if (t.length) d0[d] = t; else delete d0[d];
+    });
+    return d0;
+  }
+  function lgQSave() { try { localStorage.setItem(LG_QS, JSON.stringify(LG_Q)); } catch (e) {} }
+  function lgFromKv(kv) {   /* 창고 칸들 → {d, f, at} (예전 한 칸의 d + 달별 칸, 달별 칸이 이김) */
+    var main = "mw:" + SLUG + ":log", v = kv[main] || null, o = { d: {}, f: {}, at: 0 }, has = !!v;
+    if (v) { if (v.d) for (var d in v.d) o.d[d] = v.d[d]; o.f = v.f || {}; o.at = v.at || 0; }
+    Object.keys(kv).forEach(function (k) {
+      if (k.indexOf(main + ":") !== 0 || !kv[k] || !kv[k].d) return; has = true;
+      for (var d in kv[k].d) o.d[d] = kv[k].d[d];
+      if ((kv[k].at || 0) > o.at) o.at = kv[k].at;
+    });
+    return has ? o : null;
+  }
   /* 체크 칸 날짜 (2026-11-14 "오늘 하는 날만 체크 칸, 선생님은 전날·오늘 상관없이"):
      회원 = 오늘 요일(순환은 오늘 차례 DAY, 로테이션 날은 고를 수 있는 요일)만 → 오늘 날짜 / 선생님 = 이번 주 그 요일 날짜(앞으로 올 요일은 X, 순환은 오늘 날짜)
      요일 카드의 ✓는 '이번 주 그 날짜' 기록이라 새 주(월요일)가 되면 저절로 비어 있음. 기록은 기록 탭에 그대로 남음 */
@@ -27,18 +57,25 @@
   function lgPush() {
     clearTimeout(LG_T);
     LG_T = setTimeout(function () {
-      if (!ATT_API) return;
-      var v = {}; for (var k in LG) if (k !== "pend") v[k] = LG[k];
-      rtPost({ a: "kv_set", k: "mw:" + SLUG + ":log", v: v }).then(function (j) {
-        if (j && j.ok) { LG_PEND = false; delete LG.pend; try { localStorage.setItem(LG_LS, JSON.stringify(LG)); } catch (e) {} }
-      }).catch(function () {});
+      if (!ATT_API || LG_BUSY || !Object.keys(LG_Q).length) return;
+      var Q0 = LG_Q, ops = [], f = (LG && LG.f) || {};
+      Object.keys(Q0).forEach(function (d) { ops.push({ d: d, set: Object.keys(Q0[d].set).map(function (n) { return Q0[d].set[n]; }), del: Object.keys(Q0[d].del) }); });
+      LG_Q = {}; LG_BUSY = true;
+      function back() { Object.keys(Q0).forEach(function (d) { if (!LG_Q[d]) LG_Q[d] = Q0[d]; else { var q = LG_Q[d]; for (var n in Q0[d].set) if (!(n in q.set) && !(n in q.del)) q.set[n] = Q0[d].set[n]; for (var n2 in Q0[d].del) if (!(n2 in q.set) && !(n2 in q.del)) q.del[n2] = 1; } }); lgQSave(); }
+      rtPost({ a: "log_op", ops: ops, f: f }).then(function (j) {
+        LG_BUSY = false;
+        if (j && j.ok && j.kv) { lgQSave(); lgServer(j.kv, true); }
+        else { back(); if (!(j && j.error === "action")) setTimeout(lgPush, 20000); }   /* action = 예전 창고(아직 배포 전) → 다음에 열 때 다시 */
+      }).catch(function () { LG_BUSY = false; back(); setTimeout(lgPush, 20000); });
     }, 900);
   }
   function lgSave() {
-    var o = lgObj(); o.at = Date.now(); o.pend = 1; LG_PEND = true;
-    var ds = Object.keys(o.d).sort();
-    while (ds.length > 1 && JSON.stringify({ d: o.d, f: o.f, at: o.at }).length > 3800) delete o.d[ds.shift()];
+    var o = lgObj(); o.at = Date.now();
+    var ds = {}, d; for (d in o.d) ds[d] = 1; for (d in LG_SNAP) ds[d] = 1;
+    for (d in ds) if (JSON.stringify(o.d[d] || null) !== JSON.stringify(LG_SNAP[d] || null)) lgQAdd(d, o.d[d], LG_SNAP[d]);
+    LG_SNAP = JSON.parse(JSON.stringify(o.d));
     try { localStorage.setItem(LG_LS, JSON.stringify(o)); } catch (e) {}
+    lgQSave();
     lgPush();
   }
   function lgToggle(it, k) {
@@ -52,14 +89,22 @@
     if (i < 0 && k === ymd(new Date())) { pumpCheer("check"); try { petWorkout(); } catch (e) {} }
     return i < 0;
   }
-  function lgServer(kv) {
-    var v = kv && kv["mw:" + SLUG + ":log"] || null;
-    if (LG_PEND && LG && (!v || (LG.at || 0) >= (v.at || 0))) { lgPush(); return; }   /* 폰에서 체크한 게 아직 안 올라갔으면 다시 보냄 */
-    if (!v || (LG && JSON.stringify(v) === JSON.stringify({ d: LG.d, f: LG.f, at: LG.at }))) return;
-    if (LG && (LG.at || 0) > (v.at || 0)) { lgPush(); return; }
-    LG = v; LG_PEND = false;
-    try { localStorage.setItem(LG_LS, JSON.stringify(v)); } catch (e) {}
-    if (/^#(log|routine|muscle)/.test(location.hash)) rerender();
+  function lgServer(kv, quiet) {
+    var S = kv && lgFromKv(kv);
+    if (!S) { if (LG_PEND && LG) lgMigrateLocal({ d: {} }); if (Object.keys(LG_Q).length) lgPush(); return; }
+    if (LG_PEND && LG) lgMigrateLocal(S);   /* 예전 앱이 폰에 남겨 둔 안 올라간 기록 → 큐로 */
+    var before = LG ? JSON.stringify({ d: LG.d, f: LG.f }) : "";
+    S.d = lgQApply(S.d);
+    for (var n in (LG && LG.f) || {}) if (+LG.f[n] > 0 && !(+S.f[n] > 0)) S.f[n] = LG.f[n];
+    LG = S; LG_SNAP = JSON.parse(JSON.stringify(S.d));
+    try { localStorage.setItem(LG_LS, JSON.stringify(S)); } catch (e) {}
+    if (Object.keys(LG_Q).length) lgPush();
+    if (!quiet && before !== JSON.stringify({ d: LG.d, f: LG.f }) && /^#(log|routine|muscle)/.test(location.hash)) rerender();
+  }
+  function lgMigrateLocal(S) {
+    var L = LG; LG_PEND = false; delete L.pend;
+    for (var d in L.d || {}) if (JSON.stringify(L.d[d]) !== JSON.stringify(S.d[d] || null)) lgQAdd(d, L.d[d], (S.d[d] || []).filter(function (x) { return L.d[d].some(function (r) { return r[0] === x[0]; }); }));
+    lgQSave();
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest(".exchk[data-chk]");

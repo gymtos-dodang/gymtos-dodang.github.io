@@ -152,3 +152,4 @@ _docs/RULES-*.md        작업별 자세한 규칙(위 표)
 - **assets·_src를 고쳤으면 커밋 전에 `python3 _tools/bump_ver.py`**(app.js 만들기 + 아이폰 홈 화면 앱 캐시).
 - 커밋 작성자: gymtos-dodang <gymtos-dodang@users.noreply.github.com> → `git fetch origin main && git rebase origin/main && git push origin HEAD:main`. 반영까지 1~2분.
 - 끝나면 회원에게 보낼 링크를 같이 답: `https://gymtos-dodang.github.io/m/<주소>/`(+ `#routine`·`#form-<id>` 등).
+- 2026-12-16 장동욱 구조 점검 후속: **눈바디 없앰**(EB_OK=false && …, 선생님 기록 현황 눈바디 칸 뺌, 창고 eye·eye_img·eye_del·eye_add → error "gone". 올라간 사진·시트 줄은 그대로) · **운동 기록 달별 저장**(창고 log_op → mw:<주소>:log:YYYY-MM, 05 LG_Q·LG_SNAP·lgFromKv — 화면 코드는 lgObj().d 고치고 lgSave()만, 4천 자 지우기 없앰. kv_set으로 mw:<주소>:log 통째 쓰기 금지) · **루틴 동시 저장 막기**(routine_save에 prev=RT_REV, 창고가 rev 다르면 error "stale") · **백업**(창고 backupMaybe_ — 주 1회 시트 통째 복사 → 드라이브 "PT노트 백업", 최근 8개)
