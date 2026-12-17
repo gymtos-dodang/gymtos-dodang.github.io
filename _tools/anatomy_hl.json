@@ -3005,5 +3005,42 @@
 "delt_post": "P",
 "rhomboid": "S"
 }
+},
+"m/kyeongjin-bkwzy9/media/form-1215-pec-deck-fly/anatomy.png": {
+"sex": "F",
+"front": {
+"pec_clav": "P",
+"pec_stern": "P",
+"delt_ant": "S",
+"biceps_short": "S"
+},
+"back": {}
+},
+"m/dyn/jinju/media/form-1215-incline-press-machine/anatomy.png": {
+"sex": "F",
+"front": {
+"pec_clav": "P",
+"pec_stern": "S",
+"delt_ant": "S"
+},
+"back": {
+"triceps_long": "S",
+"triceps_med": "S",
+"triceps_lat": "S"
+}
+},
+"m/dyn/jinju/media/form-1215-chest-press-machine/anatomy.png": {
+"sex": "F",
+"front": {
+"pec_clav": "P",
+"pec_stern": "P",
+"delt_ant": "S",
+"triceps_long": "S"
+},
+"back": {
+"triceps_long": "S",
+"triceps_med": "S",
+"triceps_lat": "S"
+}
 }
 }
