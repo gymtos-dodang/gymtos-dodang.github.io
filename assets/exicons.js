@@ -502,12 +502,15 @@
     hl: function (P) { return [seg(P.hip, P.kn, .05, .9, 9), { dot: P.hip, r: 5.6 }]; },
     back: function () { return [floor(18, 82)]; },
     front: function (P) { return db(off(P.ha, 0, 2.5), [1, 0], 7.5); } };
+  /* 2026-12-17 장동욱 "지수님 백익스텐션(종목,아이콘 추가)": 영상처럼 두 팔을 가슴 앞에 모아 원판을 안은 모습 추가 */
   EX.back_extension = { t: .9,
     p0: { ft: [24, 85], toe: [18.4, 80.8], kn: [36, 69.5], hip: [48, 54], sh: [70, 70], head: [81, 79] }, p1: { sh: [65, 32], head: [73.7, 20.4] }, arcs: { sh: "hip", head: "hip" },
-    bones: [{ pts: ["hip", "kn", "ft", "toe"], w: 9 }, { pts: ["sh", "hip"], w: 13 }],
+    fx: function (P) { var u = unit(P.hip, P.sh), n = perp(P.hip, P.sh);
+      P.el = [P.sh[0] - u[0] * 10 + n[0] * 6, P.sh[1] - u[1] * 10 + n[1] * 6]; P.ha = [P.sh[0] - u[0] * 3 + n[0] * 8, P.sh[1] - u[1] * 3 + n[1] * 8]; },
+    bones: [{ pts: ["hip", "kn", "ft", "toe"], w: 9 }, { pts: ["sh", "hip"], w: 13 }, { pts: ["sh", "el", "ha"], w: 7 }],
     hl: function (P) { return [seg(P.hip, P.sh, .04, .42, 13), { dot: off(P.hip, -3, 1), r: 5.8 }]; },
     back: function () { return [L("floor", [[10, 95], [72, 95]], 3), L("eq2", [[56, 61], [61, 93]], 3), L("eq2", [[22, 91], [61, 93]], 3), L("eq", [[50.5, 64], [58.5, 53.5]], 6), L("eq", [[14.5, 85.5], [24, 93]], 4.6)]; },
-    front: function () { return []; } };
+    front: function (P) { var u = unit(P.hip, P.sh), n = perp(P.hip, P.sh), c = [P.ha[0] + n[0] * 3, P.ha[1] + n[1] * 3]; return [L("eq", [[c[0] - u[0] * 6.5, c[1] - u[1] * 6.5], [c[0] + u[0] * 6.5, c[1] + u[1] * 6.5]], 4.2)]; } };
   EX.cable_kickback = { t: .9,
     p0: { head: [30, 21], sh: [38, 32], hip: [50, 56], kn: [49, 74], ft: [48, 90], toe: [40, 91], el: [28, 41], ha: [16, 38], kn2: [53, 74], ft2: [56, 89] },
     p1: { kn2: [64, 68], ft2: [78, 75] }, arcs: { kn2: "hip", ft2: "kn2" },
