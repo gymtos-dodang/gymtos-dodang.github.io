@@ -3047,11 +3047,11 @@
 "sex": "F",
 "front": {},
 "back": {
-"erector": "P",
-"erector_thoracic": "P",
-"glute_max": "S",
-"ham_bf": "S",
-"ham_st": "S"
+"glute_max": "P",
+"ham_bf": "P",
+"ham_st": "P",
+"erector": "S",
+"erector_thoracic": "S"
 }
 }
 }
