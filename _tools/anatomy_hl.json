@@ -3053,5 +3053,33 @@
 "erector": "S",
 "erector_thoracic": "S"
 }
+},
+"m/jihun-g9kgdo/media/form-1217-reverse-pec-deck/anatomy.png": {
+"sex": "M",
+"front": {},
+"back": {
+"trap_mid": "S",
+"delt_post": "P",
+"rhomboid": "S"
+}
+},
+"m/dyn/jinju/media/form-1217-hack-squat/anatomy.png": {
+"sex": "F",
+"front": {
+"abs": "S",
+"rectus_fem": "P",
+"vastus_lat": "P",
+"vastus_med": "P",
+"add_long": "S",
+"add_mag": "S"
+},
+"back": {
+"erector": "S",
+"glute_max": "P",
+"ham_bf": "S",
+"ham_st": "S",
+"erector_thoracic": "S",
+"add_mag": "S"
+}
 }
 }
