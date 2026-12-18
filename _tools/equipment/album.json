@@ -364,6 +364,11 @@
     "member": "문진주",
     "id": "1217-hack-squat",
     "img": "m/dyn/jinju/media/form-1217-hack-squat/step1.jpg"
+   },
+   {
+    "member": "박지혜",
+    "id": "1218-hack-squat",
+    "img": "m/dyn/jihye/media/form-1218-hack-squat/step1.jpg"
    }
   ]
  },
@@ -1017,6 +1022,11 @@
     "member": "문진주",
     "id": "1201-inner-thigh",
     "img": "m/dyn/jinju/media/form-1201-inner-thigh/step1.jpg"
+   },
+   {
+    "member": "박지혜",
+    "id": "1218-inner-thigh",
+    "img": "m/dyn/jihye/media/form-1218-inner-thigh/step1.jpg"
    }
   ]
  },
