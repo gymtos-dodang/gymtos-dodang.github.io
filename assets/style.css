@@ -4591,26 +4591,22 @@ html:root .rts-ck input, html:root .db-all input { order: 9; margin-left: auto; 
 html:root .gm-sw b { flex: 1; min-width: 0; }
 @media (prefers-reduced-motion: reduce) { html:root .meseg a, html:root .w2-tg button, html:root .gm-theme button, html:root .mm-seg button, html:root .lg-seg button, html:root .vw-seg .vw-b, html:root .rts-seg button, html:root .cls-seg button, html:root .cls-u button, html:root .ml-seg button, html:root .db-seg button, html:root .ins-seg button, html:root .jk-seg .btn, html:root .rtsw, html:root .rtsw i, html:root .jk-sw, html:root .jk-sw::after { transition: none; } }
 
-/* ---- 꾹 누르기 3곳 (2026-12-18 장동욱 "롱프레스 — 종목 카드 바꾸기·빼기 메뉴 / ✓ 세트 한 번에 / 복습지 카드 영상 미리보기") ---- */
-.w2c[data-w2i], .ex[data-exi], .exchk[data-chk], a.card-link[href^="#form-"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-a.card-link[href^="#form-"] img { -webkit-user-drag: none; -webkit-touch-callout: none; }
-.w2c.lp-hold, .ex.lp-hold, a.card-link.lp-hold { animation: lpHold .55s ease both; }
-.exchk.lp-hold { animation: lpHoldK .55s ease both; }
-@keyframes lpHold { from { box-shadow: 0 0 0 0 transparent; } to { box-shadow: inset 0 0 0 2px var(--seal, #E1141E); } }
-@keyframes lpHoldK { from { box-shadow: 0 0 0 0 transparent; } to { box-shadow: 0 0 0 4px color-mix(in srgb, #1E9E55 35%, transparent); } }
-.exchk.lp-all { animation: lpAll .8s ease both; }
-@keyframes lpAll { 0% { box-shadow: 0 0 0 0 rgba(30, 158, 85, .55); } 100% { box-shadow: 0 0 0 14px rgba(30, 158, 85, 0); } }
-.lpv-bg { position: fixed; inset: 0; z-index: 95; background: rgba(10, 10, 14, .55); display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; transition: opacity .2s ease; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.lpv-bg.on { opacity: 1; }
-.lpv { width: min(320px, 100%); background: var(--paper); color: var(--ink); border-radius: 22px; overflow: hidden; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .55); transform: scale(.92); transition: transform .24s cubic-bezier(.22, 1, .36, 1); }
-.lpv-bg.on .lpv { transform: scale(1); }
-.lpv-v { position: relative; aspect-ratio: 4 / 5; background: #111; }
-.lpv-v video, .lpv-v img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.lpv-b { padding: 12px 16px 4px; display: flex; flex-direction: column; gap: 2px; }
-.lpv-b .tagc { align-self: flex-start; } .lpv-b b { font-size: 17px; } .lpv-b small { font-size: 12px; color: var(--sub); }
-.lpv-f { display: flex; gap: 8px; padding: 10px 12px 14px; }
-.lpv-f > * { flex: 1; min-height: 44px; border-radius: 14px; border: 0; font: inherit; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; }
-.lpv-f button { background: var(--tint); color: var(--ink); } .lpv-f a { background: var(--hero, #1A1A1E); color: #fff; }
+/* ---- 꾹 눌러 지우기 (2026-12-18 장동욱 "지울 때 실수 방지로 롱프레스 + 애니메이션" → 시안 C 번짐) ----
+   data-hold 단 버튼: 1초 꾹 → 누른 자리에서 빨갛게 번지고 끝에 살짝 떨림 → 지움. 짧게 누르면 안 지워지고 "꾹 눌러야 지워져요" (00-core.js holdDel · 선생님 페이지도 같은 코드) */
+[data-hold] { position: relative; overflow: hidden; isolation: isolate; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+[data-hold]::before { content: ""; position: absolute; left: var(--hx, 50%); top: var(--hy, 50%); width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--bad, #E1141E); transform: scale(0); z-index: -1; pointer-events: none; }
+[data-hold].hd-on::before, [data-hold].hd-done::before { transform: scale(110); }
+[data-hold].hd-on::before { transition: transform 1s cubic-bezier(.5, 0, .8, .6); }
+[data-hold].hd-back::before { transition: transform .25s ease-out; }
+[data-hold].hd-on, [data-hold].hd-done { color: #fff !important; border-color: var(--bad, #E1141E) !important; }
+[data-hold].hd-on { animation: hdJit 1s steps(1) both; }
+[data-hold].hd-done { animation: hdPop .45s ease both; }
+[data-hold].hd-nudge { animation: hdNudge .4s ease; }
+@keyframes hdJit { 0%, 60% { translate: 0; } 65% { translate: -1px; } 70% { translate: 1px; } 75% { translate: -2px; } 80% { translate: 2px; } 85% { translate: -2px; } 90% { translate: 2px; } 95% { translate: -1px; } 100% { translate: 0; } }
+@keyframes hdPop { 0% { scale: 1; } 40% { scale: .94; } 100% { scale: 1; } }
+@keyframes hdNudge { 0%, 100% { translate: 0; } 20% { translate: -4px; } 40% { translate: 4px; } 60% { translate: -3px; } 80% { translate: 2px; } }
+.rts-foot .rtb[data-hold] { background: var(--paper, #fff); color: var(--bad, #E1141E); border-color: var(--bad, #E1141E); }
+@media (prefers-reduced-motion: reduce) { [data-hold].hd-on, [data-hold].hd-done, [data-hold].hd-nudge { animation: none; } }
 
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {

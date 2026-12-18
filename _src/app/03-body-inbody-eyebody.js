@@ -71,7 +71,7 @@
     var hist = (ibData || []).slice().reverse().map(function (r) {
       return '<li><span class="ib-hd8">' + r.d.replace(/-/g, ". ") + '</span><span>' + ibFmt(r.w) + 'kg · 근육 ' + ibFmt(r.smm) + ' · 지방 ' + ibFmt(r.pbf) + '%' + (ibBmi(r) ? ' · BMI ' + ibFmt(ibBmi(r)) : '') + '</span>' +
         (r.img ? '<button type="button" class="ib-photo" data-id="' + esc(r.id) + '">결과지</button>' : '') +
-        '<button type="button" class="ib-del" data-id="' + esc(r.id) + '">삭제</button></li>';
+        '<button type="button" class="ib-del" data-hold data-id="' + esc(r.id) + '">꾹 눌러 삭제</button></li>';
     }).join("");
     return '<div class="panel ibpanel">' + head2 + rows + btn +
       '<details class="ib-hist"><summary>지난 기록 ' + ibData.length + '개 보기</summary><ul>' + hist + '</ul></details></div>';
@@ -487,16 +487,12 @@
     });
     Array.prototype.forEach.call(document.querySelectorAll(".ib-del"), function (b) {
       b.addEventListener("click", function () {
-        if (!b.classList.contains("arm")) {   /* 한 번 더 눌러야 삭제 */
-          b.classList.add("arm"); b.textContent = "한 번 더 누르면 삭제";
-          setTimeout(function () { if (b.isConnected) { b.classList.remove("arm"); b.textContent = "삭제"; } }, 3000);
-          return;
-        }
+        /* 2026-12-18 "한 번 더 누르면 삭제" → 꾹 1초(data-hold, holdDel) */
         b.disabled = true; b.textContent = "삭제 중…";
         fetch(ATT_API + "?m=" + encodeURIComponent(SLUG) + "&a=inbody_del&id=" + encodeURIComponent(b.getAttribute("data-id")), { cache: "no-store" })
           .then(function (r) { return r.json(); })
           .then(function (j) { if (!j || !j.ok) throw new Error("del"); ibSet(j.inbody); ibRefresh(); })
-          .catch(function () { b.disabled = false; b.classList.remove("arm"); b.textContent = "삭제"; attToast("인터넷 연결을 확인하고 다시 눌러주세요"); });
+          .catch(function () { b.disabled = false; b.textContent = "꾹 눌러 삭제"; attToast("인터넷 연결을 확인하고 다시 눌러주세요"); });
       });
     });
   }

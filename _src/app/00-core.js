@@ -564,3 +564,34 @@
     tm = setTimeout(next, F ? 900 + Math.random() * 3000 : 2500);
     window.addEventListener("resize", function () { var max = Math.max(20, wrap.clientWidth - W - 8); if (x > max) { x = max; place(0); } });
   }
+  /* ---- 꾹 눌러 지우기 (2026-12-18 장동욱 "지울 때 실수 방지로 롱프레스 + 애니메이션" → 시안 C 번짐)
+     data-hold 단 버튼: 1초 꾹 누르면 그 버튼을 대신 click(원래 지우기 코드가 그대로 돎) · 짧게 누른 클릭은 막고 알림 · 꾹 뒤 손 뗄 때 클릭도 막음.
+     coach-tqqnlh/index.html에도 같은 코드가 있음(고치면 둘 다) */
+  function holdDel(msg) {
+    var HOLD = 1000, el = null, tm = 0;
+    function off(b, back) { clearTimeout(tm); if (!b) return; b.classList.remove("hd-on"); if (back) b.classList.add("hd-back"); }
+    document.addEventListener("pointerdown", function (e) {
+      var b = e.target.closest && e.target.closest("[data-hold]"); if (!b || b.disabled || (e.button && e.button !== 0)) return;
+      var r = b.getBoundingClientRect(); b.style.setProperty("--hx", (e.clientX - r.left) + "px"); b.style.setProperty("--hy", (e.clientY - r.top) + "px");
+      off(el); el = b; b.classList.remove("hd-back", "hd-done", "hd-nudge"); void b.offsetWidth; b.classList.add("hd-on");
+      tm = setTimeout(function () {
+        if (el !== b) return; el = null; b.classList.remove("hd-on"); b.classList.add("hd-done"); b._hdSup = 1;
+        try { navigator.vibrate && navigator.vibrate(30); } catch (x) {}
+        b._hdOk = 1; b.click();
+        setTimeout(function () { b.classList.remove("hd-done"); }, 700);
+      }, HOLD);
+    });
+    function up() { if (el) { off(el, true); el = null; } }
+    ["pointerup", "pointercancel"].forEach(function (ev) { document.addEventListener(ev, up); });
+    document.addEventListener("pointermove", function (e) { if (el && !el.contains(document.elementFromPoint(e.clientX, e.clientY))) up(); });
+    window.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-hold]"); if (!b) return;
+      if (b._hdOk) { b._hdOk = 0; return; }
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (b._hdSup) { b._hdSup = 0; return; }
+      b.classList.remove("hd-nudge"); void b.offsetWidth; b.classList.add("hd-nudge");
+      msg("꾹 1초 눌러야 지워져요");
+    }, true);
+    document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest("[data-hold]")) e.preventDefault(); });
+  }
+  holdDel(function (t) { try { attToast(t); } catch (e) {} });

@@ -86,7 +86,8 @@
       }
       if (after) after();
       attToast("수업 기록을 지웠어요" + (wa && wa.checked ? " · 출석도 취소" : ""));
-    }, "지우기");
+    }, "꾹 눌러 지우기");
+    var ok = sh.querySelector("[data-ok]"); if (ok) ok.setAttribute("data-hold", "");   /* 2026-12-18 꾹 1초 눌러야 지워짐 */
   }
   function clsOpen(sel, start) {
     var S = clsNow();

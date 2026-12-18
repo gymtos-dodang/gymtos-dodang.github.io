@@ -315,7 +315,7 @@
       '<label class="ibs-f"><span>메모 <em>(안 적어도 돼요)</em></span><input id="mlMemo" maxlength="200" placeholder="예: 밥은 반만 먹었어요" value="' + esc(rec && rec.memo || "") + '"></label>' +
       (COACH_MODE ? '<label class="ibs-f"><span>선생님 한마디</span><textarea id="mlCm" rows="2" maxlength="300" placeholder="예: 단백질 좋아요! 저녁엔 밥을 반 공기만">' + esc(rec && rec.cm || "") + '</textarea></label>' : '') +
       '<p class="ibs-msg" role="alert"></p><button class="btn fill ibs-save" type="submit">저장하기</button>' +
-      (rec ? '<button type="button" class="ml-del">이 기록 지우기</button>' : '') + '</form>';
+      (rec ? '<button type="button" class="ml-del" data-hold>꾹 눌러서 이 기록 지우기</button>' : '') + '</form>';
     document.body.appendChild(wrap);
     document.documentElement.classList.add("ib-lock");
     var form = wrap.querySelector("form"), file = wrap.querySelector("#mlFile"), pv = wrap.querySelector(".ibs-file img"), msg = wrap.querySelector(".ibs-msg"),
@@ -416,7 +416,6 @@
     });
     var del = wrap.querySelector(".ml-del");
     if (del) del.addEventListener("click", function () {
-      if (!del._sure) { del._sure = 1; del.textContent = "정말 지울까요? 한 번 더 누르면 지워져요"; return; }
       if (busy) return; busy = true; msg.textContent = "지우는 중…";
       fetch(ATT_API + "?m=" + encodeURIComponent(SLUG) + "&a=meal_del&id=" + encodeURIComponent(rec.id), { cache: "no-store" })
         .then(function (r) { return r.json(); })
