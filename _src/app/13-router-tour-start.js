@@ -500,9 +500,9 @@
   function gmItems(E) {
     return '<a href="#home" role="menuitem" data-tour="1"><span>🧭</span><b>앱 사용법 다시 보기</b></a>' +
       (WN.length ? '<a href="#home" role="menuitem" data-wn="1"><span>🆕</span><b>새 기능 둘러보기</b></a>' : '') +   /* 2026-11-20 "상단 설정 아이콘에도 새 기능 둘러보기" — 최신 업데이트 소식 */
-      (document.querySelector(".pump-fab") ? '<a href="#" role="menuitem" data-pumpoff="1"><span>' + (pumpOff() ? '😈' : '🙈') + '</span><b>' + (pumpOff() ? '펌핑이 다시 부르기' : '펌핑이 숨기기') + '</b></a>' : '') +   /* 2026-11-27 펌핑이 끄기 */
-      ((M.pet || PF_VIS) && !DEMO && !TRY ? '<a href="#" role="menuitem" data-petoff="1"><span>' + (petOff() ? '🐾' : '🏠') + '</span><b>' + (petOff() ? '펫 다시 꺼내기' : '펫 집어넣기') + '</b></a>' : '') +   /* 2026-11-20 펫 집어넣기 옵션 */
-      (typeof xmSeason === "function" && xmSeason() ? '<a href="#" role="menuitem" data-xmoff="1"><span>🎄</span><b>' + (xmOff() ? '크리스마스 꾸미기 켜기' : '크리스마스 꾸미기 끄기') + '</b></a>' : '') +   /* 2026-12-11 크리스마스 꾸미기·눈 끄기 */
+      (document.querySelector(".pump-fab") ? '<a href="#" role="menuitemcheckbox" class="gm-sw" aria-checked="' + !pumpOff() + '" data-pumpoff="1"><span>😈</span><b>펌핑이</b><i class="jk-sw" aria-hidden="true"></i></a>' : '') +   /* 2026-11-27 펌핑이 끄기 */
+      ((M.pet || PF_VIS) && !DEMO && !TRY ? '<a href="#" role="menuitemcheckbox" class="gm-sw" aria-checked="' + !petOff() + '" data-petoff="1"><span>🐾</span><b>펫</b><i class="jk-sw" aria-hidden="true"></i></a>' : '') +   /* 2026-11-20 펫 집어넣기 옵션 */
+      (typeof xmSeason === "function" && xmSeason() ? '<a href="#" role="menuitemcheckbox" class="gm-sw" aria-checked="' + !xmOff() + '" data-xmoff="1"><span>🎄</span><b>크리스마스 꾸미기</b><i class="jk-sw" aria-hidden="true"></i></a>' : '') +   /* 2026-12-11 크리스마스 꾸미기·눈 끄기 */
       '<a href="#app" role="menuitem"><span>📲</span><b>' + (E.standalone ? '홈 화면 앱 설치 안내' : '홈 화면에 앱으로 추가하기') + '</b></a>' +
       '<div class="gm-theme" role="group" aria-label="다크 모드"><span>🌙</span><b>다크 모드</b><i>' +
       [["auto", "자동"], ["dark", "켜기"], ["light", "끄기"]].map(function (o) { return '<button type="button" data-th="' + o[0] + '"' + (themeGet() === o[0] ? ' aria-pressed="true"' : '') + '>' + o[1] + '</button>'; }).join("") + '</i></div>';   /* 2026-11-13 "앱아이콘 설치 옵션 왜 뺐냐" — 앱으로 열었어도 항상 보이게 */
@@ -527,7 +527,7 @@
     requestAnimationFrame(function () { m.classList.add("on"); });
     setTimeout(function () {
       gmTheme(m);
-      document.addEventListener("click", function cl(e) { if (e.target.closest("#gearMenu .gm-theme")) return;
+      document.addEventListener("click", function cl(e) { if (e.target.closest("#gearMenu .gm-theme, #gearMenu [data-petoff], #gearMenu [data-xmoff]")) return;   /* 2026-12-18 토글 통일: 펫·크리스마스 스위치는 메뉴를 연 채로 켬/끔 */
         /* 2026-11-18 장동욱 "설정 아이콘 누르면 켜지고 한 번 더 누르면 꺼지는 토글": 열린 채로 ⚙️를 또 누르면 닫히기만(전엔 닫혔다 바로 다시 열렸음) */
         if (e.target.closest("#gearBtn")) { e.stopPropagation(); e.preventDefault(); m.remove(); document.removeEventListener("click", cl, true); return; }
         if (!e.target.closest("#gearMenu a")) { m.remove(); } else setTimeout(function () { m.remove(); }, 50); document.removeEventListener("click", cl, true); }, true);
@@ -536,7 +536,7 @@
   (function () { var g = document.getElementById("gearBtn"); if (g) g.addEventListener("click", function (e) { e.stopPropagation(); gearMenu(); }); })();
   document.addEventListener("click", function (e) {
     var po = e.target.closest("[data-petoff]");
-    if (po) { e.preventDefault(); petOffSet(!petOff()); return; }
+    if (po) { e.preventDefault(); petOffSet(!petOff()); po.setAttribute("aria-checked", String(!petOff())); return; }
     var pmo = e.target.closest("[data-pumpoff]");
     if (pmo) { e.preventDefault(); pumpOffSet(!pumpOff()); var gm = document.getElementById("gearMenu"); if (gm) gm.remove(); return; }
     var wa = e.target.closest("[data-wn]");

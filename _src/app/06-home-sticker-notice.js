@@ -355,6 +355,6 @@
       var a = e.target.closest("[data-xmoff]"); if (!a) return;
       e.preventDefault();
       try { if (xmOff()) localStorage.removeItem(XM_OFF_K); else localStorage.setItem(XM_OFF_K, "1"); } catch (er) {}
-      xmApply();
+      xmApply(); a.setAttribute("aria-checked", String(!xmOff()));
     });
   })();

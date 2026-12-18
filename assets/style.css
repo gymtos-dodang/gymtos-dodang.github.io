@@ -4570,6 +4570,27 @@ html.rt-editing .view { padding-bottom: 96px; }
 .atttoast.act button { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--key); color: #fff; font: 800 13px var(--font); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .w2m-card, .w2m-ed, .w2m-set { transition: none; } .w2m-ed.go, .w2m-st input.bump { animation: none; } }
 
+/* 2026-12-18 장동욱 "피티노트 토글 스위치로 · 전부다 통일 느낌으로" — 켜고 끄기 = 스위치(.jk-sw·.rtsw·체크칸), 둘·셋 중 고르기 = 알약 전환 칸 하나로.
+   색은 변수(--sw-off 꺼짐 바탕 · --seg 알약 바탕 · --seg-on 고른 칸 · --seal 켜짐), 다크는 _tools/dark_src.css에서 변수만 바꿈 */
+:root { --sw-off: #D5D6DC; --sw-knob: #fff; --seg-on: #fff; --seg-sh: 0 1px 3px rgba(20, 20, 30, .14); }
+:root[data-sex="F"] { --sw-off: #E4CDD5; }
+html:root .meseg, html:root .w2-tg, html:root .gm-theme i, html:root .mm-seg, html:root .lg-seg, html:root .vw-seg, html:root .g5 .vw-seg, html:root .rts-seg, html:root .cls-seg, html:root .cls-u, html:root .ml-seg, html:root .db-seg, html:root .ins-seg, html:root .jk-seg { display: flex; gap: 0; padding: 3px; border: 0; border-radius: 99px; background: var(--seg); box-shadow: none; }
+html:root .w2-tg { display: inline-flex; } html:root .meseg { padding: 4px; } html:root .rts-seg { flex-wrap: nowrap; } html:root .gm-theme i { flex: none; }
+html:root .db-seg { display: grid; border-radius: 18px; } html:root .mm-seg, html:root .lg-seg, html:root .ins-seg, html:root .cls-seg { display: grid; }
+html:root .meseg a, html:root .w2-tg button, html:root .gm-theme button, html:root .mm-seg button, html:root .lg-seg button, html:root .vw-seg .vw-b, html:root .rts-seg button, html:root .cls-seg button, html:root .cls-u button, html:root .ml-seg button, html:root .db-seg button, html:root .ins-seg button, html:root .jk-seg .btn { flex: 1 1 0; min-width: 0; border: 0; border-radius: 99px; background: transparent; color: var(--sub); font-weight: 500; box-shadow: none; transition: background .18s ease, color .18s ease; }
+html:root .db-seg button { border-radius: 15px; } html:root .db-seg button i { color: var(--sub); }
+html:root .meseg a[aria-current], html:root .meseg a[aria-pressed="true"], html:root .meseg a[aria-selected="true"], html:root .meseg a.on, html:root .w2-tg button[aria-current], html:root .w2-tg button[aria-pressed="true"], html:root .w2-tg button[aria-selected="true"], html:root .w2-tg button.on, html:root .gm-theme button[aria-current], html:root .gm-theme button[aria-pressed="true"], html:root .gm-theme button[aria-selected="true"], html:root .gm-theme button.on, html:root .mm-seg button[aria-current], html:root .mm-seg button[aria-pressed="true"], html:root .mm-seg button[aria-selected="true"], html:root .mm-seg button.on, html:root .lg-seg button[aria-current], html:root .lg-seg button[aria-pressed="true"], html:root .lg-seg button[aria-selected="true"], html:root .lg-seg button.on, html:root .vw-seg .vw-b[aria-current], html:root .vw-seg .vw-b[aria-pressed="true"], html:root .vw-seg .vw-b[aria-selected="true"], html:root .vw-seg .vw-b.on, html:root .rts-seg button[aria-current], html:root .rts-seg button[aria-pressed="true"], html:root .rts-seg button[aria-selected="true"], html:root .rts-seg button.on, html:root .cls-seg button[aria-current], html:root .cls-seg button[aria-pressed="true"], html:root .cls-seg button[aria-selected="true"], html:root .cls-seg button.on, html:root .cls-u button[aria-current], html:root .cls-u button[aria-pressed="true"], html:root .cls-u button[aria-selected="true"], html:root .cls-u button.on, html:root .ml-seg button[aria-current], html:root .ml-seg button[aria-pressed="true"], html:root .ml-seg button[aria-selected="true"], html:root .ml-seg button.on, html:root .db-seg button[aria-current], html:root .db-seg button[aria-pressed="true"], html:root .db-seg button[aria-selected="true"], html:root .db-seg button.on, html:root .ins-seg button[aria-current], html:root .ins-seg button[aria-pressed="true"], html:root .ins-seg button[aria-selected="true"], html:root .ins-seg button.on, html:root .jk-seg .btn[aria-current], html:root .jk-seg .btn[aria-pressed="true"], html:root .jk-seg .btn[aria-selected="true"], html:root .jk-seg .btn.on { background: var(--seg-on); color: var(--ink); font-weight: 800; box-shadow: var(--seg-sh); }
+html:root .jk-seg { display: inline-flex; } html:root .jk-seg .btn { min-height: 36px; padding: 0 12px; font-size: 13px; }
+html:root .cmp-ov .vw-seg { background: rgba(255, 255, 255, .12); } html:root .cmp-ov .vw-b { color: #fff; } html:root .cmp-ov .vw-b[aria-pressed="true"] { background: #fff; color: #111; }
+/* 스위치: 51×31, 켜짐 = 테마색 */
+html:root .rtsw, html:root .jk-sw, html:root .cls-ws input, html:root .rts-ck input, html:root .db-all input { flex: 0 0 51px; position: relative; display: inline-block; width: 51px; height: 31px; margin: 0; padding: 0; border: 0; border-radius: 99px; background: var(--sw-off); -webkit-appearance: none; appearance: none; cursor: pointer; transition: background .2s ease; }
+html:root .rtsw i, html:root .jk-sw::after, html:root .cls-ws input::after, html:root .rts-ck input::after, html:root .db-all input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: var(--sw-knob); box-shadow: 0 2px 4px rgba(0, 0, 0, .22); transition: transform .2s ease; }
+html:root .rtsw[aria-checked="true"], html:root [aria-checked="true"] > .jk-sw, html:root .cls-ws input:checked, html:root .rts-ck input:checked, html:root .db-all input:checked { background: var(--seal); }
+html:root .rtsw[aria-checked="true"] i, html:root [aria-checked="true"] > .jk-sw::after, html:root .cls-ws input:checked::after, html:root .rts-ck input:checked::after, html:root .db-all input:checked::after { left: 2px; transform: translateX(20px); }
+html:root .rts-ck input, html:root .db-all input { order: 9; margin-left: auto; } html:root label.rts-ck, html:root .db-all { width: 100%; }
+html:root .gm-sw b { flex: 1; min-width: 0; }
+@media (prefers-reduced-motion: reduce) { html:root .meseg a, html:root .w2-tg button, html:root .gm-theme button, html:root .mm-seg button, html:root .lg-seg button, html:root .vw-seg .vw-b, html:root .rts-seg button, html:root .cls-seg button, html:root .cls-u button, html:root .ml-seg button, html:root .db-seg button, html:root .ins-seg button, html:root .jk-seg .btn, html:root .rtsw, html:root .rtsw i, html:root .jk-sw, html:root .jk-sw::after { transition: none; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
@@ -4963,6 +4984,9 @@ html:not([data-theme="light"]) .pump-gs a:active { background: rgba(255, 255, 25
 html:not([data-theme="light"]) .rtsave-in { background: #2A2A30; color: var(--ink); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .5); }
 html:not([data-theme="light"]) .rtsave-in b { color: var(--gold); }
 html:not([data-theme="light"]) .rtsave .rtb:not(.fill):not(.sure) { color: var(--ink); border-color: rgba(255, 255, 255, .35); }
+/* 2026-12-18 토글 통일: 스위치 꺼짐 바탕·알약 고른 칸만 다크 색으로 */
+html:not([data-theme="light"]) { --sw-off: #3A3A42; --seg-on: #3A3A42; --seg-sh: none; }
+html:not([data-theme="light"])[data-sex="F"] { --sw-off: #4A3540; --seg-on: #44303A; }
 
 }
 :where(html[data-theme="dark"]) .num { background: var(--seal); }
@@ -5356,5 +5380,8 @@ html[data-theme="dark"] .pump-gs a:active { background: rgba(255, 255, 255, .06)
 html[data-theme="dark"] .rtsave-in { background: #2A2A30; color: var(--ink); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .5); }
 html[data-theme="dark"] .rtsave-in b { color: var(--gold); }
 html[data-theme="dark"] .rtsave .rtb:not(.fill):not(.sure) { color: var(--ink); border-color: rgba(255, 255, 255, .35); }
+/* 2026-12-18 토글 통일: 스위치 꺼짐 바탕·알약 고른 칸만 다크 색으로 */
+html[data-theme="dark"] { --sw-off: #3A3A42; --seg-on: #3A3A42; --seg-sh: none; }
+html[data-theme="dark"][data-sex="F"] { --sw-off: #4A3540; --seg-on: #44303A; }
 
 /* DARK-END */

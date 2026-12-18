@@ -403,8 +403,9 @@
       '<span class="chip">▶ 오늘 수업 영상</span><button class="tapper" id="tap" type="button" aria-label="영상 재생 / 멈춤"></button>' +
       '<div class="paused-badge" id="pbadge" hidden></div></div>' +
       '<div class="controls" id="controls" role="group" aria-label="재생 속도"><button class="btn" id="playBtn" type="button">⏸ 멈춤</button>' +
+      '<span class="jk-seg">' +   /* 2026-12-18 토글 통일: 속도 두 칸을 알약 전환 칸으로 */
       '<button class="btn" type="button" data-rate="0.5" aria-pressed="false">느리게 0.5배</button>' +
-      '<button class="btn" type="button" data-rate="1" aria-pressed="true">보통 속도</button></div>' +
+      '<button class="btn" type="button" data-rate="1" aria-pressed="true">보통 속도</button></span></div>' +
       '<p class="hint" id="hint">영상을 누르면 멈추고, 다시 누르면 재생돼요</p>' +
       (f.compare && f.compare.length ? '<button type="button" class="cmp-open" data-cmp="' + esc(f.id) + '"><span class="cmp-ic" aria-hidden="true">⇆</span><span><b>지난 영상과 비교</b><small>' +
         esc(f.compare.map(function (c) { return c.label; }).join(" · ")) + ' vs 지금 ' + esc(cmpLbl(f.date)) + ' · 나란히 같이 재생</small></span><i aria-hidden="true">›</i></button>' : '') +

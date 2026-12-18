@@ -120,3 +120,6 @@ D .pump-gs a:active { background: rgba(255, 255, 255, .06); }
 D .rtsave-in { background: #2A2A30; color: var(--ink); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .5); }
 D .rtsave-in b { color: var(--gold); }
 D .rtsave .rtb:not(.fill):not(.sure) { color: var(--ink); border-color: rgba(255, 255, 255, .35); }
+/* 2026-12-18 토글 통일: 스위치 꺼짐 바탕·알약 고른 칸만 다크 색으로 */
+D { --sw-off: #3A3A42; --seg-on: #3A3A42; --seg-sh: none; }
+D[data-sex="F"] { --sw-off: #4A3540; --seg-on: #44303A; }
