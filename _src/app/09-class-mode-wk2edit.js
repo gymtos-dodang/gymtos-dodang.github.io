@@ -634,7 +634,7 @@
   function w2mCard(it, i) {
     var open = i === W2E_OPEN, sel = open ? Math.max(0, Math.min(W2M_SEL, it.sets.length - 1)) : -1, s = sel >= 0 ? it.sets[sel] : null, cd = isCardio(it.name), nm = esc(it.name), pk = i === W2M_PEEK;
     return '<div class="ex rtdr w2m' + (pk ? ' peek' : '') + (open ? ' open' : '') + (it.tag === "메인" ? ' main' : '') + '" data-di="' + i + '">' +
-      '<div class="w2m-act"><button type="button" class="w2m-sw" data-w2a="pick" data-i="' + i + '"' + (pk ? '' : ' tabindex="-1"') + '><em aria-hidden="true">⇄</em>바꾸기</button><button type="button" class="w2m-rm" data-w2a="del" data-i="' + i + '"' + (pk ? '' : ' tabindex="-1"') + '><em aria-hidden="true">×</em>빼기</button></div>' +
+      '<div class="w2m-act"><button type="button" class="w2m-sw" data-w2a="pick" data-i="' + i + '"' + (pk ? '' : ' tabindex="-1"') + '><em aria-hidden="true">⇄</em>바꾸기</button><button type="button" class="w2m-rm" data-hold data-w2a="del" data-i="' + i + '"' + (pk ? '' : ' tabindex="-1"') + '><em aria-hidden="true">×</em>빼기</button></div>' +
       '<div class="w2m-card"><div class="w2e-top"><span class="w2m-ham" data-w2grip="' + i + '" title="끌어서 순서 바꾸기" aria-hidden="true"><i></i></span>' +
         '<span class="w2e-ic" data-w2pick="' + i + '" role="button" tabindex="0" aria-label="' + nm + ' 다른 종목으로 바꾸기">' + w2Tile(it, i) + '<em aria-hidden="true">⇄</em></span>' +
         '<div class="w2b" data-w2name="' + i + '" role="button" tabindex="0" aria-label="' + nm + ' 다른 종목으로 바꾸기"><h3><span>' + nm + '</span>' + tagChip(it.tag) + '</h3><p class="w2l w2m-sum">' + w2mSum(it) + '</p></div>' +
@@ -713,7 +713,7 @@
         '<div class="w2b"' + (MEM_EDIT ? ' data-w2name="' + i + '" role="button" tabindex="0" aria-label="' + esc(it.name) + ' 다른 종목으로 바꾸기"' : '') + '><h3><span>' + esc(it.name) + '</span>' + tagChip(it.tag) + '</h3>' +
           (MEM_EDIT ? '<p class="w2l"><span class="w2e-chg">⇄ 종목 바꾸기</span>' + (it.tip ? ' ' + esc(it.tip) : '') + '</p>' : '<p class="w2l">' + esc(it.tip || "팁 없음") + '</p>') + '</div>' +
         '<button type="button" class="w2e-more" data-w2a="more" data-i="' + i + '" aria-label="' + esc(it.name) + ' 더보기">⋯</button>' +
-        '<button type="button" class="w2e-more w2e-xb" data-w2a="del" data-i="' + i + '" aria-label="' + esc(it.name) + ' 빼기">×</button></div>' +
+        '<button type="button" class="w2e-more w2e-xb" data-hold data-w2a="del" data-i="' + i + '" aria-label="' + esc(it.name) + ' 빼기">×</button></div>' +
         '<button type="button" class="w2e-sets" data-w2a="open" data-i="' + i + '" aria-expanded="' + open + '">' + chips + '<i>' + (open ? '접기' : '고치기') + '</i></button>' + ed + '</div>';
     }).join("");
     if (W2E_UNDO && W2E_UNDO.dk === sel) h += '<button type="button" class="rtadd w2e-undo" data-w2a="undo">↩ ' + esc(W2E_UNDO.it.name) + ' 되돌리기</button>';
@@ -778,9 +778,9 @@
   function w2eNum(v) { v = String(v).trim().replace(",", "."); return v === "" || isNaN(+v) ? null : Math.max(0, Math.round(+v * 10) / 10); }
   function w2eMenu(d, dk, i) {
     var it = d.items[i], cats = [w2Cat(it.name)].filter(Boolean), n = d.items.length;
-    var O = [["swap", "비슷한 종목으로 바꾸기", (MEM_EDIT ? "내가" : "회원님이") + " 했던 종목부터 · 세트는 그대로"], ["up", "위로 한 칸", ""], ["down", "아래로 한 칸", ""], ["item", "자세히 고치기", "이름 · 팁 · 복습지 연결"], ["mv", "복제 · 다른 날로 옮기기", ""], ["del", "삭제", "이날에서 빼요"]]
+    var O = [["swap", "비슷한 종목으로 바꾸기", (MEM_EDIT ? "내가" : "회원님이") + " 했던 종목부터 · 세트는 그대로"], ["up", "위로 한 칸", ""], ["down", "아래로 한 칸", ""], ["item", "자세히 고치기", "이름 · 팁 · 복습지 연결"], ["mv", "복제 · 다른 날로 옮기기", ""], ["del", "꾹 눌러 삭제", "이날에서 빼요 · 1초 꾹"]]
       .filter(function (o) { return !(MEM_EDIT && o[0] === "item") && !(o[0] === "up" && !i) && !(o[0] === "down" && i >= n - 1) && !(o[0] === "swap" && !cats.length); });
-    var sh = rtSheet(it.name, '<div class="mv-opts">' + O.map(function (o) { return '<button type="button" class="mv-opt' + (o[0] === "del" ? ' w2e-del' : '') + '" data-o="' + o[0] + '"><b>' + o[1] + '</b>' + (o[2] ? '<small>' + o[2] + '</small>' : '') + '</button>'; }).join("") + '</div>', function () {}, false);
+    var sh = rtSheet(it.name, '<div class="mv-opts">' + O.map(function (o) { return '<button type="button" class="mv-opt' + (o[0] === "del" ? ' w2e-del" data-hold' : '"') + ' data-o="' + o[0] + '"><b>' + o[1] + '</b>' + (o[2] ? '<small>' + o[2] + '</small>' : '') + '</button>'; }).join("") + '</div>', function () {}, false);
     sh.addEventListener("click", function (e) {
       var b = e.target.closest(".mv-opt"); if (!b) return;
       var a = b.getAttribute("data-o"); sh.close();

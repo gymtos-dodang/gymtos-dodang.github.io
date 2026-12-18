@@ -4606,6 +4606,11 @@ html:root .gm-sw b { flex: 1; min-width: 0; }
 @keyframes hdPop { 0% { scale: 1; } 40% { scale: .94; } 100% { scale: 1; } }
 @keyframes hdNudge { 0%, 100% { translate: 0; } 20% { translate: -4px; } 40% { translate: 4px; } 60% { translate: -3px; } 80% { translate: 2px; } }
 .rts-foot .rtb[data-hold] { background: var(--paper, #fff); color: var(--bad, #E1141E); border-color: var(--bad, #E1141E); }
+/* 2026-12-18 루틴 고치기에도 꾹 1초: 종목 × 빼기·⋯ 삭제·쉬는 날로·처음으로 되돌리기·고친 것 취소·저장 안 한 것 버리기 */
+.w2e-xb[data-hold] { border-radius: 12px; }
+.w2m-act .w2m-rm[data-hold]::before { background: rgba(0, 0, 0, .38); }
+.mv-opt[data-hold].hd-on b, .mv-opt[data-hold].hd-done b, .mv-opt[data-hold].hd-on small, .mv-opt[data-hold].hd-done small { color: #fff; }
+.rtsave .rtb[data-hold] { border-color: var(--bad, #E1141E); }
 @media (prefers-reduced-motion: reduce) { [data-hold].hd-on, [data-hold].hd-done, [data-hold].hd-nudge { animation: none; } }
 
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */

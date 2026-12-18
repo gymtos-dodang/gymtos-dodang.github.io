@@ -113,7 +113,7 @@
         '<ol class="rtm-how"><li><i>1</i><span><b>이름</b> 누르기<small>다른 종목으로</small></span></li><li><i>2</i><span><b>세트</b> 누르기<small>횟수 · 무게</small></span></li><li><i>3</i><span><b>← 밀기</b><small>바꾸기 · 빼기</small></span></li></ol></div>';
       var dr = rtDraftGet();
       if (dr) return '<div class="rtbar mem draft"><div><b>저장 안 한 고친 루틴이 있어요</b><span>이어서 고치고 아래 저장을 눌러야 바뀌어요</span></div>' +
-        '<button type="button" class="rtb" data-rt="dropdraft">버리기</button><button type="button" class="rtb fill" data-rt="start">✎ 이어서 고치기</button></div>';
+        '<button type="button" class="rtb" data-rt="dropdraft" data-hold>꾹 눌러 버리기</button><button type="button" class="rtb fill" data-rt="start">✎ 이어서 고치기</button></div>';
       return '<div class="rtbar mem"><div><b>내 루틴, 내가 고칠 수 있어요</b><span>' + esc(RT_REC && RT_REC.by === "m" ? '내가 고친 루틴 · ' + rtAt(RT_REC) + ' 저장' : '선생님이 열어 줬어요 · 종목과 숫자를 바꿔 보세요') + '</span></div>' +
         '<button type="button" class="rtb fill" data-rt="start">✎ 내 루틴 고치기</button></div>';
     }
@@ -130,7 +130,7 @@
   function rtSaveBar() {
     if (!RT_EDIT) return "";
     return '<div class="rtsave"><div class="rtsave-in"><span>' + (RT_EDIT.dirty ? '고친 곳 <b>' + RT_EDIT.dirty + '</b>' : '아직 안 고침') + '</span>' +
-      '<button type="button" class="rtb" data-rt="cancel">취소</button>' +
+      '<button type="button" class="rtb" data-rt="cancel"' + (RT_EDIT.dirty ? ' data-hold>꾹 눌러 취소' : '>취소') + '</button>' +
       '<button type="button" class="rtb fill" data-rt="save"' + (RT_EDIT.dirty ? '' : ' disabled') + '>' + (MEM_EDIT ? '저장' : '저장 · 바로 반영') + '</button></div></div>';
   }
   function rtItemCtl(i, n) {
@@ -591,7 +591,7 @@
         '<div class="rts-seg" id="dBulk"><button type="button" data-kg="-5">−5kg</button><button type="button" data-kg="-2.5">−2.5kg</button><button type="button" data-kg="2.5">+2.5kg</button><button type="button" data-kg="5">+5kg</button>' +
         '<button type="button" data-set="-1">세트 −1</button><button type="button" data-set="1">세트 +1</button></div></div>' : '') +
       '<button type="button" class="rtb" id="dWeek" style="width:100%">다른 날과 바꾸기 · 복사</button>' +
-      (!ROT && !d.rest ? '<button type="button" class="rtb warn" id="dRest">이날을 쉬는 날로 바꾸기</button>' : '');
+      (!ROT && !d.rest ? '<button type="button" class="rtb warn" id="dRest" data-hold>꾹 눌러 쉬는 날로 바꾸기 (종목도 지워져요)</button>' : '');
     var sh = rtSheet(dayName(dk) + " 정보", body, function (sh) {
       var part = fv(sh, "dPart");
       if (!part) return "부위 이름을 넣어 주세요";
@@ -616,7 +616,6 @@
     sh.querySelector("#dWeek").addEventListener("click", function () { sh.close(); rtWeekSheet(d); });
     var rb = sh.querySelector("#dRest");
     if (rb) rb.addEventListener("click", function () {
-      if (!rb.classList.contains("sure")) { rb.classList.add("sure"); rb.textContent = "한 번 더 누르면 쉬는 날이 돼요 (종목도 지워져요)"; return; }
       d.rest = true; d.items = []; d.part = "휴식"; d.en = "Rest"; delete d.pick; delete d.cardio_only; d.cardio = false;
       sh.close(); rtDirty();
     });
@@ -985,19 +984,20 @@
     var hasKey = !!rtKey();
     var body = '<p class="rts-p">폰에서 고친 루틴(' + esc(rtAt(RT_REC)) + ')을 지우고, 처음 올린 루틴(' + esc(RT_ORIG ? RT_ORIG.version : "없음") + ')으로 돌아가요. 지운 내용은 시트 "루틴기록" 탭에 남아 있어요.</p>' +
       '<label id="sKeyWrap"' + (hasKey ? ' hidden' : '') + '>선생님 열쇠<input id="sKey" type="password" autocomplete="off"></label>';
-    rtSheet("처음 루틴으로 되돌릴까요?", body, function (sh) {
+    var sh0 = rtSheet("처음 루틴으로 되돌릴까요?", body, function (sh) {
       var key = fv(sh, "sKey") || rtKey();
       if (!key) { sh.querySelector("#sKeyWrap").hidden = false; return "선생님 열쇠를 넣어 주세요"; }
       var ok = sh.querySelector("[data-ok]"); ok.disabled = true; ok.textContent = "되돌리는 중…";
       rtPost({ a: "routine_reset", key: key }).then(function (j) {
-        if (!j || !j.ok) { ok.disabled = false; ok.textContent = "되돌리기"; rtErr(j, sh); return; }
+        if (!j || !j.ok) { ok.disabled = false; ok.textContent = "꾹 눌러 되돌리기"; rtErr(j, sh); return; }
         try { localStorage.setItem("ptkey", key); localStorage.removeItem(RT_LS); } catch (x) {}
         RT_EDIT = null; rtDraftClear(); rtUse(null);
         sh.close(); rerender();
         attToast("처음 루틴으로 돌아갔어요");
-      }).catch(function () { ok.disabled = false; ok.textContent = "되돌리기"; sh.msg(rtNetMsg()); });
+      }).catch(function () { ok.disabled = false; ok.textContent = "꾹 눌러 되돌리기"; sh.msg(rtNetMsg()); });
       return true;
-    }, "되돌리기");
+    }, "꾹 눌러 되돌리기");
+    sh0.querySelector("[data-ok]").setAttribute("data-hold", "");   /* 2026-12-18 꾹 1초 */
   }
 
   /* 버튼 */
@@ -1024,11 +1024,7 @@
         rerender(); return;
       }
       if (act === "cancel") {
-        if (RT_EDIT.dirty && !b.classList.contains("sure")) {
-          b.classList.add("sure"); b.textContent = "버릴까요?";
-          clearTimeout(rtDelTimer); rtDelTimer = setTimeout(function () { b.classList.remove("sure"); b.textContent = "취소"; }, 2500);
-          return;
-        }
+        /* 2026-12-18 고친 게 있으면 "버릴까요?" 두 번 누르기 → 꾹 1초(data-hold, rtSaveBar) */
         M.routine = RT_EDIT.saved; RT_EDIT = null; rtDraftClear(); rerender(); return;
       }
       if (act === "save") { rtSaveSheet(); return; }
