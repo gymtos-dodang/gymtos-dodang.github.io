@@ -272,7 +272,7 @@
       mlBar("순탄수", T.c, R && R.C) + mlBar("단백질", T.p, R && R.P) + mlBar("지방", T.f, R && R.F) +
       (R ? '' : '<p class="ml-tip">‘내 식단 짜기’에서 내 몸을 넣으면 하루 목표와 비교해 줘요</p>') + '</div>';
     h += '<button type="button" class="btn fill ml-add" data-ml="add">' + ML_CAM + '사진으로 기록하기</button>';
-    if (list === null) h += '<p class="ml-empty">' + (ML_ERR ? '기록을 못 불러왔어요 · 인터넷 연결을 확인해 주세요' : '기록 불러오는 중…') + '</p>';
+    if (list === null) h += ML_ERR ? '<p class="ml-empty">기록을 못 불러왔어요 · 인터넷 연결을 확인해 주세요</p>' : '<div class="ml-list sk-box" aria-busy="true"><span class="sk-sr">기록 불러오는 중</span>' + skRows(3, 1) + '</div>';   /* 2026-12-18 스켈레톤 */
     else if (!list.length) h += '<p class="ml-empty">' + (d === today ? '오늘 먹은 걸 사진으로 남겨 보세요<br>선생님도 같이 보고 적어 드려요' : '이날은 기록이 없어요') + '</p>';
     else h += '<div class="ml-list">' + list.map(mlCard).join("") + '</div>';
     return h + '</section>';

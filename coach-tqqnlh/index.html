@@ -18,8 +18,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <script>/* 페이지 넘어갈 때 부드럽게 (2026-11-12) */try{if(localStorage.getItem("ptcoach")||sessionStorage.getItem("ptcoach"))document.documentElement.classList.add("nosp")}catch(e){}addEventListener("pagereveal",function(e){if(!e.viewTransition)return;var d=null;try{d=sessionStorage.getItem("vtdir");sessionStorage.removeItem("vtdir")}catch(x){}var n=window.navigation&&navigation.activation;if(d==="back"||(d!=="fwd"&&n&&n.navigationType==="traverse"))document.documentElement.classList.add("vt-back");e.viewTransition.finished.then(function(){document.documentElement.classList.remove("vt-back")},function(){})});</script>
 <script>try{var _t=localStorage.getItem("ptnote:theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
-<link rel="stylesheet" href="/assets/style.css?v=2612181245">
-<script src="/assets/site.js?v=2612181245"></script>
+<link rel="stylesheet" href="/assets/style.css?v=2612181309">
+<script src="/assets/site.js?v=2612181309"></script>
 <style>
 .wrap { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
 .sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -725,22 +725,22 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
       </div>
     </div>
     <p class="nores" id="nores" hidden>찾는 회원님이 없어요</p>
-    <div class="mlist" id="list"><div class="panel empty"><h3>불러오는 중…</h3></div></div>
+    <div class="mlist" id="list"><span class="sk-sr">불러오는 중</span><div class="sk-mt"><i class="sk c" style="width:48px;height:48px"></i><i class="sk" style="width:44px;height:10px"></i></div><div class="sk-mt"><i class="sk c" style="width:48px;height:48px"></i><i class="sk" style="width:44px;height:10px"></i></div><div class="sk-mt"><i class="sk c" style="width:48px;height:48px"></i><i class="sk" style="width:44px;height:10px"></i></div><div class="sk-mt"><i class="sk c" style="width:48px;height:48px"></i><i class="sk" style="width:44px;height:10px"></i></div><div class="sk-mt"><i class="sk c" style="width:48px;height:48px"></i><i class="sk" style="width:44px;height:10px"></i></div><div class="sk-mt"><i class="sk c" style="width:48px;height:48px"></i><i class="sk" style="width:44px;height:10px"></i></div><div class="sk-mt"><i class="sk c" style="width:48px;height:48px"></i><i class="sk" style="width:44px;height:10px"></i></div><div class="sk-mt"><i class="sk c" style="width:48px;height:48px"></i><i class="sk" style="width:44px;height:10px"></i></div></div>
   </section>
 
   <section data-fold="tdy" id="tdySec">
     <div class="head"><h2>오늘 수업한 회원</h2><p>출석하면 여기 위로 올라와요 · 노트 최신화</p></div>
-    <div class="tdy" id="tdy"><p class="cempty">출석 불러오는 중…</p></div>
+    <div class="tdy" id="tdy"><span class="sk-sr">출석 불러오는 중</span><div class="sk-card sk-row"><i class="sk c" style="width:42px;height:42px"></i><div class="sk-col"><i class="sk" style="width:50%;height:14px"></i><i class="sk" style="width:72%;height:10px"></i></div><i class="sk r" style="width:30px;height:30px"></i></div><div class="sk-card sk-row"><i class="sk c" style="width:42px;height:42px"></i><div class="sk-col"><i class="sk" style="width:50%;height:14px"></i><i class="sk" style="width:72%;height:10px"></i></div><i class="sk r" style="width:30px;height:30px"></i></div></div>
   </section>
 
   <section id="repSec" data-fold="rep">
     <div class="head"><h2>기록 현황</h2><p id="repSub">식단 기록 · 인바디를 누가 했는지</p></div>
-    <div class="panel"><div class="rp-top" id="repTop"></div><div class="rp-tb" id="rep"><p class="bnempty" style="margin:0">불러오는 중…</p></div></div>
+    <div class="panel"><div class="rp-top" id="repTop"></div><div class="rp-tb" id="rep"><div class="sk-box"><span class="sk-sr">불러오는 중</span><div class="sk-row"><i class="sk c" style="width:36px;height:36px"></i><div class="sk-col"><i class="sk" style="width:40%;height:13px"></i></div><i class="sk p" style="width:60px;height:22px"></i></div><div class="sk-row"><i class="sk c" style="width:36px;height:36px"></i><div class="sk-col"><i class="sk" style="width:40%;height:13px"></i></div><i class="sk p" style="width:60px;height:22px"></i></div><div class="sk-row"><i class="sk c" style="width:36px;height:36px"></i><div class="sk-col"><i class="sk" style="width:40%;height:13px"></i></div><i class="sk p" style="width:60px;height:22px"></i></div></div></div></div>
   </section>
 
   <section id="useSec" data-fold="use">
     <div class="head"><h2>기능 사용 현황</h2><p id="useSub">회원님들이 어떤 화면·기능을 쓰는지 (2026-12-06부터 기록)</p></div>
-    <div class="panel"><div id="useBox"><p class="bnempty" style="margin:0">불러오는 중…</p></div></div>
+    <div class="panel"><div id="useBox"><div class="sk-box"><span class="sk-sr">불러오는 중</span><div class="sk-row"><i class="sk" style="width:34%;height:12px"></i><div class="sk-col"><i class="sk p" style="width:100%;height:10px"></i></div></div><div class="sk-row"><i class="sk" style="width:34%;height:12px"></i><div class="sk-col"><i class="sk p" style="width:100%;height:10px"></i></div></div><div class="sk-row"><i class="sk" style="width:34%;height:12px"></i><div class="sk-col"><i class="sk p" style="width:100%;height:10px"></i></div></div><div class="sk-row"><i class="sk" style="width:34%;height:12px"></i><div class="sk-col"><i class="sk p" style="width:100%;height:10px"></i></div></div></div></div></div>
   </section>
 
   <section id="rankSec" data-fold="rank">
@@ -807,7 +807,7 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
   </div>
 </aside>
 <script src="members.js"></script>
-<script src="/assets/memo.js?v=2612181245"></script>
+<script src="/assets/memo.js?v=2612181309"></script>
 <script>
 (function () {
   "use strict";
@@ -867,7 +867,7 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
     for (var i = 0; i < R.days.length; i++) if (R.days[i].day === key) return !!R.days[i].rest;
     return false;
   }
-  /* 회원 메모 (2026-11-12): 카드마다 📝 한 줄(고정 또는 최신 메모) — 누르면 메모 창(assets/memo.js?v=2612181245) */
+  /* 회원 메모 (2026-11-12): 카드마다 📝 한 줄(고정 또는 최신 메모) — 누르면 메모 창(assets/memo.js?v=2612181309) */
   var MEMO = null;
   function memoRow(slug, name) {
     if (!window.PTMemo || !bnKey()) return "";

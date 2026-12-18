@@ -123,3 +123,7 @@ D .rtsave .rtb:not(.fill):not(.sure) { color: var(--ink); border-color: rgba(255
 /* 2026-12-18 토글 통일: 스위치 꺼짐 바탕·알약 고른 칸만 다크 색으로 */
 D { --sw-off: #3A3A42; --seg-on: #3A3A42; --seg-sh: none; }
 D[data-sex="F"] { --sw-off: #4A3540; --seg-on: #44303A; }
+
+  /* 2026-12-18 스켈레톤(.sk) — 뼈대·빛 색만 */
+  D { --sk: #24242A; --sk-hi: rgba(255, 255, 255, .07); }
+  D[data-sex="F"] { --sk: #2E1D24; --sk-hi: rgba(255, 190, 210, .08); }

@@ -595,3 +595,18 @@
     document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest("[data-hold]")) e.preventDefault(); });
   }
   holdDel(function (t) { try { attToast(t); } catch (e) {} });
+
+  /* 2026-12-18 스켈레톤(시안 A 빛 지나가기) — 창고에서 불러오는 동안 "불러오는 중…" 글자 대신 회색 뼈대. CSS는 style.css .sk 블록 */
+  function skB(w, h, x) { return '<i class="sk' + (x ? ' ' + x : '') + '" style="width:' + w + ';height:' + h + 'px"></i>'; }
+  function skRows(n, round) {   /* 동그라미(또는 네모) + 두 줄 + 오른쪽 작은 알약 */
+    var h = "";
+    for (var i = 0; i < n; i++) h += '<div class="sk-card sk-row">' + skB("52px", 52, round ? "c" : "r") + '<div class="sk-col">' + skB("45%", 14) + skB("75%", 11) + '</div>' + skB("44px", 22, "p") + '</div>';
+    return h;
+  }
+  function skInbody() {
+    var t = "";
+    for (var i = 0; i < 3; i++) t += '<div class="sk-tile">' + skB("60%", 11) + skB("85%", 24) + skB("45%", 10) + '</div>';
+    return '<div class="panel ibpanel sk-box" aria-busy="true"><span class="sk-sr">기록을 불러오는 중이에요</span>' +
+      '<div class="sk-row" style="justify-content:space-between">' + skB("110px", 16) + skB("70px", 12) + '</div>' +
+      '<div class="sk-g3">' + t + '</div>' + skB("100%", 130, "r") + '</div>';
+  }

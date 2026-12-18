@@ -4613,6 +4613,28 @@ html:root .gm-sw b { flex: 1; min-width: 0; }
 .rtsave .rtb[data-hold] { border-color: var(--bad, #E1141E); }
 @media (prefers-reduced-motion: reduce) { [data-hold].hd-on, [data-hold].hd-done, [data-hold].hd-nudge { animation: none; } }
 
+/* 2026-12-18 장동욱 "스켈레톤 UI 시안 ㄱ" → 시안 A(빛 지나가기) 확정 — 창고에서 불러오는 동안 "불러오는 중…" 글자 대신 회색 뼈대 + 빛이 왼→오로 지나감.
+   쓰는 곳: 인바디(ibPanel)·식단 기록(mlView)·폰에서 만든 회원 첫 화면(404.html, 홈/루틴)·선생님 페이지(회원 타일·오늘 수업·기록 현황·사용 현황).
+   색은 변수 --sk(뼈대)·--sk-hi(빛)만 — 다크는 _tools/dark_src.css에서 변수만 바꿈. 눈바디는 기능 없앴으니 넣지 않음. */
+:root { --sk: #ECE7E7; --sk-hi: rgba(255, 255, 255, .85); }
+:root[data-sex="F"] { --sk: #F7E4EB; }
+.sk { position: relative; overflow: hidden; display: block; flex: none; background: var(--sk); border-radius: 8px; }
+.sk::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, var(--sk-hi), transparent); animation: skw 1.5s ease-in-out infinite; }
+@keyframes skw { to { transform: translateX(100%); } }
+.sk.c { border-radius: 50%; } .sk.p { border-radius: 99px; } .sk.r { border-radius: 12px; }
+.sk-box { display: flex; flex-direction: column; gap: 12px; }
+.sk-row { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.sk-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.sk-card { background: var(--paper); border-radius: 14px; padding: 14px; box-shadow: 0 1px 2px rgba(30, 35, 48, .06); }
+.sk-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sk-tile { border: 1px solid var(--line); border-radius: 12px; padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; }
+.sk-hero { background: var(--hero, var(--primary)); border-radius: 26px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.sk-hero .sk { background: rgba(255, 255, 255, .16); }
+.sk-hero .sk::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .22), transparent); }
+.sk-mt { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0; }
+.sk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .sk::after { animation: none; display: none; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
@@ -5010,6 +5032,10 @@ html:not([data-theme="light"]) .rtsave .rtb:not(.fill):not(.sure) { color: var(-
 html:not([data-theme="light"]) { --sw-off: #3A3A42; --seg-on: #3A3A42; --seg-sh: none; }
 html:not([data-theme="light"])[data-sex="F"] { --sw-off: #4A3540; --seg-on: #44303A; }
 
+  /* 2026-12-18 스켈레톤(.sk) — 뼈대·빛 색만 */
+  html:not([data-theme="light"]) { --sk: #24242A; --sk-hi: rgba(255, 255, 255, .07); }
+  html:not([data-theme="light"])[data-sex="F"] { --sk: #2E1D24; --sk-hi: rgba(255, 190, 210, .08); }
+
 }
 :where(html[data-theme="dark"]) .num { background: var(--seal); }
 :where(html[data-theme="dark"]) .btn.fill { background: var(--seal); }
@@ -5405,5 +5431,9 @@ html[data-theme="dark"] .rtsave .rtb:not(.fill):not(.sure) { color: var(--ink); 
 /* 2026-12-18 토글 통일: 스위치 꺼짐 바탕·알약 고른 칸만 다크 색으로 */
 html[data-theme="dark"] { --sw-off: #3A3A42; --seg-on: #3A3A42; --seg-sh: none; }
 html[data-theme="dark"][data-sex="F"] { --sw-off: #4A3540; --seg-on: #44303A; }
+
+  /* 2026-12-18 스켈레톤(.sk) — 뼈대·빛 색만 */
+  html[data-theme="dark"] { --sk: #24242A; --sk-hi: rgba(255, 255, 255, .07); }
+  html[data-theme="dark"][data-sex="F"] { --sk: #2E1D24; --sk-hi: rgba(255, 190, 210, .08); }
 
 /* DARK-END */
