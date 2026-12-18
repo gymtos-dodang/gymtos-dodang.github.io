@@ -90,7 +90,7 @@
       tm = setTimeout(function () { stop(); fired = Date.now(); try { navigator.vibrate && navigator.vibrate(15); } catch (x) {} mvSheet(k); }, 550);
     });
     document.addEventListener("pointermove", function (e) { if (tile && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) stop(); });
-    ["pointerup", "pointercancel"].forEach(function (ev) { document.addEventListener(ev, stop); });
+    ["pointerup", "pointercancel"].forEach(function (ev) { document.addEventListener(ev, function () { stop(); if (sup) { clearTimeout(supT); supT = setTimeout(function () { sup = false; }, 350); } }); });
     document.addEventListener("click", function (e) {
       if (Date.now() - fired < 900 && e.target.closest && e.target.closest(".wk-cmp a.day-tile")) { e.preventDefault(); e.stopPropagation(); }
       var g = e.target.closest && e.target.closest(".mv-go"); if (g) mvSheet(g.getAttribute("data-mvk"));
@@ -583,3 +583,122 @@
     if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".w2c[data-w2i]")) { e.preventDefault(); e.target.click(); }
   });
 
+  /* ---- 꾹 누르기 3곳 (2026-12-18 장동욱 "롱프레스도 만들어보자" → 세 군데 전부)
+     ① 루틴 종목 카드(.w2c · 예전 .ex[data-exi]) 꾹 → 바꾸기·빼기 메뉴: 오늘만 바꾸기(exAlt)는 누구나 · 루틴에서 바꾸기·빼기는 고치기 권한(CAN_EDIT)이 있을 때만
+        → 고치는 중(RT_EDIT)으로 들어가 바뀐 채로 보여 주고, 저장을 눌러야 루틴에 반영(바로 저장하지 않음)
+     ② 종목 끝 ✓(.exchk) 꾹 → 세트 전부 완료(오늘 운동 모드 세트 칸도 다 ✓) + 기록 저장
+     ③ 복습지 카드(a.card-link #form-) 꾹 → 그 자리에서 영상 미리보기 창(.lpv)
+     요일 칸 꾹(mvSheet)과 같은 0.55초 · 10px 움직이면 취소 · 진동 · 뗀 뒤 클릭 막기. 고치는 중엔 끌기(rtDragDown)가 있어서 ①②는 안 걸림 */
+  var LP_SEL = ".exchk[data-chk], .w2c[data-w2i], .ex[data-exi], a.card-link[href^='#form-']";
+  function lpKind(t) { return t.matches(".exchk") ? "chk" : t.matches("a.card-link") ? "form" : "ex"; }
+  function lpAllSets(b) {
+    var sel = view.getAttribute("data-day"), d = dayByKey(sel), it = d && d.items && d.items[+b.getAttribute("data-chk")];
+    if (!it) return;
+    var dk = b.getAttribute("data-date") || ymd(new Date()), n = rxOf(it).length || (it.sets || []).length, was = lgDone(it.name, dk), auto = false;
+    if (dk === ymd(new Date())) { var S = w2State(dk), a = S.c[it.name] = S.c[it.name] || []; for (var j = 0; j < n; j++) a[j] = 1; w2Keep(S); }
+    if (!was) { lgToggle(it, dk); auto = attAuto(dk); }
+    useMark("꾹: 세트 한 번에");
+    var dl = dk === ymd(new Date()) ? "" : lgMd(dk) + " ";
+    attToast(was ? dl + it.name + " 이미 끝낸 종목이에요 · " + n + "세트 모두 ✓" : "✓ " + dl + it.name + " " + n + "세트 모두 끝 · " + (auto ? "출석 도장도 같이 찍었어요" : "기록에 저장했어요"));
+    rerender();
+    var nb = view.querySelector('.exchk[data-chk="' + b.getAttribute("data-chk") + '"]');
+    if (nb && !was) { nb.classList.add("pop", "lp-all"); setTimeout(function () { nb.classList.remove("lp-all"); }, 900); }
+  }
+  function lpEditStart(src, sel) {   /* 루틴 고치기 시작 — '✎ 고치기' 버튼과 같음 */
+    if (RT_EDIT) return true;
+    if (rtDraftGet()) { attToast("저장 안 한 고친 루틴이 있어요 · 위에서 '이어서 고치기'를 먼저 눌러 주세요"); return false; }
+    useMark(MEM_EDIT ? "내 루틴 고치기" : "");
+    RT_EDIT = { saved: clone(M.routine), dirty: 0, src: rtSrc() };
+    if (src !== sel) location.hash = "#routine-" + src; else rerender();
+    return true;
+  }
+  function lpExMenu(c) {
+    var sel = view.getAttribute("data-day"), i = +(c.getAttribute("data-w2i") || c.getAttribute("data-exi")), d = dayByKey(sel), it = d && d.items && d.items[i];
+    if (!it) return;
+    var orig = it.swapFrom || it.name, src = d.mvFrom || sel, rd = dayByKeyRaw(src), ri = -1;
+    if (rd && rd.items) { if (rd.items[i] && rd.items[i].name === orig) ri = i; else rd.items.forEach(function (x, j) { if (ri < 0 && x.name === orig) ri = j; }); }
+    var canT = sel === todayKey() && !COACH_MODE && !DEMO && !isCardio(orig) && (exAlts(orig).length > 0 || !!it.swapFrom);
+    var canE = CAN_EDIT && !DEMO && ri >= 0;
+    var O = [];
+    if (canT) O.push(["today", it.swapFrom ? "오늘만 바꾼 것 다시 고르기" : "오늘만 다른 종목으로", "원래 루틴은 그대로 · 비슷한 종목에서 골라요"]);
+    if (canE) O.push(["swap", "루틴에서 다른 종목으로 바꾸기", "고른 뒤 아래 저장을 누르면 루틴이 바뀌어요"], ["del", "루틴에서 빼기", (it.swapFrom ? orig + " · " : "") + "저장 전엔 되돌릴 수 있어요"]);
+    O.push(["see", "자세히 보기", "세트 · 무게 · 자세 영상"]);
+    useMark("꾹: 종목 메뉴");
+    var note = canE ? "" : '<p class="rts-note">' + (CAN_EDIT ? "이 종목은 여기서 바꿀 수 없어요" : "루틴에서 바꾸기·빼기는 선생님이 열어 주면 쓸 수 있어요") + '</p>';
+    var sh = rtSheet(it.name, note + '<div class="mv-opts">' + O.map(function (o) { return '<button type="button" class="mv-opt' + (o[0] === "del" ? ' w2e-del' : '') + '" data-o="' + o[0] + '"><b>' + esc(o[1]) + '</b>' + (o[2] ? '<small>' + esc(o[2]) + '</small>' : '') + '</button>'; }).join("") + '</div>', function () {}, false);
+    sh.addEventListener("click", function (e) {
+      var b = e.target.closest(".mv-opt"); if (!b) return;
+      var a = b.getAttribute("data-o"); sh.close();
+      if (a === "see") { if (WK2) w2Detail(it, i + 1, sel); else exSheet(it, i + 1); return; }
+      if (a === "today") { exAlt(orig); return; }
+      if (!lpEditStart(src, sel)) return;
+      setTimeout(function () {
+        var dd = dayByKey(src), x = dd && dd.items && dd.items[ri];
+        if (!x || x.name !== orig) return;
+        if (a === "swap") { w2ePick(src, ri); return; }
+        W2E_UNDO = { dk: src, at: ri, it: x }; dd.items.splice(ri, 1); W2E_OPEN = -1; W2M_PEEK = -1; rtDirty();
+        attToast(x.name + " 뺐어요 · 아래 저장을 눌러야 반영돼요", "되돌리기", function () { w2eUndo(src); });
+      }, src !== sel ? 120 : 0);
+    });
+  }
+  function lpFormPeek(a) {
+    var f = findForm(decodeURIComponent((a.getAttribute("href") || "").slice(6)));
+    if (!f || document.querySelector(".lpv-bg")) return;
+    useMark("꾹: 복습지 미리보기");
+    var D = f.dir, bg = document.createElement("div"), t0 = Date.now();
+    bg.className = "lpv-bg";
+    bg.innerHTML = '<div class="lpv" role="dialog" aria-modal="true" aria-label="' + esc(f.exercise) + ' 미리보기"><div class="lpv-v"><video poster="' + esc(D) + 'poster.jpg" src="' + esc(D) + 'form.mp4" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" preload="auto"></video>' +
+      '<img class="lpv-g" alt="" hidden></div><div class="lpv-b"><span class="tagc">' + esc(f.part) + '</span><b>' + esc(f.exercise) + '</b><small>' + esc(f.exercise_en || "") + (f.date ? ' · ' + esc(f.date) : '') + '</small></div>' +
+      '<div class="lpv-f"><button type="button" data-lpx>닫기</button><a href="#form-' + esc(f.id) + '" data-lpgo>복습지 열기 ›</a></div></div>';
+    document.body.appendChild(bg);
+    document.documentElement.classList.add("rts-open");
+    var v = bg.querySelector("video"), g = bg.querySelector(".lpv-g"), ok = false;
+    function gif() { if (ok || !v) return; v.hidden = true; g.src = D + "form.avif"; g.hidden = false; }
+    v.addEventListener("playing", function () { ok = true; });
+    v.addEventListener("error", gif);
+    setTimeout(gif, 4000);
+    try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    requestAnimationFrame(function () { bg.classList.add("on"); });
+    function close() { if (bg.lpOff) return; bg.lpOff = 1; try { v.pause(); } catch (e) {} bg.classList.remove("on"); setTimeout(function () { bg.remove(); if (!document.querySelector(".rtsheet-bg, .xsheet-bg, .w2ov")) document.documentElement.classList.remove("rts-open"); }, 220); }
+    bg.addEventListener("click", function (e) {
+      if (e.isTrusted && Date.now() - t0 < 400) { e.preventDefault(); e.stopPropagation(); return; }   /* 손 뗄 때 바로 닫히지 않게 */
+      if (e.target.closest("[data-lpgo]")) { close(); return; }
+      if (e.target === bg || e.target.closest("[data-lpx]")) close();
+    });
+    document.addEventListener("keydown", function esc1(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc1); } });
+  }
+  (function () {
+    var tm = 0, el = null, kind = "", x0 = 0, y0 = 0, sup = false, supT = 0;
+    function stop() { clearTimeout(tm); if (el) el.classList.remove("lp-hold"); el = null; }
+    function fire() {
+      var t = el, k = kind; stop(); if (!t) return;
+      sup = true; clearTimeout(supT); supT = setTimeout(function () { sup = false; }, 4000);
+      try { navigator.vibrate && navigator.vibrate(15); } catch (x) {}
+      if (k === "chk") lpAllSets(t); else if (k === "form") lpFormPeek(t); else lpExMenu(t);
+    }
+    function pick(e) {
+      var t = e.target.closest && e.target.closest(LP_SEL); if (!t || t.closest(".w2ov, .rtsheet-bg, .lpv-bg")) return null;
+      var k = lpKind(t);
+      if (k !== "form" && (RT_EDIT || DEMO || lpNotRt())) return null;
+      if (k === "ex" && e.target.closest("a, button")) return null;
+      return t;
+    }
+    function lpNotRt() { return !/^#routine/.test(location.hash || ""); }
+    document.addEventListener("pointerdown", function (e) {
+      if (e.button) return;
+      stop(); var t = pick(e); if (!t) return;
+      el = t; kind = lpKind(t); x0 = e.clientX; y0 = e.clientY; t.classList.add("lp-hold");
+      tm = setTimeout(fire, 550);
+    });
+    document.addEventListener("pointermove", function (e) { if (el && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) stop(); });
+    ["pointerup", "pointercancel"].forEach(function (ev) { document.addEventListener(ev, stop); });
+    window.addEventListener("scroll", stop, true);
+    window.addEventListener("click", function (e) {   /* 꾹 누른 뒤 손 뗄 때 나가는 클릭 하나(✓ 풀림·자세히 창·복습지로 이동)를 막음 — document 잡기보다 먼저. ✓는 다시 그려져서 요소가 바뀌므로 '다음 클릭 한 번'으로 막음 */
+      if (sup && e.isTrusted) { sup = false; e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    document.addEventListener("contextmenu", function (e) {
+      var t = e.target.closest && e.target.closest(LP_SEL); if (!t) return;
+      e.preventDefault();
+      if (el && el === t) fire();   /* 안드로이드가 먼저 길게 누르기를 알려 주면 바로 */
+    });
+  })();
