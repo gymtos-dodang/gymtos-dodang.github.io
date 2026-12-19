@@ -1481,9 +1481,21 @@
     var src = mvMap()[k];
     if (!src) return raw;
     if (src === "-") return { day: DAY_KO[k], part: "이번 주 쉼", en: "", rest: true, mvSkip: 1 };
-    var sd = dayByKeyRaw(src); if (!sd) return raw;
+    var sd = mvSnapDay(k, src) || dayByKeyRaw(src); if (!sd) return raw;
     var o = {}; for (var x in sd) o[x] = sd[x];
     o.day = DAY_KO[k]; o.mvFrom = src; return o;
+  }
+  /* 2026-12-19 옮긴 날은 옮길 때 떠 둔 루틴(MV.s, 08 mvSnap) — 같은 물건을 계속 돌려줘야 ✓·숫자 고치기가 그 종목을 알아봄 */
+  var MV_SC = null;
+  function mvSnapDay(k, src) {
+    var s = MV && MV.s && MV.s[k]; if (!s || !s.items) return null;
+    if (!MV_SC || MV_SC.mv !== MV) MV_SC = { mv: MV, d: {} };
+    if (!MV_SC.d[k]) {
+      var d = JSON.parse(JSON.stringify(s));
+      (d.items || []).forEach(function (it) { try { Object.defineProperty(it, "_rk", { value: src, enumerable: false }); } catch (e) {} });
+      MV_SC.d[k] = d;
+    }
+    return MV_SC.d[k];
   }
   function dayAt(dt) { var k = DAY_KEYS[dt.getDay()]; return wkMon(dt) === wkMon() ? dayByKey(k) : dayByKeyRaw(k); }
   function dayByKeyRaw(k) {

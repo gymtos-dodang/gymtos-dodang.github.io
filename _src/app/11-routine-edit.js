@@ -312,11 +312,11 @@
   }
   function exHref(n) { return "#ex-" + encodeURIComponent(exKey(n) || n); }
   var EX_SWAP_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg>';
-  function exAltBtn(n, dict) {
+  function exAltBtn(n, dict, k) {
     if (isCardio(n) || !exAlts(n).length) return "";
     var e = dict && exGet(n);
     return '<div class="exbar">' + (e ? '<a class="exbar-d" href="' + exHref(n) + '">운동 사전</a>' : '') +
-      '<button type="button" class="exbar-a" data-exalt="' + esc(n) + '">' + EX_SWAP_IC + '<span><b>기구 사용 중이에요</b><small>비슷한 종목으로 대신하기</small></span><i aria-hidden="true">›</i></button></div>';
+      '<button type="button" class="exbar-a" data-exalt="' + esc(n) + '"' + (k ? ' data-exk="' + esc(k) + '"' : '') + '>' + EX_SWAP_IC + '<span><b>기구 사용 중이에요</b><small>비슷한 종목으로 대신하기</small></span><i aria-hidden="true">›</i></button></div>';
   }
   function exRow(n) {
     var e = exGet(n), f = exFormOf(n);
@@ -361,32 +361,59 @@
     if (!TSW || (v.at || 0) > (TSW.at || 0)) { TSW = v; try { localStorage.setItem(TSW_LS, JSON.stringify(v)); } catch (e) {} }
   }
   var EX_LV = ["가장 비슷", "비슷", "대신 가능"], EX_TIP = ["평소 무게 그대로 시작해도 괜찮아요", "처음엔 평소 무게의 80%로 시작해요", "느낌이 조금 달라요 · 평소의 70%로 자세 먼저"];
-  function exAlt(n) {
-    var tk = todayKey(), d = dayByKey(tk), cur = null, k0 = exKey(n), fn = fnorm(n);
+  /* 2026-12-19 용준님 "오늘 루틴만 바꿀 수 있어요 → 다른 날도" — 루틴 고치기가 켜진 회원님(MEM_EDIT)은 다른 요일 종목도 '기구 사용 중이에요'·종목 자세히에서 바로 바꿈.
+     다른 요일은 '오늘만'이 아니라 그 요일 루틴을 고치는 것 → 고치기 화면으로 넘어가 바꿔 두고, 저장은 회원님이(되돌리기 알림 있음). 오늘은 예전처럼 오늘만 바꾸기 */
+  function rtEditAt(k) {   /* 고치기 화면을 그 요일로 열기 (옮긴 날이면 원래 요일) */
+    var d0 = dayByKey(k), rk = (d0 && d0.mvFrom) || k;
+    if (!RT_EDIT) {
+      var dr = rtDraftGet();
+      RT_EDIT = { saved: clone(M.routine), dirty: 0, src: rtSrc() };
+      if (dr) { M.routine = clone(dr.routine); RT_EDIT.dirty = dr.dirty || 1; }
+      useMark("내 루틴 고치기");
+    }
+    if (location.hash !== "#routine-" + rk) { LINKAT = Date.now(); location.hash = "#routine-" + rk; }
+    return rk;
+  }
+  function rtSwapOn(k, from, to) {
+    var rk = rtEditAt(k), d = dayByKey(rk), i = -1;
+    (d && d.items || []).forEach(function (x, j) { if (i < 0 && x.name === from) i = j; });
+    if (i < 0) { rerender(); attToast(dayName(rk) + " 루틴에서 " + from + "을(를) 못 찾았어요 · 직접 골라 주세요"); return; }
+    var it = d.items[i], o = w2DoneMap()[to] || {}, out = { name: to, en: rtEnOf(to), tip: "", sets: clone(it.sets) };
+    if (it.tag) out.tag = it.tag;
+    if (isCardio(to) !== isCardio(it.name)) out.sets = w2NewItem({ name: to }).sets;
+    else if ((o.kg || clsPrevSets(to)) && !isCardio(to)) out.sets = clsFill(out.sets, to, o.kg);
+    d.items[i] = out; W2E_OPEN = -1; W2E_UNDO = { dk: rk, at: i, it: it, now: out, swap: 1 };
+    rtDirty();
+    attToast(dayName(rk) + " · " + from + " → " + to + " · 아래 저장을 눌러야 루틴이 바뀌어요", "되돌리기", function () { w2eUndo(rk); });
+  }
+  function exAlt(n, vk) {
+    var tk = todayKey(), dk = vk && vk !== tk && dayByKey(vk) ? vk : tk, other = dk !== tk, d = dayByKey(dk), cur = null, k0 = exKey(n), fn = fnorm(n);
     ((d && !d.rest && d.items) || []).forEach(function (it) {
       if (cur) return;
       if (fnorm(it.name) === fn || (it.swapFrom && fnorm(it.swapFrom) === fn) || (k0 && (exKey(it.name) === k0 || exKey(it.swapFrom) === k0))) cur = it;
     });
     var orig = cur ? (cur.swapFrom || cur.name) : n, base = cur && cur.swapFrom ? cur.swapFrom : n;
-    var can = !!cur && !DEMO && !COACH_MODE, alts = exAlts(base).filter(function (a) { return !cur || fnorm(a) !== fnorm(cur.name); });
+    var can = !!cur && !DEMO && !COACH_MODE && (!other || MEM_EDIT), alts = exAlts(base).filter(function (a) { return !cur || fnorm(a) !== fnorm(cur.name); });
     if (cur && cur.swapFrom) alts.unshift(cur.swapFrom);
+    var hasD = {}; if (other) ((d && d.items) || []).forEach(function (x) { hasD[x.name] = 1; });   /* 다른 요일: 그날에 벌써 있는 종목으로는 못 바꿈(같은 종목 두 개 막기) */
     function card(a, i) {
       var e = exGet(a), f = exFormOf(a), back = cur && cur.swapFrom === a;
       return '<div class="exa"><div class="exa-h"><b>' + esc(a) + '</b><i class="lv' + (back ? ' bk' : i === 0 ? ' l0' : i === 1 ? ' l1' : '') + '">' + (back ? '원래 종목' : EX_LV[Math.min(i, 2)]) + '</i></div>' +
         '<div class="exa-c">' + (e ? '<span>' + esc(e.main) + '</span><span>' + esc(e.gear) + '</span>' : '') + (f ? '<span class="lr">배운 종목</span>' : '') + '</div>' +
         (back ? '' : '<p>' + EX_TIP[Math.min(i, 2)] + '</p>') +
         '<div class="exa-b"><a href="' + (f ? '#form-' + esc(f.id) : exHref(a)) + '">' + (f ? '내 복습지 보기' : '자세 보기') + '</a>' +
-        (can ? '<button type="button" data-exsw="' + esc(a) + '">' + (back ? '원래대로 되돌리기' : '오늘 루틴에서 바꾸기') + '</button>' : '') + '</div></div>';
+        (can && !back && hasD[a] ? '<button type="button" disabled>이날에 벌써 있어요</button>' : can ? '<button type="button" data-exsw="' + esc(a) + '">' + (back ? '원래대로 되돌리기' : other ? dayName(dk) + ' 루틴에서 바꾸기' : '오늘 루틴에서 바꾸기') + '</button>' : '') + '</div></div>';
     }
     var i0 = cur && cur.swapFrom ? -1 : 0;
     var html = '<div class="w2-grab" aria-hidden="true"></div><div class="w2-dh"><button type="button" class="w2-x" data-w2x aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div><h2>' + esc(cur ? cur.name : n) + ' 대신</h2><small>같은 근육 · 우리 매장 기구 · 비슷한 순서로 골랐어요</small></div></div>' +
       '<div class="w2-body">' + alts.map(function (a, i) { return card(a, i + i0); }).join("") +
-      '<p class="exa-note">' + (can ? '오늘만 바뀌고 원래 루틴은 그대로예요 · 바꾼 종목은 선생님도 볼 수 있어요' : cur ? '선생님 보기에서는 바꿀 수 없어요' : '오늘 루틴에 없는 종목이라 자세만 볼 수 있어요') + '</p></div>';
+      '<p class="exa-note">' + (can && other ? dayName(dk) + ' 루틴이 바뀌어요 · 고치기 화면에서 확인하고 저장을 눌러 주세요' : can ? '오늘만 바뀌고 원래 루틴은 그대로예요 · 바꾼 종목은 선생님도 볼 수 있어요' : cur && other && !COACH_MODE ? '다른 요일 종목은 선생님이 루틴 고치기를 열어 주면 바꿀 수 있어요' : cur ? '선생님 보기에서는 바꿀 수 없어요' : '오늘 루틴에 없는 종목이라 자세만 볼 수 있어요') + '</p></div>';
     var ov = w2Open("w2d exalt", html);
     ov.addEventListener("click", function (e) {
       if (e.target.closest("[data-w2x]")) { w2Close(ov); return; }
       var b = e.target.closest("[data-exsw]"); if (!b) return;
       var to = b.getAttribute("data-exsw");
+      if (other) { Array.prototype.forEach.call(document.querySelectorAll(".w2ov"), function (o) { w2Close(o); }); setTimeout(function () { rtSwapOn(dk, orig, to); }, 380); return; }
       tswSet(tk, orig, to === orig ? null : to);
       Array.prototype.forEach.call(document.querySelectorAll(".w2ov"), function (o) { w2Close(o); });
       attToast(to === orig ? "원래 종목으로 되돌렸어요" : "오늘만 " + orig + " → " + to);
@@ -395,7 +422,7 @@
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-exalt]");
-    if (b) { e.preventDefault(); exAlt(b.getAttribute("data-exalt")); }
+    if (b) { e.preventDefault(); exAlt(b.getAttribute("data-exalt"), b.getAttribute("data-exk")); }
   });
   function rtMine() {   /* 이 회원님 루틴에 이미 있는 종목 (이름별 첫 번째) */
     var seen = {}, out = [];
@@ -929,7 +956,8 @@
         }
         try { localStorage.setItem(RT_LS, JSON.stringify(j.routine)); } catch (x) {}
         RT_REV = rtRevOf(j.routine);
-        RT_EDIT = null; rtDraftClear(); tswClear(); rtUse(j.routine); RT_STALE = null;
+        var bf = RT_EDIT && RT_EDIT.saved;
+        RT_EDIT = null; rtDraftClear(); tswClear(); rtUse(j.routine); RT_STALE = null; mvFreeze(bf);
         sh.close(); rerender();
         attToast("저장했어요 · 선생님도 볼 수 있어요");
       }).catch(function () { ok.disabled = false; ok.textContent = "저장하기"; sh.msg(rtNetMsg() + " · 고친 건 이 폰에 남아 있어요"); });
@@ -962,7 +990,8 @@
         if (!j || !j.ok || !j.routine) { ok.disabled = false; ok.textContent = "반영하기"; var stl = rtStaleMsg(j); if (stl) { sh.msg(stl); return; } rtErr(j && j.ok ? { error: "action" } : j, sh); return; }
         try { localStorage.setItem("ptkey", key); localStorage.setItem(RT_LS, JSON.stringify(j.routine)); } catch (x) {}
         RT_REV = rtRevOf(j.routine);
-        RT_EDIT = null; rtDraftClear(); rtUse(j.routine); RT_STALE = null;
+        var bf = RT_EDIT && RT_EDIT.saved;
+        RT_EDIT = null; rtDraftClear(); rtUse(j.routine); RT_STALE = null; mvFreeze(bf);
         grSeed(key);
         sh.close(); rerender();
         attToast("회원님 노트에 바로 반영됐어요");

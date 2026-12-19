@@ -10,10 +10,32 @@
   }
   function mvSave(m) {
     mvGet(); var clean = {}; for (var k in m) if (m[k]) clean[k] = m[k];
+    var prev = MV && MV.w === wkMon() ? MV : null;
     MV = { w: wkMon(), m: clean, at: Date.now() };
-    try { localStorage.setItem(MV_LS, JSON.stringify(MV)); } catch (e) {}
-    if (ATT_API) rtPost({ a: "kv_set", k: "mw:" + SLUG + ":mv", v: MV }).catch(function () {});
+    MV.s = mvSnap(clean, prev, M.routine);
+    mvKeep();
     rerender();
+  }
+  /* 2026-12-19 용준님 "월요일 루틴에 종목을 넣으면 같은 부위 하는 다른 날에도 들어가요" — 이번 주에 옮긴 날(예: 토요일 ← 월요일 운동)은 원래 요일 루틴을
+     그대로 빌려 써서, 원래 요일을 고치면 옮긴 날에도 같이 보였음 → 옮길 때 그날 루틴을 MV.s[요일]에 떠 두고 그걸 보여 줌(루틴을 고쳐도 이번 주 옮긴 날은 그대로) */
+  function mvSnap(m, prev, R) {
+    var s = {}, days = (R && R.days) || [];
+    for (var k in m) {
+      var src = m[k]; if (!src || src === "-") continue;
+      if (prev && prev.s && prev.s[k] && prev.m && prev.m[k] === src) { s[k] = prev.s[k]; continue; }
+      for (var i = 0; i < days.length; i++) if (KO_KEY[days[i].day] === src) { s[k] = rtDayBody(days[i]); break; }
+    }
+    return s;
+  }
+  function mvKeep() {
+    try { localStorage.setItem(MV_LS, JSON.stringify(MV)); } catch (e) {}
+    if (ATT_API && !DEMO) rtPost({ a: "kv_set", k: "mw:" + SLUG + ":mv", v: MV }).catch(function () {});
+  }
+  function mvFreeze(before) {   /* 루틴을 저장할 때: 이번 주 옮긴 날 중 아직 떠 두지 않은 날은 고치기 전 루틴으로 떠 둠 */
+    mvGet(); if (ROT || !MV || MV.w !== wkMon() || !MV.m || !before) return;
+    var add = mvSnap(MV.m, null, before), ch = 0; MV.s = MV.s || {};
+    for (var k in add) if (!MV.s[k]) { MV.s[k] = add[k]; ch = 1; }
+    if (ch) { MV.at = Date.now(); mvKeep(); }
   }
   function mvServer(kv) {
     mvGet(); var v = kv && kv["mw:" + SLUG + ":mv"] || null;
@@ -259,6 +281,7 @@
   var FL_LS = "ptnote:" + SLUG + ":feel", FL = null;
   try { FL = JSON.parse(localStorage.getItem(FL_LS) || "null"); } catch (e) {}
   function rxKey(it) {
+    if (it && it._rk) return it._rk + "|" + it.name;   /* 옮긴 날(떠 둔 루틴)의 종목은 원래 요일 키로 */
     var days = (M.routine && M.routine.days) || [];
     for (var i = 0; i < days.length; i++) if ((days[i].items || []).indexOf(it) >= 0) return (ROT ? "d" + (i + 1) : KO_KEY[days[i].day] || i) + "|" + it.name;
     return "|" + it.name;
@@ -430,7 +453,7 @@
     function html() {
       var h = '<div class="w2-grab" aria-hidden="true"></div><div class="w2-dh"><button type="button" class="w2-x" data-w2x aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div><h2>' + esc(it.name) + ' ' + tagChip(it.tag) + '</h2><small>' + esc(dayName(sel)) + ' · ' + no + '번째 종목' + (it.en ? ' · ' + esc(it.en) : '') + '</small></div></div><div class="w2-body">';
       h += f ? w2Video(f, vi) : '<div class="w2-novid">' + img(iconOf(it)) + '<p>아직 내 자세 영상이 없어요<br><small>수업 때 찍으면 여기에 내 영상이 들어와요</small></p></div>';
-      h += (it.swapFrom ? '<p class="exsw-note">오늘만 바꾼 종목 · 원래 ' + esc(it.swapFrom) + '</p>' : '') + exAltBtn(it.swapFrom || it.name, 1);   /* 2026-11-28 기구 사용 중이에요 */
+      h += (it.swapFrom ? '<p class="exsw-note">오늘만 바꾼 종목 · 원래 ' + esc(it.swapFrom) + '</p>' : '') + exAltBtn(it.swapFrom || it.name, 1, sel);   /* 2026-11-28 기구 사용 중이에요 · 2026-12-19 보고 있는 요일(sel)도 넘김 */
       h += '<div class="w2-card"><div class="w2-ch"><b>' + (ckD === today ? '오늘 처방' : '처방') + '</b>' + (R0().note ? '<span>' + esc(R0().note) + '</span>' : '') + '</div>' + sets() +
         (it.tip || (f && f.key_point) ? '<div class="w2-tip"><b>선생님 한마디</b>' + esc(f && f.key_point ? f.key_point : it.tip) + '</div>' : '') + '</div>';
       if (f) h += '<div class="w2-card"><div class="w2-ch"><b>자극 부위</b></div><div class="w2-mu"><img src="' + esc(f.dir) + 'anatomy.png" alt="자극 부위 인체 그림" loading="lazy" onerror="this.remove()"><div>' +
@@ -439,6 +462,7 @@
       h += '<div class="w2-card"><div class="w2-ch"><b>내 기록</b><span>그날 가장 무거운 세트</span></div>' + hist() + '</div></div>';
       if (CLS_OK && !ES) h += '<div class="w2-foot"><div class="w2-eb">' + (ckD ? '<button type="button" class="w2-b2" data-w2run>회원님 화면으로 시작</button>' : '') + '<button type="button" class="w2-b1" data-cls="' + esc(sel) + '" data-cli="' + (no - 1) + '">수업 모드 · 이 종목부터</button></div></div>';
       else if (ckD && !DEMO && !ES) h += '<div class="w2-foot"><button type="button" class="w2-b1" data-w2run>' + (lgDone(it.name, ckD) ? '이 종목 다시 하기' : '이 종목 시작하기') + '</button></div>';
+      else if (MEM_EDIT && !RT_EDIT && !ES) h += '<div class="w2-foot"><button type="button" class="w2-b1" data-w2rt>✎ ' + esc(dayName(sel)) + ' 루틴에서 이 종목 고치기</button></div>';   /* 2026-12-19 다른 요일도 고치기 */
       return h;
     }
     function R0() { return M.routine || {}; }
@@ -456,6 +480,7 @@
       if (t.closest("[data-w2x]")) { shut(); return; }
       var a = t.closest("[data-w2v]"); if (a) { vi = +a.getAttribute("data-w2v"); draw(); return; }
       if (t.closest("[data-w2run]")) { w2Close(ov, function () { w2Session(sel, no - 1); }); return; }
+      if (t.closest("[data-w2rt]")) { w2Close(ov, function () { var rk = rtEditAt(sel); W2E_OPEN = -1; rerender(); attToast(dayName(rk) + " 루틴을 고쳐요 · 다 고치면 아래 저장"); }); return; }
       var b = t.closest("[data-w2e]"); if (!b) return;
       var c = b.getAttribute("data-w2e");
       if (c === "open") ES = rxOf(it).map(function (s) { return [s[0], s[1]]; });
