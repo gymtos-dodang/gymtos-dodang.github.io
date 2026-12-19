@@ -123,7 +123,7 @@
     var on = lgToggle(it, dk), card = b.closest(".ex");
     if (card) card.classList.toggle("done", on);
     b.setAttribute("aria-pressed", String(on));
-    if (on) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); try { navigator.vibrate && navigator.vibrate(18); } catch (x) {} }
+    if (on) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); try { navigator.vibrate && navigator.vibrate(18); } catch (x) {} mxBurst(b); var sq = b.closest(".w2c, .ex"); if (sq) mxRe(sq, "mx-sq"); }   /* 2026-12-19 종목 불꽃 */
     var kg = 0; (it.sets || []).forEach(function (s) { if (s[1] != null && +s[1] > kg) kg = +s[1]; });
     var dl = dk === ymd(new Date()) ? "" : lgMd(dk) + " ", auto = on && attAuto(dk);
     attToast(on ? "✓ " + dl + it.name + (kg ? " " + kg + "kg" : "") + (auto ? " · 출석 도장도 같이 찍었어요" : " · 기록에 저장했어요") : dl + it.name + " 체크를 풀었어요");

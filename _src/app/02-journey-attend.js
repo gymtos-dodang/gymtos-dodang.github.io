@@ -420,6 +420,9 @@
   }
   function attToast(msg, act, fn) {   /* act·fn: 2026-12-15 회원님 루틴 고치기 '되돌리기' 버튼 달린 알림 */
     var t = document.createElement("div"); t.className = "atttoast" + (act ? " act" : ""); t.textContent = msg;
+    /* 2026-12-19 저장 알림: 잘 된 알림엔 체크가 그려짐(아래서 통 튀어오름은 CSS) */
+    var okm = /^✓/.test(msg) || (/했어요|됐어요|저장|전달|추가|바꿨|넣었|찍었|보냈|올렸|지웠|풀었/.test(msg) && !/못|실패|확인하고|안 돼|없어요|수 없|다시 눌러|오류|연결/.test(msg));
+    if (okm && !act) { t.textContent = String(msg).replace(/^✓\s*/, ""); t.classList.add("mx-ok"); t.insertAdjacentHTML("afterbegin", '<span class="mx-tck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg></span>'); }
     if (act) {
       Array.prototype.forEach.call(document.querySelectorAll(".atttoast.act"), function (x) { x.remove(); });
       var b = document.createElement("button"); b.type = "button"; b.textContent = act;

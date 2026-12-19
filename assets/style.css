@@ -4635,6 +4635,56 @@ html:root .gm-sw b { flex: 1; min-width: 0; }
 .sk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .sk::after { animation: none; display: none; } }
 
+/* ---- 마이크로 인터랙션 (2026-12-19 장동욱 "마이크로 인터랙션도 이용해보자", 시안 6곳 전부) — 코드는 00-core.js mx… · 동작 줄이기면 꺼짐 ---- */
+/* 세트 체크: 방금 누른 세트 줄이 왼쪽부터 초록으로 쓸림 + 체크가 그려짐 + 동그라미 퍼짐 */
+.w2s-set { position: relative; overflow: hidden; } .w2s-set > * { position: relative; } .w2s-set button { position: relative; }
+.w2s-set.mx-just { background: #26262D; }
+.w2s-set.mx-just::before { content: ""; position: absolute; inset: 0; background: #1F3B2C; transform-origin: left; animation: mxSweep .42s cubic-bezier(.2, .8, .2, 1) both; }
+.w2s-set.mx-just button { animation: mxPop .42s cubic-bezier(.34, 1.56, .64, 1); }
+.w2s-set.mx-just button svg path, .mx-fin .w2f-ok svg path, .exchk.pop svg path, .mx-tck path { stroke-dasharray: 24; animation: mxDraw .34s .08s ease-out both; }
+.w2s-set.mx-just button::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 3px solid #2E8B57; animation: mxRing .55s ease-out both; pointer-events: none; }
+/* 쉬는 시간 링: 남은 시간만큼 테마색 링(--p) · 마지막 3초 숫자 통통 · 끝나면 글자 흔들 */
+.w2s-clk.mx-ring { min-width: 0; width: 54px; height: 54px; border: 0; border-radius: 50%; font-size: 15px; font-variant-numeric: tabular-nums;
+  background: radial-gradient(closest-side, #26262D calc(100% - 5px), transparent calc(100% - 4px)), conic-gradient(var(--w2a) calc(var(--p, 0) * 360deg), #3A3A42 0); }
+.w2s-clk.mx-hot { color: #FFD24A; animation: mxBump .45s cubic-bezier(.34, 1.56, .64, 1); }
+.w2s-clk.mx-end { background: radial-gradient(closest-side, #26262D calc(100% - 5px), transparent calc(100% - 4px)), conic-gradient(#2E8B57 360deg, #2E8B57 0); animation: mxPop .5s cubic-bezier(.34, 1.56, .64, 1); }
+.w2s-rest b.mx-go { color: #7CE0A6; animation: mxShake .5s ease; }
+/* 종목 불꽃: 체크 주위로 불꽃 8개 + 카드 살짝 눌림 */
+.mx-burst { position: fixed; z-index: 120; width: 0; height: 0; pointer-events: none; }
+.mx-burst i { position: absolute; left: -2px; top: -5px; width: 4px; height: 10px; border-radius: 2px; background: var(--seal); opacity: 0; animation: mxSpark .6s ease-out both; }
+.mx-burst i:nth-child(2n) { background: #FFB020; }
+.mx-sq { animation: mxSquish .4s ease; }
+/* 운동 끝 축하 */
+.mx-fin .w2f-ok { animation: mxPop .55s .2s cubic-bezier(.34, 1.56, .64, 1) both; }
+.w2f-pr { position: relative; overflow: hidden; } .w2f-pr > * { position: relative; }
+.mx-fin .w2f-pr::after { content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 60%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .75), transparent); animation: mxShine 1.1s 1s ease-in-out both; pointer-events: none; }
+.mx-cf { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+.mx-cf i { position: absolute; top: -16px; width: 7px; height: 12px; border-radius: 2px; animation: mxFall 1.8s ease-in both; }
+/* 숫자 굴러가기: 올리면 위로, 내리면 아래로 + 바뀐 만큼 떠오름 */
+.w2-st { overflow: hidden; }
+.w2-st .mx-ru { animation: mxRollU .34s cubic-bezier(.2, .9, .3, 1.25); } .w2-st .mx-rd { animation: mxRollD .34s cubic-bezier(.2, .9, .3, 1.25); }
+.mx-fly { position: fixed; z-index: 120; transform: translateX(-50%); font: 900 13px var(--font); color: var(--seal); pointer-events: none; animation: mxFly .8s ease-out both; }
+/* 저장 알림: 아래서 통 튀어 올라옴 + 잘 된 알림은 체크가 그려짐 */
+.atttoast { animation: mxToast .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+.atttoast.mx-ok { display: inline-flex; align-items: center; gap: 8px; }
+.mx-tck { width: 20px; height: 20px; border-radius: 50%; background: var(--good); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.mx-tck svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes mxSweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes mxPop { 0% { transform: scale(.7); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes mxDraw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@keyframes mxRing { from { transform: scale(1); opacity: .7; } to { transform: scale(2.1); opacity: 0; } }
+@keyframes mxBump { 0% { transform: scale(1.4); } 100% { transform: scale(1); } }
+@keyframes mxShake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+@keyframes mxSpark { 0% { transform: rotate(var(--r)) translateY(-16px); opacity: 1; } 100% { transform: rotate(var(--r)) translateY(-38px) scaleY(.4); opacity: 0; } }
+@keyframes mxSquish { 30% { transform: scale(.97); } }
+@keyframes mxShine { from { left: -70%; } to { left: 120%; } }
+@keyframes mxFall { from { transform: translateY(0) rotate(0); opacity: 1; } 85% { opacity: 1; } to { transform: translateY(105vh) rotate(560deg); opacity: 0; } }
+@keyframes mxRollU { from { transform: translateY(70%); opacity: 0; } }
+@keyframes mxRollD { from { transform: translateY(-70%); opacity: 0; } }
+@keyframes mxFly { 0% { opacity: 1; transform: translate(-50%, 4px); } 100% { opacity: 0; transform: translate(-50%, -22px); } }
+@keyframes mxToast { from { transform: translate(-50%, 80px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mx-just, .mx-just::before, .mx-just button, .mx-just button::after, .mx-hot, .mx-end, .mx-go, .mx-sq, .mx-ru, .mx-rd, .atttoast, .mx-fin .w2f-ok, .w2s-set button svg path, .exchk.pop svg path, .mx-tck path { animation: none !important; } .mx-burst, .mx-fly, .mx-cf { display: none; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }

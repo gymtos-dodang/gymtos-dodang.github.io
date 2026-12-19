@@ -610,3 +610,61 @@
       '<div class="sk-row" style="justify-content:space-between">' + skB("110px", 16) + skB("70px", 12) + '</div>' +
       '<div class="sk-g3">' + t + '</div>' + skB("100%", 130, "r") + '</div>';
   }
+  /* ---------------- 마이크로 인터랙션 (2026-12-19 장동욱 "마이크로 인터랙션도 이용해보자", 시안 6곳 전부)
+     세트 체크(08 w2Session mx-just) · 쉬는 시간 링(08 mx-ring·mx-hot·mx-go) · 종목 불꽃(05 mxBurst·mx-sq) · 운동 끝 축하(08 mxFinish)
+     · 숫자 굴러가기(아래 .w2-st 버튼 듣기 — 숫자 위/아래로 굴러감 + "+2.5" 떠오름) · 저장 알림(02 attToast mx-ok). CSS는 style.css "마이크로 인터랙션" 블록.
+     폰 설정 '동작 줄이기'면 전부 꺼짐. */
+  function mxRM() { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
+  function mxRe(el, c) { if (!el || mxRM()) return; el.classList.remove(c); void el.offsetWidth; el.classList.add(c); }
+  function mxBurst(el) {   /* 누른 동그라미 주위로 작은 불꽃 8개 (본문 밖 body에 붙임 — 다시 그려도 끊기지 않게) */
+    if (!el || mxRM()) return;
+    var r = el.getBoundingClientRect(); if (!r.width) return;
+    var w = document.createElement("div"); w.className = "mx-burst"; w.setAttribute("aria-hidden", "true");
+    w.style.left = Math.round(r.left + r.width / 2) + "px"; w.style.top = Math.round(r.top + r.height / 2) + "px";
+    var h = ""; for (var i = 0; i < 8; i++) h += '<i style="--r:' + (i * 45) + 'deg"></i>';
+    w.innerHTML = h; document.body.appendChild(w);
+    setTimeout(function () { w.remove(); }, 800);
+  }
+  function mxFinish(ov) {   /* 운동 끝 화면: 체크 그리기·숫자 0부터·최고 기록 빛·색종이 */
+    if (!ov || mxRM()) return;
+    ov.classList.add("mx-fin");
+    setTimeout(function () { ov.classList.remove("mx-fin"); }, 2600);
+    Array.prototype.forEach.call(ov.querySelectorAll(".w2f-st b"), function (b) {
+      var tn = b.firstChild; if (!tn || tn.nodeType !== 3) return;
+      var to = parseInt(tn.nodeValue, 10); if (!(to > 0)) return;
+      tn.nodeValue = "0"; var t0 = Date.now() + 350;
+      (function tick() {
+        if (!tn.parentNode) return;
+        var k = Math.min(1, Math.max(0, (Date.now() - t0) / 900)), e = 1 - Math.pow(1 - k, 3);
+        tn.nodeValue = String(Math.round(to * e));
+        if (k < 1) requestAnimationFrame(tick);
+      })();
+    });
+    var cf = document.createElement("div"); cf.className = "mx-cf"; cf.setAttribute("aria-hidden", "true");
+    var cols = ["var(--seal)", "#FFB020", "#2E8B57", "#3B82F6", "#fff", "#FF7AA2"], h = "";
+    for (var i = 0; i < 26; i++) h += '<i style="left:' + ((i * 37) % 96 + 2) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (((i * 7) % 12) * 0.05 + 0.2).toFixed(2) + 's;animation-duration:' + (1.6 + (i % 5) * 0.18).toFixed(2) + 's"></i>';
+    cf.innerHTML = h; ov.appendChild(cf);
+    setTimeout(function () { cf.remove(); }, 3400);
+  }
+  var MX_ST = null;   /* 숫자 칸(.w2-st) −/+ 누르기 전 값 */
+  function mxStVal(btn) { var st = btn && btn.closest && btn.closest(".w2-st"), v = st && st.querySelector("input, b"); if (!v) return null; var n = parseFloat(String(v.tagName === "INPUT" ? v.value : v.textContent).replace(",", ".")); return isNaN(n) ? 0 : n; }
+  function mxStSel(btn) { var a = ["data-w2e", "data-w2a", "data-i", "data-j"], q = "button"; a.forEach(function (k) { var v = btn.getAttribute(k); if (v != null) q += "[" + k + '="' + String(v).replace(/"/g, "") + '"]'; }); return q; }
+  document.addEventListener("pointerdown", function (e) {
+    var b = e.target.closest && e.target.closest(".w2-st button"); MX_ST = b ? { q: mxStSel(b), v: mxStVal(b) } : null;
+  }, true);
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".w2-st button"); if (!b || mxRM()) return;
+    var q = mxStSel(b), old = MX_ST && MX_ST.q === q ? MX_ST.v : mxStVal(b); MX_ST = null;
+    setTimeout(function () {
+      var nb = document.querySelector(q) || (b.isConnected ? b : null); if (!nb) return;
+      var nv = mxStVal(nb), st = nb.closest(".w2-st"), el = st && st.querySelector("input, b");
+      if (nv == null || old == null || nv === old || !el) return;
+      var up = nv > old; el.classList.remove("bump");
+      mxRe(el, up ? "mx-ru" : "mx-rd");
+      var r = el.getBoundingClientRect(), f = document.createElement("div"), d = Math.round((nv - old) * 10) / 10;
+      f.className = "mx-fly"; f.setAttribute("aria-hidden", "true"); f.textContent = (d > 0 ? "+" : "−") + Math.abs(d);
+      f.style.left = Math.round(r.left + r.width / 2) + "px"; f.style.top = Math.round(r.top) + "px";
+      document.body.appendChild(f); setTimeout(function () { f.remove(); }, 800);
+    }, 0);
+  }, true);
+

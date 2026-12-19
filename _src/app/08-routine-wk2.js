@@ -482,11 +482,12 @@
   function w2Session(sel, start) {
     var d = dayByKey(sel), date = chkDate(sel);
     if (!d || !d.items || !d.items.length || !date) return;
-    var its = d.items, S = w2State(date), i = start, vid = false, restEnd = 0, R = M.routine || {};
+    var its = d.items, S = w2State(date), i = start, vid = false, restEnd = 0, rTot = 60000, hotS = 0, R = M.routine || {};
     if (i == null) { i = 0; while (i < its.length && lgDone(its[i].name, date)) i++; }
     if (i >= its.length) { w2Done(sel); return; }
     w2Keep(S);
     function chk(it) { var a = S.c[it.name] = S.c[it.name] || []; while (a.length < it.sets.length) a.push(0); return a; }
+    function rp() { return restEnd > Date.now() ? Math.min(1, (restEnd - Date.now()) / rTot).toFixed(3) : 0; }   /* 2026-12-19 마이크로 인터랙션: 쉬는 시간 링 남은 비율 */
     function clock() { var l = Math.max(0, Math.ceil((restEnd - Date.now()) / 1000)); return Math.floor(l / 60) + ":" + pad2(l % 60); }
     function html() {
       var it = its[i], f = itemForm(it), cur = rxOf(it), c = chk(it), last = w2Last(it.name, date), nx = its[i + 1];
@@ -500,7 +501,7 @@
           (last && last[1] ? '<small>지난번 ' + lgMd(last[0]) + ' · ' + last[1] + 'kg</small>' : '') + '</div>' +
           '<button type="button" data-w2set="' + j + '" aria-pressed="' + !!c[j] + '" aria-label="' + (j + 1) + '세트 끝"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg></button></div>';
       }).join("") + '</div><button type="button" class="w2s-fix" data-w2fix>무게나 횟수가 달랐나요? 숫자 고치기</button></div>' +
-        '<div class="w2-foot dark"><div class="w2s-rest' + (restEnd > Date.now() ? ' on' : '') + '"><div class="w2s-clk" data-w2clk>' + (restEnd ? clock() : '0:00') + '</div><b data-w2rt>' + (restEnd > Date.now() ? '쉬는 시간' : restEnd ? '다음 세트 시작!' : '세트 끝나면 ✓ → 쉬는 시간') + '</b>' +
+        '<div class="w2-foot dark"><div class="w2s-rest' + (restEnd > Date.now() ? ' on' : '') + '"><div class="w2s-clk mx-ring" data-w2clk style="--p:' + rp() + '">' + (restEnd ? clock() : '0:00') + '</div><b data-w2rt>' + (restEnd > Date.now() ? '쉬는 시간' : restEnd ? '다음 세트 시작!' : '세트 끝나면 ✓ → 쉬는 시간') + '</b>' +
         (restEnd > Date.now() ? '<button type="button" data-w2r="30">+30초</button><button type="button" data-w2r="0">건너뛰기</button>' : '') + '</div><p>' + (nx ? '다음 종목 · ' + esc(nx.name) + ' ' + esc(w2Rx(nx).split(" · ").slice(1).join(" · ")) : d.cardio && R.cardio ? '마지막 종목이에요 · 끝나면 유산소 ' + R.cardio.minutes + '분' : '마지막 종목이에요') + '</p>' +
         '<div class="w2-eb"><button type="button" class="w2-b3" data-w2skip>건너뛰기</button><button type="button" class="w2-b1" data-w2next>' + (allSet ? (nx ? '다음 종목으로' : '운동 끝내기') : (nx ? '이 종목 끝내고 다음' : '이 종목 끝내고 마치기')) + '</button></div></div>';
       return h;
@@ -510,9 +511,12 @@
     ov.w2tm = setInterval(function () {
       if (!restEnd) return;
       var el = ov.querySelector("[data-w2clk]"), rt = ov.querySelector("[data-w2rt]"), left = restEnd - Date.now();
-      if (el) el.textContent = clock();
+      if (el) { el.textContent = clock(); el.style.setProperty("--p", rp()); }
+      var ls = Math.ceil(left / 1000);
+      if (el && left > 0 && ls <= 3 && ls !== hotS) { hotS = ls; mxRe(el, "mx-hot"); }   /* 마지막 3초 숫자 통통 */
       if (left <= 0 && ov.querySelector(".w2s-rest.on")) {
-        draw();
+        draw(); hotS = 0;
+        var rt2 = ov.querySelector("[data-w2rt]"), ck2 = ov.querySelector("[data-w2clk]"); if (rt2) mxRe(rt2, "mx-go"); if (ck2) mxRe(ck2, "mx-end");
         try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {}
       }
     }, 500);
@@ -532,11 +536,13 @@
       var b = t.closest("[data-w2set]");
       if (b) {
         var it = its[i], c = chk(it), j = +b.getAttribute("data-w2set"); c[j] = c[j] ? 0 : 1; w2Keep(S);
-        if (c[j]) { restEnd = Date.now() + (it.tag === "메인" ? 90 : 60) * 1000; try { navigator.vibrate && navigator.vibrate(18); } catch (x) {} }
-        draw(); return;
+        if (c[j]) { rTot = (it.tag === "메인" ? 90 : 60) * 1000; restEnd = Date.now() + rTot; hotS = 0; try { navigator.vibrate && navigator.vibrate(18); } catch (x) {} }
+        draw();
+        if (c[j]) { var sr = ov.querySelectorAll(".w2s-set")[j]; if (sr) mxRe(sr, "mx-just"); }   /* 2026-12-19 세트 체크: 줄 초록 쓸림·체크 그리기·링 */
+        return;
       }
       b = t.closest("[data-w2r]");
-      if (b) { if (+b.getAttribute("data-w2r")) restEnd = Math.max(restEnd, Date.now()) + 30000; else restEnd = restEnd ? Date.now() - 1 : 0; draw(); return; }
+      if (b) { if (+b.getAttribute("data-w2r")) { if (restEnd > Date.now()) rTot += 30000; else rTot = 30000; restEnd = Math.max(restEnd, Date.now()) + 30000; } else restEnd = restEnd ? Date.now() - 1 : 0; draw(); return; }
       if (t.closest("[data-w2fix]")) { var at = i; w2Close(ov, function () { w2Detail(its[at], at + 1, sel, function () { w2Session(sel, at); }); }); return; }
       if (t.closest("[data-w2skip]")) { next(false); return; }
       if (t.closest("[data-w2next]")) next(true);
@@ -562,10 +568,11 @@
         '<div class="w2-foot"><button type="button" class="w2-b1" data-w2x>끝내기</button></div>';
     }
     var ov = w2Open("w2f", html());
+    mxFinish(ov);   /* 2026-12-19 운동 끝 축하: 체크 그리기·숫자 올라가기·최고 기록 빛·색종이 */
     ov.addEventListener("click", function (e) {
       if (e.target.closest("[data-w2x]")) { w2Close(ov, rerender); return; }
       var b = e.target.closest("[data-w2fl]");
-      if (b) { fl = +b.getAttribute("data-w2fl"); flSet(date, fl); ov.innerHTML = html(); attToast("선생님한테 전달했어요"); }
+      if (b) { fl = +b.getAttribute("data-w2fl"); flSet(date, fl); ov.classList.remove("mx-fin"); ov.innerHTML = html(); attToast("선생님한테 전달했어요"); }
     });
   }
   document.addEventListener("click", function (e) {
