@@ -4685,6 +4685,9 @@ html:root .gm-sw b { flex: 1; min-width: 0; }
 @keyframes mxToast { from { transform: translate(-50%, 80px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mx-just, .mx-just::before, .mx-just button, .mx-just button::after, .mx-hot, .mx-end, .mx-go, .mx-sq, .mx-ru, .mx-rd, .atttoast, .mx-fin .w2f-ok, .w2s-set button svg path, .exchk.pop svg path, .mx-tck path { animation: none !important; } .mx-burst, .mx-fly, .mx-cf { display: none; } }
 
+/* 2026-12-19 다른 요일 '기구 사용 중이에요': 그날에 벌써 있는 종목 버튼은 흐리게 */
+.exa-b button[disabled] { background: var(--tint2); color: var(--faint); cursor: default; }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
