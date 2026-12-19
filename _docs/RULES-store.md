@@ -7,6 +7,15 @@
 - 이름 규칙: `pub:all:…`(모든 회원 노트가 받음) · `pub:m:<회원주소>:…`(그 회원 노트가 받음) → 읽기 누구나, 쓰기 선생님 열쇠 / `mw:<회원주소>:…` = 회원 폰도 쓰기 가능(4KB 이하, 그 회원 주소로만) / 그 밖(`coach:…` 등) = 선생님 열쇠로만 읽기·쓰기(선생님 메모 같은 비공개).
 - 회원 노트: 출석 GET 응답에 `kv`(pub:all:* + pub:m:<회원>:* + mw:<회원>:*). 선생님: POST kv_get {key, prefix} / kv_set {key?, k, v} 또는 {items:{k:v}} (v=null 지움, 한 번에 50개까지, 값 40KB까지).
 
+## 창고 껍데기 — 폰에서도 창고 고치기 (2026-12-19 장동욱 "폰에서도 창고 고칠 수 있게", 버전 26)
+- 편집기 Code.gs = `_tools/store_loader.gs`(껍데기)만. 껍데기가 GitHub main의 `_tools/attendance_apps_script.gs`를 받아 `new Function`으로 돌림(캐시 120초).
+- **창고 고치기 = attendance_apps_script.gs 고쳐서 main에 푸시 → 끝.** 편집기·배포 필요 없음. 반영까지 2~5분(raw 캐시 + 120초). 푸시 전 `node -e "new Function(require('fs').readFileSync('_tools/attendance_apps_script.gs','utf8'))"`로 문법 확인. 고칠 때마다 맨 위 `STORE_VER` 올리고, 반영 확인은 `?a=ver`.
+- 안전장치: 받은 코드가 문법 오류거나 GitHub가 안 되면 마지막 정상 코드(스크립트 속성 SRC0~SRCn, SRCAT=받은 시각)로 돎. 실행 중 오류(문법 말고)는 못 막으니 바꾼 기능은 실제로 호출해 확인.
+- 껍데기가 밖으로 내보내는 함수는 doGet·doPost·backupNow뿐. 트리거·편집기에서 직접 돌릴 함수를 새로 만들면 껍데기 SRC_EXPORTS_와 래퍼 함수도 추가(이때만 편집기 배포).
+- 새 구글 서비스(GmailApp 등)를 쓰면 권한이 없음 → 껍데기 `srcScopes_()`에 한 줄 추가·저장·새 버전 배포·장동욱 "권한 검토"(이때만 컴퓨터 필요).
+- 클라우드 세션은 script.google.com에 직접 못 붙음(프록시 403) — 확인은 장동욱 Chrome의 github.io 탭이나 회원 화면으로.
+- 되돌리기: 편집기 배포 관리에서 버전 25(껍데기 전 마지막 통짜 코드)로 바꾸면 예전 방식.
+
 ## 창고 배포는 Claude가 (2026-11-11 장동욱 "배포 귀찮다, 권한 주면 너가 해")
 - 장동욱 컴퓨터의 Claude 앱 내장 브라우저(built-in browser)에 구글 로그인돼 있음 → Claude가 직접 배포. 사용자에게 붙여넣기·배포를 시키지 말 것.
 - 순서: 내장 브라우저로 Apps Script 프로젝트 "PT노트" 편집기 열기 https://script.google.com/home/projects/1r2_6XDT0aNK_H-hTDpQHkSNHsczGIKMX2wJ6G2JMC_IcbZL5F_6gfO1T/edit → javascript로 `monaco.editor.getModels()[0].pushEditOperations([], [{range: md.getFullModelRange(), text: CODE}], ()=>null)` (CODE = _tools/attendance_apps_script.gs 내용, JSON 문자열로) → 저장 아이콘 → 배포 ▾ → 배포 관리 → 연필 → 버전 "새 버전" → 배포. 배포 ID(AKfycbwtjTpk…)는 그대로라 사이트 주소 안 바꿔도 됨.
