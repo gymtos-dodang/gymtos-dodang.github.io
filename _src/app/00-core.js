@@ -641,7 +641,7 @@
       })();
     });
     var cf = document.createElement("div"); cf.className = "mx-cf"; cf.setAttribute("aria-hidden", "true");
-    var cols = ["var(--seal)", "#FFB020", "#2E8B57", "#3B82F6", "#fff", "#FF7AA2"], h = "";
+    var cols = ["var(--seal)", "#FFB020", "#2E8B57", "#3B82F6", "#FFD24A", "#FF7AA2"], h = "";
     for (var i = 0; i < 26; i++) h += '<i style="left:' + ((i * 37) % 96 + 2) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (((i * 7) % 12) * 0.05 + 0.2).toFixed(2) + 's;animation-duration:' + (1.6 + (i % 5) * 0.18).toFixed(2) + 's"></i>';
     cf.innerHTML = h; ov.appendChild(cf);
     setTimeout(function () { cf.remove(); }, 3400);
@@ -663,7 +663,7 @@
       mxRe(el, up ? "mx-ru" : "mx-rd");
       var r = el.getBoundingClientRect(), f = document.createElement("div"), d = Math.round((nv - old) * 10) / 10;
       f.className = "mx-fly"; f.setAttribute("aria-hidden", "true"); f.textContent = (d > 0 ? "+" : "−") + Math.abs(d);
-      f.style.left = Math.round(r.left + r.width / 2) + "px"; f.style.top = Math.round(r.top) + "px";
+      f.style.left = Math.round(r.left + r.width / 2) + "px"; f.style.top = Math.round(r.top - 14) + "px";
       document.body.appendChild(f); setTimeout(function () { f.remove(); }, 800);
     }, 0);
   }, true);
