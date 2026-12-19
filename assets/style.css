@@ -4654,6 +4654,8 @@ html:root .gm-sw b { flex: 1; min-width: 0; }
 .mx-burst i { position: absolute; left: -2px; top: -5px; width: 4px; height: 10px; border-radius: 2px; background: var(--seal); opacity: 0; animation: mxSpark .6s ease-out both; }
 .mx-burst i:nth-child(2n) { background: #FFB020; }
 .mx-sq { animation: mxSquish .4s ease; }
+/* 2026-12-19 장동욱 "종목 불꽃 체크 누르면 체크아이콘이 잠시 위로 올라갔다 돌아옴" → 운동 탭 새 목록(w2k)은 제자리에 있는 버튼이라 chkPop의 translateY(-50%)가 위로 튀게 함 — 크기만 튀게 */
+.w2-list .exchk.w2k.pop { animation: mxPop .42s cubic-bezier(.34, 1.56, .64, 1) both; }
 /* 운동 끝 축하 */
 .mx-fin .w2f-ok { animation: mxPop .55s .2s cubic-bezier(.34, 1.56, .64, 1) both; }
 .w2f-pr { position: relative; overflow: hidden; } .w2f-pr > * { position: relative; }
