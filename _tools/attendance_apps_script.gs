@@ -8,6 +8,7 @@
 // 2026-11-11 보기(GET)는 잠그지 않게 바꿈 — 여러 명을 한꺼번에 불러도 실패하지 않음.
 // 2026-11-10 루틴 고치기: 선생님이 폰에서 고친 루틴을 시트 "루틴" 탭에 저장 → 회원 PT 노트가 열릴 때 바로 바뀜.
 //            고칠 때마다 "루틴기록" 탭에 전체 내용이 한 줄씩 쌓임(되살리기용). 선생님 열쇠는 아래 RT_KEY_HASH(열쇠 자체는 여기 없음).
+const STORE_VER = '2026-12-19a';   // 창고 코드를 고칠 때마다 올리기 (?a=ver 로 확인)
 const SHEET = '출석';
 const RT_SHEET = '루틴';
 const RT_LOG = '루틴기록';
@@ -449,6 +450,7 @@ function logOp_(m, ops, f) {
 function doGet(e) {
   const p = (e && e.parameter) || {};
   backupMaybe_();
+  if (p.a === 'ver') return json_({ ok: true, ver: STORE_VER });   // 2026-12-19 창고 껍데기가 GitHub 코드를 받았는지 확인용
   const m = String(p.m || '').trim();
   if (!memberOk_(m)) return json_({ ok: false, error: 'member' });
 
