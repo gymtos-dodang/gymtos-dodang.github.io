@@ -1123,7 +1123,10 @@
   attSync(); ibSync();
   if (!ATT_API) setTimeout(badgeCheck, 1500);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { attSync(); ibSync(); } });
-  window.addEventListener("online", function () { attQFlush(); kvFlush(); });   /* 2026-12-19 빠른 저장: 인터넷 돌아오면 보관해 둔 것 올림 */
+  window.addEventListener("online", function () { attQFlush(); kvFlush(); });
+  /* 2026-12-19 인터넷 없이 열기(장동욱 "만들어줘"): /sw.js — 화면·data.js는 인터넷 먼저(새로 올린 내용 바로), 끊기거나 4초 넘으면 폰 저장본 */
+  if ("serviceWorker" in navigator && location.protocol === "https:") (function () { function reg() { navigator.serviceWorker.register("/sw.js").catch(function () {}); } if (document.readyState === "complete") setTimeout(reg, 500); else window.addEventListener("load", reg); })();
+  if (navigator.onLine === false) setTimeout(function () { attToast("인터넷이 끊겨서 마지막으로 받은 노트를 보여 줘요"); }, 1200);   /* 2026-12-19 빠른 저장: 인터넷 돌아오면 보관해 둔 것 올림 */
   /* ---- 2026-12-19 당겨서 새로고침(장동욱 "네 가지 다" 3번) — 홈 화면 앱(standalone)에서만(사파리는 자체 새로고침이 있어 겹침).
      맨 위에서 아래로 70px 넘게 당겼다 놓으면 attCall("")로 루틴·기록·공지 다시 받고 rerender. 창이 열렸을 때(rts-open·cls-open)·루틴 고치는 중엔 안 켬.
      본문(.view)은 안 움직이고 위 동그라미(.gx-ptr)만 내려옴 */
