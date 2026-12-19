@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
-<title>인터랙션 시안 JANG KAREDO PT노트</title>
+<title>인터랙션 시안 v3 JANG KAREDO PT노트</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
@@ -332,9 +332,9 @@ html[data-theme="dark"] .toast { background:#2C2C33; }
   scr.addEventListener("touchstart", function (e) { if (e.touches.length === 1) start(e.touches[0].clientY); }, { passive: true });
   scr.addEventListener("touchmove", function (e) { if (P) move(e.touches[0].clientY, e); }, { passive: false });
   scr.addEventListener("touchend", end); scr.addEventListener("touchcancel", end);
-  scr.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") return; e.preventDefault(); start(e.clientY); });
-  document.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse" && P) move(e.clientY); });
-  document.addEventListener("pointerup", function (e) { if (e.pointerType === "mouse") end(); });
+  scr.addEventListener("pointerdown", function (e) { if (e.pointerType === "touch") return; e.preventDefault(); start(e.clientY); });
+  document.addEventListener("pointermove", function (e) { if (e.pointerType !== "touch" && P) move(e.clientY); });
+  document.addEventListener("pointerup", function (e) { if (e.pointerType !== "touch") end(); });
 
   /* ---- 4. 빠른 저장 ---- */
   var NET = "ok", A = { on: 0 }, B = { on: 0, q: 0 };
