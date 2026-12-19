@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ko" data-sex="M">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
+<title>인터랙션 시안 JANG KAREDO PT노트</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root { --page:#F5F3F3; --paper:#fff; --card2:#F7F5F5; --ink:#1E2330; --sub:#5B6170; --faint:#8A90A0; --line:#E3E6EC; --key:#E1141E; --key-d:#A50E14; --tint:#F6F1F1; --dark:#1A1A1E; --good:#2E8B57; --good-bg:#E6F4EC; --sh:0 10px 30px rgba(20,20,30,.10);
+  --ease:cubic-bezier(.22,1,.36,1); --font:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif; }
+html[data-sex="F"] { --key:#D6204F; --key-d:#A3163B; --page:#FBF3F5; --tint:#FCEBF0; }
+html[data-theme="dark"] { --page:#0F0F12; --paper:#1A1A1F; --card2:#232329; --ink:#F1F1F4; --sub:#B4B6C0; --faint:#80838E; --line:#2E2F37; --tint:#2A1C1E; --dark:#F1F1F4; --good:#5CCB8A; --good-bg:#16301F; --sh:0 10px 30px rgba(0,0,0,.45); color-scheme:dark; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; background:var(--page); color:var(--ink); font-family:var(--font); }
+button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; touch-action:manipulation; }
+.top { position:sticky; top:0; z-index:30; background:color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); padding:10px 14px 8px; }
+.top-in { max-width:460px; margin:0 auto; display:flex; align-items:center; gap:6px; }
+.top-in b { font-size:13px; font-weight:900; flex:1; }
+.pill { display:inline-flex; background:var(--paper); border:1.5px solid var(--line); border-radius:999px; padding:2px; }
+.pill button { font-size:12px; font-weight:800; padding:5px 10px; border-radius:999px; transition:all .25s var(--ease); }
+.pill button[aria-pressed="true"] { background:var(--dark); color:var(--paper); }
+.wrap { max-width:460px; margin:0 auto; padding:0 14px 140px; }
+h1 { font-size:23px; font-weight:900; margin:14px 2px 2px; letter-spacing:-.02em; }
+.h1s { font-size:12.5px; color:var(--sub); margin:0 2px 8px; line-height:1.5; }
+.sec { margin-top:26px; }
+.sh { display:flex; align-items:baseline; gap:8px; margin:0 2px 4px; }
+.sh i { font-style:normal; font-size:12px; font-weight:900; color:#fff; background:var(--key); border-radius:999px; width:22px; height:22px; display:grid; place-items:center; flex:none; transform:translateY(3px); }
+.sh h2 { font-size:18px; font-weight:900; margin:0; letter-spacing:-.01em; }
+.how { font-size:12.5px; color:var(--sub); margin:2px 2px 10px; line-height:1.55; }
+.how b { color:var(--key); }
+.note { font-size:11.5px; color:var(--faint); margin:8px 4px 0; line-height:1.5; }
+.card { background:var(--paper); border-radius:20px; box-shadow:var(--sh); padding:14px; }
+.lbl { font-size:11px; font-weight:900; color:var(--faint); letter-spacing:.04em; margin:0 2px 8px; }
+/* 1. 세트 줄 */
+.sw { position:relative; border-radius:16px; overflow:hidden; margin-bottom:8px; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+.sw-bg { position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 18px; font-size:13px; font-weight:900; }
+.sw-bg .l { color:#fff; opacity:0; transition:opacity .15s; }
+.sw-bg .r { color:var(--sub); opacity:0; transition:opacity .15s; }
+.sw.go-r .sw-bg { background:var(--good); } .sw.go-r .sw-bg .l { opacity:1; }
+.sw.go-l .sw-bg { background:var(--card2); } .sw.go-l .sw-bg .r { opacity:1; }
+.sw.hot .sw-bg .l, .sw.hot .sw-bg .r { transform:scale(1.12); }
+.sw-in { position:relative; background:var(--card2); display:flex; align-items:center; gap:12px; padding:13px 14px; transition:transform .35s var(--ease), background .3s; }
+.sw.moving .sw-in { transition:none; }
+.sw-in .n { font-size:12px; font-weight:800; color:var(--faint); width:36px; }
+.sw-in .v { flex:1; font-size:16px; font-weight:900; }
+.sw-in .v small { font-size:12px; font-weight:600; color:var(--sub); margin-left:4px; }
+.ck { width:40px; height:40px; border-radius:12px; border:2px solid var(--line); background:var(--paper); display:grid; place-items:center; transition:all .25s var(--ease); }
+.ck svg { width:22px; height:22px; fill:none; stroke:#fff; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:24; stroke-dashoffset:24; transition:stroke-dashoffset .35s var(--ease) .05s; }
+.sw.ok .sw-in { background:var(--good-bg); }
+.sw.ok .ck { background:var(--good); border-color:var(--good); }
+.sw.ok .ck svg { stroke-dashoffset:0; }
+.sw.ok .v { color:var(--good); }
+/* 운동 탭 카드 */
+.ex { display:flex; align-items:center; gap:12px; padding:12px; }
+.ex .ic { width:46px; height:46px; border-radius:13px; background:var(--tint); display:grid; place-items:center; font-size:22px; flex:none; }
+.ex .t { flex:1; min-width:0; }
+.ex .t b { display:block; font-size:15px; font-weight:900; }
+.ex .t span { font-size:12px; color:var(--sub); }
+.sw.ex-sw .sw-in { background:var(--paper); border:1.5px solid var(--line); border-radius:16px; }
+.sw.ex-sw.ok .sw-in { background:var(--good-bg); border-color:transparent; }
+.sw.ex-sw { border-radius:16px; }
+.hintrow { display:flex; gap:6px; flex-wrap:wrap; margin:0 2px 10px; }
+.hintrow span { font-size:11px; font-weight:800; color:var(--sub); background:var(--card2); border-radius:999px; padding:4px 9px; }
+/* 2. 되돌리기 알림 */
+.toast { position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%, 140%); width:min(430px, calc(100% - 28px)); background:#1E1E23; color:#fff; border-radius:16px; padding:12px 12px 12px 16px; display:flex; align-items:center; gap:10px; font-size:14px; font-weight:700; box-shadow:0 14px 34px rgba(0,0,0,.3); z-index:50; overflow:hidden; transition:transform .45s var(--ease), opacity .3s; opacity:0; }
+html[data-theme="dark"] .toast { background:#2C2C33; }
+.toast.on { transform:translate(-50%, 0); opacity:1; }
+.toast span { flex:1; }
+.toast .ok { width:20px; height:20px; border-radius:50%; background:var(--good); display:grid; place-items:center; flex:none; }
+.toast .ok svg { width:13px; height:13px; fill:none; stroke:#fff; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.toast button { color:#fff; background:var(--key); font-size:13.5px; font-weight:900; padding:8px 14px; border-radius:11px; flex:none; }
+.toast .bar { position:absolute; left:0; bottom:0; height:3px; background:var(--key); width:100%; transform-origin:left; }
+.toast.run .bar { animation:bar 4.5s linear forwards; }
+@keyframes bar { to { transform:scaleX(0); } }
+.btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.b { background:var(--card2); border-radius:14px; padding:12px 8px; font-size:13.5px; font-weight:800; transition:transform .15s; }
+.b:active { transform:scale(.96); }
+.b.k { background:var(--dark); color:var(--paper); }
+.mini { display:flex; justify-content:space-between; align-items:center; padding:10px 4px; border-bottom:1px solid var(--line); font-size:14px; font-weight:700; }
+.mini:last-child { border-bottom:0; }
+.mini em { font-style:normal; font-size:12px; color:var(--good); font-weight:900; }
+.mini.off em { color:var(--faint); }
+/* 3. 당겨서 새로고침 */
+.phone { height:430px; border-radius:26px; background:var(--page); border:1.5px solid var(--line); position:relative; overflow:hidden; }
+.ptr-ind { position:absolute; top:10px; left:50%; width:40px; height:40px; margin-left:-20px; border-radius:50%; background:var(--paper); box-shadow:0 6px 18px rgba(0,0,0,.14); display:grid; place-items:center; transform:translateY(-70px); z-index:2; }
+.ptr-ind svg { width:22px; height:22px; fill:none; stroke:var(--key); stroke-width:2.6; stroke-linecap:round; }
+.ptr-ind .arc { transition:none; }
+.ptr-ind.spin svg { animation:spin .8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.ptr-ind.done svg { animation:none; }
+.ptr-msg { position:absolute; top:58px; left:0; right:0; text-align:center; font-size:11.5px; font-weight:800; color:var(--sub); opacity:0; z-index:2; transition:opacity .2s; }
+.scr { position:absolute; inset:0; overflow-y:auto; overscroll-behavior:contain; padding:14px; -webkit-overflow-scrolling:touch; }
+.scr-in { transition:transform .45s var(--ease); }
+.scr.drag .scr-in { transition:none; }
+.hcard { background:var(--paper); border-radius:18px; box-shadow:var(--sh); padding:14px; margin-bottom:10px; }
+.hcard small { font-size:11px; font-weight:900; color:var(--key); letter-spacing:.04em; }
+.hcard h3 { margin:4px 0 8px; font-size:17px; font-weight:900; }
+.hcard .row { display:flex; justify-content:space-between; font-size:13.5px; padding:7px 0; border-top:1px solid var(--line); }
+.hcard .row span:last-child { color:var(--sub); font-weight:700; }
+.hcard .row.new { animation:newrow 2.2s var(--ease); border-radius:8px; }
+@keyframes newrow { 0% { background:color-mix(in srgb, var(--key) 22%, transparent); } 100% { background:transparent; } }
+.hcard .row.new span:first-child::after { content:"새로"; font-size:10px; font-weight:900; color:#fff; background:var(--key); border-radius:999px; padding:1px 6px; margin-left:6px; vertical-align:1px; }
+.ph { height:70px; border-radius:16px; background:var(--card2); margin-bottom:10px; }
+.seg3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px; }
+.seg3 button { padding:9px 4px; border-radius:13px; background:var(--paper); border:1.5px solid var(--line); font-size:12.5px; font-weight:900; }
+.seg3 button[aria-pressed="true"] { background:var(--dark); color:var(--paper); border-color:var(--dark); }
+/* 4. 빠른 저장 */
+.cmp { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.cmp .card { padding:12px; text-align:center; }
+.cmp h4 { margin:0 0 10px; font-size:12px; font-weight:900; color:var(--sub); }
+.stamp { width:96px; height:96px; border-radius:50%; margin:0 auto; border:3px dashed var(--line); display:grid; place-items:center; font-size:14px; font-weight:900; color:var(--faint); transition:all .3s var(--ease); }
+.stamp.on { border:3px solid var(--key); background:var(--key); color:#fff; transform:rotate(-8deg); }
+.stamp.wait { opacity:.55; }
+.st { margin-top:10px; font-size:11.5px; font-weight:800; min-height:34px; line-height:1.4; color:var(--sub); display:flex; align-items:center; justify-content:center; gap:5px; }
+.st .dot { width:8px; height:8px; border-radius:50%; background:var(--faint); flex:none; }
+.st.up .dot { background:#E8A23A; animation:blink 1s infinite; }
+.st.ok .dot { background:var(--good); }
+.st.keep .dot { background:#E8A23A; }
+.st.bad { color:var(--key); }
+@keyframes blink { 50% { opacity:.3; } }
+.sum { margin-top:30px; }
+.sum .card { padding:4px 14px; }
+.sum .r { display:flex; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); font-size:13px; line-height:1.5; }
+.sum .r:last-child { border-bottom:0; }
+.sum .r b { flex:none; width:22px; height:22px; border-radius:50%; background:var(--key); color:#fff; display:grid; place-items:center; font-size:11.5px; }
+.sum .r p { margin:0; } .sum .r p strong { display:block; font-size:14px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in"><b>인터랙션 시안</b>
+  <span class="pill" id="sexP"><button type="button" data-sex="M" aria-pressed="true">남</button><button type="button" data-sex="F" aria-pressed="false">여</button></span>
+  <span class="pill" id="thP"><button type="button" data-th="light" aria-pressed="true">라이트</button><button type="button" data-th="dark" aria-pressed="false">다크</button></span>
+</div></div>
+<div class="wrap">
+  <h1>네 가지 직접 눌러 보기</h1>
+  <p class="h1s">폰으로 열어서 밀고, 당기고, 눌러 보세요. 시험 페이지라 회원님 화면엔 아직 아무것도 안 바뀌었어요.</p>
+
+  <section class="sec">
+    <div class="sh"><i>1</i><h2>스와이프</h2></div>
+    <p class="how">세트 줄을 <b>오른쪽으로 밀면 세트 끝</b>, 끝난 줄을 <b>왼쪽으로 밀면 체크 풀기</b>. 체크 칸을 눌러도 그대로 돼요.</p>
+    <div class="card">
+      <div class="lbl">운동 시작 화면 · 인클라인 덤벨 프레스</div>
+      <div id="sets"></div>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <div class="lbl">운동 탭 · 오늘 종목</div>
+      <div class="hintrow"><span>→ 밀면 ✓ 완료</span><span>← 밀면 ✓ 풀기</span></div>
+      <div id="exs"></div>
+    </div>
+    <p class="note">지우기는 스와이프로 안 넣었어요. 지우기는 어제 넣은 "꾹 1초 누르기"를 그대로 써서 실수로 지워지지 않게 했어요. 화면 가장자리에서 시작한 밀기는 무시해서 아이폰 뒤로 가기와 안 겹쳐요.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sh"><i>2</i><h2>되돌리기 알림</h2></div>
+    <p class="how">체크를 풀거나 빼면 아래에 <b>되돌리기</b>가 4.5초 떠요. 줄어드는 선이 남은 시간이에요. 지금 루틴 고치기에 있는 되돌리기와 같은 알림을 더 많은 곳에 쓰는 거예요.</p>
+    <div class="card">
+      <div id="mini"></div>
+      <div class="btns" style="margin-top:10px">
+        <button type="button" class="b" id="rmAtt">출석 도장 빼기</button>
+        <button type="button" class="b k" id="saveT">그냥 저장 알림</button>
+      </div>
+    </div>
+    <p class="note">서버에서 지우는 것(인바디·식단 사진 지우기)은 되돌리기 대신 지금처럼 꾹 누르기를 써요. 사진을 다시 올려야 해서 되돌리기가 안 돼요.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sh"><i>3</i><h2>당겨서 새로고침</h2></div>
+    <p class="how">아래 화면을 맨 위에서 <b>아래로 당겼다 놓으면</b> 선생님이 고친 루틴을 바로 받아요.</p>
+    <div class="phone" id="phone">
+      <div class="ptr-ind" id="ptrI"><svg viewBox="0 0 24 24"><path class="arc" id="ptrArc" d="M12 4a8 8 0 1 1-7.4 5"/><path id="ptrHead" d="M4.6 4.2v4.8h4.8"/></svg></div>
+      <div class="ptr-msg" id="ptrM">놓으면 새로고침</div>
+      <div class="scr" id="scr"><div class="scr-in" id="scrIn">
+        <div class="hcard"><small>오늘 · 화요일</small><h3>가슴</h3><div id="todayRows"></div></div>
+        <div class="ph"></div><div class="ph"></div><div class="ph"></div><div class="ph"></div>
+      </div></div>
+    </div>
+    <p class="note">홈 화면에 깐 PT노트 앱에서만 켜요. 사파리로 열었을 땐 사파리 자체 당겨서 새로고침이 이미 있어서 두 번 겹치지 않게 해요. 앱으로 돌아올 때 새로 받는 것도 지금처럼 그대로예요.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sh"><i>4</i><h2>빠른 저장</h2></div>
+    <p class="how">연결 상태를 바꾸고 출석 도장을 눌러 보세요. <b>바꾼 뒤</b>는 끊겨도 도장이 그대로 남고, 연결되면 알아서 올라가요.</p>
+    <div class="seg3" id="net"><button type="button" data-n="ok" aria-pressed="true">정상</button><button type="button" data-n="slow" aria-pressed="false">느린 와이파이</button><button type="button" data-n="off" aria-pressed="false">끊김</button></div>
+    <div class="cmp">
+      <div class="card"><h4>지금</h4><button type="button" class="stamp" id="stA">출석</button><div class="st" id="stAs"></div></div>
+      <div class="card"><h4>바꾼 뒤</h4><button type="button" class="stamp" id="stB">출석</button><div class="st" id="stBs"></div></div>
+    </div>
+    <p class="note">운동 ✓ 기록은 이미 이렇게 돼 있어요(폰에 먼저 남기고 나중에 올림). 바꾸는 건 출석 도장, 몸 상태, 내 식단 짜기, 스티커, 펫이에요. 루틴 저장은 선생님과 동시에 고치면 한쪽이 지워질 수 있어서 지금처럼 저장 끝날 때까지 기다려요. 인바디·식단 사진도 AI가 읽어야 해서 그대로예요.</p>
+  </section>
+
+  <section class="sum">
+    <div class="sh"><h2>정리</h2></div>
+    <div class="card">
+      <div class="r"><b>1</b><p><strong>스와이프</strong>운동 시작 세트 줄 + 운동 탭 종목 카드. 루틴 고치기의 왼쪽 밀기·펫 끌기·가로 슬라이드 칸에서는 안 켜요.</p></div>
+      <div class="r"><b>2</b><p><strong>되돌리기</strong>새 알림 안 만들고 지금 알림에 붙여요. 종목 ✓ 풀기·세트 풀기·출석 도장 빼기에 추가.</p></div>
+      <div class="r"><b>3</b><p><strong>당겨서 새로고침</strong>홈 화면 앱에서만. 루틴 고치는 중·창이 열려 있을 땐 안 켜요.</p></div>
+      <div class="r"><b>4</b><p><strong>빠른 저장</strong>새로 만들기보다 빈틈 채우기. 끊겨도 폰에 보관했다가 연결되면 올려요.</p></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"><span class="ok" id="tOk"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg></span><span id="tMsg"></span><button type="button" id="tBtn">되돌리기</button><i class="bar"></i></div>
+<script>
+(function () {
+  var H = document.documentElement;
+  try { var q = location.search; if (/sex=F/.test(q)) setSex("F"); if (/dark/.test(q) || (matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)) setTh("dark"); } catch (e) {}
+  function setSex(s) { H.setAttribute("data-sex", s); [].forEach.call(document.querySelectorAll("#sexP button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-sex") === s)); }); }
+  function setTh(t) { if (t === "dark") H.setAttribute("data-theme", "dark"); else H.removeAttribute("data-theme"); [].forEach.call(document.querySelectorAll("#thP button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-th") === t)); }); }
+  document.getElementById("sexP").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setSex(b.getAttribute("data-sex")); });
+  document.getElementById("thP").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setTh(b.getAttribute("data-th")); });
+  function vib(n) { try { navigator.vibrate && navigator.vibrate(n); } catch (e) {} }
+
+  /* ---- 알림 (되돌리기) ---- */
+  var T = document.getElementById("toast"), Tm = 0, Tfn = null;
+  function toast(msg, undo) {
+    clearTimeout(Tm); T.classList.remove("on", "run"); void T.offsetWidth;
+    document.getElementById("tMsg").textContent = msg;
+    document.getElementById("tBtn").hidden = !undo; document.getElementById("tOk").hidden = !!undo;
+    T.querySelector(".bar").hidden = !undo; Tfn = undo || null;
+    T.classList.add("on"); if (undo) T.classList.add("run");
+    Tm = setTimeout(function () { T.classList.remove("on", "run"); Tfn = null; }, undo ? 4500 : 2600);
+  }
+  document.getElementById("tBtn").addEventListener("click", function () { var f = Tfn; Tfn = null; clearTimeout(Tm); T.classList.remove("on", "run"); if (f) f(); });
+
+  /* ---- 1. 스와이프 ---- */
+  var SETS = [[15, 20], [12, 22.5], [10, 25], [8, 25]], SOK = [1, 0, 0, 0];
+  var EXS = [["🏋️", "펙덱 플라이", "3세트 · 55kg"], ["💪", "인클라인 덤벨 프레스", "4세트 · 25kg"], ["🔥", "플랫 덤벨프레스", "3세트 · 22.5kg"]], EOK = [0, 0, 0];
+  var CK = '<span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg></span>';
+  function drawSets() {
+    document.getElementById("sets").innerHTML = SETS.map(function (s, j) {
+      return '<div class="sw' + (SOK[j] ? ' ok' : '') + '" data-k="s" data-j="' + j + '"><div class="sw-bg"><span class="l">✓ 세트 끝</span><span class="r">체크 풀기</span></div><div class="sw-in"><span class="n">' + (j + 1) + '세트</span><span class="v">' + s[1] + 'kg<small>× ' + s[0] + '회</small></span><button type="button" data-ck>' + CK + '</button></div></div>';
+    }).join("");
+  }
+  function drawEx() {
+    document.getElementById("exs").innerHTML = EXS.map(function (x, j) {
+      return '<div class="sw ex-sw' + (EOK[j] ? ' ok' : '') + '" data-k="e" data-j="' + j + '"><div class="sw-bg"><span class="l">✓ 완료</span><span class="r">✓ 풀기</span></div><div class="sw-in ex"><span class="ic">' + x[0] + '</span><span class="t"><b>' + x[1] + '</b><span>' + x[2] + '</span></span><button type="button" data-ck>' + CK + '</button></div></div>';
+    }).join("");
+  }
+  drawSets(); drawEx();
+  function setOn(k, j, on, quiet) {
+    var A = k === "s" ? SOK : EOK, nm = k === "s" ? (j + 1) + "세트" : EXS[j][1];
+    if (!!A[j] === on) return;
+    A[j] = on ? 1 : 0; if (k === "s") drawSets(); else drawEx();
+    if (on) { vib(18); if (!quiet) toast(k === "s" ? nm + " 끝 · 쉬는 시간 시작" : "✓ " + nm + " 기록에 저장했어요"); }
+    else if (!quiet) toast(nm + " 체크를 풀었어요", function () { setOn(k, j, true, true); toast("다시 체크했어요"); });
+  }
+  var SW = null, TH = 72;
+  document.addEventListener("pointerdown", function (e) {
+    var w = e.target.closest(".sw"); if (!w || (e.button && e.button !== 0)) return;
+    if (e.clientX < 24 || e.clientX > innerWidth - 24) return;   /* 가장자리 = 아이폰 뒤로 가기 */
+    SW = { w: w, x0: e.clientX, y0: e.clientY, dx: 0, lock: 0, id: e.pointerId };
+  });
+  document.addEventListener("pointermove", function (e) {
+    var S = SW; if (!S || e.pointerId !== S.id) return;
+    var mx = e.clientX - S.x0, my = e.clientY - S.y0;
+    if (!S.lock) { if (Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my) * 1.2) { S.lock = 1; try { S.w.setPointerCapture(e.pointerId); } catch (x) {} } else if (Math.abs(my) > 8) { SW = null; return; } else return; }
+    var ok = S.w.classList.contains("ok");
+    if ((mx > 0 && ok) || (mx < 0 && !ok)) mx = mx * 0.18;   /* 할 일 없는 쪽은 살짝만 */
+    S.dx = Math.max(-160, Math.min(160, mx));
+    S.w.classList.add("moving"); S.w.classList.toggle("go-r", S.dx > 0); S.w.classList.toggle("go-l", S.dx < 0);
+    var hot = Math.abs(S.dx) > TH; if (hot && !S.w.classList.contains("hot")) vib(8); S.w.classList.toggle("hot", hot);
+    S.w.querySelector(".sw-in").style.transform = "translateX(" + S.dx + "px)";
+  });
+  function up(e) {
+    var S = SW; if (!S || e.pointerId !== S.id) return; SW = null; if (!S.lock) return;
+    S.sup = Date.now(); window._swSup = S.sup;
+    var inr = S.w.querySelector(".sw-in"); S.w.classList.remove("moving"); inr.style.transform = "";
+    var k = S.w.getAttribute("data-k"), j = +S.w.getAttribute("data-j"), ok = S.w.classList.contains("ok");
+    setTimeout(function () { S.w.classList.remove("go-r", "go-l", "hot"); }, 300);
+    if (S.dx > TH && !ok) setOn(k, j, true); else if (S.dx < -TH && ok) setOn(k, j, false);
+  }
+  document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-ck]"); if (!b) return;
+    if (window._swSup && Date.now() - window._swSup < 350) return;
+    var w = b.closest(".sw"); setOn(w.getAttribute("data-k"), +w.getAttribute("data-j"), !w.classList.contains("ok"));
+  });
+
+  /* ---- 2. 되돌리기 ---- */
+  var ATT = 1;
+  function drawMini() {
+    document.getElementById("mini").innerHTML = '<div class="mini' + (ATT ? '' : ' off') + '"><span>오늘 출석 도장</span><em>' + (ATT ? '찍음' : '안 찍음') + '</em></div><div class="mini' + (EOK[0] ? '' : ' off') + '"><span>펙덱 플라이 ✓</span><em>' + (EOK[0] ? '완료' : '안 함') + '</em></div>';
+  }
+  drawMini();
+  var _dx = drawEx; drawEx = function () { _dx(); drawMini(); };
+  document.getElementById("rmAtt").addEventListener("click", function () {
+    if (!ATT) { ATT = 1; drawMini(); toast("출석 도장 찍었어요"); return; }
+    ATT = 0; drawMini(); toast("오늘 출석 도장을 뺐어요", function () { ATT = 1; drawMini(); toast("출석 도장 다시 찍었어요"); });
+  });
+  document.getElementById("saveT").addEventListener("click", function () { toast("저장했어요"); });
+
+  /* ---- 3. 당겨서 새로고침 ---- */
+  var ROWS = [["펙덱 플라이", "3세트"], ["인클라인 덤벨 프레스", "4세트"], ["플랫 덤벨프레스", "3세트"]], GOT = 0;
+  function drawRows(nw) { document.getElementById("todayRows").innerHTML = ROWS.map(function (r, j) { return '<div class="row' + (nw === j ? ' new' : '') + '"><span>' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join(""); }
+  drawRows();
+  var scr = document.getElementById("scr"), inn = document.getElementById("scrIn"), ind = document.getElementById("ptrI"), msg = document.getElementById("ptrM"), arc = document.getElementById("ptrArc"), head = document.getElementById("ptrHead");
+  var P = null, PT = 70, busy = false;
+  function pos(d) {
+    var p = Math.min(1, d / PT);
+    inn.style.transform = "translateY(" + d + "px)";
+    ind.style.transform = "translateY(" + (Math.min(d, 110) - 62) + "px) rotate(" + (p * 270) + "deg)";
+    arc.style.strokeDasharray = "50"; arc.style.strokeDashoffset = String(50 - 50 * p);
+    head.style.opacity = p >= 1 ? 1 : 0.35;
+    msg.style.opacity = d > 20 ? 1 : 0; msg.textContent = p >= 1 ? "놓으면 새로고침" : "더 당겨 주세요";
+  }
+  function start(y) { if (busy || scr.scrollTop > 0) return; P = { y0: y, d: 0 }; }
+  function move(y, e) {
+    if (!P) return; var dy = y - P.y0;
+    if (dy <= 0) { P.d = 0; pos(0); return; }
+    if (e && e.cancelable) e.preventDefault();
+    scr.classList.add("drag"); P.d = Math.min(130, dy * 0.5);
+    if (P.d >= PT && !P.hot) { P.hot = 1; vib(10); } if (P.d < PT) P.hot = 0;
+    pos(P.d);
+  }
+  function end() {
+    if (!P) return; var d = P.d; P = null; scr.classList.remove("drag");
+    ind.style.transition = "transform .45s cubic-bezier(.22,1,.36,1)";
+    if (d < PT) { pos(0); msg.style.opacity = 0; setTimeout(function () { ind.style.transition = ""; }, 460); return; }
+    busy = true; inn.style.transform = "translateY(56px)"; ind.style.transform = "translateY(0)"; ind.classList.add("spin"); msg.textContent = "선생님 루틴 받는 중…";
+    setTimeout(function () {
+      ind.classList.remove("spin"); var nw = -1;
+      if (!GOT) { GOT = 1; ROWS.push(["케이블 크로스오버", "3세트"]); nw = 3; }
+      drawRows(nw); msg.style.opacity = 0;
+      inn.style.transform = ""; ind.style.transform = "translateY(-70px)";
+      toast(nw >= 0 ? "선생님이 고친 루틴을 받았어요" : "최신이에요");
+      setTimeout(function () { ind.style.transition = ""; busy = false; }, 460);
+    }, 1100);
+  }
+  scr.addEventListener("touchstart", function (e) { if (e.touches.length === 1) start(e.touches[0].clientY); }, { passive: true });
+  scr.addEventListener("touchmove", function (e) { if (P) move(e.touches[0].clientY, e); }, { passive: false });
+  scr.addEventListener("touchend", end); scr.addEventListener("touchcancel", end);
+  scr.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") return; start(e.clientY); });
+  document.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse" && P) move(e.clientY); });
+  document.addEventListener("pointerup", function (e) { if (e.pointerType === "mouse") end(); });
+
+  /* ---- 4. 빠른 저장 ---- */
+  var NET = "ok", A = { on: 0 }, B = { on: 0, q: 0 };
+  function lag() { return NET === "slow" ? 3000 : 500; }
+  function stA(cls, t) { var s = document.getElementById("stAs"); s.className = "st " + cls; s.innerHTML = (cls === "bad" ? "" : '<i class="dot"></i>') + t; }
+  function stB(cls, t) { var s = document.getElementById("stBs"); s.className = "st " + cls; s.innerHTML = '<i class="dot"></i>' + t; }
+  function drawA() { var e = document.getElementById("stA"); e.classList.toggle("on", !!A.on); e.classList.toggle("wait", !!A.wait); }
+  function drawB() { document.getElementById("stB").classList.toggle("on", !!B.on); }
+  document.getElementById("net").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return; NET = b.getAttribute("data-n");
+    [].forEach.call(this.children, function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    if (NET !== "off" && B.q) flushB();
+  });
+  document.getElementById("stA").addEventListener("click", function () {   /* 지금: 찍고 → 실패하면 다시 빼고 알림 */
+    if (A.busy) return; var turn = !A.on; A.on = turn ? 1 : 0; A.busy = 1; drawA(); stA("up", "올리는 중…");
+    setTimeout(function () {
+      A.busy = 0;
+      if (NET === "off") { A.on = turn ? 0 : 1; drawA(); stA("bad", "인터넷 연결을 확인하고 다시 눌러주세요"); }
+      else stA("ok", "저장됨");
+    }, NET === "off" ? 1500 : lag());
+  });
+  function flushB() {
+    stB("up", "올리는 중…");
+    setTimeout(function () { if (NET === "off") { stB("keep", "폰에 보관 중 · 연결되면 올라가요"); return; } var n = B.q; B.q = 0; stB("ok", "저장됨"); if (n) toast("보관해 둔 출석 도장을 올렸어요"); }, lag());
+  }
+  document.getElementById("stB").addEventListener("click", function () {   /* 바꾼 뒤: 바로 찍히고, 끊기면 보관 */
+    B.on = B.on ? 0 : 1; drawB(); vib(18);
+    if (NET === "off") { B.q = 1; stB("keep", "폰에 보관 중 · 연결되면 올라가요"); return; }
+    flushB();
+  });
+})();
+</script>
+</body>
+</html>
