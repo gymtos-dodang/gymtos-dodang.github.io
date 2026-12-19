@@ -4702,7 +4702,7 @@ html:root .gm-sw b { flex: 1; min-width: 0; }
 .w2c.gx-l, .ex.gx-l { box-shadow: inset 0 0 0 2px #9A9AA6; }
 .gx-hot .exchk, .w2s-set.gx-hot button { scale: 1.15; transition: scale .15s; }
 .atttoast.act { overflow: hidden; }
-.atttoast.act::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: currentColor; opacity: .5; transform-origin: left; animation: gxBar 4.5s linear forwards; }
+.atttoast.act::after { content: ""; position: absolute; left: 22px; right: 22px; bottom: 3px; height: 2px; border-radius: 2px; background: currentColor; opacity: .5; transform-origin: left; animation: gxBar 4.5s linear forwards; }
 html.rts-open .atttoast { z-index: 95; top: calc(env(safe-area-inset-top, 0px) + 64px); bottom: auto; }   /* 운동 시작·창 위에서도 알림(되돌리기)이 보이게 */
 @keyframes gxBar { to { transform: scaleX(0); } }
 .gx-ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 70; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; background: var(--paper); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); display: none; place-items: center; transform: translateY(calc(var(--py, 0px) - 52px)); transition: transform .3s cubic-bezier(.22, 1, .36, 1); pointer-events: none; }
