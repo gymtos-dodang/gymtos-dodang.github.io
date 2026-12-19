@@ -1123,5 +1123,50 @@
   attSync(); ibSync();
   if (!ATT_API) setTimeout(badgeCheck, 1500);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { attSync(); ibSync(); } });
+  window.addEventListener("online", function () { attQFlush(); kvFlush(); });   /* 2026-12-19 빠른 저장: 인터넷 돌아오면 보관해 둔 것 올림 */
+  /* ---- 2026-12-19 당겨서 새로고침(장동욱 "네 가지 다" 3번) — 홈 화면 앱(standalone)에서만(사파리는 자체 새로고침이 있어 겹침).
+     맨 위에서 아래로 70px 넘게 당겼다 놓으면 attCall("")로 루틴·기록·공지 다시 받고 rerender. 창이 열렸을 때(rts-open·cls-open)·루틴 고치는 중엔 안 켬.
+     본문(.view)은 안 움직이고 위 동그라미(.gx-ptr)만 내려옴 */
+  (function () {
+    var sa = false; try { sa = window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches; } catch (e) {}
+    if (!sa || DEMO) return;
+    var ind = document.createElement("div"), P = null, busy = false, TH = 70;
+    ind.className = "gx-ptr"; ind.setAttribute("aria-hidden", "true");
+    ind.innerHTML = '<svg viewBox="0 0 24 24"><path class="a" d="M12 4a8 8 0 1 1-7.4 5"/><path class="h" d="M4.6 4.2v4.8h4.8"/></svg>';
+    document.body.appendChild(ind);
+    function pos(d) { ind.style.setProperty("--py", d.toFixed(1) + "px"); ind.style.setProperty("--pp", Math.min(1, d / TH).toFixed(2)); ind.classList.toggle("go", d >= TH); }
+    function blocked(t) {
+      var H = document.documentElement;
+      if (H.classList.contains("rts-open") || H.classList.contains("cls-open") || RT_EDIT || (window.scrollY || H.scrollTop) > 0) return true;
+      for (var n = t; n && n !== document.body; n = n.parentNode) if (n.nodeType === 1 && n.scrollTop > 0) return true;
+      return !!(t.closest && t.closest("input, textarea, select, [data-hold]"));
+    }
+    document.addEventListener("touchstart", function (e) { P = null; if (busy || e.touches.length !== 1 || blocked(e.target)) return; P = { x0: e.touches[0].clientX, y0: e.touches[0].clientY, d: 0, lock: 0 }; }, { passive: true });
+    document.addEventListener("touchmove", function (e) {
+      if (!P) return;
+      var dx = e.touches[0].clientX - P.x0, dy = e.touches[0].clientY - P.y0;
+      if (!P.lock) { if (Math.abs(dy) < 8 && Math.abs(dx) < 8) return; if (dy <= 0 || Math.abs(dx) > dy) { P = null; return; } P.lock = 1; ind.classList.add("on"); }
+      if (e.cancelable) e.preventDefault();
+      var d = Math.max(0, Math.min(120, dy * 0.5));
+      if (d >= TH && P.d < TH) { try { navigator.vibrate && navigator.vibrate(10); } catch (x) {} }
+      P.d = d; pos(d);
+    }, { passive: false });
+    function end() {
+      var S = P; P = null; if (!S || !S.lock) return;
+      if (S.d < TH) { pos(0); setTimeout(function () { if (!busy) ind.classList.remove("on"); }, 300); return; }
+      busy = true; ind.classList.add("spin"); pos(TH);
+      var t0 = Date.now(), ok = false;
+      ibSync(); attQFlush(); kvFlush();
+      attCall("").then(function () { ok = true; }).catch(function () {}).then(function () {
+        setTimeout(function () {
+          ind.classList.remove("spin"); pos(0);
+          setTimeout(function () { ind.classList.remove("on"); busy = false; }, 300);
+          if (ok) { attRefresh(); badgeCheck(); if (!RT_EDIT && !document.documentElement.classList.contains("rts-open")) rerender(); attToast("새로 받았어요"); }
+          else attToast("인터넷 연결을 확인해 주세요");
+        }, Math.max(0, 600 - (Date.now() - t0)));
+      });
+    }
+    document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
+  })();
   window.addEventListener("load", function () { alignText(document); });
 })();

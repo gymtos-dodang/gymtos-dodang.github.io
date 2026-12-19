@@ -142,7 +142,7 @@
     try { localStorage.setItem(BGS_LS, JSON.stringify(o)); } catch (e) {}
     if (!push || DEMO || !ATT_API || COACH_MODE) return;
     clearTimeout(BGS_T);
-    BGS_T = setTimeout(function () { rtPost({ a: "kv_set", k: "mw:" + SLUG + ":bg", v: BGS }).catch(function () {}); }, 1500);
+    BGS_T = setTimeout(function () { kvPut("mw:" + SLUG + ":bg", BGS); }, 1500);
   }
   function bgServer(kv) {
     var v = kv && kv["mw:" + SLUG + ":bg"];

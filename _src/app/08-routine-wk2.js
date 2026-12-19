@@ -29,7 +29,7 @@
   }
   function mvKeep() {
     try { localStorage.setItem(MV_LS, JSON.stringify(MV)); } catch (e) {}
-    if (ATT_API && !DEMO) rtPost({ a: "kv_set", k: "mw:" + SLUG + ":mv", v: MV }).catch(function () {});
+    if (ATT_API && !DEMO) kvPut("mw:" + SLUG + ":mv", MV);
   }
   function mvFreeze(before) {   /* 루틴을 저장할 때: 이번 주 옮긴 날 중 아직 떠 두지 않은 날은 고치기 전 루틴으로 떠 둠 */
     mvGet(); if (ROT || !MV || MV.w !== wkMon() || !MV.m || !before) return;
@@ -335,7 +335,7 @@
     FL.d = FL.d || {}; FL.d[date] = n; FL.at = Date.now();
     var ds = Object.keys(FL.d).sort(); while (ds.length > 40) delete FL.d[ds.shift()];
     try { localStorage.setItem(FL_LS, JSON.stringify(FL)); } catch (e) {}
-    if (ATT_API) rtPost({ a: "kv_set", k: "mw:" + SLUG + ":feel", v: FL }).catch(function () {});
+    if (ATT_API) kvPut("mw:" + SLUG + ":feel", FL);
   }
   function w2Hist(name) {
     var out = [];
@@ -564,6 +564,7 @@
         if (c[j]) { rTot = (it.tag === "메인" ? 90 : 60) * 1000; restEnd = Date.now() + rTot; hotS = 0; try { navigator.vibrate && navigator.vibrate(18); } catch (x) {} }
         draw();
         if (c[j]) { var sr = ov.querySelectorAll(".w2s-set")[j]; if (sr) mxRe(sr, "mx-just"); }   /* 2026-12-19 세트 체크: 줄 초록 쓸림·체크 그리기·링 */
+        else attToast((j + 1) + "세트 체크를 풀었어요", "되돌리기", function () { if (ov.w2off) return; var cc = chk(it); if (cc[j]) return; cc[j] = 1; w2Keep(S); draw(); });   /* 2026-12-19 되돌리기 */
         return;
       }
       b = t.closest("[data-w2r]");

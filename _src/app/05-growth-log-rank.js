@@ -126,7 +126,11 @@
     if (on) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); try { navigator.vibrate && navigator.vibrate(18); } catch (x) {} mxBurst(b); var sq = b.closest(".w2c, .ex"); if (sq) mxRe(sq, "mx-sq"); }   /* 2026-12-19 종목 불꽃 */
     var kg = 0; (it.sets || []).forEach(function (s) { if (s[1] != null && +s[1] > kg) kg = +s[1]; });
     var dl = dk === ymd(new Date()) ? "" : lgMd(dk) + " ", auto = on && attAuto(dk);
-    attToast(on ? "✓ " + dl + it.name + (kg ? " " + kg + "kg" : "") + (auto ? " · 출석 도장도 같이 찍었어요" : " · 기록에 저장했어요") : dl + it.name + " 체크를 풀었어요");
+    if (on) attToast("✓ " + dl + it.name + (kg ? " " + kg + "kg" : "") + (auto ? " · 출석 도장도 같이 찍었어요" : " · 기록에 저장했어요"));
+    else {   /* 2026-12-19 되돌리기 */
+      var ci = b.getAttribute("data-chk");
+      attToast(dl + it.name + " 체크를 풀었어요", "되돌리기", function () { if (lgDone(it.name, dk)) return; var nb = document.querySelector('.exchk[data-chk="' + ci + '"][data-date="' + dk + '"]'); if (nb) nb.click(); else { lgToggle(it, dk); rerender(); } });
+    }
   }, true);
   /* 종목 ✓하면 자동 출석 (2026-11-14 장동욱 "개인운동 나와도 출석을 안 하네") — 그날 출석이 없으면 같이 찍음. ✓를 풀어도 출석은 그대로 */
   function attAuto(dk) {

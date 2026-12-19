@@ -102,6 +102,11 @@
       '<g transform="translate(170 72) scale(1.08 .86)">' + pet + '</g><rect x="214" y="42" width="56" height="24" rx="12" fill="#fff" stroke="#E7B477" stroke-width="1.5"/><text x="242" y="59" font-size="13" font-weight="900" text-anchor="middle" fill="#7A4A22">하나!</text></svg>';
   }
   var WN = [
+    { id: "2026-12-19", t: "운동 기록이 더 편해졌어요",   /* 2026-12-19 스와이프·되돌리기·당겨서 새로고침·빠른 저장 */
+      items: ["👉 운동 시작 화면 세트 줄·오늘 종목 카드를 오른쪽으로 밀면 체크돼요", "👈 잘못 체크했으면 왼쪽으로 밀어서 풀어요", "↩️ 체크를 풀면 아래에 '되돌리기'가 잠깐 떠요", "📶 인터넷이 끊겨도 출석 도장은 폰에 남았다가 연결되면 올라가요", "🔄 홈 화면에 깐 앱은 맨 위에서 당기면 새로 받아요"],
+      steps: [
+        { h: "#routine", s: ".exchk", t: "👉 밀어서 체크", b: "종목 카드를 오른쪽으로 쓱 밀면 체크돼요.\n잘못했으면 왼쪽으로 밀거나 '되돌리기'를 누르세요." }
+      ] },
     { id: "2026-12-12", t: "펫 놀이 업데이트", need: wnPhHas,
       items: ["🐾 펫이 더 자연스럽게 걷고, 쉴 때 기지개·세수·하품도 해요", "🤲 펫 위를 손가락으로 문지르면 하트 게이지가 차요", "🎾 먹이주머니 속 공을 던지면 펫이 쫓아가 놀아요 (먹이는 안 줄어요)", "💪 종목을 ✓하면 펫도 스쿼트, 오늘 운동을 다 끝내면 축하해요", "🐰 토롱이·냥이는 놀러 온 친구와 코 인사하고 술래잡기도 해요"],
       pop: [
@@ -595,6 +600,70 @@
     document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest("[data-hold]")) e.preventDefault(); });
   }
   holdDel(function (t) { try { attToast(t); } catch (e) {} });
+
+  /* ---- 2026-12-19 빠른 저장(장동욱 "네 가지 다" 4번) — 창고 kv_set이 끊겨서 실패하면 버리지 않고 폰에 보관(KVQ) →
+     인터넷 돌아올 때(online)·앱으로 돌아올 때·20초 뒤 다시 보냄. 창고에서 받을 때는 보관 중인 칸이 이김(kvqOverlay). 루틴 저장·사진은 여기 안 씀 */
+  var KVQ_LS = "ptnote:" + RT_SLUG + ":kvq", KVQ = {}, KVQ_T = 0, KVQ_BUSY = false;
+  try { KVQ = JSON.parse(localStorage.getItem(KVQ_LS) || "null") || {}; } catch (e) { KVQ = {}; }
+  function kvqKeep() { try { if (Object.keys(KVQ).length) localStorage.setItem(KVQ_LS, JSON.stringify(KVQ)); else localStorage.removeItem(KVQ_LS); } catch (e) {} }
+  function kvPut(k, v) {
+    if (!ATT_API) return;
+    delete KVQ[k]; kvqKeep();
+    rtPost({ a: "kv_set", k: k, v: v }).catch(function () { KVQ[k] = v; kvqKeep(); kvqLater(); });
+  }
+  function kvqLater() { clearTimeout(KVQ_T); KVQ_T = setTimeout(kvFlush, 20000); }
+  function kvFlush() {
+    var ks = Object.keys(KVQ); if (!ATT_API || KVQ_BUSY || !ks.length) return;
+    KVQ_BUSY = true;
+    var k = ks[0], v = KVQ[k];
+    rtPost({ a: "kv_set", k: k, v: v }).then(function () {
+      KVQ_BUSY = false; if (KVQ[k] === v) delete KVQ[k]; kvqKeep(); kvFlush();
+    }).catch(function () { KVQ_BUSY = false; kvqLater(); });
+  }
+  function kvqOverlay(kv) { if (kv && typeof kv === "object") for (var k in KVQ) kv[k] = KVQ[k]; }
+
+  /* ---- 2026-12-19 스와이프(장동욱 "네 가지 다" 1번, 시안 _tools/test/gx-sian.html) — 운동 시작 세트 줄(.w2s-set) · 운동 탭 종목 카드(.w2c/.ex 안 .exchk)
+     → 오른쪽으로 밀면 완료, 끝난 걸 ← 왼쪽으로 밀면 풀기. 실제 동작은 그 체크 버튼을 대신 click(원래 코드 그대로). 지우기는 안 함(꾹 누르기 holdDel 유지).
+     화면 가장자리 24px에서 시작하면 무시(아이폰 뒤로 가기) · 루틴 고치는 중(RT_EDIT)엔 카드 끔(회원 고치기 카드 왼쪽 밀기 w2mCard와 안 겹치게) */
+  var GX = null, GX_SUP = 0, GX_TH = 72;
+  function gxTarget(t) {
+    if (!t.closest) return null;
+    var r = t.closest(".w2s-set"), b = r && r.querySelector("[data-w2set]");
+    if (b) return { el: r, btn: b, set: 1 };
+    if (RT_EDIT || document.documentElement.classList.contains("rts-open")) return null;
+    var c = t.closest(".w2c, .ex"); b = c && c.querySelector(".exchk[data-chk]");
+    return b ? { el: c, btn: b } : null;
+  }
+  function gxClear(el) { el.classList.remove("gx-mv", "gx-r", "gx-l", "gx-hot"); el.classList.add("gx-back"); el.style.removeProperty("--gx"); el.style.removeProperty("--gxo"); setTimeout(function () { el.classList.remove("gx-back"); }, 320); }
+  document.addEventListener("pointerdown", function (e) {
+    GX = null;
+    if ((e.button && e.button !== 0) || e.clientX < 24 || e.clientX > window.innerWidth - 24) return;
+    if (e.target.closest && e.target.closest("input, textarea, select, video, a, [data-hold], [data-w2fix]")) return;
+    var T = gxTarget(e.target); if (!T) return;
+    GX = { T: T, x0: e.clientX, y0: e.clientY, dx: 0, lock: 0, id: e.pointerId, on: T.btn.getAttribute("aria-pressed") === "true" };
+  });
+  document.addEventListener("pointermove", function (e) {
+    var S = GX; if (!S || e.pointerId !== S.id) return;
+    var mx = e.clientX - S.x0, my = e.clientY - S.y0, el = S.T.el;
+    if (!S.lock) { if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.3) S.lock = 1; else { if (Math.abs(my) > 10) GX = null; return; } }
+    if ((mx > 0 && S.on) || (mx < 0 && !S.on)) mx *= 0.15;   /* 할 일 없는 쪽은 살짝만 */
+    S.dx = Math.max(-150, Math.min(150, mx));
+    el.classList.add("gx-mv"); el.classList.toggle("gx-r", S.dx > 0); el.classList.toggle("gx-l", S.dx < 0);
+    var hot = (S.dx > GX_TH && !S.on) || (S.dx < -GX_TH && S.on);
+    if (hot && !el.classList.contains("gx-hot")) { try { navigator.vibrate && navigator.vibrate(8); } catch (x) {} }
+    el.classList.toggle("gx-hot", hot);
+    el.style.setProperty("--gx", S.dx.toFixed(1) + "px"); el.style.setProperty("--gxo", Math.min(1, Math.abs(S.dx) / GX_TH).toFixed(2));
+  });
+  function gxUp(e) {
+    var S = GX; if (!S || e.pointerId !== S.id) return; GX = null;
+    if (!S.lock) return;
+    GX_SUP = Date.now(); gxClear(S.T.el);
+    if ((S.dx > GX_TH && !S.on) || (S.dx < -GX_TH && S.on)) S.T.btn.click();
+  }
+  document.addEventListener("pointerup", gxUp); document.addEventListener("pointercancel", gxUp);
+  window.addEventListener("click", function (e) {   /* 민 뒤 손 뗄 때 카드 눌림(자세히 열기) 막기 — 위 btn.click()은 isTrusted가 아니라 통과 */
+    if (e.isTrusted && Date.now() - GX_SUP < 350 && e.target.closest && e.target.closest(".w2s-set, .w2c, .ex")) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
 
   /* 2026-12-18 스켈레톤(시안 A 빛 지나가기) — 창고에서 불러오는 동안 "불러오는 중…" 글자 대신 회색 뼈대. CSS는 style.css .sk 블록 */
   function skB(w, h, x) { return '<i class="sk' + (x ? ' ' + x : '') + '" style="width:' + w + ';height:' + h + 'px"></i>'; }

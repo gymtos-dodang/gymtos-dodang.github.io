@@ -400,8 +400,21 @@
     rkRefresh();
     alignText(document);
   }
+  /* 2026-12-19 빠른 저장: 못 올라간 출석 도장 {날짜: {a: check|uncheck, t}} — 창고에서 받을 때 위에 다시 얹고, 연결되면 하나씩 올림 */
+  var ATT_QK = "ptnote:" + SLUG + ":attq", ATT_Q = {}, ATT_QT = 0, ATT_QB = false;
+  try { ATT_Q = JSON.parse(localStorage.getItem(ATT_QK) || "null") || {}; } catch (e) { ATT_Q = {}; }
+  function attQKeep() { try { if (Object.keys(ATT_Q).length) localStorage.setItem(ATT_QK, JSON.stringify(ATT_Q)); else localStorage.removeItem(ATT_QK); } catch (e) {} }
+  function attQLater() { clearTimeout(ATT_QT); ATT_QT = setTimeout(attQFlush, 20000); }
+  function attQFlush() {
+    var ds = Object.keys(ATT_Q); if (!ATT_API || TRY || ATT_QB || !ds.length) return;
+    var d = ds[0], o = ATT_Q[d]; ATT_QB = true;
+    attCall("&a=" + o.a + "&d=" + d + "&t=" + encodeURIComponent(o.t || "") + "&n=" + encodeURIComponent(M._real || M.name))
+      .then(function () { ATT_QB = false; if (ATT_Q[d] === o) delete ATT_Q[d]; attQKeep(); attRefresh(); if (Object.keys(ATT_Q).length) attQFlush(); else { attToast("보관해 둔 출석 도장을 올렸어요"); badgeCheck(); } })
+      .catch(function () { ATT_QB = false; attQLater(); });
+  }
   function attApply(days) {   /* 창고에서 받은 기록으로 바꿔 끼움 */
     attTimes = days || {};
+    for (var qd in ATT_Q) { if (ATT_Q[qd].a === "check") attTimes[qd] = attTimes[qd] || ATT_Q[qd].t || ""; else delete attTimes[qd]; }
     attSave(Object.keys(attTimes));
     try { localStorage.setItem(ATT_KEY_T(), JSON.stringify(attTimes)); } catch (e) {}
   }
@@ -412,11 +425,12 @@
         if (!j || !j.ok) throw new Error("save"); mlFlag(j); ebFlag(j); attApply(j.days);
         /* 2026-12-15 창고가 잠깐 바빠 kv를 빈 채로(읽기 실패) 주면 루틴·권한·기록을 "없음"으로 읽어 회원님이 고친 루틴이 예전 걸로 되돌아갔음 → 빈 kv면 루틴 null·kv는 무시 */
         var kvOk = !!(j.kv && typeof j.kv === "object" && Object.keys(j.kv).length) && !j.kvErr;
+        if (kvOk) kvqOverlay(j.kv);   /* 2026-12-19 빠른 저장: 아직 안 올라간 칸은 폰 것이 이김 */
         if ("routine" in j && !j.rtErr && (j.routine || kvOk)) rtServer(j.routine); if ("bnotices" in j) bnServer(j.bnotices); if ("kv" in j && kvOk) { grServer(j.kv); dbServer(j.kv); lgServer(j.kv); rxServer(j.kv); rtpServer(j.kv); flServer(j.kv); bgServer(j.kv); pfServer(j.kv); mvServer(j.kv); tswServer(j.kv); clsServer(j.kv); fvServer(j.kv); stkServer(j.kv); rkServer(j.kv); pumpServer(j.kv); useServer(j.kv); } return j; });
   }
   function attSync() {
     if (!ATT_API) return;
-    attCall("").then(function () { attRefresh(); badgeCheck(); }).catch(function () {});
+    attCall("").then(function () { attRefresh(); badgeCheck(); attQFlush(); kvFlush(); }).catch(function () {});
   }
   function attToast(msg, act, fn) {   /* act·fn: 2026-12-15 회원님 루틴 고치기 '되돌리기' 버튼 달린 알림 */
     var t = document.createElement("div"); t.className = "atttoast" + (act ? " act" : ""); t.textContent = msg;
@@ -446,17 +460,16 @@
       attRefresh();
       var nb = document.getElementById("attBtn");
       if (turnOn) pumpCheer("att");
+      else attToast("오늘 출석 도장을 뺐어요", "되돌리기", function () { var ab = document.getElementById("attBtn"); if (ab && !attHas(attLoad(), key)) ab.click(); });   /* 2026-12-19 되돌리기 */
       if (nb && turnOn) { nb.classList.add("pop"); try { navigator.vibrate && navigator.vibrate([18, 40, 26]); } catch (e) {} }
       if (!ATT_API || TRY) return;
       if (nb) nb.classList.add("saving");
       attCall("&a=" + (turnOn ? "check" : "uncheck") + "&d=" + key + "&t=" + encodeURIComponent(tm) + "&n=" + encodeURIComponent(M._real || M.name))
-        .then(function () { attRefresh(); badgeCheck(); })
-        .catch(function () {
-          var cur = attLoad().slice(), k = cur.indexOf(key);
-          if (turnOn) { if (k >= 0) cur.splice(k, 1); delete attTimes[key]; }
-          else { if (k < 0) cur.push(key); if (prevTm) attTimes[key] = prevTm; }
-          attSave(cur); attRefresh();
-          attToast("인터넷 연결을 확인하고 다시 눌러주세요");
+        .then(function () { if (ATT_Q[key]) { delete ATT_Q[key]; attQKeep(); } attRefresh(); badgeCheck(); attQFlush(); })
+        .catch(function () {   /* 2026-12-19 빠른 저장: 예전엔 도장을 다시 빼고 "다시 눌러주세요" → 이제 폰에 보관했다가 연결되면 올림(ATT_Q) */
+          ATT_Q[key] = { a: turnOn ? "check" : "uncheck", t: tm }; attQKeep(); attQLater();
+          if (nb) nb.classList.remove("saving");
+          if (turnOn) attToast("인터넷이 끊겨서 폰에 보관했어요 · 연결되면 올라가요");   /* 뺄 때는 되돌리기 알림이 이미 떠 있음 */
         });
     });
   }

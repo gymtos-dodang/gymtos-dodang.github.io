@@ -4690,6 +4690,30 @@ html:root .gm-sw b { flex: 1; min-width: 0; }
 /* 2026-12-19 다른 요일 '기구 사용 중이에요': 그날에 벌써 있는 종목 버튼은 흐리게 */
 .exa-b button[disabled] { background: var(--tint2); color: var(--faint); cursor: default; }
 
+/* 2026-12-19 장동욱 "네 가지 다"(시안 _tools/test/gx-sian.html): 스와이프 · 되돌리기 시간 줄 · 당겨서 새로고침 — 00-core.js gx… / 13 .gx-ptr */
+.w2s-set, .w2c, .ex { touch-action: pan-y; }
+.w2s-set.gx-mv > *, .w2c.gx-mv, .ex.gx-mv { transform: translateX(var(--gx, 0)); transition: none; }
+.w2s-set.gx-back > *, .w2c.gx-back, .ex.gx-back { transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+.w2s-set.gx-r { background: #1F3B2C; }
+.w2s-set.gx-mv::after { position: absolute; top: 50%; transform: translateY(-50%); font: 900 13px var(--font); opacity: var(--gxo, 0); pointer-events: none; }
+.w2s-set.gx-r::after { content: "✓ 세트 끝"; left: 14px; color: #9FD9B8; }
+.w2s-set.gx-l::after { content: "체크 풀기"; right: 14px; color: #B9B9C2; }
+.w2c.gx-r, .ex.gx-r { box-shadow: inset 0 0 0 2px #2E8B57; }
+.w2c.gx-l, .ex.gx-l { box-shadow: inset 0 0 0 2px #9A9AA6; }
+.gx-hot .exchk, .w2s-set.gx-hot button { scale: 1.15; transition: scale .15s; }
+.atttoast.act { overflow: hidden; }
+.atttoast.act::after { content: ""; position: absolute; left: 22px; right: 22px; bottom: 3px; height: 2px; border-radius: 2px; background: currentColor; opacity: .5; transform-origin: left; animation: gxBar 4.5s linear forwards; }
+html.rts-open .atttoast { z-index: 95; top: calc(env(safe-area-inset-top, 0px) + 64px); bottom: auto; }   /* 운동 시작·창 위에서도 알림(되돌리기)이 보이게 */
+@keyframes gxBar { to { transform: scaleX(0); } }
+.gx-ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 70; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; background: var(--paper); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); display: none; place-items: center; transform: translateY(calc(var(--py, 0px) - 52px)); transition: transform .3s cubic-bezier(.22, 1, .36, 1); pointer-events: none; }
+.gx-ptr.on { display: grid; }
+.gx-ptr svg { width: 22px; height: 22px; fill: none; stroke: var(--seal, var(--key)); stroke-width: 2.6; stroke-linecap: round; transform: rotate(calc(var(--pp, 0) * 270deg)); }
+.gx-ptr .a { stroke-dasharray: 50; stroke-dashoffset: calc(50 - 50 * var(--pp, 0)); }
+.gx-ptr .h { opacity: .35; } .gx-ptr.go .h { opacity: 1; }
+.gx-ptr.spin svg { animation: gxSpin .8s linear infinite; }
+@keyframes gxSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .atttoast.act::after { animation: none; } .gx-ptr.spin svg { animation-duration: 2s; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }

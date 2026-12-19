@@ -346,14 +346,14 @@
     if (!to || to === from) delete TSW.s[from]; else TSW.s[from] = to;
     TSW.at = Date.now();
     try { localStorage.setItem(TSW_LS, JSON.stringify(TSW)); } catch (e) {}
-    if (ATT_API && !DEMO && !COACH_MODE) rtPost({ a: "kv_set", k: "mw:" + SLUG + ":tsw", v: TSW }).catch(function () {});
+    if (ATT_API && !DEMO && !COACH_MODE) kvPut("mw:" + SLUG + ":tsw", TSW);
   }
   /* 2026-12-15 회원님이 루틴을 직접 고쳐 저장하면 '오늘만 바꾸기'는 끔 — 고친 루틴 위에 예전 바꾸기가 겹쳐 "종목이 안 바뀐" 것처럼 보였음 */
   function tswClear() {
     if (!TSW || TSW.d !== ymd(new Date()) || !TSW.s || !Object.keys(TSW.s).length) return;
     TSW = { d: TSW.d, k: TSW.k, s: {}, at: Date.now() };
     try { localStorage.setItem(TSW_LS, JSON.stringify(TSW)); } catch (e) {}
-    if (ATT_API && !DEMO && !COACH_MODE) rtPost({ a: "kv_set", k: "mw:" + SLUG + ":tsw", v: TSW }).catch(function () {});
+    if (ATT_API && !DEMO && !COACH_MODE) kvPut("mw:" + SLUG + ":tsw", TSW);
   }
   function tswServer(kv) {
     var v = kv && kv["mw:" + SLUG + ":tsw"];

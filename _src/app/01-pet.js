@@ -310,7 +310,7 @@
     if (!PF) return; PF.at = Date.now();
     try { localStorage.setItem(PF_LS, JSON.stringify(PF)); } catch (e) {}
     if (!push || DEMO || TRY || COACH_MODE || !ATT_API) return;
-    clearTimeout(PF_T); PF_T = setTimeout(function () { rtPost({ a: "kv_set", k: "mw:" + SLUG + ":pet", v: PF }).catch(function () {}); }, 2000);
+    clearTimeout(PF_T); PF_T = setTimeout(function () { kvPut("mw:" + SLUG + ":pet", PF); }, 2000);
   }
   function pfScan(quiet) {   /* 새로 한 활동이 있으면 먹이 추가 (+n 떠오름) */
     if (!PF_ON || !PF) return;

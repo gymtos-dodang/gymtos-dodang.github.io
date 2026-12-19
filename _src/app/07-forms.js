@@ -34,7 +34,7 @@
     try { localStorage.setItem(FV_LS, JSON.stringify(o)); } catch (e) {}
     if (!push || !ATT_API) return;
     clearTimeout(FV_T);
-    FV_T = setTimeout(function () { rtPost({ a: "kv_set", k: "mw:" + SLUG + ":fv", v: FV }).catch(function () {}); }, 1200);
+    FV_T = setTimeout(function () { kvPut("mw:" + SLUG + ":fv", FV); }, 1200);
   }
   function fvMark(id) {
     if (COACH_MODE || DEMO || !id) return;

@@ -54,7 +54,7 @@
   function dbSave() {
     DB.at = Date.now();
     try { localStorage.setItem(DB_LS, JSON.stringify(DB)); } catch (e) {}
-    if (ATT_API && !DEMO) rtPost({ a: "kv_set", k: "mw:" + SLUG + ":diet", v: DB }).catch(function () {});
+    if (ATT_API && !DEMO) kvPut("mw:" + SLUG + ":diet", DB);
     rerender();
   }
   function dbServer(kv) {
@@ -68,7 +68,7 @@
     if (!x || (!x.bmr && !x.h)) return; var d = dbGet();
     if (x.h) d.h = x.h; if (x.bmr) d.ib = { d: date, bmr: x.bmr };
     d.at = Date.now(); try { localStorage.setItem(DB_LS, JSON.stringify(d)); } catch (e) {}
-    if (ATT_API && !DEMO) rtPost({ a: "kv_set", k: "mw:" + SLUG + ":diet", v: d }).catch(function () {});
+    if (ATT_API && !DEMO) kvPut("mw:" + SLUG + ":diet", d);
   }
   function dbBmr(b) { var d = dbGet(), k = b && b.src || "m"; return d.ib && d.ib.d === k && d.ib.bmr >= 800 && d.ib.bmr <= 3500 ? d.ib.bmr : (b && b.bmr) || null; }   /* 손으로 적은 값 → 없으면 인바디 기록(시트)에 저장된 값 */   /* 결과지(또는 직접 적은) 기초대사량 */
   function dbBody() {   /* 가장 최근 인바디 → 없으면 직접 넣은 값 */
