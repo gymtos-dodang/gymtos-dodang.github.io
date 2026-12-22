@@ -127,3 +127,11 @@ D[data-sex="F"] { --sw-off: #4A3540; --seg-on: #44303A; }
   /* 2026-12-18 스켈레톤(.sk) — 뼈대·빛 색만 */
   D { --sk: #24242A; --sk-hi: rgba(255, 255, 255, .07); }
   D[data-sex="F"] { --sk: #2E1D24; --sk-hi: rgba(255, 190, 210, .08); }
+
+  /* 2026-12-22 자세 복습지 리뉴얼 (영상·조작 칸은 원래 어두워서 make_dark SKIP) */
+  D.rv-pg { --fx: #FFB454; }
+  D.rv-pg .tabs { background: rgba(23, 23, 27, .8); }
+  D.rv-pg[data-sex="F"] .tabs { background: rgba(36, 22, 28, .8); }
+  D .rv-gd small, D .rv-ox h3 { color: #5FD494; } D .rv-gd .fix small { color: #FFB454; } D .rv-ox h3.no { color: #FF8585; }
+  D .rv-tip { background: #33240F; color: var(--ink); } D .rv-tip b { color: #FFB454; }
+  D .rv-nm .mbtn.p { background: #C93A7B; color: #fff; }

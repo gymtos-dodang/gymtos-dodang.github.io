@@ -29,9 +29,9 @@ window.MEMBER = {
 
   /* 자세 복습지 (최신이 위) */
   forms: [
-    {"id": "1202-hammer-low-row", "dir": "media/form-1202-hammer-low-row/", "date": "2026. 12. 2 (수)", "exercise": "해머스트렝스 로우로우", "also": ["해머 로우로우", "로우로우"], "exercise_en": "Hammer Strength Low Row", "part": "등", "targets": ["광배근 아래쪽", "능형근 · 승모근 중부"], "benefit": "낮은 곳에서 골반 쪽으로 당겨서 등 아래쪽까지 꽉 채워줘요. 원판 기구라 좌우 손잡이가 따로 움직여서 양쪽 등을 고르게 키울 수 있어요", "key_point": "가슴은 패드에 붙이고, 팔꿈치를 골반 쪽 뒤로 보낸다!", "good_points": [{"title": "가슴을 패드에 붙였어요", "desc": "옆에서 보면 상체가 앞뒤로 흔들리지 않고 등으로만 당겼어요"}, {"title": "팔꿈치를 몸 뒤까지 보냈어요", "desc": "팔꿈치가 몸통 뒤까지 넘어가서 날개뼈 사이가 꽉 조여졌어요"}, {"title": "양쪽이 같이 당겨졌어요", "desc": "뒤에서 봐도 양팔이 같은 높이·속도로 움직여서 한쪽으로 쏠리지 않았어요"}], "primary_muscles": [{"name": "광배근", "where": "겨드랑이 아래~허리 위 등"}], "secondary_muscles": "능형근 · 승모근 중부 · 후면 삼각근 · 이두근", "feel_good": "허리 위 등 아래쪽과 날개뼈 사이가 뻐근해요", "feel_stop": "허리가 아프거나, 팔뚝만 타요", "steps": [{"title": "준비", "desc": "의자 높이를 맞춰 가슴을 패드에 붙이고, 손잡이를 잡아 팔을 쭉 펴요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "당기기", "desc": "팔꿈치를 몸통 옆에 붙인 채 골반 쪽 뒤로 끌어당기며 날개뼈를 모아요", "chip": "2초 · 후~ 내쉬며", "media": "step2.avif", "loop": true}, {"title": "보내기", "desc": "등이 앞으로 늘어나는 느낌으로 천천히, 팔이 다 펴질 때까지", "chip": "3초 · 들이마시며", "media": "step3.avif", "loop": true}], "do": ["가슴은 끝까지 패드에 붙이기", "팔꿈치는 몸통 옆으로 붙여 당기기", "당긴 끝에서 날개뼈 1초 꽉"], "dont": ["상체를 뒤로 젖혀 당기기", "어깨를 귀 쪽으로 으쓱 올리기", "손목을 꺾어 손으로만 당기기"], "views": [{"label": "측면", "file": "form"}, {"label": "뒷모습", "file": "back"}]},
+    {"id": "1202-hammer-low-row", "tm": {"form":[[2.4,3.0],[3.0,3.93],[2.0,3.0]]}, "dir": "media/form-1202-hammer-low-row/", "date": "2026. 12. 2 (수)", "exercise": "해머스트렝스 로우로우", "also": ["해머 로우로우", "로우로우"], "exercise_en": "Hammer Strength Low Row", "part": "등", "targets": ["광배근 아래쪽", "능형근 · 승모근 중부"], "benefit": "낮은 곳에서 골반 쪽으로 당겨서 등 아래쪽까지 꽉 채워줘요. 원판 기구라 좌우 손잡이가 따로 움직여서 양쪽 등을 고르게 키울 수 있어요", "key_point": "가슴은 패드에 붙이고, 팔꿈치를 골반 쪽 뒤로 보낸다!", "good_points": [{"title": "가슴을 패드에 붙였어요", "desc": "옆에서 보면 상체가 앞뒤로 흔들리지 않고 등으로만 당겼어요"}, {"title": "팔꿈치를 몸 뒤까지 보냈어요", "desc": "팔꿈치가 몸통 뒤까지 넘어가서 날개뼈 사이가 꽉 조여졌어요"}, {"title": "양쪽이 같이 당겨졌어요", "desc": "뒤에서 봐도 양팔이 같은 높이·속도로 움직여서 한쪽으로 쏠리지 않았어요"}], "primary_muscles": [{"name": "광배근", "where": "겨드랑이 아래~허리 위 등"}], "secondary_muscles": "능형근 · 승모근 중부 · 후면 삼각근 · 이두근", "feel_good": "허리 위 등 아래쪽과 날개뼈 사이가 뻐근해요", "feel_stop": "허리가 아프거나, 팔뚝만 타요", "steps": [{"title": "준비", "desc": "의자 높이를 맞춰 가슴을 패드에 붙이고, 손잡이를 잡아 팔을 쭉 펴요", "chip": "숨 들이마시기", "media": "step1.jpg"}, {"title": "당기기", "desc": "팔꿈치를 몸통 옆에 붙인 채 골반 쪽 뒤로 끌어당기며 날개뼈를 모아요", "chip": "2초 · 후~ 내쉬며", "media": "step2.avif", "loop": true}, {"title": "보내기", "desc": "등이 앞으로 늘어나는 느낌으로 천천히, 팔이 다 펴질 때까지", "chip": "3초 · 들이마시며", "media": "step3.avif", "loop": true}], "do": ["가슴은 끝까지 패드에 붙이기", "팔꿈치는 몸통 옆으로 붙여 당기기", "당긴 끝에서 날개뼈 1초 꽉"], "dont": ["상체를 뒤로 젖혀 당기기", "어깨를 귀 쪽으로 으쓱 올리기", "손목을 꺾어 손으로만 당기기"], "views": [{"label": "측면", "file": "form"}, {"label": "뒷모습", "file": "back"}]},
     {
-      id: "iso-row",
+      id: "iso-row", tm: {"form":[[6.53,6.93],[6.93,8.0],[8.0,9.73]]},
       member: "최용민",
       dir: "media/form-iso-row/",
       date: "2026. 11. 5 (목)",
@@ -59,7 +59,7 @@ window.MEMBER = {
       dont: ["몸을 뒤로 젖혀 반동 쓰기", "어깨를 귀 쪽으로 으쓱", "손목을 꺾어 손으로만 당기기"]
     },
     {
-      id: "one-arm-iso-row",
+      id: "one-arm-iso-row", tm: {"form":[[2.8,3.2],[3.2,4.4],[4.4,6.13]]},
       member: "고은성",
       dir: "media/form-one-arm-iso-row/",
       date: "2026. 11. 5 (목)",
@@ -87,7 +87,7 @@ window.MEMBER = {
       dont: ["당길 때 몸통 돌려 당기기", "어깨를 귀 쪽으로 으쓱", "풀 때 툭 놓아버리기"]
     },
     {
-      id: "smith-incline-press",
+      id: "smith-incline-press", tm: {"form":[[0.2,0.6],[0.6,1.8],[1.8,2.87]]},
       dir: "media/form-smith-incline-press/",
       date: "2026. 11. 4 (수)",
       exercise: "스미스 인클라인 프레스",

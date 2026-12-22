@@ -102,7 +102,16 @@
       '<g transform="translate(170 72) scale(1.08 .86)">' + pet + '</g><rect x="214" y="42" width="56" height="24" rx="12" fill="#fff" stroke="#E7B477" stroke-width="1.5"/><text x="242" y="59" font-size="13" font-weight="900" text-anchor="middle" fill="#7A4A22">하나!</text></svg>';
   }
   function wnYr() { return !!(M.forms && M.forms.length); }   /* 연말결산 소식: 복습지가 있는 회원만 (공지 만들 때 일찍 불려서 가볍게) */
+  function wnRv() { var a = (M.forms || []).filter(function (f) { return f.tm && f.tm.form; }); return a.filter(function (f) { return f.pts; })[0] || a[0] || null; }   /* 2026-12-22 복습지 리뉴얼 소식 */
+  function wnRvOk() { return !!wnRv(); }
   var WN = [
+    { id: "2026-12-22b", t: "자세 복습지가 새로워졌어요", need: wnRvOk,
+      items: ["🎬 내 영상이 화면 가득 나오고, 동작 단계와 호흡이 영상에 맞춰 같이 움직여요", "👆 단계를 누르면 그 부분만 반복해서 봐요", "📍 오늘의 포인트: 잘한 점은 그대로, 고칠 점은 솔직하게 알려드려요"],
+      pop: [{ t: "자세 복습지가 새로워졌어요", b: "단계를 누르면 그 부분만 반복돼요.\n잘한 점과 고칠 점은 '오늘의 포인트'에서 봐요.", need: wnRvOk, art: '<svg viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" fill="#141416"/><rect x="98" y="12" width="124" height="112" rx="12" fill="#2A2A31"/><circle cx="160" cy="44" r="11" fill="#F4F1EC"/><path d="M160 62v30M160 66l-26-18v-22M160 66l26-14v-26M160 92l-14 24M160 92l14 24" fill="none" stroke="#F4F1EC" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 24h60" stroke="#8B8B95" stroke-width="5" stroke-linecap="round"/><circle cx="134" cy="48" r="12" fill="none" stroke="#fff" stroke-width="6"/><circle cx="134" cy="48" r="12" fill="none" stroke="#E1141E" stroke-width="3"/><rect x="62" y="134" width="62" height="22" rx="7" fill="#E1141E"/><rect x="129" y="134" width="62" height="22" rx="7" fill="#34343B"/><rect x="129" y="134" width="34" height="22" rx="7" fill="#E1141E"/><rect x="196" y="134" width="62" height="22" rx="7" fill="#34343B"/></svg>' }],
+      steps: [
+        { get h() { var f = wnRv(); return f ? "#form-" + f.id : "#forms"; }, need: wnRvOk, s: ".rv-seg", t: "🎬 동작 단계", b: "영상에 맞춰 빨간 칸이 채워져요.\n누르면 그 단계만 반복해서 볼 수 있어요." },
+        { get h() { var f = wnRv(); return f ? "#form-" + f.id : "#forms"; }, need: wnRvOk, s: ".rv-pt", t: "📍 오늘의 포인트", b: "잘한 점은 초록, 고칠 점은 주황으로 알려드려요.\n고칠 점 아래에는 다음에 어떻게 하면 되는지도 있어요." }
+      ] },
     { id: "2026-12-22", t: "2026 연말결산이 도착했어요", need: wnYr,   /* 2026-12-22 */
       items: ["🎬 올해 배운 자세와 출석을 스토리처럼 톡톡 넘겨 봐요", "💪 배운 순서대로 근육 지도가 칠해져요", "💬 쌤이 남긴 잘한 점으로 내 별명이 정해져요", "📸 마지막 카드는 이미지로 저장해서 자랑할 수 있어요"],
       pop: [{ t: "올해 운동 결산이 도착했어요", b: "홈의 빨간 카드를 누르면 열려요.\n마지막 카드는 이미지로 저장할 수 있어요.", need: wnYr, art: '<svg viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" fill="#141416"/><g transform="rotate(-7 118 90)"><rect x="76" y="22" width="84" height="138" rx="10" fill="#F4F1EC"/><path d="M92 128v-22h14v22zM111 128V84h14v44zM130 128V62h14v66z" fill="#E1141E"/></g><g transform="rotate(6 200 90)"><rect x="154" y="16" width="90" height="146" rx="10" fill="#E1141E"/><path d="M162 24h22M187 24h22M212 24h22" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="199" y="104" font-size="33" font-weight="900" text-anchor="middle" fill="#fff">2026</text><path d="M166 122h66M166 134h44" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/></g></svg>' }],

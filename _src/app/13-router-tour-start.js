@@ -927,6 +927,7 @@
   function route() {
     zoomReset();
     var hsh = (location.hash || "").replace(/^#/, "");
+    document.documentElement.classList.toggle("rv-pg", /^form-/.test(hsh) && !!findForm(hsh.slice(5)));   /* 2026-12-22 복습지 한 장: 아래 메뉴를 바닥에 붙이고 펫 줄은 숨김 */
     useRoute();   /* 2026-12-06 기능 사용 기록 */
     if (hsh === "year") delete VCACHE["#year"]; else yrClose();   /* 연말결산 창 */
     var navTop = NAVS[NAVS.length - 1];

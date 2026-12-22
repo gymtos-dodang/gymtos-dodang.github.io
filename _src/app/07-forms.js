@@ -315,6 +315,14 @@
       box.innerHTML = '<span class="mu-bt">오늘의 운동 자극 부위</span>' + t + '<span class="mu-lg"><i class="p"></i>주동근<i class="s"></i>보조근<em>눌러서 자세히 ›</em></span>';
       var svg = box.querySelector("svg"); svg.classList.add("sel");
       Array.prototype.forEach.call(svg.querySelectorAll(".m"), function (el) { var r = on[el.getAttribute("data-k")]; if (r) { el.classList.add("on"); if (r === "s") el.classList.add("s"); } });
+      setTimeout(function () {   /* 2026-12-22 칠한 근육이 있는 높이만 크게(앞·뒤는 둘 다) */
+        try {
+          var V = svg.getAttribute("viewBox").split(/\s+/).map(Number), y0 = 1e9, y1 = -1e9;
+          Array.prototype.forEach.call(svg.querySelectorAll(".m.on"), function (el) { var b = el.getBBox(); if (b.height) { y0 = Math.min(y0, b.y); y1 = Math.max(y1, b.y + b.height); } });
+          var H = Math.max(V[2] * .56, (y1 - y0) * 1.25); if (y1 < y0 || H >= V[3]) return;
+          svg.setAttribute("viewBox", [V[0], Math.max(V[1], Math.min(V[1] + V[3] - H, (y0 + y1) / 2 - H / 2)).toFixed(1), V[2], H.toFixed(1)].join(" "));
+        } catch (e) {}
+      }, 0);
       box.addEventListener("click", function () { var m0 = (f.primary_muscles || [])[0]; if (m0) muSheet(f, m0.name, "p"); });
       im.replaceWith(box);
     }
@@ -384,54 +392,70 @@
   });
   window.addEventListener("hashchange", cmpClose);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") cmpClose(); });
+  /* 2026-12-22 자세 복습지 리뉴얼("자세복습지 리뉴얼" 시안 → "이 시안대로 가고"): 영상이 화면 가득(원본 비율, 안 자름) + 바로 아래 검은 조작 칸(.rv-ctl),
+     단계는 영상 시간에 맞춰 저절로 채워짐. data.js 복습지 새 칸(없어도 됨):
+     - tm: { form: [[준비 시작,끝],[2단계 시작,끝],[3단계 시작,끝]], back: … } 초. 없으면 단계 칸 대신 예전 '동작 3단계' 그림이 나옴
+     - pts: 오늘의 포인트 사진 [{v:각도 파일, t:초, n:짧은 이름, d:설명, at:[[x,y]…](영상 비율 0~1, 2개면 이어 줌), img:"p0.jpg"(3:4), c:[x,y,폭](사진이 잘린 자리), fix:1(보완할 점), lv:카메라 기울기°(수평선)}]. 없으면 good_points·fix_points를 글로
+     - fix_points: [{title, desc, tip}] 보완할 점(다르면 솔직하게 — 영상으로 확인되는 것만) */
+  var G5FX = '<i class="g5-i fx" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v8M12 18.5v.1"/></svg></i>';
+  function fmOut(c) { return /내쉬/.test(c || ""); }
+  function fmChip(c) { var t = (String(c || "").match(/[\d~]+초/) || [])[0]; return [t, fmOut(c) ? "내쉬기" : /마시/.test(c || "") ? "들이쉬기" : t ? "" : c].filter(Boolean).join(" · "); }
+  function fmMark(p, w, h, R, o) {   /* 콕 찍는 표시. o.fix = 보완(주황), o.lv = 카메라 기울기만큼 눕힌 수평선 */
+    var ln = "", a = p[0], b = p[1];
+    if (b) {
+      if (o.lv) { var R0 = a[0] > b[0] ? a : b, L0 = a[0] > b[0] ? b : a; R *= .5; ln = '<line x1="' + R0[0] + '" y1="' + R0[1] + '" x2="' + L0[0] + '" y2="' + (R0[1] + Math.tan(o.lv * Math.PI / 180) * (R0[0] - L0[0])).toFixed(1) + '"/><line class="s" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/>'; }
+      else ln = '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/>';
+    }
+    return '<svg class="rv-mk' + (o.fix ? ' fix' : '') + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + ln + p.map(function (q) {
+      var c = '" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="';
+      return '<circle class="w' + c + R + '"/><circle class="o' + c + R + '"/><circle class="i' + c + R + '"/><circle class="d' + c + (R * .28).toFixed(1) + '"/>'; }).join("") + '</svg>';
+  }
+  function fmPoints(f) {
+    var P = f.pts || [], X = f.fix_points || [], h;
+    if (P.length) h = '<div class="rv-gd">' + P.map(function (g, i) {
+      return '<button type="button" data-fmp="' + i + '"' + (g.fix ? ' class="fix"' : '') + ' aria-label="' + esc((g.fix ? "보완할 점: " : "잘한 점: ") + g.n) + ', 영상에서 보기"><span class="rv-im"><img src="' + esc(f.dir + g.img) + '" alt="" loading="lazy">' +
+        fmMark(g.at.map(function (q) { return [(q[0] - g.c[0]) / g.c[2] * 108, (q[1] - g.c[1]) / (g.c[2] * .75) * 144]; }), 108, 144, 13, g) + '</span><small>' + (g.fix ? "보완해요" : "잘했어요") + '</small><b>' + esc(g.n) + '</b></button>'; }).join("") + '</div>';
+    else h = '<div class="panel g5-list">' + (f.good_points || []).map(function (g) { return g5Row(G5OK, g.title, g.desc); }).join("") + '</div>';
+    if (X.length) h += X.map(function (g) { return '<div class="panel rv-fix">' + g5Row(G5FX, g.title, g.desc) + (g.tip ? '<p class="rv-tip"><b>다음엔 이렇게</b>' + esc(g.tip) + '</p>' : '') + '</div>'; }).join("");
+    return '<section class="rv-pt">' + head("", "오늘의 포인트", P.length ? "누르면 영상에서 보여줘요" : "") + h + '</section>';
+  }
   function renderForm(f) {
-    var D = f.dir;
-    var h = '<a class="back" href="#forms">← 자세 복습지</a>';
-    if (COACH_MODE) h += '<div class="fvline" data-fv="' + esc(f.id) + '" data-fvl>' + fvTag(f.id, true) + '</div>';
-    /* 2026-12-11 개편 시안 적용 7단계: 검은 히어로 → 작은 설명 위 큰 제목 + 흰 카드 '오늘의 한 줄'(타깃 칩·설명) */
-    h = '<div class="g5">' + h;
-    h += g5Top(f.exercise, f.date + ' 수업') +
-      g5Key("오늘의 한 줄", f.key_point, '<div class="g5-chips">' + f.targets.map(function (t, i) { return '<span' + (i ? '' : ' class="on"') + '>' + esc(t) + '</span>'; }).join("") + '</div>' +
-        (f.benefit ? '<p class="g5-sub">' + esc(f.benefit) + '</p>' : ''));
-    h += exAltBtn(f.exercise, 1);   /* 2026-11-28 종목 사전 · 기구 사용 중이에요(대체 종목) */
-    h += '<section>' + head("", "오늘 내 자세", "영상을 누르면 멈춰요") +
-      /* 2026-11-19 "영상 측면 추가" — data.js 복습지에 views:[{label:"정면",file:"form"},{label:"측면",file:"side"}] 넣으면 영상 위에 바꾸기 버튼(.vw-seg). 파일은 <file>.mp4·<file>.avif·<file>-poster.jpg(form은 poster.jpg) */
-      (f.views && f.views.length > 1 ? '<div class="vw-seg" role="group" aria-label="영상 방향">' + f.views.map(function (w, i) {
-        return '<button type="button" class="vw-b" data-vf="' + esc(w.file) + '" aria-pressed="' + (i ? "false" : "true") + '">' + esc(w.label) + '</button>'; }).join("") + '</div>' : '') +
-      '<div class="player"><video id="main" poster="' + esc(D) + 'poster.jpg" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" preload="auto" data-src="' + esc(D) + 'form.mp4" data-gif="' + esc(D) + 'form.avif"></video>' +
+    var D = f.dir, tm = f.tm && f.tm.form, go = '<svg viewBox="0 0 9 16" aria-hidden="true"><path d="M1.5 1.5 8 8l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var h = '<div class="g5 rvw"><div class="rv-top' + (tm ? '' : ' nt') + '"><div class="rv-pl player"><canvas id="fmBg" width="9" height="16" aria-hidden="true"></canvas>' +
+      '<video id="main" poster="' + esc(D) + 'poster.jpg" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" preload="auto" data-src="' + esc(D) + 'form.mp4" data-gif="' + esc(D) + 'form.avif"></video>' +
       '<img id="gifFallback" alt="오늘 수업 영상 (반복 재생)" onerror="var p=document.getElementById(\'main\').getAttribute(\'poster\');if(p&&this.src.indexOf(p)<0)this.src=p" hidden>' +
-      '<span class="chip">▶ 오늘 수업 영상</span><button class="tapper" id="tap" type="button" aria-label="영상 재생 / 멈춤"></button>' +
-      '<div class="paused-badge" id="pbadge" hidden></div></div>' +
-      '<div class="controls" id="controls" role="group" aria-label="재생 속도"><button class="btn" id="playBtn" type="button">⏸ 멈춤</button>' +
-      '<span class="jk-seg">' +   /* 2026-12-18 토글 통일: 속도 두 칸을 알약 전환 칸으로 */
-      '<button class="btn" type="button" data-rate="0.5" aria-pressed="false">느리게 0.5배</button>' +
-      '<button class="btn" type="button" data-rate="1" aria-pressed="true">보통 속도</button></span></div>' +
-      '<p class="hint" id="hint">영상을 누르면 멈추고, 다시 누르면 재생돼요</p>' +
-      (f.compare && f.compare.length ? '<button type="button" class="cmp-open" data-cmp="' + esc(f.id) + '"><span class="cmp-ic" aria-hidden="true">⇆</span><span><b>지난 영상과 비교</b><small>' +
-        esc(f.compare.map(function (c) { return c.label; }).join(" · ")) + ' vs 지금 ' + esc(cmpLbl(f.date)) + ' · 나란히 같이 재생</small></span><i aria-hidden="true">›</i></button>' : '') +
-      '</section>';
-
-    h += '<section>' + head("", "오늘 잘한 점", "이대로만 하면 돼요") + '<div class="panel g5-list">' +
-      f.good_points.map(function (g) { return g5Row(G5OK, g.title, g.desc); }).join("") + '</div></section>';
-
-    h += '<section>' + head("", "자극 부위", "여기에 자극이 와야 정상이에요") + '<div class="muscle g5-mu">' +
+      '<button class="tapper" id="tap" type="button" aria-label="영상 재생 / 멈춤"></button><div class="rv-on" id="fmOn"></div>' +
+      '<div class="rv-hd"><a class="rv-back" href="#forms" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>' +
+      '<div class="rv-tt"><p>' + esc(f.date) + ' 수업</p><h1>' + esc(f.exercise) + '</h1></div>' +
+      (f.views && f.views.length > 1 ? '<div class="rv-vw" role="group" aria-label="영상 방향">' + f.views.map(function (w, i) {
+        return '<button type="button" class="vw-b" data-vf="' + esc(w.file) + '" aria-pressed="' + (i ? "false" : "true") + '">' + esc(w.label) + '</button>'; }).join("") + '</div>' : '') + '</div></div>' +
+      '<div class="rv-ctl" id="controls"><div class="rv-pin" id="fmPin" aria-live="polite"><span></span><button type="button" id="fmGo">이어 보기</button></div>' +
+      (tm ? '<p class="rv-cue' + (f.steps[0].desc.length > 42 ? " rv-lgt" : "") + '" id="fmCue">' + esc(f.steps[0].desc) + '</p><div class="rv-seg" role="group" aria-label="동작 단계">' + f.steps.slice(0, 3).map(function (s, i) {
+        return '<button type="button" data-fms="' + i + '" aria-pressed="false"><i></i><span' + (s.title.length > 7 ? ' class="rv-lgt"' : '') + '>' + esc(s.title) + '</span><small>' + esc(fmChip(s.chip)) + '</small></button>'; }).join("") + '</div>' : '') +
+      '<div class="rv-row"><button id="playBtn" type="button">멈춤</button><button id="fmSlow" type="button" aria-pressed="false">느리게</button>' +
+      (tm ? '<button id="fmAll" type="button" aria-pressed="false">전체 영상</button>' : '') + '<button id="fmDn" type="button">포인트 ↓</button></div></div></div>';
+    if (COACH_MODE) h += '<div class="fvline" data-fv="' + esc(f.id) + '" data-fvl>' + fvTag(f.id, true) + '</div>';
+    h += '<div class="rv-key"><p>' + esc(f.key_point) + '</p>' + (f.benefit ? '<p>' + esc(f.benefit) + '</p>' : '') + '</div>';
+    h += fmPoints(f);
+    h += '<section>' + head("", "자극이 와야 하는 곳", "") + '<div class="muscle g5-mu rv-mu">' +
       '<img src="' + esc(D) + 'anatomy.png" alt="자극 부위 인체 그림: 진한 분홍은 주동근, 연한 분홍은 보조근" loading="lazy"><div class="mcol">' +
-      '<div class="mgroup"><div class="mrow"><span class="mchip p">주동근</span>여기가 메인!</div>' +
-      f.primary_muscles.map(function (m) { return '<p class="mname"><button type="button" class="mbtn" data-mu="' + esc(m.name) + '" data-mr="p" data-mw="' + esc(m.where || "") + '">' + esc(m.name) + '</button><span>' + esc(m.where) + '</span></p>'; }).join("") + '</div>' +
-      '<div class="mgroup"><div class="mrow"><span class="mchip s">보조근</span>같이 도와줘요</div><p class="mname s2">' + muSplit(f.secondary_muscles).map(function (t) { return /^없음/.test(t) ? esc(t) : '<button type="button" class="mbtn s" data-mu="' + esc(t) + '" data-mr="s">' + esc(t) + '</button>'; }).join('<i class="mdot">·</i>') + '</p></div>' +
-      '<p class="mhint">근육 이름을 누르면 몸 어디인지 보여 줘요</p>' +
+      '<p class="mname rv-nm">' + f.primary_muscles.map(function (m) { return '<button type="button" class="mbtn p" data-mu="' + esc(m.name) + '" data-mr="p" data-mw="' + esc(m.where || "") + '">' + esc(m.name) + '</button>'; }).join("") +
+      muSplit(f.secondary_muscles).map(function (t) { return /^없음/.test(t) ? '' : '<button type="button" class="mbtn s" data-mu="' + esc(t) + '" data-mr="s">' + esc(t) + '</button>'; }).join("") + '</p>' +
+      '<p class="mhint">' + esc(f.primary_muscles.map(function (m) { return m.name + (m.where ? ": " + m.where : ""); }).join(" · ")) + '. 이름을 누르면 몸 어디인지 보여 줘요</p>' +
       '<div class="g5-feels">' + g5Row(G5OK, "", f.feel_good, "이 느낌이면 성공") + g5Row(G5NO, "", f.feel_stop, "이 느낌이면 멈춰요") + '</div></div></div></section>';
-
-    h += '<section>' + head("", "동작 3단계", "이 순서대로 따라 해요") + '<div class="steps g5-steps">' +
+    /* 단계 시간이 없거나 영상이 안 열려 그림으로 바뀌면(swapToGif) 보이는 예전 '동작 3단계' */
+    h += '<section class="rv-old"' + (tm ? ' hidden' : '') + '>' + head("", "동작 3단계", "이 순서대로 따라 해요") + '<div class="steps g5-steps">' +
       f.steps.map(function (s, i) {
         return '<article class="step"><div class="step-media"><img src="' + esc(D + s.media) + '" alt="' + esc(s.title) + ' 동작" loading="lazy"' + (/\.avif$/.test(s.media) ? ' onerror="this.onerror=null;this.src=\'' + esc(D) + 'step1.jpg\'"' : '') + '>' +
           (s.loop ? '<span class="loop">반복 재생</span>' : '') + '</div><div class="step-body"><div class="step-no">STEP<b>0' + (i + 1) + '</b></div>' +
           '<h3>' + esc(s.title) + '</h3><p>' + esc(s.desc) + '</p><span class="breath">' + esc(s.chip) + '</span></div></article>';
       }).join("") + '</div></section>';
-
-    h += '<section>' + head("", "이렇게 O · 이렇게 X", "헷갈릴 땐 여기만 봐요") + '<div class="panel g5-ox"><small class="g5-lab ok">이렇게 하세요</small>' +
-      f.do.map(function (t) { return g5Row(G5OK, "", t); }).join("") + '<small class="g5-lab no">이건 피하세요</small>' +
-      f.dont.map(function (t) { return g5Row(G5NO, "", t); }).join("") + '</div></section>';
+    h += '<section>' + head("", "헷갈릴 땐 여기만", "") + '<div class="rv-ox"><div class="panel"><h3>' + G5OK + '이렇게</h3>' + f.do.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join("") + '</div>' +
+      '<div class="panel"><h3 class="no">' + G5NO + '이건 피하기</h3>' + f.dont.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join("") + '</div></div></section>';
+    var ln = f.compare && f.compare.length ? '<button type="button" class="cmp-open rv-l" data-cmp="' + esc(f.id) + '"><span><b>지난 영상과 비교</b><small>' + esc(f.compare.map(function (c) { return c.label; }).join(" · ")) + ' 영상과 나란히 봐요</small></span>' + go + '</button>' : '';
+    if (!isCardio(f.exercise) && exAlts(f.exercise).length) ln += '<button type="button" class="exbar-a rv-l" data-exalt="' + esc(f.exercise) + '"><span><b>기구를 누가 쓰고 있어요</b><small>비슷한 종목으로 바꿔 드려요</small></span>' + go + '</button>';
+    if (exGet(f.exercise)) ln += '<a class="rv-l" href="' + exHref(f.exercise) + '"><span><b>운동 사전에서 보기</b></span>' + go + '</a>';
+    if (ln) h += '<div class="panel rv-ln">' + ln + '</div>';
     return h + remember() + '</div>';
   }
 
@@ -448,51 +472,111 @@
     muInline();
     var v = document.getElementById("main");
     if (!v) return;
-    var badge = document.getElementById("pbadge"), playBtn = document.getElementById("playBtn"), tap = document.getElementById("tap");
-    var started = false, touched = false, swapped = false;
-    function sync() { badge.hidden = !v.paused || swapped; playBtn.textContent = v.paused ? "▶ 재생" : "⏸ 멈춤"; }
+    var f = findForm((location.hash || "").replace(/^#form-/, "")) || {}, $ = function (i) { return document.getElementById(i); }, all$ = function (q) { return Array.prototype.slice.call(root.querySelectorAll(q)); };
+    var root = v.closest(".rvw"), pl = v.parentNode, playBtn = $("playBtn"), tap = $("tap"), slow = $("fmSlow"), allB = $("fmAll"), on = $("fmOn"), pin = $("fmPin"), cue = $("fmCue"), bg = $("fmBg"), bx = bg.getContext("2d");
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var started = false, touched = false, swapped = false, vw = "form", j = 0, only = -1, whole = false, rate = 1, pinI = -1, ph = 0, last = 0, bt = 0, raf = 0;
+    var bar = document.querySelector(".bar"); if (bar) root.style.setProperty("--rvb", Math.round(bar.getBoundingClientRect().height) + "px");
+    function S() { return !whole && f.tm && f.tm[vw]; }
+    function seek(t) { try { last = t; v.currentTime = t; } catch (e) {} }
+    function press(q, n) { all$(q).forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === n)); }); }
+    function sync() { playBtn.textContent = v.paused ? "재생" : "멈춤"; }
     function tryPlay() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-    function toggle() { touched = true; if (v.paused) tryPlay(); else v.pause(); }
-    tap.addEventListener("click", toggle);
-    playBtn.addEventListener("click", toggle);
-    v.addEventListener("play", sync);
+    function unpin() { pinI = -1; pin.classList.remove("on"); spot(); }
+    function toggle() { touched = true; if (pinI >= 0) { unpin(); tryPlay(); } else if (v.paused) tryPlay(); else v.pause(); }
+    function fills(i, p) { all$(".rv-seg i").forEach(function (e, k) { e.style.width = i < 0 ? 0 : k === i ? Math.round(p * 100) + "%" : k < i && only < 0 ? "100%" : 0; }); }
+    function say(i) { if (ph === i || !cue) return; ph = i; cue.textContent = i < 0 ? "이 각도는 전체가 이어서 나와요. 단계를 누르면 단계별로 보여 드려요" : f.steps[i].desc; cue.classList.toggle("rv-lgt", cue.scrollHeight > cue.clientHeight || cue.textContent.length > 42); }
+    function draw() { try { bx.drawImage(v, 0, 0, bg.width, bg.height); } catch (e) {} }
+    function tick() {   /* 재생 중에만 돎: 단계가 끝나면 다음 단계 시작으로 */
+      raf = 0; if (!document.body.contains(v)) return;
+      var now = performance.now(); if (now - bt > 120 && v.readyState > 1) { bt = now; draw(); }
+      var T = f.tm && f.tm[vw], t = v.currentTime, s = S();
+      if (s && pinI < 0 && !v.seeking && v.readyState > 1) {
+        var end = t >= s[j][1] - .03 || (t < s[j][0] - .2 && last > s[j][1] - .35);
+        if (end) { var n = only >= 0 ? only : (j + 1) % 3; if (only >= 0 || Math.abs(s[n][0] - t) > .12) seek(s[n][0]); j = n; }
+        else if (t < s[j][0] - .2) seek(s[j][0]);
+        t = v.currentTime; last = t;
+      }
+      if (T && pinI < 0) {
+        var i = whole ? -1 : j; if (whole) T.forEach(function (x, k) { if (t >= x[0] && t < x[1]) i = k; });
+        if (i >= 0) { say(i); fills(i, Math.max(0, Math.min(1, (t - T[i][0]) / (T[i][1] - T[i][0])))); } else fills(-1);
+      } else if (cue && !T) { say(-1); fills(-1); }
+      if (!v.paused) raf = requestAnimationFrame(tick);
+    }
+    function run() { if (!raf) raf = requestAnimationFrame(tick); }
+    function spot() {   /* 멈춘 영상 위에 콕 찍기 — 영상은 칸 아래에 붙은 원본 비율 */
+      var g = f.pts && f.pts[pinI]; on.classList.toggle("on", !!g && !v.seeking); if (!g || !v.videoWidth) return;
+      var W = pl.clientWidth, H = pl.clientHeight, k = Math.min(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k, q = g.at.map(function (x) { return [x[0] * w, x[1] * h]; });
+      on.style.cssText = "left:" + (W - w) / 2 + "px;top:" + (H - h) + "px;width:" + w + "px;height:" + h + "px";
+      var mx = q.reduce(function (a, b) { return a + b[0]; }, 0) / q.length, my = Math.max.apply(null, q.map(function (b) { return b[1]; }));
+      on.innerHTML = fmMark(q, w, h, 24, g) + '<span class="' + (g.fix ? "fix" : "") + '" style="left:' + Math.max(92, Math.min(w - 92, mx)) + 'px;top:' + Math.min(h - 40, my + 36) + 'px">' + esc(g.n) + '</span>';
+    }
+    function view1(w, t, play) {   /* 각도 바꾸기 */
+      var i = -1; (f.views || []).forEach(function (x, k) { if (x.file === w) i = k; }); press(".vw-b", i);
+      var base = v.getAttribute("data-src").replace(/[^\/]*$/, "");
+      if (swapped) { vw = w; $("gifFallback").src = base + w + ".avif"; return; }
+      function set() { seek(t || 0); v.playbackRate = rate; if (play) tryPlay(); }
+      if (w === vw && v.readyState) { set(); return; }
+      vw = w; ph = -2;
+      v.setAttribute("poster", base + (w === "form" ? "poster" : w + "-poster") + ".jpg");
+      v.src = w === "form" && v._blob ? v._blob : base + w + ".mp4";
+      v.addEventListener("loadedmetadata", set, { once: true });
+    }
+    tap.addEventListener("click", toggle); playBtn.addEventListener("click", toggle); $("fmGo").addEventListener("click", toggle);
+    v.addEventListener("play", function () { sync(); run(); });
     v.addEventListener("pause", sync);
+    v.addEventListener("seeked", function () { draw(); if (pinI >= 0) spot(); });
     v.addEventListener("playing", function () { started = true; });
-    var rateBtns = document.querySelectorAll("[data-rate]");
-    Array.prototype.forEach.call(rateBtns, function (b) {
+    v.addEventListener("loadedmetadata", function () {
+      var ls = v.videoWidth > v.videoHeight; pl.classList.toggle("ls", ls); if (ls) pl.style.setProperty("--ar", v.videoHeight / v.videoWidth);
+      var s = S(); if (s && pinI < 0 && v.currentTime < s[j][0]) seek(s[j][0]);
+      v.playbackRate = rate;
+    });
+    if (window.ResizeObserver) new ResizeObserver(function () { if (pinI >= 0) spot(); }).observe(pl);
+    slow.addEventListener("click", function () { rate = rate === 1 ? .5 : 1; v.playbackRate = rate; slow.setAttribute("aria-pressed", String(rate < 1)); });
+    if (allB) allB.addEventListener("click", function () {
+      touched = true; whole = !whole; only = -1; j = 0; unpin(); press("[data-fms]", -1); allB.setAttribute("aria-pressed", String(whole));
+      var s = S(); seek(s ? s[0][0] : 0); tryPlay();
+    });
+    all$("[data-fms]").forEach(function (b, i) {
       b.addEventListener("click", function () {
-        v.playbackRate = parseFloat(b.getAttribute("data-rate"));
-        Array.prototype.forEach.call(rateBtns, function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+        touched = true; only = only === i ? -1 : i; whole = false; allB.setAttribute("aria-pressed", "false"); press("[data-fms]", only); unpin(); j = i;
+        var w = f.tm[vw] ? vw : "form"; view1(w, f.tm[w][i][0], true);
       });
     });
+    all$(".vw-b").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (b.getAttribute("aria-pressed") === "true" && pinI < 0) return;
+        var w = b.getAttribute("data-vf"), T = !whole && f.tm && f.tm[w]; touched = true; unpin();
+        if (only >= 0 && !T) { only = -1; press("[data-fms]", -1); }
+        j = Math.max(0, only); view1(w, T ? T[j][0] : 0, true);
+      });
+    });
+    all$("[data-fmp]").forEach(function (b, i) {
+      b.addEventListener("click", function () {
+        if (swapped) return;
+        var g = f.pts[i]; touched = true; pinI = i; v.autoplay = false; v.pause(); pin.firstChild.textContent = g.d; pin.classList.add("on"); fills(-1); view1(g.v, g.t, false); spot();
+        window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+      });
+    });
+    $("fmDn").addEventListener("click", function () { var k = root.querySelector(".rv-key"); window.scrollTo({ top: k.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 60) - 18, behavior: still ? "auto" : "smooth" }); });
+    root.querySelector(".rv-back").addEventListener("click", function (e) { var nb = document.getElementById("navBack"); if (nb) { e.preventDefault(); e.stopPropagation(); nb.click(); } });
     // 카톡 등 앱 안 브라우저: 영상을 통째로 받아 재생, 4초 안에 안 나오면 움직이는 그림으로 바꿈
     function swapToGif() {
       if (swapped || started || !document.body.contains(v)) return;
-      swapped = true;
+      swapped = true; unpin();
       try { v.pause(); } catch (e) {}
-      var g = document.getElementById("gifFallback");
-      g.src = v.getAttribute("data-gif"); g.hidden = false; v.hidden = true; badge.hidden = true; tap.hidden = true;
-      document.getElementById("controls").hidden = true;
-      document.getElementById("hint").textContent = "영상이 계속 반복돼요";
+      var g = $("gifFallback");
+      g.src = v.getAttribute("data-src").replace(/[^\/]*$/, "") + vw + ".avif"; g.hidden = false; v.hidden = true; tap.hidden = true;
+      $("controls").hidden = true; root.querySelector(".rv-top").classList.add("gif");
+      var o = root.querySelector(".rv-old"); if (o) o.hidden = false;
     }
     v.addEventListener("error", function () { if (!started) swapToGif(); });
-    /* 2026-11-19 정면/측면 바꾸기 */
-    var vwB = document.querySelectorAll(".vw-b");
-    Array.prototype.forEach.call(vwB, function (b) {
-      b.addEventListener("click", function () {
-        if (b.getAttribute("aria-pressed") === "true") return;
-        var fl = b.getAttribute("data-vf"), base = v.getAttribute("data-src").replace(/[^\/]*$/, ""), rate = v.playbackRate || 1;
-        Array.prototype.forEach.call(vwB, function (o) { o.setAttribute("aria-pressed", String(o === b)); });
-        v.setAttribute("poster", base + (fl === "form" ? "poster" : fl + "-poster") + ".jpg");
-        if (swapped) { var g = document.getElementById("gifFallback"); g.src = base + fl + ".avif"; return; }
-        v.src = base + fl + ".mp4"; v.playbackRate = rate; tryPlay();
-      });
-    });
     var src = v.getAttribute("data-src");
     if (window.fetch && window.URL && URL.createObjectURL) {
       fetch(src).then(function (r) { if (!r.ok) throw new Error("load"); return r.blob(); })
-        .then(function (b) { v.src = URL.createObjectURL(new Blob([b], { type: "video/mp4" })); tryPlay(); })
-        .catch(function () { v.src = src; tryPlay(); });
+        .then(function (b) { v._blob = URL.createObjectURL(new Blob([b], { type: "video/mp4" })); if (vw === "form" && !v.getAttribute("src")) { v.src = v._blob; if (pinI < 0) tryPlay(); } })
+        .catch(function () { if (!v.getAttribute("src")) { v.src = src; tryPlay(); } });
     } else { v.src = src; tryPlay(); }
     setTimeout(function () { if (!started && !touched) swapToGif(); }, 4000);
     sync();

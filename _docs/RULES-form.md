@@ -22,6 +22,10 @@
 - poster.jpg (첫 장면 720px), step1.jpg (시작 자세 정지 화면), step2/3.avif (내리기·올리기 구간 1.8초, 288px, fps 12 — 2026-12-06부터 webp 대신 AVIF: `ffmpeg -ss T2 -t 1.8 -i in.mov -an -vf "scale=288:-2,fps=12,format=yuv420p" -c:v libaom-av1 -crf 32 -cpu-used 6 -row-mt 1 step2.avif`, data.js media도 "step2.avif" · 못 여는 옛 폰은 step1.jpg)
 - anatomy.png: 만든 뒤 꼭 `pngquant --quality 85-98 --speed 1 --strip -f --ext .png anatomy.png`(2026-12-06, 1/3 크기 · 없으면 `pip install --break-system-packages pngquant-cli`) — 인체모형 v4 (`_tools/anatomy_v4.py`, 2026-11-16부터 — 부위 이름은 v3와 같음. 새 복습지를 만들면 강조 부위를 `_tools/anatomy_hl.json`에도 한 줄 추가), 주동근 PRIMARY / 보조근 SECOND
   - 로우·풀다운 계열: 앞 {biceps, forearm: SECOND} / 뒤 {lat: PRIMARY, teres_major·rhomboid·trap_mid·delt_post·forearm: SECOND}
+- **2026-12-22 리뉴얼 — 새 복습지에 꼭 넣을 칸**
+  - `tm: {form:[[준비 시작,끝],[2단계 시작,끝],[3단계 시작,끝]], back:[…]}` (form.mp4 기준 초. 떨어진 구간이어도 됨 — 저절로 건너뜀. 다른 각도는 없으면 통째로 이어서 나옴). 넣은 뒤 2·3단계의 시작·끝 장면 4장을 뽑아 이름과 움직임이 맞는지 꼭 봄(기존 240개 중 5개가 '내리기'인데 올리는 장면이었음).
+  - `pts` 오늘의 포인트 사진 3장: `{v:"form",t:초,n:"짧은 이름",d:"설명 45자쯤",at:[[x,y]](영상 비율 0~1, 좌우 비교는 두 점),img:"p0.jpg"(360×480),c:[x,y,폭](영상에서 자른 자리, 높이는 저절로 3:4),fix:1(보완할 점),lv:카메라 기울기°}`. 없으면 good_points·fix_points가 글로 나옴.
+  - **오늘의 포인트는 솔직하게**(장동욱 "솔직하게 지적해야 함"): 좌우 높이·속도 같음 같은 말은 화면에 가로줄을 긋고 확인한 뒤에만. 카메라가 기울었으면 기둥으로 기울기를 재서 빼고, 비스듬한 각도라 확인이 안 되면 쓰지 않음. 다르면 good_points에서 빼고 `fix_points:[{title,desc,tip}]`(tip = 다음에 어떻게)로. 머리 위로 든 손은 관절 인식이 자주 틀리니 눈으로 볼 것. 지적할 게 없으면 억지로 만들지 않고, 보완할 점은 올리기 전 장동욱에게 확인.
 - 복습지 구성은 종이 복습지(2026-10 리메이크)와 같음: 히어로+KEY POINT → 01 영상 → 02 잘한 점 3개 → 03 자극 부위 → 04 동작 3단계 → 05 O·X. 트레이너 코멘트·숫자 타일·느낌 체크는 넣지 않음.
 
 - 복습지 part에는 가슴/등/어깨/팔/하체/엉덩이/복근 글자를 넣을 것(부위별 보기 칩). 루틴은 건드리지 않아도 종목 이름이 같으면 자동 연결(itemForm), 다르면 복습지에 `also: ["루틴 쪽 이름"]`.

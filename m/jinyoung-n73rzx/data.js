@@ -20,7 +20,7 @@ window.MEMBER = {
   /* 자세 복습지 (최신이 위) */
   forms: [
     {
-      id: "newtech-chest-press",
+      id: "newtech-chest-press", tm: {"form":[[1.47,2.07],[2.07,3.07],[3.07,4.8]]},
       dir: "media/form-newtech-chest-press/",
       date: "2026. 11. 8 (일)",
       exercise: "뉴텍 체스트프레스 머신",
@@ -47,7 +47,7 @@ window.MEMBER = {
       dont: ["밀 때 엉덩이를 패드에서 띄우기", "어깨를 귀 쪽으로 으쓱 올리기", "끝에서 팔꿈치를 쭉 펴서 잠그기"]
     },
     {
-      id: "incline-press-machine",
+      id: "incline-press-machine", tm: {"form":[[0,0.15],[0.15,1.6],[1.6,3.33]]},
       dir: "media/form-incline-press-machine/",
       date: "2026. 11. 8 (일)",
       exercise: "인클라인 프레스 머신",
@@ -74,7 +74,7 @@ window.MEMBER = {
       dont: ["엉덩이를 들어 각도 없애기", "팔꿈치를 옆으로 너무 벌리기", "내리자마자 튕겨 올리기"]
     },
     {
-      id: "db-curl",
+      id: "db-curl", tm: {"form":[[0,0.6],[0.6,1.87],[1.87,3.6]]},
       dir: "media/form-db-curl/",
       date: "2026. 11. 8 (일)",
       exercise: "덤벨 컬",

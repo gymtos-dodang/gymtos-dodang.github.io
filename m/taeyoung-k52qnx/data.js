@@ -21,7 +21,7 @@ window.MEMBER = {
   /* 자세 복습지 (최신이 위) */
   forms: [
     {
-      id: "one-arm-row",
+      id: "one-arm-row", tm: {"form":[[0,0.15],[0.15,0.93],[0.93,2.67]]},
       dir: "media/form-one-arm-row/",
       date: "2026. 11. 3 (화)",
       exercise: "원암 덤벨 로우",
@@ -48,7 +48,7 @@ window.MEMBER = {
       dont: ["몸통을 돌려 반동으로 들기", "어깨를 귀 쪽으로 으쓱하기", "허리를 둥글게 말기"]
     },
     {
-      id: "front-row",
+      id: "front-row", tm: {"form":[[0.07,0.67],[0.67,2.07],[2.07,3.8]]},
       dir: "media/form-front-row/",
       date: "2026. 11. 3 (화)",
       exercise: "프론트 로우",
