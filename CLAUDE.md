@@ -7,7 +7,7 @@
 > 어떤 기능을 고치기 전에 `grep -n "<기능 이름·함수 이름>" _docs/HISTORY.md | cut -c1-300` 으로 그 부분만 읽을 것. 통째로 읽지 말 것.
 > 새로 만든·바꾼 것은 **여기에 한 줄**(아래 '기능 지도'), **자세한 건 `_docs/HISTORY.md` 해당 칸에** 적음.
 
-> **⚠️ 2026-12-06 대개편: `assets/app.js`는 만들어진(압축된) 파일 — 직접 고치지 말 것.** 진짜 코드는 `_src/app/NN-이름.js` 14개(번호 순서로 이어 붙이면 예전 app.js 한 덩어리). 함수 찾기는 `grep -n "<함수>" _src/app/*.js`, 고친 뒤 `python3 _tools/bump_ver.py`(맨 먼저 `_tools/build_app.py`가 문법 검사·압축해서 assets/app.js를 만듦 — assets/app.js가 직접 고쳐져 있으면 멈춤).
+> **⚠️ 2026-12-06 대개편: `assets/app.js`는 만들어진(압축된) 파일 — 직접 고치지 말 것.** 진짜 코드는 `_src/app/NN-이름.js` 15개(번호 순서로 이어 붙이면 예전 app.js 한 덩어리). 함수 찾기는 `grep -n "<함수>" _src/app/*.js`, 고친 뒤 `python3 _tools/bump_ver.py`(맨 먼저 `_tools/build_app.py`가 문법 검사·압축해서 assets/app.js를 만듦 — assets/app.js가 직접 고쳐져 있으면 멈춤).
 
 ## 운영 원칙 (2026-11-03 장동욱 요청)
 - "OO 회원님 자세 복습지 / 루틴 / 식단 만들어줘" → 이제 결과물은 **그 회원의 PT 노트에 최신화**하는 것.
@@ -29,7 +29,7 @@
 ```
 index.html / 404.html   첫 화면 / 폰에서 만든 회원(폴더 없음)을 창고에서 받아 띄움
 assets/site.js          트레이너 이름·센터·사이트 주소·출석 창고 주소(att_api)
-_src/app/NN-*.js        app.js 진짜 코드(00 기본·01 펫·02 PT여정·출석·03 인바디·눈바디·04 배지·근육 지도·리포트·05 성장·운동 기록·순위·06 홈·스티커·공지·07 복습지·08 루틴·WK2·09 수업 모드·WK2 고치기·10 식단·11 루틴 고치기·종목 사전·12 사용 기록·13 라우터·둘러보기·업데이트 소식·시작)
+_src/app/NN-*.js        app.js 진짜 코드(00 기본·01 펫·02 PT여정·출석·03 인바디·눈바디·04 배지·근육 지도·리포트·05 성장·운동 기록·순위·06 홈·스티커·공지·07 복습지·08 루틴·WK2·09 수업 모드·WK2 고치기·10 식단·11 루틴 고치기·종목 사전·12 사용 기록·연말결산·13 라우터·둘러보기·업데이트 소식·시작)
 assets/app.js           ↑를 _tools/build_app.py가 이어 붙여 압축한 파일(직접 고치지 말 것) — data.js를 읽어 화면을 그림(해시 주소 #home #routine #forms #form-<id> #diet #log #goal #notice #body #growth #report #app)
 assets/style.css        공통 디자인(data-sex M/F, data-skin) — 새 CSS는 맨 아래(DARK 블록 바로 위)에 블록으로
 assets/exicons.js       움직이는 운동 아이콘(SVG) · assets/icons/M|F/ PNG 아이콘 · assets/memo.js 선생님 메모 창
@@ -68,6 +68,7 @@ _docs/RULES-*.md        작업별 자세한 규칙(위 표)
 - **폰에서 만든 회원 찾기** (2026-11-16 장동욱 요청): 장동욱이 말한 이름이 위 표에 없으면, 내장 브라우저로 https://gymtos-dodang.github.io/ 탭을 열고 `fetch(ATT_API+"?m=roster-list")` → kv `pub:m:roster-list:members`([{slug,name,sex,goal,start}])에서 찾음. 찾으면 이 표에 "(폰에서 만든 회원)"으로 한 줄 추가해 둠(다음부터는 확인 없이 바로). 표에 있는 회원은 매번 확인하지 않음(토큰 아끼기). 컴퓨터가 꺼져 있으면 장동욱에게 물어봄.
 
 ## 기능 지도 (한 줄씩 — 자세한 건 HISTORY에서 그 이름으로 grep)
+- 2026-12-22 **연말결산**("시안 ㅇㅇ"): #year = 홈 위에 덮는 스토리 창 `.yr`(12-yearend.js `yrOpen`·`yrData`, body에 붙음 — .view 안에 넣지 말 것), 홈 카드 `yearHomeCard`는 12/20~1/10에만 저절로(`yrSeason`, 1월엔 지난해 것). 장 = 표지·사진 벽·근육 지도(MU·mumap)·출석/배지·전후 비교(compare 있는 회원)·칭찬·루틴 무게·저장 카드, 자료 없는 장은 저절로 빠짐. 별명은 전체 회원 평균(YR_T 끝 숫자)보다 유독 많은 칭찬(15개 미만이면 제일 많은 것). 저장은 캔버스(`yrSave` 1080×1920). 표지는 상체 운동 사진만. 섹션 class와 안쪽 칸 class 이름을 같게 하지 말 것. 글꼴 assets/fonts/. 업데이트 소식 추가.
 - 2026-12-18 **토글 통일**("피티노트 토글 스위치로 · 전부다 통일 느낌으로"): 켜고 끄기 = 스위치 51×31(`.jk-sw`·`.rtsw`·체크칸 `.cls-ws/.rts-ck/.db-all input`, 켜짐 `--seal`), 둘·셋 중 고르기 = 알약 전환 칸(`.meseg .w2-tg .gm-theme i .mm-seg .lg-seg .vw-seg .rts-seg .cls-seg .cls-u .ml-seg .db-seg .ins-seg .jk-seg` + 선생님 `.fchips`, 고른 칸 `--seg-on`). CSS는 style.css 끝 "토글 통일" 블록(`html:root` 앞머리로 예전 규칙 이김)·다크는 dark_src.css 변수만. ⚙️ 메뉴 펌핑이·펫·크리스마스 = `gm-sw` 스위치 줄(role menuitemcheckbox, 펫·크리스마스는 메뉴 연 채로). 새 켬/끔·고르기 칸은 이 클래스 쓰기.
 - 2026-12-11 **크리스마스 꾸미기**("플랜카드 크리스마스에 맞게 + 눈 내리는 효과"): 12/1~25에만 저절로(26일부터 꺼짐, 미리보기 ?xmas) — 홈 .thero에 전구 줄·트리(테마 마스코트 회원은 트리 숨김)·쌓인 눈 `.xm-deco`(글자 뒤 z -1) + 눈은 카드 안에서만 `.xm-sn`(같은 날 "눈은 플랜카드만 내리게" — 화면 전체 눈은 뺌, 다시 넣지 말 것 · 눈 색은 JS 인라인). `xmSeason·xmDeco·xmSnowHtml`(06 맨 끝), CSS style.css "크리스마스 꾸미기" 블록, 끄기는 ⚙️ 설정 data-xmoff(이 폰 ptnote:xmasoff). 내년에도 날짜만 맞으면 다시 켜짐.
 - 2026-12-08 "선생님 수업기록 회원들 안뜨게": 홈 선생님 수업 기록 카드 `clsHome`(09)는 선생님 보기(COACH_MODE)에서만 그림 — 회원 화면에는 안 뜸(수업 한마디도 같이 안 보임). 다시 회원에게 보이게 하지 말 것.

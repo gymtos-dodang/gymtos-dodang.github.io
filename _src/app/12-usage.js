@@ -3,7 +3,7 @@
      {v:{"키":[횟수, 마지막 시각]}, s: 기록 시작, at} — 같은 키는 10분 안에 다시 세지 않음(새로고침해도).
      선생님 페이지 '기능 사용 현황'(useLoad)이 모든 회원 것을 모아 봄. 키를 새로 넣으려면 useClick 목록에 한 줄. */
   var USE_LS = "ptnote:" + SLUG + ":use", USE = null, USE_T = 0;
-  var USE_SCR = { home: "홈", routine: "운동 루틴", forms: "복습지 목록", form: "복습지 보기", day: "운동 루틴", diet: "식단", log: "기록", goal: "나", notice: "공지", body: "몸 변화", growth: "성장 기록", report: "월간 리포트", app: "앱 설치 안내", muscle: "기록" };
+  var USE_SCR = { home: "홈", routine: "운동 루틴", forms: "복습지 목록", form: "복습지 보기", day: "운동 루틴", diet: "식단", log: "기록", goal: "나", notice: "공지", body: "몸 변화", growth: "성장 기록", report: "월간 리포트", app: "앱 설치 안내", year: "연말결산", muscle: "기록" };
   function useOn() { return !COACH_MODE && !DEMO && !TRY; }
   function useObj() {
     if (USE) return USE;

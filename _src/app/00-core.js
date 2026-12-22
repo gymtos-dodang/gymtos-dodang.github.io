@@ -101,7 +101,12 @@
       '<path d="M126 84h26M146 78l6 6-6 6" stroke="#C98A12" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<g transform="translate(170 72) scale(1.08 .86)">' + pet + '</g><rect x="214" y="42" width="56" height="24" rx="12" fill="#fff" stroke="#E7B477" stroke-width="1.5"/><text x="242" y="59" font-size="13" font-weight="900" text-anchor="middle" fill="#7A4A22">하나!</text></svg>';
   }
+  function wnYr() { return !!(M.forms && M.forms.length); }   /* 연말결산 소식: 복습지가 있는 회원만 (공지 만들 때 일찍 불려서 가볍게) */
   var WN = [
+    { id: "2026-12-22", t: "2026 연말결산이 도착했어요", need: wnYr,   /* 2026-12-22 */
+      items: ["🎬 올해 배운 자세와 출석을 스토리처럼 톡톡 넘겨 봐요", "💪 배운 순서대로 근육 지도가 칠해져요", "💬 쌤이 남긴 잘한 점으로 내 별명이 정해져요", "📸 마지막 카드는 이미지로 저장해서 자랑할 수 있어요"],
+      pop: [{ t: "올해 운동 결산이 도착했어요", b: "홈의 빨간 카드를 누르면 열려요.\n마지막 카드는 이미지로 저장할 수 있어요.", need: wnYr, art: '<svg viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" fill="#141416"/><g transform="rotate(-7 118 90)"><rect x="76" y="22" width="84" height="138" rx="10" fill="#F4F1EC"/><path d="M92 128v-22h14v22zM111 128V84h14v44zM130 128V62h14v66z" fill="#E1141E"/></g><g transform="rotate(6 200 90)"><rect x="154" y="16" width="90" height="146" rx="10" fill="#E1141E"/><path d="M162 24h22M187 24h22M212 24h22" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="199" y="104" font-size="33" font-weight="900" text-anchor="middle" fill="#fff">2026</text><path d="M166 122h66M166 134h44" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/></g></svg>' }],
+      steps: [{ h: "#home", s: ".yr-home", t: "🎬 연말결산 열기", b: "이 카드를 누르면 올해 운동이 스토리처럼 나와요.\n톡 누르면 넘어가고, 꾹 누르면 멈춰요." }] },
     { id: "2026-12-19", t: "운동 기록이 더 편해졌어요",   /* 2026-12-19 스와이프·되돌리기·당겨서 새로고침·빠른 저장 */
       items: ["👉 운동 시작 화면 세트 줄·오늘 종목 카드를 오른쪽으로 밀면 체크돼요", "👈 잘못 체크했으면 왼쪽으로 밀어서 풀어요", "↩️ 체크를 풀면 아래에 '되돌리기'가 잠깐 떠요", "📶 인터넷이 끊겨도 출석 도장은 폰에 남았다가 연결되면 올라가요", "🔄 홈 화면에 깐 앱은 맨 위에서 당기면 새로 받아요"],
       steps: [

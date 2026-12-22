@@ -112,7 +112,7 @@
       tm = setTimeout(function () { stop(); fired = Date.now(); try { navigator.vibrate && navigator.vibrate(15); } catch (x) {} mvSheet(k); }, 550);
     });
     document.addEventListener("pointermove", function (e) { if (tile && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) stop(); });
-    ["pointerup", "pointercancel"].forEach(function (ev) { document.addEventListener(ev, function () { stop(); if (sup) { clearTimeout(supT); supT = setTimeout(function () { sup = false; }, 350); } }); });
+    ["pointerup", "pointercancel"].forEach(function (ev) { document.addEventListener(ev, stop); });
     document.addEventListener("click", function (e) {
       if (Date.now() - fired < 900 && e.target.closest && e.target.closest(".wk-cmp a.day-tile")) { e.preventDefault(); e.stopPropagation(); }
       var g = e.target.closest && e.target.closest(".mv-go"); if (g) mvSheet(g.getAttribute("data-mvk"));

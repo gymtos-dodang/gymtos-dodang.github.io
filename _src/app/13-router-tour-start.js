@@ -928,6 +928,7 @@
     zoomReset();
     var hsh = (location.hash || "").replace(/^#/, "");
     useRoute();   /* 2026-12-06 기능 사용 기록 */
+    if (hsh === "year") delete VCACHE["#year"]; else yrClose();   /* 연말결산 창 */
     var navTop = NAVS[NAVS.length - 1];
     if (navTop && navTop.h === (location.hash || "#home")) NAV_BACK = NAVS.pop();
     /* 뒤로 가기(뒤로 버튼·아이폰 밀어서 뒤로·브라우저 뒤로)는 새로고침처럼 보이지 않게 차례 등장 없이 그대로 (2026-11-12 "눌렀을 때 어쩔 땐 새로고침") */
@@ -994,6 +995,7 @@
     else if (hsh === "muscle") { html = renderLogSub("mus"); tab = "log"; }
     else if (hsh === "eyebody") { html = EB_OK && EB_ON ? renderLogSub("eye") : renderLog(); tab = "log"; }
     else if (hsh === "growth") { html = renderGrowth(); tab = "log"; after = setupGrowth; }
+    else if (hsh === "year") { html = renderHome(); after = yrOpen; }   /* 2026-12-22 연말결산 — 홈 위에 덮는 창 */
     else if (hsh === "app") { html = renderInstall(); tab = "home"; after = setupInstall; }
     else if (hsh === "report" || /^report-\d{4}-\d{2}$/.test(hsh)) { html = renderReport(hsh.slice(7)); tab = "log"; after = setupReport; }
     else if ((hsh === "body" || hsh === "inbody") && IB_ON) { html = renderBody(); tab = "body"; }

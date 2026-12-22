@@ -217,6 +217,7 @@
     h += clsHome();
     h += '<section class="att3">' + attCheckStrip() + homeWidgets() + '</section>';
     h += instHomeCard();
+    h += yearHomeCard();   /* 2026-12-22 연말결산(12/20~1/10) */
     h += reportHomeCard();
     h += homeInfo();
     if (IB_ON) h += ibHomeStrip() || '<span class="ibstrip-slot"></span>';   /* 2026-11-19 인바디·식단 2칸 — 새 소식 바로 아래 */

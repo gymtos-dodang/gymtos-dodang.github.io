@@ -393,6 +393,8 @@
     var b = document.getElementById("attBtn");
     if (b) { b.outerHTML = attCheckStrip(); setupAttCheck(); }
     var hw = document.getElementById("hwid"); if (hw) hw.outerHTML = homeWidgets();
+    var yh = document.querySelector(".yr-home em"); if (yh) yh.textContent = yrSum();   /* 연말결산 카드 숫자 */
+    else if (view.getAttribute("data-tab") === "home") { var a3 = view.querySelector(".att3"), yc = a3 && yearHomeCard(); if (yc) a3.insertAdjacentHTML("afterend", yc); }   /* 출석을 늦게 받아 이제 카드가 생기는 회원 */
     var g = document.querySelector(".attgauge"); if (g) g.outerHTML = attGauge();
     var c = document.querySelector(".cal"); if (c) { c.outerHTML = attCalendar(); setupCal(); }
     var bs = document.getElementById("badges"); if (bs) { bs.outerHTML = badgeSection(bs.getAttribute("data-num")); setupBadges(); setupFold(view.getAttribute("data-tab") || "goal"); }
