@@ -3081,5 +3081,45 @@
 "erector_thoracic": "S",
 "add_mag": "S"
 }
+},
+"m/dyn/jinju/media/form-1221-wide-pulldown/anatomy.png": {
+"sex": "F",
+"front": {
+"biceps_short": "S",
+"biceps_long": "S",
+"forearm_flex": "S",
+"brachioradialis": "S"
+},
+"back": {
+"trap_mid": "S",
+"teres_major": "S",
+"delt_post": "S",
+"lat": "P",
+"brachioradialis": "S",
+"forearm_flex": "S",
+"forearm_ext": "S",
+"rhomboid": "S"
+}
+},
+"m/jisu-480xne/media/form-1221-barbell-row/anatomy.png": {
+"sex": "F",
+"front": {
+"biceps_short": "S",
+"biceps_long": "S",
+"forearm_flex": "S",
+"brachioradialis": "S"
+},
+"back": {
+"trap_mid": "P",
+"teres_major": "S",
+"delt_post": "S",
+"lat": "P",
+"brachioradialis": "S",
+"forearm_flex": "S",
+"forearm_ext": "S",
+"rhomboid": "S",
+"erector": "S",
+"erector_thoracic": "S"
+}
 }
 }

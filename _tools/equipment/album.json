@@ -112,6 +112,11 @@
     "member": "이준서",
     "id": "1126-wide-pulldown",
     "img": "m/dyn/junseo/media/form-1126-wide-pulldown/step1.jpg"
+   },
+   {
+    "member": "문진주",
+    "id": "1221-wide-pulldown",
+    "img": "m/dyn/jinju/media/form-1221-wide-pulldown/step1.jpg"
    }
   ]
  },
@@ -1388,6 +1393,17 @@
     "member": "한동현",
     "id": "incline-press-machine",
     "img": "m/dyn/donghyun/media/form-incline-press-machine/step1.jpg"
+   }
+  ]
+ },
+ "바벨 로우": {
+  "part": "등",
+  "en": "Barbell Row",
+  "shots": [
+   {
+    "member": "김지수",
+    "id": "1221-barbell-row",
+    "img": "m/jisu-480xne/media/form-1221-barbell-row/step1.jpg"
    }
   ]
  },

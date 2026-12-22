@@ -278,6 +278,12 @@
     hl: function (P) { return [seg(P.sh, P.hip, .08, .6, 13)]; },
     back: function () { return [floor(14, 90), L("eq2", [[61.5, 6], [61.5, 93]], 2.6)]; },
     front: function (P) { return [R("eq", P.ha, 8.5, 3.6), D("eq", P.ha, 2.4)]; } };
+  /* 바벨 로우 (2026-12-21 김지수님): 스미스 벤트오버 로우에서 레일만 뺌 */
+  EX.barbell_row = { t: .9,
+    p0: { head: [70, 29], sh: [60, 36], hip: [36, 50], kn: [43, 70], ft: [39, 90], toe: [47, 91], el: [61, 51], ha: [61, 66] }, p1: { el: [50, 43], ha: [61, 54] }, bones: SIDE,
+    hl: function (P) { return [seg(P.sh, P.hip, .08, .6, 13)]; },
+    back: function () { return [floor(14, 90)]; },
+    front: function (P) { return [R("eq", P.ha, 8.5, 3.6), D("eq", P.ha, 2.4)]; } };
   /* 케이블 리버스 플라이 (2026-12-11 이지환님): **옆에서 본 모습** — 서서 어깨 높이 케이블(양쪽 엇갈려 잡음)을
      앞으로 뻗은 팔에서 어깨 높이 그대로 옆·뒤로 활짝 벌림. 리버스 펙덱과 같은 팔 궤적, 앞쪽 케이블 기둥·도르래. 어깨 뒤·등 위쪽 분홍 */
   EX.cable_reverse_fly = { t: .85, hold: .5, p0: ext(stand(36), { kn: [35, 75], el: [49, 29], ha: [63, 29.5] }), p1: { el: [24, 28], ha: [14, 29.5] }, bones: SIDE,

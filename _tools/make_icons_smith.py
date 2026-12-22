@@ -50,6 +50,21 @@ def smith_row(c):
     c.arrow((W[0] - 12, W[1] + 2), (W[0] - 12, W[1] + 17))
 
 
+# 바벨 로우 (2026-12-21 김지수님): 스미스 벤트오버 로우에서 레일만 뺌
+def barbell_row(c):
+    H = (58, 45)
+    K = fk(H, -110, TH)
+    A = fk(K, -78, SH)
+    S = fk(H, 158, TORSO)
+    E = fk(S, -95, UA)
+    W = fk(E, -88, FA)
+    floor(c, A[1] - 2.6, 8, 92)
+    p = {"H": H, "S": S, "head": fk(S, 165, NECKH), "arm": [E, W], "leg": [K, A, fk(A, 180, FT)]}
+    draw_side(c, p)
+    _bar(c, (W[0], W[1] - 1))
+    c.arrow((W[0] - 12, W[1] + 2), (W[0] - 12, W[1] + 17))
+
+
 def smith_shoulder_press(c):
     c.oy = -4
     H = (56, 30)
@@ -346,7 +361,7 @@ def preacher_curl_machine(c):
     c.arc_arrow(E, 21, -40, 70)
 
 
-NEW = {"smith_bench_press": smith_bench_press, "smith_row": smith_row, "smith_shoulder_press": smith_shoulder_press, "barbell_shoulder_press": barbell_shoulder_press,
+NEW = {"smith_bench_press": smith_bench_press, "smith_row": smith_row, "barbell_row": barbell_row, "smith_shoulder_press": smith_shoulder_press, "barbell_shoulder_press": barbell_shoulder_press,
        "smith_shrug": smith_shrug, "band_push_up": band_push_up,
        "incline_db_curl": incline_db_curl, "assisted_chin_up": assisted_chin_up, "cable_chest_press": cable_chest_press, "mtorture_row": mtorture_row, "hack_press": hack_press, "spider_curl": spider_curl, "close_grip_pulldown": close_grip_pulldown, "standing_face_pull": standing_face_pull, "tbar_row": tbar_row, "wide_pulldown": wide_pulldown, "front_row": front_row, "preacher_curl_machine": preacher_curl_machine}
 
