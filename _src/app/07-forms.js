@@ -412,7 +412,7 @@
   }
   function fmPoints(f) {
     var P = f.pts || [], X = f.fix_points || [], h;
-    if (P.length) h = '<div class="rv-gd">' + P.map(function (g, i) {
+    if (P.length) h = '<div class="rv-gd' + (P.length < 3 ? " rv-two" : "") + '">' + P.map(function (g, i) {
       return '<button type="button" data-fmp="' + i + '"' + (g.fix ? ' class="fix"' : '') + ' aria-label="' + esc((g.fix ? "보완할 점: " : "잘한 점: ") + g.n) + ', 영상에서 보기"><span class="rv-im"><img src="' + esc(f.dir + g.img) + '" alt="" loading="lazy">' +
         fmMark(g.at.map(function (q) { return [(q[0] - g.c[0]) / g.c[2] * 108, (q[1] - g.c[1]) / (g.c[2] * .75) * 144]; }), 108, 144, 13, g) + '</span><small>' + (g.fix ? "보완해요" : "잘했어요") + '</small><b>' + esc(g.n) + '</b></button>'; }).join("") + '</div>';
     else h = '<div class="panel g5-list">' + (f.good_points || []).map(function (g) { return g5Row(G5OK, g.title, g.desc); }).join("") + '</div>';
