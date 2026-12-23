@@ -49,7 +49,6 @@ _docs/RULES-*.md        작업별 자세한 규칙(위 표)
 | 김지수 | m/jisu-480xne/ | F (토롱이 테마 + 돌아다니는 토끼 pet:"bunny" · 복습지 20개 — 11-23 시티드 페이스풀·랫풀다운·어시스트 친업(측면·뒷모습 views) · 12-01 바벨 스쿼트(새 종목·새 아이콘 barbell_squat, 뒷모습·대각선)·힙쓰러스트 머신(부티빌더)) |
 | 김태영 | m/taeyoung-k52qnx/ | M |
 | 임애란 | m/aeran-bsq16i/ | F (순환 루틴 · 11-23 복습지 아웃타이 머신·힙쓰러스트 머신(측면·정면 views)) · 12-01 플레이트 아웃타이(부티빌더, 정면·뒷모습)·핵프레스(정면·뒷모습)·불가리안 스플릿 스쿼트(새 종목, 측면·뒷모습) — 새 아이콘 outer_thigh_plate·bulgarian_split_squat |
-| 최용민 · 고은성 | m/yongmin-eunseong-1mwau5/ | M (그룹 PT — 두 분이 한 페이지·출석 공유) |
 | 정미경 | m/mikyung-7rq2vd/ | F (토요일 엉덩이 = PT 수업 날) |
 | 이지환 | m/jihwan-t7m4qe/ | M (바프 목표 — 여정 그래프 bodyprofile 모드) |
 | 박찬영 | m/chanyoung-dvrara/ | M (토요일 = 로테이션, day.pick · 11-23 복습지 뉴텍 인클라인 프레스 머신·체스트 프레스 머신) |

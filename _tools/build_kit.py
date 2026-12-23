@@ -133,7 +133,7 @@ const M={name:"홍길동",sex:"M",since:"2026. 11",goal:"근비대 · 주 6회 (
  next_class:null,forms:[],routine:A.routine,diet:d};
 (M.routine.days||[]).forEach(x=>(x.items||[]).forEach(it=>{delete it.form;}));
 process.stdout.write(JSON.stringify(M,null,2));
-""" % (json.dumps(os.path.join(src_m, "data.js")), json.dumps(os.path.join(SRC, "m", "yongmin-eunseong-1mwau5", "data.js")))],
+""" % (json.dumps(os.path.join(src_m, "data.js")), json.dumps(os.path.join(SRC, "m", "jihwan-t7m4qe", "data.js")))],
         capture_output=True, text=True, check=True).stdout
     wr(os.path.join(dst_m, "data.js"), "/* 샘플 회원(가상) — 세팅이 끝나면 지워도 됨. 새 회원은 CLAUDE.md '새 회원 PT 노트 만들기' */\nwindow.MEMBER = " + scrub(js) + ";\n")
     s = rd(os.path.join(src_m, "index.html"))

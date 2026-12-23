@@ -1214,57 +1214,6 @@
 "rhomboid": "S"
 }
 },
-"m/yongmin-eunseong-1mwau5/media/form-iso-row/anatomy.png": {
-"sex": "M",
-"front": {
-"biceps_short": "S",
-"biceps_long": "S",
-"forearm_flex": "S",
-"brachioradialis": "S"
-},
-"back": {
-"trap_mid": "S",
-"teres_major": "S",
-"delt_post": "S",
-"lat": "P",
-"brachioradialis": "S",
-"forearm_flex": "S",
-"forearm_ext": "S",
-"rhomboid": "S"
-}
-},
-"m/yongmin-eunseong-1mwau5/media/form-one-arm-iso-row/anatomy.png": {
-"sex": "M",
-"front": {
-"biceps_short": "S",
-"biceps_long": "S",
-"forearm_flex": "S",
-"brachioradialis": "S"
-},
-"back": {
-"trap_mid": "S",
-"teres_major": "S",
-"delt_post": "S",
-"lat": "P",
-"brachioradialis": "S",
-"forearm_flex": "S",
-"forearm_ext": "S",
-"rhomboid": "S"
-}
-},
-"m/yongmin-eunseong-1mwau5/media/form-smith-incline-press/anatomy.png": {
-"sex": "M",
-"front": {
-"pec_clav": "P",
-"delt_ant": "S",
-"triceps_long": "S"
-},
-"back": {
-"triceps_long": "S",
-"triceps_med": "S",
-"triceps_lat": "S"
-}
-},
 "m/inseok-02j3ia/media/form-smith-incline-press/anatomy.png": {
 "sex": "M",
 "front": {
@@ -2730,25 +2679,6 @@
 "back": {
 "delt_lat": "S",
 "trap_up": "S"
-}
-},
-"m/yongmin-eunseong-1mwau5/media/form-1202-hammer-low-row/anatomy.png": {
-"sex": "M",
-"front": {
-"biceps_short": "S",
-"biceps_long": "S",
-"forearm_flex": "S",
-"brachioradialis": "S"
-},
-"back": {
-"trap_mid": "S",
-"teres_major": "S",
-"delt_post": "S",
-"lat": "P",
-"brachioradialis": "S",
-"forearm_flex": "S",
-"forearm_ext": "S",
-"rhomboid": "S"
 }
 },
 "m/dyn/junseo/media/form-1202-db-shoulder-press/anatomy.png": {
