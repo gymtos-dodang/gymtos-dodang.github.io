@@ -40,9 +40,14 @@
 .st small { font-size: 11px; font-variant-numeric: tabular-nums; line-height: 1.1; margin-top: -2px; opacity: .85; }
 .led { width: 12px; height: 12px; border-radius: 50%; background: #C3C8D2; box-shadow: inset 0 -1px 2px rgba(0, 0, 0, .15); display: block; }
 .st.on { background: var(--good-tint); color: var(--good); }
-.st.on .led { background: radial-gradient(circle at 35% 35%, #B9F5D0 0 18%, #2ECC71 45%, #1E9E55 100%); box-shadow: 0 0 6px 2px rgba(46, 204, 113, .65), 0 0 14px 4px rgba(46, 204, 113, .3); animation: ledon 2.4s ease-in-out infinite; }
-@keyframes ledon { 0%, 100% { box-shadow: 0 0 6px 2px rgba(46, 204, 113, .65), 0 0 14px 4px rgba(46, 204, 113, .3); } 50% { box-shadow: 0 0 4px 1px rgba(46, 204, 113, .45), 0 0 8px 2px rgba(46, 204, 113, .15); } }
-@media (prefers-reduced-motion: reduce) { .st.on .led { animation: none; } }
+.st.on .led { background: radial-gradient(circle at 35% 35%, #B9F5D0 0 18%, #2ECC71 45%, #1E9E55 100%); box-shadow: 0 0 6px 2px rgba(46, 204, 113, .65), 0 0 14px 4px rgba(46, 204, 113, .3); }
+/* 2026-12-24 최적화: 그림자를 매번 다시 칠하지 않고 빛 번짐(::after)의 투명도만 움직임 · 화면 밖 칸은 .vz로 멈춤 */
+.st.on .led { position: relative; box-shadow: 0 0 4px 1px rgba(46, 204, 113, .45); }
+.st.on .led::after, .mt.s-on .av i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 6px 2px rgba(46, 204, 113, .65), 0 0 14px 4px rgba(46, 204, 113, .3); animation: ledon 2.4s ease-in-out infinite; }
+.mt.s-on .av i::after { inset: -2px; }
+.vz, .vz *, .vz *::before, .vz *::after { animation-play-state: paused !important; }
+@keyframes ledon { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .st.on .led::after { animation: none; } }
 .st.off { background: #FDEDED; color: var(--bad); }
 .st.off .led { background: #E9B4B4; }
 .st.rest { color: #A3A9B5; }
@@ -314,7 +319,7 @@ body, body.pad .pane { background: #F2F2F4; }
 .mt .mtop:active { transform: scale(.93); }
 .mt .av { width: 60px; height: 60px; border-radius: 20px; font-size: 24px; position: relative; }
 .mt .av i { position: absolute; right: -3px; bottom: -3px; width: 16px; height: 16px; border-radius: 50%; border: 3px solid #fff; background: #D5D8DF; }
-.mt.s-on .av i { background: #2ECC71; box-shadow: 0 0 8px rgba(46, 204, 113, .7); animation: ledon 2.4s ease-in-out infinite; }
+.mt.s-on .av i { background: #2ECC71; box-shadow: 0 0 4px 1px rgba(46, 204, 113, .45); }
 .mt.s-off .av i { background: #FF4F57; }
 .mt.s-rest .av i { background: #B7BCC6; }
 .mt.s-wait .av i { background: #EEF0F4; }
@@ -336,7 +341,7 @@ body.pad #list.mlist { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .msh.on .msh-p { transform: none; }
 .msh-grab { display: block; width: 40px; height: 5px; border-radius: 99px; background: #CFD2D9; margin: 0 auto 10px; }
 .msh-p .mcard { box-shadow: none; }
-@media (prefers-reduced-motion: reduce) { .msh-p, .msh-bg { transition: none; } .mt.s-on .av i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .msh-p, .msh-bg { transition: none; } .mt.s-on .av i::after { animation: none; } }
 /* 유리(블러) 효과 (2026-11-15, 시안 캔버스 "블러 효과 시안" v2): 검색 줄 = 유리, 회원 정보·공지·새 회원 창이 뜨면 뒤 목록이 흐려지고 창도 유리 */
 .sbar { background: rgba(242, 242, 244, .6); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); border-radius: 16px; }
 .msh-bg, .csh-bg { background: rgba(20, 20, 26, .22); -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%); }
@@ -1273,7 +1278,7 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
     }).sort(function (a, b) { return b.c - a.c || b.p - a.p || String(a.r.M.name).localeCompare(String(b.r.M.name), "ko"); });
     var max = list.length ? Math.max(1, list[0].c) : 1, rank = 0, prev = -1;
     document.getElementById("rankSub").textContent = (now.getMonth() + 1) + "월 1일 ~ 오늘 · 괄호는 지난달 같은 날까지";
-    if (!list.length || !list[0].c) { document.getElementById("rank").innerHTML = '<p class="bnempty" style="margin:0">아직 이번 달 출석이 없어요</p>'; return; }
+    if (!list.length || !list[0].c) { setH(document.getElementById("rank"), '<p class="bnempty" style="margin:0">아직 이번 달 출석이 없어요</p>'); return; }
     var h = list.map(function (x, i) {
       if (x.c !== prev) { rank = i + 1; prev = x.c; }
       var M = x.r.M, sex = M.sex === "F" ? "F" : "M", d = x.c - x.p;
@@ -1284,8 +1289,9 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
         '<span class="cnt"><b>' + x.c + '회</b>' + dl + '</span></a>';
     }).join("");
     if (list.length > 5) h += '<button type="button" class="rkmore" id="rkMore">전체 순위 보기 (' + list.length + '명)</button>';
-    var box = document.getElementById("rank"); box.classList.remove("all"); box.innerHTML = h;
-    fsum("rank", "1등 " + list[0].r.M.name + " " + list[0].c + "회");
+    var box = document.getElementById("rank"); fsum("rank", "1등 " + list[0].r.M.name + " " + list[0].c + "회");
+    if (!setH(box, h)) return;
+    box.classList.remove("all");
     var mb = document.getElementById("rkMore");
     if (mb) mb.addEventListener("click", function () { var on = box.classList.toggle("all"); mb.textContent = on ? "접기" : "전체 순위 보기 (" + list.length + "명)"; });
   }
@@ -1555,13 +1561,13 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
       .sort(function (a, b) { return String(b.days[today] || "").localeCompare(String(a.days[today] || "")); });
     fsum("tdy", list.length ? list.length + "명 · 최근 " + list[0].M.name : "아직 없음");
     var box = document.getElementById("tdy");
-    if (!list.length) { box.innerHTML = '<p class="cempty">아직 오늘 출석 도장을 찍은 회원님이 없어요<br><small>회원님이 출석하면 여기 위로 올라와요</small></p>'; return; }
-    box.innerHTML = list.map(function (r, i) {
+    if (!list.length) { setH(box, '<p class="cempty">아직 오늘 출석 도장을 찍은 회원님이 없어요<br><small>회원님이 출석하면 여기 위로 올라와요</small></p>'); return; }
+    setH(box, list.map(function (r, i) {
       var M = r.M, sex = M.sex === "F" ? "F" : "M", base = "/m/" + r.slug + "/", R = M.routine || {};
       return '<div class="tr' + (i === 0 ? ' new' : '') + '"><a class="tr-l" href="' + base + '#home"><span class="av ' + sex + '">' + esc(M.name.charAt(0)) + '<i class="ok"></i></span>' +
         '<span class="tr-t"><b>' + esc(M.name) + '</b><small>' + (r.days[today] ? esc(r.days[today]) + ' 출석' : '오늘 출석') + (R.version ? ' · 루틴 ' + esc(R.version) + (M._rted ? ' ✎' : '') : ' · 루틴 없음') + '</small></span></a>' +
         '<div class="tr-b"><a href="' + base + '#routine" class="tb">루틴</a><button type="button" class="tb" data-memo="' + esc(r.slug) + '" data-mname="' + esc(M.name) + '">메모</button><button type="button" class="tb" data-pump="' + esc(r.slug) + '">펌핑이</button></div></div>';
-    }).join("");
+    }).join(""));
   }
   /* 회원 목록 = 아이콘 칸 (2026-11-13 "회원목록 앞에, 아이콘으로 — 밑에 쭉 있어서 어지러움"): 누르면 그 회원 정보 창(폰) / 아이패드는 오른쪽에 바로 노트 */
   var ROWS = {};
@@ -1631,10 +1637,12 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
     try { localStorage.setItem(SNAP_K, JSON.stringify({ at: Date.now(), d: today, rows: rows.map(function (r) { return { slug: r.slug, M: slimM(r.M), days: r.days || {}, st: r.st || null }; }) })); } catch (e) {}
   }
   function snapLoad() { try { var o = JSON.parse(localStorage.getItem(SNAP_K) || "null"); return o && Array.isArray(o.rows) ? o : null; } catch (e) { return null; } }
+  /* 2026-12-24 최적화: 지난번에 그린 것과 글자까지 같으면 다시 안 그림(깜빡임·펼친 칸 접힘 없음). 그렸으면 true */
+  function setH(el, h) { if (el._h === h && el.firstChild) return false; el._h = h; el.innerHTML = h; return true; }
   function drawAll(rows, final) {   /* 타일·오늘 출석 카드·오늘 수업한 회원·출석왕 한꺼번에 */
     var box = document.getElementById("list");
     ROWS = {}; rows.forEach(function (r) { ROWS[r.slug] = r; });
-    box.innerHTML = rows.map(function (r) { return tile(r.slug, r.M, r.days || null); }).join("");
+    setH(box, rows.map(function (r) { return tile(r.slug, r.M, r.days || null); }).join(""));
     /* 2026-11-13 "나 회원 15명인데" — 그룹 PT(이름에 ·)는 한 노트라도 사람 수로 셈 */
     function ppl(r) { return String(r.M && r.M.name || "").split("·").filter(function (x) { return x.trim(); }).length || 1; }
     var total = 0; rows.forEach(function (r) { total += ppl(r); });
@@ -1730,6 +1738,32 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
   render();
   document.getElementById("refresh").addEventListener("click", function () { RENDERING = 0; render(true); askLoad(); bugLoad(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - LAST_R > 45000) render(); });   /* 앱으로 돌아올 때 45초 안이면 다시 안 받음 */
+  /* ---- 2026-12-24 최적화: 이 페이지도 폰 저장본 먼저(sw.js coach-…) → 새로 올라온 게 있으면 {pt:"fresh"}.
+     방금 열었고 아직 안 만졌으면 조용히 다시 열고, 쓰는 중이면 앱으로 돌아올 때(창·글 쓰는 중이면 미룸) 바꿈 */
+  if ("serviceWorker" in navigator) (function () {
+    var touched = false, want = false, T0 = Date.now();
+    ["pointerdown", "touchstart", "keydown", "wheel"].forEach(function (k) { window.addEventListener(k, function () { touched = true; }, { passive: true, capture: true }); });
+    function busy() {
+      if (document.querySelector(".msh, .csh:not([hidden])") || (paneFrame && paneSlug && touched)) return true;
+      return Array.prototype.some.call(document.querySelectorAll("textarea, input"), function (i) { return i === document.activeElement || (i.tagName === "TEXTAREA" && i.value.trim()); });
+    }
+    function again() {
+      var l = 0; try { l = +sessionStorage.getItem("ptcfresh") || 0; } catch (e) {}
+      if (Date.now() - l < 15000 || busy()) return;
+      try { sessionStorage.setItem("ptcfresh", String(Date.now())); } catch (e) {}
+      location.reload();
+    }
+    navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.pt === "fresh") { want = true; if (!touched && Date.now() - T0 < 8000) again(); } });
+    if (navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && want) again(); });
+    if (location.protocol === "https:" || location.hostname === "127.0.0.1") window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+  })();
+  /* 화면 밖 칸은 움직임 멈춤 */
+  if (window.IntersectionObserver && window.MutationObserver) (function () {
+    var list = document.getElementById("list"), io = new IntersectionObserver(function (es) { es.forEach(function (x) { x.target.classList.toggle("vz", !x.isIntersecting); }); }, { rootMargin: "80px" });
+    function scan() { io.disconnect(); Array.prototype.forEach.call(list.children, function (c) { io.observe(c); }); }
+    new MutationObserver(scan).observe(list, { childList: true }); scan();
+  })();
   /* ---- 꾹 눌러 지우기 (2026-12-18 장동욱 "지울 때 실수 방지로 롱프레스 + 애니메이션" → 시안 C 번짐)
      data-hold 단 버튼: 1초 꾹 누르면 그 버튼을 대신 click(원래 지우기 코드가 그대로 돎) · 짧게 누른 클릭은 막고 알림 · 꾹 뒤 손 뗄 때 클릭도 막음.
      _src/app/00-core.js와 같은 코드(고치면 둘 다) */
