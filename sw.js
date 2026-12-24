@@ -126,6 +126,24 @@ function noteData(e, u) {   /* 화면이 부르는 data.js(<script>)만. 루틴 
   return caches.open(CACHE).then(function (cache) { return noteCached(cache, noteKey(u)); }).then(function (r) { return r || networkFirst(e, false); });
 }
 
+function dynForms(e, u) {   /* 2026-12-24 폰에서 만든 회원: 복습지·공지 목록(m/dyn/forms.js?note)도 저장본 먼저. 달라지면 {pt:"dyn"} → 404.html이 그 회원 것이 바뀌었는지 보고 다시 엶(전체 회원이 같이 쓰는 파일이라) */
+  var key = noteKey(u), got = caches.open(CACHE).then(function (cache) { return noteCached(cache, key); });
+  e.waitUntil(got.then(function (r) { return r ? r.clone().text() : null; }).then(function (old) {
+    if (old === null) return;
+    return fetch(new Request(key, { cache: "no-cache", credentials: "same-origin" })).then(function (r) {
+      if (!r.ok) return;
+      var c = r.clone();
+      return r.text().then(function (t) {
+        return caches.open(CACHE).then(function (cache) { return cache.put(key, c); }).then(function () { return dropOldVersions(new Request(key)); }).then(function () {
+          if (t === old) return;
+          return self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (cs) { cs.forEach(function (x) { if (new URL(x.url).pathname.indexOf("/m/") === 0) x.postMessage({ pt: "dyn" }); }); });
+        });
+      });
+    });
+  }).catch(function () {}));
+  return got.then(function (r) { return r || networkFirst(e, false); });
+}
+
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET" || req.headers.has("range")) return;
@@ -138,5 +156,6 @@ self.addEventListener("fetch", function (e) {
   if (!nav && u.pathname.indexOf("/assets/") === 0 && /[?&]v=/.test(u.search)) { e.respondWith(cacheFirst(e).catch(function () { return fetch(req); })); return; }
   if (nav && /^\/m\/[a-z0-9-]+\/$/.test(u.pathname)) { e.respondWith(noteOpen(e, u).catch(function () { return fetch(req); })); return; }
   if (req.destination === "script" && /^\/m\/[a-z0-9-]+\/data\.js$/.test(u.pathname)) { e.respondWith(noteData(e, u).catch(function () { return fetch(req); })); return; }
+  if (u.pathname === "/m/dyn/forms.js" && /[?&]note\b/.test(u.search)) { e.respondWith(dynForms(e, u).catch(function () { return fetch(req); })); return; }
   e.respondWith(networkFirst(e, nav).catch(function () { return fetch(req); }));
 });

@@ -1148,7 +1148,9 @@
       if (Date.now() - last > 15000 && (miss || (!touched && Date.now() - T0 < 8000))) again();
       else attToast("새 내용이 올라왔어요", "보기", again);
     }
-    navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.pt === "fresh" && !want) { want = true; apply(); } });
+    function fresh() { if (!want) { want = true; apply(); } }
+    window.ptFresh = fresh;   /* 404.html(폰에서 만든 회원)도 씀 */
+    navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.pt === "fresh") fresh(); });
     if (navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
   })();
   (function restInit() {   /* 2026-12-24 안 보이는 움직임 멈추기: 화면 밖 칸의 무한 반복 애니메이션과 움직이는 운동 아이콘(SMIL)만 멈췄다가 다시 보이면 이어서.
