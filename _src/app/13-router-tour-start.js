@@ -1127,7 +1127,55 @@
   if (!ATT_API) setTimeout(badgeCheck, 1500);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { attSync(); ibSync(); } });
   window.addEventListener("online", function () { attQFlush(); kvFlush(); });
-  /* 2026-12-19 인터넷 없이 열기(장동욱 "만들어줘"): /sw.js — 화면·data.js는 인터넷 먼저(새로 올린 내용 바로), 끊기거나 4초 넘으면 폰 저장본 */
+  /* 2026-12-19 인터넷 없이 열기(장동욱 "만들어줘"): /sw.js — 2026-12-24부터 저장본 먼저 보여 주고 뒤에서 새것 확인 */
+  (function freshInit() {   /* 2026-12-24 열 때 기다림 줄이기: sw.js가 새 내용을 받아 두면 {pt:"fresh"} → 아직 아무것도 안 만졌으면 조용히 다시 열고(로딩 화면 없이),
+       만지는 중이면 "새 내용이 올라왔어요 · 보기" 알림. 창·루틴 고치기·입력 중엔 끝날 때까지 기다림. 방금 온 복습지 링크(#form-…)인데 저장본에 없으면 바로 다시 엶 */
+    try { sessionStorage.removeItem("ptfresh"); } catch (e) {}
+    if (!("serviceWorker" in navigator) || DEMO) return;
+    var touched = false, want = false, T0 = Date.now();
+    ["pointerdown", "touchstart", "keydown", "wheel"].forEach(function (k) { window.addEventListener(k, function () { touched = true; }, { passive: true, capture: true }); });
+    function busy() {
+      var H = document.documentElement, a = document.activeElement;
+      return RT_EDIT || H.classList.contains("rts-open") || H.classList.contains("cls-open") || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) ||
+        !!document.querySelector(".bgpop-wrap, .npop, .tour, .rtsheet-bg, .frpop-bg, .phroom-bg, .pfbag");
+    }
+    function again() { try { sessionStorage.setItem("ptfresh", "1"); sessionStorage.setItem("ptfreshAt", String(Date.now())); } catch (e) {} location.reload(); }
+    function apply() {
+      if (busy()) { setTimeout(apply, 1500); return; }
+      want = false;
+      var last = 0; try { last = +sessionStorage.getItem("ptfreshAt") || 0; } catch (e) {}
+      var hs = (location.hash || "").slice(1), miss = /^form-/.test(hs) && !findForm(hs.slice(5));
+      if (Date.now() - last > 15000 && (miss || (!touched && Date.now() - T0 < 8000))) again();
+      else attToast("새 내용이 올라왔어요", "보기", again);
+    }
+    navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.pt === "fresh" && !want) { want = true; apply(); } });
+    if (navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
+  })();
+  (function restInit() {   /* 2026-12-24 안 보이는 움직임 멈추기: 화면 밖 칸의 무한 반복 애니메이션과 움직이는 운동 아이콘(SMIL)만 멈췄다가 다시 보이면 이어서.
+       한 번만 나오는 등장 효과는 안 건드림. 새 칸은 #view 안에 있으면 저절로 됨 */
+    if (!window.IntersectionObserver || !window.MutationObserver) return;
+    var tm = 0;
+    function set(el, on) {
+      try {
+        if (el.pauseAnimations) { if (on) el.unpauseAnimations(); else el.pauseAnimations(); return; }
+        if (el.getAnimations) el.getAnimations({ subtree: true }).forEach(function (a) {
+          if (!a.effect || a.effect.getTiming().iterations !== Infinity) return;
+          if (on) { if (a.playState === "paused") a.play(); } else if (a.playState === "running") a.pause();
+        });
+      } catch (e) {}
+    }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (x) { set(x.target, x.isIntersecting); }); }, { rootMargin: "160px 80px" });
+    function scan() {   /* 다시 붙인 화면(VCACHE)도 처음부터 다시 판단하게 전부 새로 지켜봄 */
+      tm = 0; io.disconnect();
+      Array.prototype.forEach.call(view.children, function (c) { io.observe(c); });
+      var seen = [];
+      Array.prototype.forEach.call(view.querySelectorAll("svg animate"), function (a) { var s = a.ownerSVGElement; if (s && seen.indexOf(s) < 0) { seen.push(s); io.observe(s); } });
+    }
+    new MutationObserver(function (ms) {
+      if (!tm && ms.some(function (m) { return Array.prototype.some.call(m.addedNodes, function (n) { return n.nodeType === 1; }); })) tm = setTimeout(scan, 150);
+    }).observe(view, { childList: true, subtree: true });
+    scan();
+  })();
   if ("serviceWorker" in navigator && location.protocol === "https:") (function () { function reg() { navigator.serviceWorker.register("/sw.js").catch(function () {}); } if (document.readyState === "complete") setTimeout(reg, 500); else window.addEventListener("load", reg); })();
   if (navigator.onLine === false) setTimeout(function () { attToast("인터넷이 끊겨서 마지막으로 받은 노트를 보여 줘요"); }, 1200);   /* 2026-12-19 빠른 저장: 인터넷 돌아오면 보관해 둔 것 올림 */
   /* ---- 2026-12-19 당겨서 새로고침(장동욱 "네 가지 다" 3번) — 홈 화면 앱(standalone)에서만(사파리는 자체 새로고침이 있어 겹침).
