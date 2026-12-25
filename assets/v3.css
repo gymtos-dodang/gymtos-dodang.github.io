@@ -332,3 +332,12 @@ html.v3[data-theme="dark"] .bdg.b3:not(.on) .bdg-s { filter: grayscale(1) contra
 @keyframes b3Sh { 0%, 55% { background-position: 130% 0; } 85%, 100% { background-position: -30% 0; } }
 .r9 .bdg.b3::after, .bcase:not(.big) .bdg.b3::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .bdg.b3::after { display: none; } }
+.b3-cv { position: absolute; z-index: 5; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; cursor: grab; } .b3-cv:active { cursor: grabbing; }
+.bxp-medal.b3on .bdg.b3::after { display: none; }
+.b3-hint { position: absolute; z-index: 6; left: 0; right: 0; top: 64px; text-align: center; color: #8E8E93; font-size: 13px; font-weight: 600; pointer-events: none; animation: v3In .4s ease both; transition: opacity .3s ease; } .b3-hint.out { opacity: 0; }
+/* 뱃지 창 — 다크에서 하얗던 카드 (2026-12-26) */
+html.v3 .bxp:not(.sp) .bxp-card { background: var(--v-card); }
+html.v3 .bxp:not(.sp) .bxp-card h3 { color: var(--v-ink); } html.v3 .bxp:not(.sp) .bxp-card p { color: var(--v-sub); }
+html.v3 .bxp:not(.sp) .bxd-how { background: var(--v-fill); } html.v3 .bxp:not(.sp) .bxd-how b { color: var(--v-ink); }
+html.v3 .bxp:not(.sp) .bxp-go { background: var(--v-ink); color: var(--v-card); }
+html.v3 .bxp:not(.sp) .bxp-bar { background: var(--v-fill); } html.v3 .bxp:not(.sp) .bxp-bar b { color: var(--v-ink); }

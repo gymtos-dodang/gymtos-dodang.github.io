@@ -432,7 +432,7 @@
     else { o += ci(0, -.8, .72, c[1]); if (n >= 2) o += ci(-.75, .62, .62, c[2]); if (n >= 3) o += ci(.75, .62, .62, c[1]); }
     return o;
   }
-  var BG_V = "1";   /* 3D 배지 그림(assets/badge/<id>.webp)을 다시 만들면 올리기 — _tools/badge3d/ */
+  var BG_V = "2";   /* 3D 배지 그림(assets/badge/<id>.webp)을 다시 만들면 올리기 — _tools/badge3d/ */
   function bgIcon(b) {   /* 84×72 에나멜 핀 */
     if (V3) {   /* 2026-12-26 "5.6의 힘으로 뱃지 업그레이드": 블렌더로 만든 3D 메달. 숫자도 그림 안에 있음 */
       var im = BASE + "badge/" + b.id + ".webp?v=" + BG_V;
@@ -618,12 +618,32 @@
       h += '<svg class="bxa-star" viewBox="0 0 14 14" style="left:' + Math.round(Math.cos(q) * rr - sz / 2) + 'px;top:' + Math.round(Math.sin(q) * rr - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;animation-delay:' + (rnd(i + 33) * 2.4).toFixed(2) + 's"><path d="' + BG_SPK + '"/></svg>'; }
     return h + '</div>';
   }
+  /* 2026-12-26 "애플 피트니스 뱃지처럼 터치하고 상하좌우 움직이게": 뱃지 창이 뜨면 그림 자리에 진짜 3D 모델(assets/badge/<id>.glb)을 올림. 뷰어는 처음 열 때만 받음(assets/badge3d.js, 원본 _src/badge3d.js). 못 불러오면 그림 그대로 */
+  var B3_P = null;
+  function b3Lib() {
+    if (!B3_P) B3_P = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = BASE + "badge3d.js?v=" + BG_V; s.onload = function () { window.Badge3D ? ok(window.Badge3D) : no(); }; s.onerror = function () { B3_P = null; s.remove(); no(); }; document.head.appendChild(s); });
+    return B3_P;
+  }
+  function b3Stage(box, b, wait) {   /* wait = 그림이 제자리에 온 뒤(ms) */
+    if (!V3) return;
+    var im = box.querySelector(".bxp-medal img"), card = box.querySelector(".bxp-card"), md = box.querySelector(".bxp-medal"), h = null, gone = false, p = b.on ? b.on.split("-") : null, solo = !/·/.test(M.name || "");
+    if (!im || !card) return;
+    box.b3Close = function () { gone = true; if (h) setTimeout(function () { h.close(); }, 330); };
+    var back = [{ t: "JANG KAREDO", y: 128, z: 44, w: 700, m: 380 }, { t: M.name || "", y: 248, z: solo ? 124 : 78, w: 800, m: 530 }, { t: b.label, y: 374, z: 74, w: 700, m: 520 }, { t: p ? p[0] + ". " + (+p[1]) + ". " + (+p[2]) : "도전 중", y: 480, z: 60, w: 700, m: 400 }];
+    var t0 = Date.now();
+    b3Lib().then(function (B) { return new Promise(function (r) { setTimeout(function () { r(B); }, Math.max(0, wait - (Date.now() - t0))); }); }).then(function (B) {
+      if (gone) return null;
+      return B.open({ url: BASE + "badge/" + b.id + ".glb?v=" + BG_V, on: !!b.on, back: back, img: im, card: card, gone: function () { return gone || !box.isConnected; },
+        ready: function () { md.classList.add("b3on"); var n = 0; try { n = +localStorage.getItem("ptnote:b3hint") || 0; } catch (e) {} if (n < 4) { var t = document.createElement("span"); t.className = "b3-hint"; t.textContent = "손가락으로 돌려 보세요"; card.appendChild(t); } },
+        touched: function () { var t = card.querySelector(".b3-hint"); if (!t || t.off) return; t.off = 1; t.classList.add("out"); try { localStorage.setItem("ptnote:b3hint", (+localStorage.getItem("ptnote:b3hint") || 0) + 1); } catch (e) {} } });
+    }).then(function (x) { h = x; if (gone && h) h.close(); if (h) box.b3 = h; }).catch(function () {});
+  }
   function bgAuraPos(box) {   /* 후광을 메달 한가운데에 맞춤 */
     var a = box.querySelector(".bxa"), c = box.querySelector(".bxp-card"); if (!a || !c) return;
     a.style.left = (c.offsetLeft + c.offsetWidth / 2) + "px"; a.style.top = (c.offsetTop - 42) + "px";
   }
   function bgDetail(b) {   /* 배지를 누르면 크게 보여 주는 창: 받은 날 · 설명 · 받는 방법 · (아직이면) 진행 막대 */
-    var old = document.querySelector(".bgpop-wrap.dt"); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var old = document.querySelector(".bgpop-wrap.dt"); if (old && old.b3Close) old.b3Close(); if (old && old.parentNode) old.parentNode.removeChild(old);
     var p = b.on ? b.on.split("-") : null, box = document.createElement("div"), pg = "";
     if (!b.on && b.goal > 1) { var hv = Math.min(b.have || 0, b.goal), u2 = b.unit || "";
       pg = '<div class="bxp-bar"><div><span>지금까지</span><b>' + (b.pre || "") + hv + u2 + ' / ' + (b.pre || "") + b.goal + u2 + '</b></div><i><em style="width:' + (hv / b.goal * 100).toFixed(1) + '%"></em></i></div>'; }
@@ -638,7 +658,8 @@
       '<button type="button" class="bxp-go">확인</button></div>';
     document.body.appendChild(box);
     requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add("in"); }); });
-    function close() { box.classList.remove("in"); setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 260); }
+    function close() { box.classList.remove("in"); if (box.b3Close) box.b3Close(); setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 260); }
+    b3Stage(box, b, 620);
     box.querySelector(".bxp-go").addEventListener("click", close);
     box.addEventListener("click", function (e) { if (e.target === box) close(); });
     bgAuraPos(box);
@@ -793,7 +814,8 @@
       if (got <= prev) return;
       var n = prev, iv = setInterval(function () { n++; nEl.textContent = n; if (n >= got) clearInterval(iv); }, Math.max(40, 600 / (got - prev)));
     }, 1350);
-    function close() { box.classList.remove("in"); setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 320); }
+    function close() { box.classList.remove("in"); if (box.b3Close) box.b3Close(); setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 320); }
+    b3Stage(box, b, 1300);
     box.querySelector(".bxp-x").addEventListener("click", close);
     box.querySelector(".bxp-go").addEventListener("click", function () { close(); });
     box.addEventListener("click", function (e) { if (e.target === box) close(); });
