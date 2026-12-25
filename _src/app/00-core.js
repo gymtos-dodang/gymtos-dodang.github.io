@@ -111,7 +111,7 @@
   function wnRvOk() { return !!wnRv(); }
   var WN = [
     { id: "2026-12-26", t: "PT노트가 새 옷을 입었어요", need: function () { return V3; },   /* 새 디자인 v3 */
-      items: ["운동 시작을 누르면 세트 하나씩 크게 보여요", "세트를 끝내면 화면 맨 위에서 쉬는 시간을 재 줘요", "맨 위 펌핑이를 누르면 챙길 것, 공지, 설정이 모여 있어요"],
+      items: ["운동 시작을 누르면 세트 하나씩 크게 보여요", "세트를 끝내면 화면 맨 위에서 쉬는 시간을 재 줘요", "맨 위 펌핑이를 누르면 챙길 것, 공지, 설정이 모여 있어요", "나 탭의 뱃지가 3D 메달로 바뀌었어요"],
       pop: [{ t: "PT노트가 새 옷을 입었어요", b: "운동 시작을 누르고 세트를 끝내면\n맨 위에서 쉬는 시간을 재 줘요.", art: '<svg viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" fill="#F2F4F6"/><rect x="34" y="38" width="252" height="94" rx="38" fill="#000"/><circle cx="86" cy="85" r="25" fill="none" stroke="#2A2A2E" stroke-width="7"/><path d="M86 60a25 25 0 1 1-25 25" fill="none" stroke="#FF453A" stroke-width="7" stroke-linecap="round"/><text x="128" y="90" font-size="34" font-weight="700" fill="#fff">0:45</text><text x="129" y="112" font-size="14" fill="#B0B3BA">다음은 2세트</text></svg>' }],
       steps: [
         { h: "#home", s: ".v3-hero", t: "오늘 운동", b: "운동 시작을 누르면 세트 하나씩 크게 보여요.\n무게와 횟수는 그 자리에서 바꿀 수 있어요." },

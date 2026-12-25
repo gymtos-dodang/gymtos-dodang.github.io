@@ -297,6 +297,8 @@
   function attHas(a, key) { return a.indexOf(key) >= 0; }
   function isWorkoutDay(d) {   /* 루틴에서 운동하는 요일인지 (순환 루틴은 어느 날이든 운동할 수 있음) */
     if (ROT) return true;
+    var wk = wkMon(d), sn = BGS && BGS.wk && wk < wkMon() ? BGS.wk[wk] : null;   /* 2026-12-26 지난 주는 그 주에 쓰던 요일(옮긴 요일 포함)로 — 나중에 루틴을 고쳐도 연속·개근이 안 바뀜 */
+    if (typeof sn === "number") return !!(sn >> ((d.getDay() + 6) % 7) & 1);
     var day = dayAt(d);
     return !!(day && !day.rest);
   }

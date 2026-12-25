@@ -321,3 +321,14 @@ html.v3 .clsov .cls-now { border-radius: 24px; background: var(--v-fill); } html
 html.v3 .clsov .cls-done { min-height: 56px; border-radius: 18px; background: var(--v-btn); color: #fff; font-weight: 700; } html.v3 .clsov .cls-done svg { stroke: #fff; } html.v3 .clsov .cls-done[aria-pressed="true"] { background: var(--v-card); color: var(--v-sub); }
 html.v3 .clsov .cls-b1 { border-radius: 18px; background: var(--v-ink); color: var(--v-bg); } html.v3 .clsov .cls-b2 { border-radius: 18px; background: var(--v-card); box-shadow: none; }
 html.v3 .view .rtsave .rtb.rtb.rtb { background: rgba(255,255,255,.14); color: #fff; } html.v3 .view .rtsave .rtb.rtb.rtb.fill { background: var(--v-btn); color: #fff; }
+
+/* ================= 3D 뱃지 (2026-12-26) — assets/badge/<id>.webp, 만드는 법 _tools/badge3d */
+.bdg.b3 .bdg-s { left: 4px; top: -3px; width: 76px; height: 76px; object-fit: contain; -webkit-user-select: none; user-select: none; }
+.bdg.b3.on .bdg-s { filter: drop-shadow(0 3px 4px rgba(20,24,32,.22)); }
+.bdg.b3:not(.on) .bdg-s { filter: grayscale(1) contrast(.55) brightness(1.45); opacity: .42; }
+html.v3[data-theme="dark"] .bdg.b3:not(.on) .bdg-s { filter: grayscale(1) contrast(.6) brightness(.8); opacity: .5; }
+@media (prefers-color-scheme: dark) { html.v3:not([data-theme="light"]) .bdg.b3:not(.on) .bdg-s { filter: grayscale(1) contrast(.6) brightness(.8); opacity: .5; } }
+.bdg.b3.b3h::after { content: ""; position: absolute; z-index: 2; left: 4px; top: -3px; width: 76px; height: 76px; pointer-events: none; -webkit-mask: var(--im) center / contain no-repeat; mask: var(--im) center / contain no-repeat; background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,.75) 50%, transparent 58%) no-repeat; background-size: 300% 100%; background-position: 130% 0; animation: b3Sh 5s ease-in-out infinite; }
+@keyframes b3Sh { 0%, 55% { background-position: 130% 0; } 85%, 100% { background-position: -30% 0; } }
+.r9 .bdg.b3::after, .bcase:not(.big) .bdg.b3::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .bdg.b3::after { display: none; } }

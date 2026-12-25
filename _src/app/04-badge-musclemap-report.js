@@ -152,6 +152,9 @@
     if (Array.isArray(v.show) && (v.sst || 0) > (o.sst || 0)) { o.show = v.show; o.sst = v.sst; ch = true; }   /* 배지 케이스 둘레 칸 (2026-11-20) */
     else if ((o.sst || 0) > (v.sst || 0)) more = true;
     else if ((o.rs || 0) > (v.rs || 0)) more = true;
+    if ((v.fo || 0) > (o.fo || 0)) { o.fo = v.fo; ch = true; } else if ((o.fo || 0) > (v.fo || 0)) more = true;   /* 2026-12-26 다른 폰에서 열어 본 복습지 수·완주한 날·주마다 요일도 합침 */
+    (v.fd || []).forEach(function (x) { if (bgFd().indexOf(x) < 0) { o.fd.push(x); ch = true; } }); bgFd();
+    for (k in (v.wk || {})) if (!o.wk || o.wk[k] == null) { o.wk = o.wk || {}; o.wk[k] = v.wk[k]; ch = true; }
     for (k in (v.on || {})) if (!o.on[k] || v.on[k] < o.on[k]) { o.on[k] = v.on[k]; ch = true; }
     for (k in o.on) if (!(v.on || {})[k]) more = true;
     for (k in (v.m || {})) {
@@ -166,6 +169,19 @@
     }
     if (ch || more) bgsSave(more);
   }
+  function bgFd() { var o = bgsObj(); o.fd = (Array.isArray(o.fd) ? o.fd : []).sort().slice(0, 12); return o.fd; }
+  function bgWeek() {   /* 이번 주 운동하는 요일(월=1…일=64)을 적어 둠 → 지난 주 연속·개근은 그때 요일로 셈 */
+    if (ROT || DEMO || COACH_MODE || !(M.routine && M.routine.days)) return false;
+    var o = bgsObj(), w = wkMon(), m = 0, p = w.split("-");
+    for (var i = 0; i < 7; i++) { var d = dayAt(new Date(+p[0], +p[1] - 1, +p[2] + i)); if (d && !d.rest) m |= 1 << i; }
+    o.wk = o.wk || {}; if (o.wk[w] === m) return false;
+    o.wk[w] = m; Object.keys(o.wk).sort().slice(0, -30).forEach(function (k) { delete o.wk[k]; }); return true;
+  }
+  function bgFull(k, d) {   /* 그날 정해진 종목을 다 ✓했는지 */
+    var t = ((LG && LG.d) || {})[k] || [], n = {}; t.forEach(function (x) { n[x[0]] = 1; });
+    return !!(d && !d.rest && d.items && d.items.length >= 3 && d.items.every(function (it) { return n[it.name]; }));
+  }
+  function bgClock(k, a, b) { var t = attTimes[k]; if (!/^\d\d:\d\d$/.test(t || "")) return false; return a < b ? t >= a && t < b : t >= a || t < b; }   /* 시각이 아닌 글자("운동기록")는 안 셈 */
   function bgSync() {   /* 운동 기록(LG) → 달마다 [기록한 날, ✓ 수]·종목 이름을 누적 (큰 값 유지) */
     var o = bgsObj(), L = (LG && LG.d) || {}, mm = {}, ch = false;
     Object.keys(L).forEach(function (k) {
@@ -188,7 +204,8 @@
 
 
   function badgeList() {
-    var a = attLoad().slice().sort(), hs = attHistory(), cur = attStreak(attLoad()), L = [], today = ymd(new Date());
+    var wkCh = bgWeek();
+    var a = attLoad().slice().sort().filter(function (k, i, z) { return i === 0 || z[i - 1] !== k; }), hs = attHistory(), cur = attStreak(attLoad()), L = [], today = ymd(new Date());
     var S = bgSync(), o = bgsObj(), T = S.tot, LGd = (LG && LG.d) || {}, lgKeys = Object.keys(LGd).filter(function (k) { return LGd[k] && LGd[k].length; }).sort();
     function add(cat, id, label, ic, sm, on, have, goal, how, desc, x) {
       var b = { id: id, cat: cat, label: label, ic: ic, sm: sm, on: on, have: have, goal: goal, how: how, desc: desc };
@@ -206,27 +223,29 @@
     });
     var dawn = null, night = null, wk = null, m20 = null, mc20 = {}, m20have = 0;
     a.forEach(function (k) {
-      if (!dawn && attTimes[k] && attTimes[k] < "07:00") dawn = k;
-      if (!night && attTimes[k] && attTimes[k] >= "22:00") night = k;
+      if (!dawn && bgClock(k, "04:00", "07:00")) dawn = k;
+      if (!night && bgClock(k, "22:00", "04:00")) night = k;
       var p = k.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]);
       if (!wk && d.getDay() === 0) { var s = new Date(d); s.setDate(s.getDate() - 1); if (attHas(a, ymd(s))) wk = k; }
       var ym = k.slice(0, 7); mc20[ym] = (mc20[ym] || 0) + 1;
       if (mc20[ym] > m20have) m20have = mc20[ym];
       if (!m20 && mc20[ym] === 20) m20 = k;
     });
-    add("att", "dawn", "새벽 운동", "sun", null, dawn, dawn ? 1 : 0, 0, "아침 7시 전에 출석하면 받아요", "아침 7시 전에 출석했어요. 하루를 먼저 이긴 사람!", { hint: "7시 전 출석" });
-    add("att", "night", "심야 운동", "moon", null, night, night ? 1 : 0, 0, "밤 10시 넘어 출석하면 받아요", "밤 10시가 넘어도 운동하러 왔어요. 이 정도면 진심!", { hint: "밤 10시 이후" });
-    add("att", "wkend", "주말 전사", "cal", null, wk, wk ? 1 : 0, 0, "토요일·일요일 둘 다 오면 받아요", "토·일 둘 다 나왔어요. 주말에도 멈추지 않아요!", { hint: "토·일 둘 다" });
+    if (!night && o.on.night && attTimes[o.on.night] === "운동기록") { delete o.on.night; S.ch = true; }   /* 2026-12-26 "운동기록" 글자를 밤 10시 뒤로 잘못 센 것 회수 */
+    add("att", "dawn", "새벽 운동", "sun", null, dawn, dawn ? 1 : 0, 0, "새벽 4시부터 아침 7시 전에 출석하면 받아요", "아침 7시 전에 출석했어요. 하루를 먼저 이긴 사람!", { hint: "7시 전 출석" });
+    add("att", "night", "심야 운동", "moon", null, night, night ? 1 : 0, 0, "밤 10시부터 새벽 4시 전에 출석하면 받아요", "밤 10시가 넘어도 운동하러 왔어요. 이 정도면 진심!", { hint: "밤 10시 이후" });
+    add("att", "wkend", "주말 전사", "cal", null, wk, wk ? 1 : 0, 0, "같은 주말에 토요일, 일요일 둘 다 오면 받아요", "토·일 둘 다 나왔어요. 주말에도 멈추지 않아요!", { hint: "토·일 둘 다" });
     add("att", "mon20", "한 달 20회", "cal", 20, m20, m20have, 20, "한 달에 20번 출석하면 받아요", "한 달에 20번 출석! 헬스장이 집 같아졌어요.");
     var perf = null, st0 = startDate();   /* 개근: 다 끝난 달 중 운동하는 날을 하나도 안 빠진 달 */
     if (st0 && a.length) {
       var ym = ymOf(st0), nowYm = ymOf(new Date());
       for (var g = 0; g < 40 && ym < nowYm; g++, ym = ymAdd(ym, 1)) {
         var d0 = ymDate(ym), d1 = new Date(d0.getFullYear(), d0.getMonth() + 1, 0), r = attStats(a, d0, d1);
+        if (st0 > d0 && st0.getDate() > 7) continue;   /* 2026-12-26 달 중간에 시작한 달은 '한 달'로 안 침 */
         if (r.plan >= 4 && r.done >= r.plan) { var inM = a.filter(function (k) { return k.slice(0, 7) === ym; }); perf = inM[inM.length - 1] || ymd(d1); break; }
       }
     }
-    add("att", "perf", "한 달 개근", "star", null, perf, perf ? 1 : 0, 0, "한 달 동안 운동하는 날을 하나도 안 빠지면 받아요", "한 달 출석률 100%! 이건 진짜 아무나 못 해요.", { hint: "한 달 100%" });
+    add("att", "perf", "한 달 개근", "star", null, perf, perf ? 1 : 0, 0, "한 달 동안 정해진 운동 횟수를 다 채우면 받아요", "한 달 출석률 100%! 이건 진짜 아무나 못 해요.", { hint: "한 달 100%" });
     var kw = rkWins();   /* 이달의 출석왕: 받은 날 = 처음 1등 한 달의 다음 달 1일, 여러 번이면 그림 아래 숫자 */
     add("att", "king", "이달의 출석왕", "crownk", kw.length > 1 ? kw.length : null, kw.length ? ymAdd(kw[0], 1) + "-01" : null, kw.length, 0, "한 달 동안 출석 순위 1등이면 받아요",
       kw.length ? kw.map(function (m) { return (+m.slice(5)) + "월"; }).join("·") + " 출석 순위 1등! 모두를 이긴 이달의 출석왕이에요." : "한 달 동안 출석 순위 1등! 모두를 이긴 이달의 출석왕이에요.", { hint: "한 달 출석 1등" });
@@ -234,8 +253,6 @@
     /* 기록 12 */
     function lgNth(n) { return lgKeys[n - 1] || q(T.days >= n); }
     function chkNth(n) { var c = 0; for (var i = 0; i < lgKeys.length; i++) { c += LGd[lgKeys[i]].length; if (c >= n) return lgKeys[i]; } return q(T.chk >= n); }
-    function dayN(n) { var f = null; lgKeys.some(function (k) { if (LGd[k].length >= n) { f = k; return true; } return false; }); return f; }
-    var dayMax = lgKeys.reduce(function (m, k) { return Math.max(m, LGd[k].length); }, 0);
     add("log", "log1", "첫 운동 기록", "pen", null, lgNth(1), T.days, 1, "운동 탭에서 끝낸 종목에 ✓하면 받아요", "첫 종목 ✓! 기록하는 사람이 결국 바뀌어요.");
     [[10, "운동 기록 10일째. 이제 습관이 되어가요!"], [30, "기록 30일! 한 달 치 운동이 다 남아 있어요."], [50, "기록 50일! 운동 일지가 두툼해졌어요."], [100, "기록 100일. 이 정도면 운동이 생활이에요."]].forEach(function (v) {
       add("log", "logd" + v[0], "기록 " + v[0] + "일", "pen", v[0], lgNth(v[0]), T.days, v[0], "✓한 날이 " + v[0] + "일이면 받아요", v[1]);
@@ -243,20 +260,27 @@
     [[100, "종목 ✓ 100번! 벌써 이만큼 해냈어요."], [300, "종목 ✓ 300번! 쌓인 세트만큼 몸이 달라졌어요."], [500, "종목 ✓ 500번! 꾸준함이 숫자로 보여요."], [1000, "종목 ✓ 1000번. 말이 필요 없어요, 존경합니다."]].forEach(function (v) {
       add("log", "chk" + v[0], "종목 ✓ " + v[0], "list", v[0], chkNth(v[0]), T.chk, v[0], "종목 ✓를 모두 합쳐 " + v[0] + "번 하면 받아요", v[1]);
     });
-    add("log", "day5", "하루 5종목", "layers", 5, dayN(5), dayMax, 5, "하루에 종목 5개를 ✓하면 받아요", "하루에 5종목 완주! 오늘 운동 제대로 했어요.");
-    add("log", "day7", "하루 7종목", "layers", 7, dayN(7), dayMax, 7, "하루에 종목 7개를 ✓하면 받아요", "하루에 7종목! 오늘은 불태웠어요.");
+    /* 2026-12-26 조건 검수: 루틴이 하루 4~6종목이라 '하루 5·7종목'은 못 받는 회원이 있었음 → 그날 정해진 종목을 다 하면 받는 '완주'로(id는 그대로 — 이미 받은 건 유지) */
+    var fd = bgFd(), lim = ymd(new Date(Date.now() - 3 * 864e5));
+    if (!COACH_MODE) {
+      lgKeys.forEach(function (k) { if ((k >= lim || !o.fdi) && k <= today && fd.indexOf(k) < 0 && bgFull(k, k === today ? dayByKey(todayKey()) : dayOfDate(k, a))) { fd.push(k); S.ch = true; } });
+      if (!o.fdi && lgKeys.length) { o.fdi = 1; S.ch = true; } fd = bgFd();
+    }
+    add("log", "day5", "오늘 운동 완주", "layers", null, fd[0] || null, fd.length, 1, "그날 정해진 종목을 전부 ✓하면 받아요", "그날 할 종목을 하나도 안 남기고 끝냈어요!", { hint: "하루 종목 전부" });
+    add("log", "day7", "완주 10번", "layers", 10, fd[9] || null, fd.length, 10, "정해진 종목을 전부 ✓한 날이 10번이면 받아요", "10번이나 끝까지 다 했어요. 시작보다 마무리가 강한 사람!");
     add("log", "var15", "종목 15가지", "grid", 15, q(T.names >= 15), T.names, 15, "서로 다른 종목 15가지를 ✓하면 받아요", "15가지 종목을 해봤어요. 몸 구석구석 다 써봤어요!");
     add("log", "var30", "종목 30가지", "grid", 30, q(T.names >= 30), T.names, 30, "서로 다른 종목 30가지를 ✓하면 받아요", "30가지 종목! 헬스장 기구는 거의 다 내 거예요.");
-    var full = null, fullHave = 0;
-    if (st0) {
-      for (var ym2 = ymOf(st0), g2 = 0; g2 < 40 && ym2 <= ymOf(new Date()); g2++, ym2 = ymAdd(ym2, 1)) {
-        var mc = muscleCounts(ym2).cnt, n6 = MG.filter(function (x) { return mc[x[0]] > 0; }).length;
-        if (n6 > fullHave) fullHave = n6;
-        if (n6 >= 6 && !full) full = ym2 === ymOf(new Date()) ? today : ymd(new Date(ymDate(ym2).getFullYear(), ymDate(ym2).getMonth() + 1, 0));
-      }
-    }
-    add("log", "body6", "전신 정복", "body", null, full, fullHave, 6, "한 달 근육 지도에 부위 6곳 이상 불이 들어오면 받아요", "한 달에 6부위 이상! 근육 지도가 꽉 찼어요.");
-    add("log", "body8", "올 클리어", "body", 8, q(fullHave >= 8), fullHave, 8, "한 달 근육 지도 8부위에 전부 불이 들어오면 받아요", "8부위 전부! 빠진 곳 없이 온몸을 다 썼어요.");
+    /* 2026-12-26 조건 검수: 루틴에 복근·종아리가 없는 회원이 많아 '6부위'는 2명, '8부위 전부'는 아무도 못 받았음 → 한 달 5부위 / 그런 달 3번. 회원님이 ✓한 종목으로만 셈 */
+    var mg = {}, fullL = [], fullHave = 0;
+    lgKeys.forEach(function (k) {
+      var ym2 = k.slice(0, 7), m = mg[ym2] = mg[ym2] || {};
+      if (m.ok) return;
+      dayGroups({ items: LGd[k].map(function (x) { return { name: x[0] }; }) }).forEach(function (g) { m[g] = 1; });
+      var n6 = MG.filter(function (x) { return m[x[0]]; }).length; if (n6 > fullHave) fullHave = n6;
+      if (n6 >= 5) { m.ok = 1; fullL.push(k); }
+    });
+    add("log", "body6", "전신 정복", "body", null, fullL[0] || null, fullHave, 5, "한 달 동안 ✓한 종목이 서로 다른 5부위를 채우면 받아요", "한 달에 5부위 이상! 온몸을 골고루 썼어요.");
+    add("log", "body8", "전신 정복 3달", "body", 3, fullL[2] || null, fullL.length, 3, "한 달에 5부위를 채운 달이 3번이면 받아요", "세 달이나 온몸을 골고루! 균형 잡힌 몸은 이렇게 만들어져요.", { unit: "달" });
 
     /* 성장 12 */
     var up = 0, best = 0;   /* 회원님이 ✓한 무게끼리: 처음 ✓ kg → 가장 무거운 ✓ kg */
@@ -274,15 +298,15 @@
       var nowD = new Date(), wNow = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate()); wNow.setDate(wNow.getDate() - ((wNow.getDay() + 6) % 7));
       for (var g3 = 0; g3 < 120 && w0 < wNow; g3++) {
         var w1 = new Date(w0); w1.setDate(w1.getDate() + 6);
-        var rw = attStats(a, w0, w1);
-        if (rw.plan >= 2 && rw.done >= rw.plan) { pwN++; var inW = a.filter(function (k) { return k >= ymd(w0) && k <= ymd(w1); }); pw.push(inW[inW.length - 1] || ymd(w1)); }
+        var rw = attStats(a, w0, w1), half = st0 > w0 && ymd(st0) !== ymd(ATT_SINCE);   /* 주 중간에 시작한 첫 주는 안 셈 */
+        if (!half && rw.plan >= 2 && rw.done >= rw.plan) { pwN++; var inW = a.filter(function (k) { return k >= ymd(w0) && k <= ymd(w1); }); pw.push(inW[inW.length - 1] || ymd(w1)); }
         w0.setDate(w0.getDate() + 7);
       }
     }
-    add("grow", "pw1", "완벽한 한 주", "up", null, pw[0] || null, pwN, 1, "한 주 동안 운동하는 날을 하나도 안 빠지면 받아요", "이번 주 계획을 100% 지켰어요. 이게 쌓이면 몸이 바뀌어요!");
-    add("grow", "pw4", "완벽한 4주", "up", 4, pw[3] || null, pwN, 4, "운동하는 날을 다 지킨 주가 4번 쌓이면 받아요", "완벽한 주가 4번! 한 달을 꽉 채운 셈이에요.");
+    add("grow", "pw1", "완벽한 한 주", "up", null, pw[0] || null, pwN, 1, "한 주에 정해진 운동 횟수를 다 채우면 받아요", "이번 주 계획을 100% 지켰어요. 이게 쌓이면 몸이 바뀌어요!");
+    add("grow", "pw4", "완벽한 4주", "up", 4, pw[3] || null, pwN, 4, "횟수를 다 채운 주가 4번 쌓이면 받아요", "완벽한 주가 4번! 한 달을 꽉 채운 셈이에요.");
     var fids = (M.forms || []).map(function (f) { return f.id; }), fo = lsArr(FOPEN_KEY).filter(function (id) { return fids.indexOf(id) >= 0; }).length;
-    if (!COACH_MODE) o.fo = Math.max(o.fo || 0, fo); fo = Math.max(fo, COACH_MODE ? 0 : (o.fo || 0));
+    if (!COACH_MODE && fo > (o.fo || 0)) { o.fo = fo; S.ch = true; } fo = o.fo || 0;   /* 2026-12-26 선생님 폰은 선생님이 연 게 아니라 회원님이 연 수로 */
     add("grow", "fv5", "자세 공부 5개", "book", 5, q(fo >= 5), fo, 5, "자세 복습지를 5개 열어 보면 받아요", "복습지 5개를 직접 봤어요. 배운 동작이 내 것이 되고 있어요.");
     add("grow", "fv10", "자세 공부 10개", "book", 10, q(fo >= 10), fo, 10, "자세 복습지를 10개 열어 보면 받아요", "복습지 10개! 이제 웬만한 동작은 다 알아요.");
     add("grow", "fv3", "자세 공부 3개", "book", 3, q(fo >= 3), fo, 3, "자세 복습지를 3개 열어 보면 받아요", "복습지 3개를 직접 봤어요. 차근차근 배워 가고 있어요.");
@@ -348,7 +372,7 @@
     for (var ok in o.on) if (!ids[ok] && ok !== "bpdone") { delete o.on[ok]; S.ch = true; }   /* 없어진 배지(루틴 레벨업 등) 기록 지우기 */
     /* 바프 회원은 '함께 200일' 자리에 전설 배지 '바프 완료' (성장 칸 맨 끝) */
     /* 받은 날 정리: 기록된 날짜가 있으면 그게 우선(먼저 받은 날), 날짜를 모르면("?") 오늘 · 한 번 받은 건 계속 받은 상태 */
-    var ch = S.ch;
+    var ch = S.ch || wkCh;
     L.forEach(function (b) {
       var stl = BG_ST[b.id] || ["D", "star", "shine"];
       if (!b.sp) b.col = BG_PAL[stl[0]]; if (!b.sp) { b.ic = stl[1]; b.fx = stl[2]; b.sh = stl[3] || "circle"; b.lv = stl[4] || 1; }
@@ -408,7 +432,12 @@
     else { o += ci(0, -.8, .72, c[1]); if (n >= 2) o += ci(-.75, .62, .62, c[2]); if (n >= 3) o += ci(.75, .62, .62, c[1]); }
     return o;
   }
+  var BG_V = "1";   /* 3D 배지 그림(assets/badge/<id>.webp)을 다시 만들면 올리기 — _tools/badge3d/ */
   function bgIcon(b) {   /* 84×72 에나멜 핀 */
+    if (V3) {   /* 2026-12-26 "5.6의 힘으로 뱃지 업그레이드": 블렌더로 만든 3D 메달. 숫자도 그림 안에 있음 */
+      var im = BASE + "badge/" + b.id + ".webp?v=" + BG_V;
+      return '<span class="bdg bx b3' + (b.on ? ' on' : '') + (b.on && (b.lv || 0) >= 3 ? ' b3h' : '') + '" style="--im:url(\'' + im + '\')"><img class="bdg-s" src="' + im + '" alt="" width="76" height="76" decoding="async" draggable="false"></span>';
+    }
     var on = !!b.on, u = "bx" + (++bgUid), sh = b.sh || "circle", lv = b.lv || 1, sp = !!b.sp, fx = on ? " " + (b.fx || "") + " " : " ", CY = 30;
     function has(k) { return fx.indexOf(" " + k + " ") >= 0; }
     var key = "D"; if (!sp && b.col) for (var k in BG_PAL) if (BG_PAL[k] === b.col) key = k;
