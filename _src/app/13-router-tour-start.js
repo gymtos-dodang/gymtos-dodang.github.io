@@ -281,18 +281,18 @@
     var S = [
       { c: 1, t: tourName() + "님, 환영해요! 👋", b: (SITE.trainer || "장동욱") + " 선생님과 함께하는 나만의 PT노트예요.\n어디에 뭐가 있는지 30초만 둘러볼까요?", ok: "둘러보기" },
       { s: "#attBtn", t: "운동 온 날엔 출석 도장 꾹", b: "헬스장에 온 날 여기를 꾹 누르면 출석이 찍혀요.\n출석이 쌓이면 배지와 월간 리포트가 생겨요." },
-      { s: ".thero", t: "오늘 할 운동", b: "요일마다 오늘 할 운동이 여기 떠요.\n누르면 세트·무게까지 자세히 볼 수 있어요." },
+      { s: ".thero, .v3-hero", t: "오늘 할 운동", b: "요일마다 오늘 할 운동이 여기 떠요.\n누르면 세트·무게까지 자세히 볼 수 있어요." },
       { s: '.tabs a[data-tab="routine"]', t: "운동", b: WK2 ? "종목을 누르면 내 영상 · 처방 · 기록이 한 곳에 있어요.\n'운동 시작'을 누르면 세트마다 ✓하며 따라가요." : "루틴과 자세 복습지가 한 곳에 있어요.\n한 종목이 끝나면 ✓를 눌러 기록해요." },
       { s: '.tabs a[data-tab="diet"]', t: "식단", b: M.diet ? "선생님이 짜 준 식단이 여기 있어요." : "식단을 받으면 여기서 볼 수 있어요." },
       { s: '.tabs a[data-tab="log"]', t: "기록", b: "✓한 운동 · 첫날 vs 오늘 · 근육 지도 · 인바디가\n여기 쌓여요." },
       { s: '.tabs a[data-tab="me"]', t: "나", b: "출석률 · 배지 · PT 여정을\n한눈에 볼 수 있어요." },
-      { s: ".bell", t: "선생님 공지", b: "선생님 소식이 오면 빨간 점이 떠요." },
-      { c: 1, t: "준비 끝! 💪", b: "새 루틴이나 복습지가 올라오면 아래 아이콘에 불이 켜져요.\n사용법은 오른쪽 위 펌핑이 → ⚙️ 설정에서 언제든 다시 볼 수 있어요.", ok: "시작하기", app: E.mobile && !E.standalone }
+      V3 ? { s: ".v3-isl", t: "챙길 것 · 공지 · 설정", b: "여기를 누르면 늘어나면서 오늘 챙길 것과\n선생님 공지, 설정이 나와요." } : { s: ".bell", t: "선생님 공지", b: "선생님 소식이 오면 빨간 점이 떠요." },
+      { c: 1, t: "준비 끝! 💪", b: "새 루틴이나 복습지가 올라오면 아래 아이콘에 불이 켜져요.\n사용법은 " + (V3 ? "맨 위 펌핑이 → 설정" : "오른쪽 위 펌핑이 → ⚙️ 설정") + "에서 언제든 다시 볼 수 있어요.", ok: "시작하기", app: E.mobile && !E.standalone }
     ];
     return S.filter(function (x) { if (!x.s) return true; var el = document.querySelector(x.s); return el && el.getBoundingClientRect().width > 0; });
   }
   function tourStart(S0, opt) {
-    if (TOUR_ON || (!S0 && !document.querySelector(".stamp, .thero"))) return;
+    if (TOUR_ON || (!S0 && !document.querySelector(".stamp, .thero, .v3-hero"))) return;
     TOUR_ON = true; if (!S0) TOUR_WANT = false; else WN_WANT = false;
     opt = opt || {};
     document.querySelectorAll(".npop-wrap").forEach(function (x) { x.remove(); });
