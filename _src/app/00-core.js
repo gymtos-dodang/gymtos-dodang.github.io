@@ -27,6 +27,11 @@
   var THEME = M.sex === "F" ? "F" : "M";
   /* 사이트 기본 정보 (assets/site.js — 없으면 아래 기본값) */
   var SITE = window.SITE || {};
+  /* 2026-12-26 새 디자인 v3 — 주소 ?v3 로 이 폰만 켬(?v3=0 끔), 전체는 site.js v3: true. 화면은 06-v3-home.js, 꾸미기는 assets/v3.css */
+  var V3 = !TRY && (function () {
+    try { var q = /[?&]v3(?:=(\w*))?(?:&|$)/.exec(location.search); if (q) { if (q[1] === "0") localStorage.removeItem("ptnote:v3"); else localStorage.setItem("ptnote:v3", "1"); } return !!SITE.v3 || localStorage.getItem("ptnote:v3") === "1"; } catch (e) { return !!SITE.v3; }
+  })();
+  if (V3) { document.documentElement.classList.add("v3"); (function () { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = BASE + "v3.css" + (/\?.*$/.exec(SCRIPT ? SCRIPT.src : "") || [""])[0]; document.head.appendChild(l); })(); }
   var TRN = SITE.trainer || "장동욱", BRAND = SITE.brand || "JANG KAREDO", BRANCH = SITE.branch || "PT노트", BRN = BRAND + (BRANCH ? " " + BRANCH : "");
   /* 루틴 고치기 (2026-11-10): 선생님이 폰에서 고친 루틴은 출석 창고(시트 "루틴")에 저장되고,
      회원 휴대폰에는 ptnote:<주소>:routine 으로 기억해 둠 → 열자마자 고친 루틴으로 보임.

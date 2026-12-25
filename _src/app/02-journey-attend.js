@@ -350,7 +350,7 @@
       '<text x="36" y="40.5" text-anchor="middle" font-size="15" font-weight="900" fill="var(--seal)">출석</text>' +
       '<text x="36" y="53" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--seal)" opacity=".75">' + md + '</text></svg>';
   }
-  function attCheckStrip() {   /* 홈 맨 위 출석 도장 카드 (id attBtn — 출석이 바뀌면 attRefresh가 통째로 다시 그림) */
+  function attCheckStrip() { if (V3) return v3Att();   /* 홈 맨 위 출석 도장 카드 (id attBtn — 출석이 바뀌면 attRefresh가 통째로 다시 그림) */
     var a = attLoad(), now = new Date(), key = ymd(now), on = attHas(a, key);
     var doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
     var msg = on ? ST_ON[doy % ST_ON.length] : ST_OFF[doy % ST_OFF.length];
@@ -363,7 +363,7 @@
       '<b>' + (on ? '오늘도 와줘서 고마워요' : '눌러서 출석 도장 꾹') + '</b><em>' + esc(msg) + '</em></span>' +
       (on ? '<span class="st-undo" aria-hidden="true">다시 누르면 취소</span>' : '<span class="st-go" aria-hidden="true">›</span>') + '</button>';
   }
-  function homeWidgets() {   /* 2026-12-07 개편 시안(홈): 출석 3칸의 숫자 두 칸(이번 달 출석 · 연속 출석) — 출석률 링·주간 7칸·홈 순위 칸은 나 탭(#goal)에서 봄 */
+  function homeWidgets() { if (V3) return v3Week();   /* 2026-12-07 개편 시안(홈): 출석 3칸의 숫자 두 칸(이번 달 출석 · 연속 출석) — 출석률 링·주간 7칸·홈 순위 칸은 나 탭(#goal)에서 봄 */
     var a = attLoad(), now = new Date();
     var m = attStats(a, new Date(now.getFullYear(), now.getMonth(), 1), now), s = attStreak(a);
     return '<a class="a3n hatt" id="hwid" href="#goal" aria-label="이번 달 출석 ' + m.done + '회, 연속 출석 ' + s + '회, 출석 달력 보기">' +
@@ -390,6 +390,7 @@
     if (a) pendingNotice = a.getAttribute("data-nk");
   }, true);
   function attRefresh() {   /* 출석이 바뀌면 화면의 출석 부분만 다시 그림 */
+    if (V3 && PUMP && PUMP.sync) PUMP.sync();
     var b = document.getElementById("attBtn");
     if (b) { b.outerHTML = attCheckStrip(); setupAttCheck(); }
     var hw = document.getElementById("hwid"); if (hw) hw.outerHTML = homeWidgets();

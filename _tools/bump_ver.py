@@ -6,7 +6,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)) + "/..")
 if subprocess.run([sys.executable, "_tools/build_app.py"]).returncode:
     sys.exit("app.js 만들기 실패 — 버전 안 올림")
 stamp = time.strftime("%y%m%d%H%M")
-pat = re.compile(r'(assets/(?:style\.css|app\.js|exicons\.js|site\.js|memo\.js))(\?v=\w+)?')
+pat = re.compile(r'(assets/(?:style\.css|v3\.css|app\.js|exicons\.js|site\.js|memo\.js))(\?v=\w+)?')
 n = 0
 for f in glob.glob("m/*/index.html") + ["404.html", "index.html"] + glob.glob("coach-tqqnlh/*.html"):
     s = open(f, encoding="utf-8").read()

@@ -634,6 +634,20 @@
     var fab = document.createElement("button");
     fab.type = "button"; fab.setAttribute("aria-label", "펌핑이 — 오늘 챙길 것 보기");
     document.body.appendChild(fab);
+    /* v3 아일랜드: 위 가운데 검은 알약. 펌핑이·말풍선·챙길 것 창이 이 안에 들어가고 v3Fit이 내용 크기만큼 늘림 */
+    var ISL = null;
+    if (V3) { ISL = document.createElement("div"); ISL.className = "v3-isl"; ISL.appendChild(fab); var dm = document.createElement("div"); dm.className = "v3-dim"; document.body.appendChild(dm); document.body.appendChild(ISL); document.documentElement.classList.add("v3-on"); }
+    function v3Fit() {
+      if (!ISL) return;
+      var w, h, r, W = Math.min(366, window.innerWidth - 24);
+      ISL.classList.toggle("open", !!card); ISL.classList.toggle("tip", !card && !!tipEl); document.documentElement.classList.toggle("isl-open", !!card);
+      if (card) { w = W; h = card.offsetHeight; r = 40; }
+      else if (tipEl) { w = tipEl.offsetWidth; h = tipEl.offsetHeight; r = Math.min(34, h / 2); }
+      else { var lb = fab.querySelector(".v3-lb"); w = Math.max(120, (lb ? lb.offsetWidth : 60) + (pumpOff() ? 36 : 76)); h = 44; r = 22; }
+      ISL.style.width = Math.ceil(w) + "px"; ISL.style.height = Math.ceil(h) + "px"; ISL.style.borderRadius = r + "px";
+    }
+    if (ISL && window.MutationObserver) new MutationObserver(function () { v3Fit(); }).observe(ISL, { childList: true });
+    if (document.fonts && document.fonts.ready && ISL) document.fonts.ready.then(function () { v3Fit(); });
     /* 2026-12-11 장동욱 "펌핑이 상단 설정 아이콘이랑 합치기" → 합친 안: 회원 화면은 위 막대 ⚙️ 자리에 펌핑이(빼꼼 안 함),
        누르면 챙길 것 + 오류 제보 + 맨 아래 '⚙️ 설정'(gmItems) 한 창. 펌핑이를 숨긴 회원은 ⚙️가 다시 보임(html.pump-bar:not(.pump-off) #gearBtn 숨김).
        선생님 폰(COACH_MODE)도 회원과 똑같이 위 막대(12-11 "공지만 뜨고 펌핑이 안 보인다" — 선생님 폰은 늘 COACH_MODE라 예전 빼꼼으로 보였음). 예전 방식으로 되돌리려면 site.js pumpTop: false */
@@ -672,6 +686,7 @@
     function pkGo(ms) { clearTimeout(pkT); pkT = setTimeout(pkPick, ms); }
     function pkPlace() {
       pkRaf = 0;
+      if (ISL) { if (fab.parentNode !== ISL) ISL.insertBefore(fab, ISL.firstChild); if (!ISL.isConnected) document.body.appendChild(ISL); fab.classList.remove("pk-el", "pk-hide"); return; }
       if (TOP) { var gb = document.getElementById("gearBtn"); if (gb && fab.nextSibling !== gb) gb.parentNode.insertBefore(fab, gb); fab.classList.remove("pk-el", "pk-hide"); fab.style.left = fab.style.top = fab.style.bottom = ""; return; }
       if (PK.m !== "el") { if (fab.parentNode !== document.body) document.body.appendChild(fab); fab.classList.remove("pk-el", "pk-hide"); fab.style.left = fab.style.top = ""; fab.style.bottom = PK.y + "px"; return; }
       var el = PK.el; if (!el || !el.isConnected) { PK = { m: "edge", y: 210 }; pkPlace(); return; }
@@ -703,6 +718,7 @@
       fab.classList.toggle("pk-hide", r.top - PK_V < bt || r.top > window.innerHeight - 110 || r.width < 10);
     }
     function pkNear(el) {   /* 말풍선·목록 창을 펌핑이 옆에 — 2026-11-27 "누르면 챙겨봤어요 칸에 가려진다" → 펌핑이(쏙 나온 모습까지)와 안 겹치게 위·아래 중 넓은 쪽, 모자라면 창 높이를 줄이고 안에서 스크롤 */
+      if (ISL) { el.setAttribute("data-sy", window.scrollY); v3Fit(); return; }
       el.style.maxHeight = ""; el.style.overflowY = "";
       var f = fab.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, top, bot, x, TOPM = 64, BOTM = window.innerHeight - 84;
       if (TOP) { top = f.top; bot = f.bottom; x = f.right - w + 6; }
@@ -772,8 +788,8 @@
     function fresh() { var s = null; try { s = localStorage.getItem(LS_S); } catch (e) {} return s === ymd(new Date()); }
     function fabSet(md) {
       var dot = !COACH_MODE && !card && !fresh() && todo().length > 0;
-      fab.innerHTML = pumpFace(md || idle); var pkc = ["pk-el", "pk-hide", "pk-move"].filter(function (c) { return fab.classList.contains(c); }).join(" ");
-      fab.className = "pump-fab" + (TOP ? " pump-bar" : "") + (md ? " is-" + md : "") + (dot ? " has-new" : "") + (md || card ? " is-out" : "") + (pkc ? " " + pkc : "");   /* 2026-11-27 빼꼼: 반응·목록 열릴 때만 쏙 나옴 */
+      fab.innerHTML = pumpFace(md || idle) + (ISL ? '<span class="v3-lb">' + (function (n) { return n ? "챙길 거 " + n : "다 챙겼어요"; })(todo().length) + "</span>" : ""); var pkc = ["pk-el", "pk-hide", "pk-move"].filter(function (c) { return fab.classList.contains(c); }).join(" ");
+      fab.className = "pump-fab" + (TOP ? " pump-bar" : "") + (md ? " is-" + md : "") + (dot ? " has-new" : "") + (md || card ? " is-out" : "") + (pkc ? " " + pkc : ""); if (ISL) v3Fit();   /* 2026-11-27 빼꼼: 반응·목록 열릴 때만 쏙 나옴 */
     }
     fabSet();
     function go(it) {
@@ -786,7 +802,7 @@
       if (tipEl) { tipEl.remove(); tipEl = null; }
       var L = todo();
       card = document.createElement("div"); card.className = "pump-card"; card.setAttribute("role", "dialog"); card.setAttribute("aria-label", "펌핑이가 챙겨 본 것");
-      var h = document.createElement("p"); h.className = "pump-ch"; h.textContent = L.length ? "펌핑이가 챙겨 봤어요 👀" : "오늘은 다 챙겼어요! 👍"; card.appendChild(h);
+      var h = document.createElement("p"); h.className = "pump-ch"; h.textContent = ISL ? (L.length ? "오늘 챙길 거 " + L.length + "가지 있어요" : "오늘은 다 챙겼어요") : L.length ? "펌핑이가 챙겨 봤어요 👀" : "오늘은 다 챙겼어요! 👍"; card.appendChild(h);
       if (!L.length) { var e = document.createElement("p"); e.className = "pump-ce"; e.textContent = "빠진 게 생기면 제가 먼저 알려 드릴게요."; card.appendChild(e); }
       L.forEach(function (it) {
         var b = document.createElement(it.h ? "button" : "div"); b.className = "pump-ci"; if (it.h) b.type = "button";
@@ -804,13 +820,14 @@
       if (TOP) {   /* 2026-12-11 합친 안: 맨 아래 ⚙️ 설정 묶음(펌핑이 숨기기도 여기 — 숨기면 위 막대에 ⚙️가 다시 보임) */
         var gs = document.createElement("div"); gs.className = "pump-gs gmenu-in";
         gs.innerHTML = '<p class="pump-gh">⚙️ 설정</p>' + gmItems(typeof instEnv === "function" ? instEnv() : { standalone: true });
+        if (ISL) { var dt = document.createElement("details"), sm = document.createElement("summary"); sm.className = "v3-set"; sm.innerHTML = '설정<svg viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg>'; dt.appendChild(sm); while (gs.firstChild) dt.appendChild(gs.firstChild); gs.appendChild(dt); dt.addEventListener("toggle", v3Fit); }
         gmTheme(gs); gs.addEventListener("click", function (e) { if (e.target.closest("a[role=menuitem]")) setTimeout(closeCard, 60); });
         card.appendChild(gs); card.classList.add("pump-card-top");
       } else {
       var off = document.createElement("button"); off.type = "button"; off.className = "pump-off-b"; off.textContent = "🙈 펌핑이 숨기기 (⚙️ 설정에서 다시 부를 수 있어요)";
       off.onclick = function (ev) { ev.stopPropagation(); pumpOffSet(true); }; card.appendChild(off);
       }
-      document.body.appendChild(card); pkNear(card);
+      (ISL || document.body).appendChild(card); pkNear(card);
       var ans = L.filter(function (x) { return x.ans; }).map(function (x) { return x.ans; }); if (ans.length && !COACH_MODE) lsAdd(LS_A, ans);
       if (!COACH_MODE) try { localStorage.setItem(LS_S, ymd(new Date())); } catch (e2) {}
       fabSet(L.length ? "wink" : "cheer");
@@ -851,7 +868,7 @@
       row.appendChild(no); row.appendChild(go2); card.appendChild(row);
       pkNear(card); setTimeout(function () { ta.focus(); }, 60);
     }
-    function closeCard() { if (!card) return; var c = card; card = null; document.removeEventListener("click", outside, true); c.classList.remove("is-open"); setTimeout(function () { c.remove(); }, 180); fabSet(); }
+    function closeCard() { if (!card) return; var c = card; card = null; document.removeEventListener("click", outside, true); c.classList.remove("is-open"); setTimeout(function () { c.remove(); }, 180); fabSet(); v3Fit(); }
     /* 말풍선 + 표정 */
     var tapN = 0, tapT = null, holdT = null, held = false, moodT = null, tipEl = null;
     function react(md, ms, say, act) {
@@ -862,7 +879,7 @@
       if (say) {
         tipEl = document.createElement("div"); tipEl.className = "pump-tip" + (act ? " is-act" : ""); tipEl.textContent = say;
         if (act) tipEl.onclick = function () { clearTimeout(moodT); if (tipEl) { tipEl.remove(); tipEl = null; } act(); };
-        document.body.appendChild(tipEl); pkNear(tipEl);
+        (ISL || document.body).appendChild(tipEl); pkNear(tipEl);
       }
       clearTimeout(moodT);
       moodT = setTimeout(function () { fabSet(); if (tipEl) { tipEl.remove(); tipEl = null; } }, ms || 1600);
@@ -909,7 +926,7 @@
       if (!tipEl) fabSet();
       load(); setTimeout(nudge, 4000);
     }
-    PUMP = { cheer: cheer, server: server, close: closeCard, repick: pkPick, isOpen: function () { return !!card; } };
+    PUMP = { cheer: cheer, server: server, close: closeCard, repick: pkPick, isOpen: function () { return !!card; }, sync: function () { if (!tipEl && !card) fabSet(); } };
     if (PUMP_KV) server();
     setTimeout(function () { load(); setTimeout(nudge, 4500); }, 2500);
     /* 터치: 한 번 = 챙길 것 목록, 연타 3번 = 어지러움, 꾹 = 알통 응원 */

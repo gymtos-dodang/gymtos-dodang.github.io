@@ -209,7 +209,7 @@
     });
     return h + '</div></section>';
   }
-  function renderHome() {   /* 2026-12-07 개편 시안(홈): 인사 제목 → 오늘 운동 → 출석 3칸 → 새 소식 → 처음의 나·지금의 나 → 릴스 */
+  function renderHome() { if (V3) return v3Home();   /* 2026-12-07 개편 시안(홈): 인사 제목 → 오늘 운동 → 출석 3칸 → 새 소식 → 처음의 나·지금의 나 → 릴스 */
     var k = todayKey(), d = dayByKey(k), now = new Date(), jn = journeyNow();
     var say = !d ? "오늘도 반가워요" : d.rest ? "오늘은 쉬는 날" : d.cardio_only ? "오늘은 유산소" : d.pick ? "오늘은 골라서" : "오늘은 " + esc(d.part);
     var h = '<div class="hlead hl-bdg hl2">' + bgHomeChip() + '<p>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + DAY_KO[DAY_KEYS[now.getDay()]] + '요일' + (jn && jn.month ? ' · ' + jn.month + '개월차' : '') + '</p><h1>' + (/·/.test(M.name || "") ? '' : esc(tourName()) + '님, ') + say + '</h1></div>';   /* 그룹 노트는 이름이 길어 인사말만 */
