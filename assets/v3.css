@@ -278,3 +278,46 @@ html.v3 #day.w2 .v3-day .exchk.exchk.exchk svg { width: 18px; height: 18px; padd
 html.v3.rts-open:has(.w2ov.v3s) .atttoast { top: auto; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .v3-pic.ico { background: var(--v-fill); } html.v3 .v3-pic.ico > * { background: none !important; }
 html.v3 #day.w2 .v3-day .w2rx em { white-space: nowrap; }
+
+/* ================= 3단계 (2026-12-26 "ㄱㄱ") — 종목 자세히 · 복습지 한 장 · 선생님 띠 · 루틴 고치기 · 수업 모드 (모양만, 기능 그대로) */
+html.v3 .w2ov.w2d { background: var(--v-bg); color: var(--v-ink); font-family: var(--font); letter-spacing: -.02em; border-radius: 32px 32px 0 0; }
+html.v3 .w2d .w2-dh { background: var(--v-bg); border: 0; } html.v3 .w2d .w2-dh h2 { color: var(--v-ink); font-size: 22px; font-weight: 700; } html.v3 .w2d .w2-dh small { color: var(--v-sub); font-size: 14px; font-weight: 500; }
+html.v3 .w2d .w2-x { width: 44px; height: 44px; border: 0; border-radius: 22px; background: var(--v-card); box-shadow: none; }
+html.v3 .w2d .tagc { padding: 3px 8px; border: 0; border-radius: 8px; background: var(--v-card); color: var(--v-red); font-size: 13px; font-weight: 600; }
+html.v3 .w2d .w2-vid, html.v3 .w2d .w2-novid { border-radius: 28px; overflow: hidden; } html.v3 .w2d .w2-novid { border: 0; background: var(--v-card); }
+html.v3 .w2d .w2-card { padding: 20px; border: 0; border-radius: 28px; background: var(--v-card); box-shadow: none; }
+html.v3 .w2d .w2-ch b { color: var(--v-ink); font-size: 18px; font-weight: 700; } html.v3 .w2d .w2-ch span { color: var(--v-sub); font-size: 14px; }
+html.v3 .w2d .w2-sets > div { padding: 12px 0; border-radius: 16px; background: var(--v-fill); } html.v3 .w2d .w2-sets small { color: var(--v-sub); font-size: 13px; font-weight: 500; } html.v3 .w2d .w2-sets b { color: var(--v-ink); font-weight: 700; } html.v3 .w2d .w2-sets em { color: var(--v-ink); font-size: 14px; font-weight: 600; }
+html.v3 .w2d .w2-tip { padding: 14px 16px; border: 0; border-radius: 18px; background: var(--v-fill); color: var(--v-ink); font-size: 15px; line-height: 1.55; } html.v3 .w2d .w2-tip b { display: block; margin: 0 0 2px; color: var(--v-sub); font-size: 14px; font-weight: 600; }
+html.v3 .w2d .w2-b2 { min-height: 48px; border: 0; border-radius: 16px; background: var(--v-fill); box-shadow: none; color: var(--v-ink); font-size: 15px; font-weight: 600; }
+html.v3 .w2d .w2-b1 { min-height: 56px; border: 0; border-radius: 18px; background: var(--v-btn); box-shadow: none; color: #fff; font-size: 17px; font-weight: 700; }
+html.v3 .w2d .w2-foot { border: 0; background: var(--v-bg); box-shadow: none; }
+html.v3 .w2d .w2-no, html.v3 .w2d .w2-en { color: var(--v-sub); font-size: 15px; }
+html.v3 .exbar.exbar .exbar-a, html.v3 .exbar.exbar .exbar-d { min-height: 56px; border: 0; border-radius: 18px; background: var(--v-card); box-shadow: none; color: var(--v-ink); font-weight: 600; }
+html.v3 .exbar.exbar .exbar-a b { color: var(--v-ink); font-size: 16px; font-weight: 600; } html.v3 .exbar.exbar .exbar-a small { color: var(--v-sub); font-size: 14px; opacity: 1; } html.v3 .exbar.exbar .exbar-a i { color: var(--v-ch); } html.v3 .exbar.exbar .exbar-a svg { color: var(--v-red); stroke: var(--v-red); }
+/* 복습지 한 장 */
+html.v3.rv-pg body { background: var(--v-bg) !important; }
+html.v3.rv-pg .rvw .panel { border: 0; border-radius: 28px; background: var(--v-card); box-shadow: none; }
+/* 선생님 띠 · 켬끔 */
+html.v3 .view .rtbar.rtbar, html.v3 .view .rtperm.rtperm, html.v3 .view .rtbar2.rtbar2, html.v3 .view .w2e-recbar.w2e-recbar { margin-block: 0; padding: 16px 18px; border: 0; border-radius: 24px; background: var(--v-card); box-shadow: none; }
+html.v3 .view .rtbar b, html.v3 .view .rtperm b, html.v3 .view .rtbar2 .rtb2-h b, html.v3 .view .w2e-recbar b { color: var(--v-ink); font-size: 16px; font-weight: 700; }
+html.v3 .view .rtbar > div > span, html.v3 .view .rtperm > div > span, html.v3 .view .rtbar2 .rtb2-h span, html.v3 .view .w2e-recbar span { color: var(--v-sub); font-size: 14px; font-weight: 500; }
+html.v3 .view .rtb.rtb { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--v-fill); box-shadow: none; color: var(--v-ink); font-size: 14px; font-weight: 700; } html.v3 .view .rtb.rtb.fill { background: var(--v-ink); color: var(--v-bg); }
+html.v3 .view .rtbar2 .rtt { border: 0; border-radius: 16px; background: var(--v-fill); box-shadow: none; color: var(--v-ink); font-weight: 600; }
+html.v3 .view .v3-dh .cls-go.cls-go { width: 100%; height: 56px; margin: 18px 0 0; border: 0; border-radius: 18px; background: var(--v-ink); box-shadow: none; color: var(--v-bg); font-size: 17px; font-weight: 700; } html.v3 .view .cls-go i { display: none; }
+/* 루틴 고치기 */
+html.v3.rt-editing #day .head .num { display: none; } html.v3.rt-editing #day .head { margin-inline: 8px; }
+html.v3.rt-editing #day .week .day-tile { border: 0; border-radius: 16px; background: var(--v-card); box-shadow: none; } html.v3.rt-editing #day .week .day-tile[aria-current="true"] { background: var(--v-ink); } html.v3.rt-editing #day .week .day-tile[aria-current="true"] > * { color: var(--v-bg); }
+html.v3 .view .w2e-recbar button { min-height: 44px; border: 0; background: var(--v-fill); box-shadow: none; color: var(--v-ink); font-size: 14px; font-weight: 700; }
+html.v3 .view .w2-list.ed .ex.w2e { border: 0; border-radius: 24px; background: var(--v-card); box-shadow: none; } html.v3 .view .w2-list.ed .ex.w2e.open { box-shadow: inset 0 0 0 2px var(--v-ink); }
+html.v3 .view .w2-list.ed .rtadd { min-height: 56px; border: 0; border-radius: 18px; background: var(--v-seg); color: var(--v-ink); font-size: 16px; font-weight: 700; }
+/* 수업 모드 */
+html.v3 .clsov.clsov { background: var(--v-bg); color: var(--v-ink); font-family: var(--font); letter-spacing: -.02em; }
+html.v3 .clsov .cls-top { background: var(--v-bg); border: 0; }
+html.v3 .clsov .cls-x, html.v3 .clsov .cls-tb { background: var(--v-card); color: var(--v-ink); box-shadow: none; } html.v3 .clsov .cls-tb.end { background: var(--v-ink); color: var(--v-bg); }
+html.v3 .clsov .cls-pg { background: var(--v-seg); } html.v3 .clsov .cls-pg i { background: var(--v-red) !important; opacity: .28; }
+html.v3 .clsov .cls-ex { background: var(--v-card); box-shadow: none; } html.v3 .clsov .cls-ex.on { background: var(--v-ink); }
+html.v3 .clsov .cls-now { border-radius: 24px; background: var(--v-fill); } html.v3 .clsov .cls-st button { background: var(--v-card); border: 0; box-shadow: none; }
+html.v3 .clsov .cls-done { min-height: 56px; border-radius: 18px; background: var(--v-btn); color: #fff; font-weight: 700; } html.v3 .clsov .cls-done svg { stroke: #fff; } html.v3 .clsov .cls-done[aria-pressed="true"] { background: var(--v-card); color: var(--v-sub); }
+html.v3 .clsov .cls-b1 { border-radius: 18px; background: var(--v-ink); color: var(--v-bg); } html.v3 .clsov .cls-b2 { border-radius: 18px; background: var(--v-card); box-shadow: none; }
+html.v3 .view .rtsave .rtb.rtb.rtb { background: rgba(255,255,255,.14); color: #fff; } html.v3 .view .rtsave .rtb.rtb.rtb.fill { background: var(--v-btn); color: #fff; }
