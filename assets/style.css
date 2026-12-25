@@ -4876,6 +4876,11 @@ html:root .rvw .rv-vw .vw-b[aria-pressed="true"] { background: #fff; color: #1A1
 html.rv-pg .pump-tip { display: none !important; }
 html.rv-pg .tabs a[aria-current="page"] { color: var(--seal); }
 
+/* 식단 가이드가 화면보다 넓어져 오른쪽이 잘리던 것 (2026-12-26) — 격자 칸이 안쪽 긴 줄만큼 늘어나지 않게 화면 폭에 묶음 */
+.dg, .dg section, .dg .fbody, .dg-why, .dg-fib, .dg-macs, .dg-mac, .dg-tip, .dg-skip { grid-template-columns: minmax(0, 1fr); }
+.dg-why > div, .dg-fib > div, .dg-scale { grid-template-columns: 38px minmax(0, 1fr); }
+.dg-cv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }

@@ -467,8 +467,8 @@
       '<div><span>🔋</span><b>컨디션·회복이 달라져요</b><p>잘 먹어야 다음 운동 때 힘이 나고, 피로·잠·기분까지 좋아져요.</p></div>' +
       '</div><div class="dg-ratio"><span class="a">운동 3</span><span class="b">식단 7 · 몸 만들기는 식단이 7할</span></div></section>';
 
-    h += '<section>' + head("02", "탄·단·지, 셋 다 필요해요", "하나라도 빼면 몸이 티를 내요") +
-      '<div class="dg-kcal"><span class="c">탄수화물 1g = 4kcal</span><span class="p">단백질 1g = 4kcal</span><span class="f">지방 1g = 9kcal</span></div><div class="dg-macs">' +
+    h += '<section>' + head("02", "탄·단·지, 셋 다 필요해요", "") +
+      '<p class="dg-lead">하나라도 빼면 몸이 티를 내요</p><div class="dg-kcal"><span class="c">탄수화물 1g = 4kcal</span><span class="p">단백질 1g = 4kcal</span><span class="f">지방 1g = 9kcal</span></div><div class="dg-macs">' +
       mac("c", "탄수화물", "CARB", "몸의 연료", ["운동할 힘과 뇌가 쓰는 에너지", "운동 전·후에 먹으면 힘이 나고 회복이 빨라요"],
         "힘이 빠지고 집중이 안 돼요. 단 게 당겨서 폭식하기 쉽고, 몸이 근육을 연료로 쓰기도 해요.",
         "현미·잡곡밥, 고구마, 감자, 오트밀, 바나나", "과자, 빵, 떡, 단 음료", "fist", "주먹 1개 (밥 반 공기~2/3공기)") +
