@@ -263,10 +263,11 @@
       (now ? '<div class="g4-st"><small>' + (now.month ? now.month + '개월차' : '곧 시작해요') + '</small><b>' + now.stage.no + '단계 ' + esc(now.stage.short) + '</b></div>' : '') + '</div>';
     var n4 = "04";   /* 몸 변화 기록은 2026-11-06 '몸변화' 탭(#body)으로, 근육 지도는 2026-11-08 루틴 탭으로 이동 */
     var attSec = '<section id="att" class="g4">' + head("", "출석 달력", "도장을 찍은 날이 채워져요") + '<div class="panel attcard">' + attGauge() + attCalendar() + '</div></section>';
+    if (V3) h = meSeg("goal") + v3Me(now);
     if (!now) {
       return h + attSec + rankSection("02") + badgeSection("03") + '<div class="panel empty"><h3>PT 여정 준비 중이에요</h3><p>선생님이 시작일을 넣으면 12개월 여정이 나와요</p></div>' + remember();
     }
-    h += attSec + rankSection("02") + badgeSection("03");
+    h += V3 ? attSec + badgeSection("03") + rankSection("02") : attSec + rankSection("02") + badgeSection("03");
     /* 2026-11-13 "한눈에 보는 12개월 그래프 + 단계별 목표 합치기" — 그래프 아래 1·2·3단계 줄(눌러서 바꾸기) + 고른 단계 목표 카드 */
     h += '<section id="goal-journey" class="g4">' + head("", BP ? "바프까지 " + JTN + "개월 여정" : "나의 12개월 여정", "지금 어디쯤, 무엇을 할지 한눈에") + '<div class="panel jpanel jmerge' + (BP ? ' bp">' + bpStrip() : '">') + journeyChart(now) +
       '<div class="jsel">' + stageStepper(now) + '<div class="jdet" id="jdet">' + stageCard(now.stage, now, false) + '</div></div></div></section>';

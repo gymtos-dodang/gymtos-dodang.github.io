@@ -110,6 +110,14 @@
   function wnRv() { var a = (M.forms || []).filter(function (f) { return f.tm && f.tm.form; }); return a.filter(function (f) { return f.pts; })[0] || a[0] || null; }   /* 2026-12-22 복습지 리뉴얼 소식 */
   function wnRvOk() { return !!wnRv(); }
   var WN = [
+    { id: "2026-12-26", t: "PT노트가 새 옷을 입었어요", need: function () { return V3; },   /* 새 디자인 v3 */
+      items: ["운동 시작을 누르면 세트 하나씩 크게 보여요", "세트를 끝내면 화면 맨 위에서 쉬는 시간을 재 줘요", "맨 위 펌핑이를 누르면 챙길 것, 공지, 설정이 모여 있어요"],
+      pop: [{ t: "PT노트가 새 옷을 입었어요", b: "운동 시작을 누르고 세트를 끝내면\n맨 위에서 쉬는 시간을 재 줘요.", art: '<svg viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" fill="#F2F4F6"/><rect x="34" y="38" width="252" height="94" rx="38" fill="#000"/><circle cx="86" cy="85" r="25" fill="none" stroke="#2A2A2E" stroke-width="7"/><path d="M86 60a25 25 0 1 1-25 25" fill="none" stroke="#FF453A" stroke-width="7" stroke-linecap="round"/><text x="128" y="90" font-size="34" font-weight="700" fill="#fff">0:45</text><text x="129" y="112" font-size="14" fill="#B0B3BA">다음은 2세트</text></svg>' }],
+      steps: [
+        { h: "#home", s: ".v3-hero", t: "오늘 운동", b: "운동 시작을 누르면 세트 하나씩 크게 보여요.\n무게와 횟수는 그 자리에서 바꿀 수 있어요." },
+        { h: "#home", s: ".v3-isl", t: "맨 위 펌핑이", b: "누르면 늘어나면서 챙길 것, 공지, 설정이 나와요.\n운동 중에는 여기서 쉬는 시간을 재요." },
+        { h: "#log", s: ".v3-bars", t: "기록", b: "이번 주에 몇 세트 했는지 막대로 보여요." }
+      ] },
     { id: "2026-12-22b", t: "자세 복습지가 새로워졌어요", need: wnRvOk,
       items: ["🎬 내 영상이 화면 가득 나오고, 동작 단계와 호흡이 영상에 맞춰 같이 움직여요", "👆 단계를 누르면 그 부분만 반복해서 봐요", "📍 오늘의 포인트: 잘한 점은 그대로, 고칠 점은 솔직하게 알려드려요"],
       pop: [{ t: "자세 복습지가 새로워졌어요", b: "단계를 누르면 그 부분만 반복돼요.\n잘한 점과 고칠 점은 '오늘의 포인트'에서 봐요.", need: wnRvOk, art: '<svg viewBox="0 0 320 170" aria-hidden="true"><rect width="320" height="170" fill="#141416"/><rect x="98" y="12" width="124" height="112" rx="12" fill="#2A2A31"/><circle cx="160" cy="44" r="11" fill="#F4F1EC"/><path d="M160 62v30M160 66l-26-18v-22M160 66l26-14v-26M160 92l-14 24M160 92l14 24" fill="none" stroke="#F4F1EC" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 24h60" stroke="#8B8B95" stroke-width="5" stroke-linecap="round"/><circle cx="134" cy="48" r="12" fill="none" stroke="#fff" stroke-width="6"/><circle cx="134" cy="48" r="12" fill="none" stroke="#E1141E" stroke-width="3"/><rect x="62" y="134" width="62" height="22" rx="7" fill="#E1141E"/><rect x="129" y="134" width="62" height="22" rx="7" fill="#34343B"/><rect x="129" y="134" width="34" height="22" rx="7" fill="#E1141E"/><rect x="196" y="134" width="62" height="22" rx="7" fill="#34343B"/></svg>' }],

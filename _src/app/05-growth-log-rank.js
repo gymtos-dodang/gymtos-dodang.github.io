@@ -266,6 +266,7 @@
   });
   function lgMd(k) { var p = k.split("-"), dt = new Date(+p[0], +p[1] - 1, +p[2]); return (+p[1]) + ". " + (+p[2]) + " (" + "일월화수목금토"[dt.getDay()] + ")"; }
   function renderLog() {
+    if (V3) return v3Log();   /* 새 디자인 v3: 06-v3-tabs.js */
     var L = (LG && LG.d) || {}, now = new Date(), today = ymd(now), T = L[today] || [], att = attLoad();
     var mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7), wn = 0, wk = "";
     for (var i = 0; i < 7; i++) {

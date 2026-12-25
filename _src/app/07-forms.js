@@ -77,6 +77,7 @@
     });
   }
   function litApply(curTab) {
+    v3Title(curTab);
     if (DEMO) return;
     var sg = litSigs();
     if (sg[curTab] && sg[curTab].length) lsAdd(LIT_KEY, sg[curTab]);

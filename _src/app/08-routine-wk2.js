@@ -364,6 +364,7 @@
       (f ? '<i aria-hidden="true"></i>' : img(iconOf(it), "icn")) + '</span>';
   }
   function w2List(d, sel, ckD, tk) {
+    if (V3) return v3List(d, sel, ckD, tk);
     var its = d.items, R = M.routine, today = ymd(new Date());
     var nd = ckD ? its.filter(function (it) { return lgDone(it.name, ckD); }).length : 0, ns = 0, nxt = -1;
     its.forEach(function (it, i) { ns += it.sets.length; if (ckD && nxt < 0 && !lgDone(it.name, ckD)) nxt = i; });
@@ -505,6 +506,7 @@
   }
   function w2Keep(s) { try { localStorage.setItem(W2S_KEY, JSON.stringify(s)); } catch (e) {} }
   function w2Session(sel, start) {
+    if (V3) { v3Session(sel, start); return; }   /* 새 디자인 v3: 06-v3-tabs.js */
     var d = dayByKey(sel), date = chkDate(sel);
     if (!d || !d.items || !d.items.length || !date) return;
     var its = d.items, S = w2State(date), i = start, vid = false, restEnd = 0, rTot = 60000, hotS = 0, R = M.routine || {};
@@ -575,6 +577,7 @@
     });
   }
   function w2Done(sel) {
+    if (V3) { v3Done(sel); return; }
     var d = dayByKey(sel), date = chkDate(sel);
     if (!d || !d.items || !date) return;
     var S = w2State(date), R = M.routine || {}, done = d.items.filter(function (it) { return lgDone(it.name, date); }), ns = 0, prs = [];
