@@ -3081,5 +3081,22 @@
 "forearm_ext": "S",
 "rhomboid": "P"
 }
+},
+"m/dyn/jinju/media/form-1231-leg-press/anatomy.png": {
+"sex": "F",
+"front": {
+"rectus_fem": "P",
+"vastus_lat": "P",
+"vastus_med": "P",
+"pectineus": "S",
+"add_long": "S",
+"add_mag": "S",
+"gracilis": "S"
+},
+"back": {
+"glute_max": "S",
+"ham_bf": "S",
+"ham_st": "S"
+}
 }
 }
