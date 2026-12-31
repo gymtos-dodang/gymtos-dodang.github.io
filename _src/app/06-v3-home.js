@@ -3,6 +3,8 @@
      화면 꾸미기는 assets/v3.css에만(style.css·다크 블록은 안 건드림). 아일랜드는 13의 pumpInit이 V3일 때 만드는 .v3-isl — 펌핑이(.pump-fab)가 그 안에 살고, 챙길 것·설정·말풍선이 그 안에서 늘어남 */
   function v3Part(p) { return String(p || "").replace(/\s+[A-Z]$/, ""); }   /* "하체 B" → "하체" */
   function v3Chev() { return '<svg class="v3-ch" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg>'; }
+  /* 2026-12-31 장동욱 "피티노트 블렌더 활용해보자 … 적용시켜봐": 블렌더로 만든 3D 아이콘(assets/i3d/*.webp, 만드는 코드 _tools/make_icons3d.py) */
+  function v3I(n, c) { return '<img class="v3-i3' + (c ? ' ' + c : '') + '" src="' + BASE + 'i3d/' + n + '.webp" alt="" width="48" height="48">'; }
   function v3Row(href, pic, t, s, dot) {
     return '<a class="v3-row" href="' + href + '"><span class="v3-ri">' + pic + '</span><span class="v3-rt"><b>' + t + (dot ? '<i class="v3-dot" aria-label="새 글"></i>' : '') + '</b><small>' + s + '</small></span>' + v3Chev() + '</a>';
   }
@@ -10,10 +12,10 @@
     var top = function (t, s, more) { return '<div class="v3-ht"><div><h2>' + t + '</h2><p>' + s + '</p></div>' + (more || '') + '</div>'; };
     var go = function (t) { return '<a class="v3-go" href="#routine-' + k + '">' + t + '</a>'; };
     var box = function (h) { return '<section class="v3-card v3-hero">' + h + clsBtn(k, "th") + '</section>'; };
-    if (!d) return box(top("루틴을 준비하고 있어요", "선생님이 곧 올려드릴게요"));
-    if (d.rest) return box(top("푹 쉬는 날", "잘 쉬고 잘 먹는 것도 운동이에요"));
-    if (d.cardio_only) return box(top("유산소 " + d.cardio_only + "분", M.routine.cardio ? esc(M.routine.cardio.options) : "오늘은 유산소만 해요") + go("오늘 운동 보기"));
-    if (d.pick) return box(top("골라서 하는 날", esc(d.note || "아쉬웠던 부위 하나를 골라 해요")) + go("부위 고르기"));
+    if (!d) return box(top("루틴을 준비하고 있어요", "선생님이 곧 올려드릴게요", v3I("dumbbell", "h")));
+    if (d.rest) return box(top("푹 쉬는 날", "잘 쉬고 잘 먹는 것도 운동이에요", v3I("apple", "h")));
+    if (d.cardio_only) return box(top("유산소 " + d.cardio_only + "분", M.routine.cardio ? esc(M.routine.cardio.options) : "오늘은 유산소만 해요", v3I("flame", "h")) + go("오늘 운동 보기"));
+    if (d.pick) return box(top("골라서 하는 날", esc(d.note || "아쉬웠던 부위 하나를 골라 해요"), v3I("kettlebell", "h")) + go("부위 고르기"));
     var its = d.items || [], today = ymd(new Date()), nd = its.filter(function (it) { return lgDone(it.name, today); }).length, ns = 0;
     its.forEach(function (it) { ns += (it.sets || []).length; });
     var all = its.length && nd >= its.length;
@@ -37,7 +39,7 @@
       var on = attHas(a, ymd(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i))); if (on) n++;
       h += '<i' + (on ? ' class="on"' : '') + '></i>';
     }
-    return '<a class="v3-wk" id="hwid" href="#goal" aria-label="이번 주 ' + n + '일 출석, 달력 보기"><b>' + (n ? "이번 주 " + n + "일 나왔어요" : "이번 주 첫 출석을 찍어 봐요") + '</b><span aria-hidden="true">' + h + '</span></a>';
+    return '<a class="v3-wk i3" id="hwid" href="#goal" aria-label="이번 주 ' + n + '일 출석, 달력 보기">' + v3I(n ? "flame" : "calendar") + '<b>' + (n ? "이번 주 " + n + "일 나왔어요" : "이번 주 첫 출석을 찍어 봐요") + '</b><span aria-hidden="true">' + h + '</span></a>';
   }
   function v3Rows() {
     var h = "", F = M.forms || [], f = F[0], J = M.journey;
@@ -48,7 +50,7 @@
       var n = Math.round((t - st) / 86400000) + 1, bp = bpDday();
       if (n > 0) h += v3Row("#goal", pumpFace("base"), "PT " + n + "일째", bp && bp.n >= 0 ? (bp.n ? "촬영까지 " + bp.n + "일 남았어요" : "오늘 촬영하는 날이에요") : n < 100 ? (100 - n) + "일 뒤 100일" : "벌써 " + (journeyNow() || {}).month + "개월차예요");
     }
-    if (M.next_class) h += '<div class="v3-row"><span class="v3-ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4"/></svg></span><span class="v3-rt"><b>' + esc(M.next_class) + '</b><small>다음 PT 수업</small></span></div>';
+    if (M.next_class) h += '<div class="v3-row"><span class="v3-ri v3-r3">' + v3I("calendar") + '</span><span class="v3-rt"><b>' + esc(M.next_class) + '</b><small>다음 PT 수업</small></span></div>';
     return '<section class="v3-card v3-rows">' + h + '</section>';
   }
   function v3Home() {
