@@ -3051,5 +3051,35 @@
 "erector": "S",
 "erector_thoracic": "S"
 }
+},
+"m/kyeongjin-bkwzy9/media/form-1230-preacher-curl-machine/anatomy.png": {
+"sex": "F",
+"front": {
+"biceps_short": "P",
+"biceps_long": "P",
+"brachialis": "S",
+"forearm_flex": "S"
+},
+"back": {}
+},
+"m/kyeongjin-bkwzy9/media/form-1230-nutek-seated-row/anatomy.png": {
+"sex": "F",
+"front": {
+"biceps_short": "S",
+"biceps_long": "S",
+"forearm_flex": "S",
+"brachioradialis": "S"
+},
+"back": {
+"trap_mid": "P",
+"trap_low": "S",
+"teres_major": "S",
+"delt_post": "S",
+"lat": "P",
+"brachioradialis": "S",
+"forearm_flex": "S",
+"forearm_ext": "S",
+"rhomboid": "P"
+}
 }
 }
