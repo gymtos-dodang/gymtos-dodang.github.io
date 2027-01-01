@@ -555,7 +555,17 @@
   window.addEventListener("pageshow", zoomReset);
   /* 2026-11-24 펌핑이 — 운동 질문 AI. 오른쪽 아래 떠 있는 버튼 → 아래에서 올라오는 대화창.
      창고 POST a=pump {q, h(최근 대화 6개), ctx(회원 루틴 요약)} → {a, left}. 회원 한 명 하루 15개(창고에서 셈). 대화는 폰에 ptnote:<주소>:pump (최근 30개) */
-  function pumpFace(mood) {   /* 2026-11-24 표정: base·think·cheer·worry·eat·no·dizzy·surprise·lift — 눈 깜빡임·꼬리 흔들기는 CSS(.pf-*) */
+  /* 2027-01-01 장동욱 "펌핑이 더 귀엽게 → ㅇㅇ ㄱㄱ 움직임?": 펌핑이를 블렌더 3D 그림으로(assets/pump3d/<표정>.webp, 만드는 코드 _tools/make_icons3d.py pump_<표정> → _tools/make_pump3d_post.py).
+     틀(svg.pf·g.pf-body·viewBox)은 예전과 같아서 크기·표정별 움직임 CSS가 그대로 먹음. 눈 깜빡임 = 눈 감은 그림(_b)을 위에 겹쳐 깜빡(.pf3b), 숨쉬듯 둥실 = .pf3 기본 움직임. 반짝이·땀·하트·zz는 예전 SVG 그대로 얹음. site.js pump3d:false면 예전 그림 */
+  var PUMP3D = !(window.SITE && window.SITE.pump3d === false), P3B = { base: 1, worry: 1, no: 1 };
+  function pumpFace(mood) {
+    mood = mood || "base";
+    if (!PUMP3D) return pumpFace2(mood);
+    var ex = /(<(?:g class="pf-dots"|path class="pf-(?:spark|sweat|heart)"|text class="pf-zz")[\s\S]*?)<\/g><\/svg>$/.exec(pumpFace2(mood));
+    var im = function (f, c) { return '<image' + (c ? ' class="' + c + '"' : '') + ' href="' + BASE + 'pump3d/' + f + '.webp" x="-71" y="-66" width="142" height="127.3"/>'; };   /* 틀보다 1.22배 크게(덤벨이 작아진 만큼) — svg.pf3 overflow visible */
+    return '<svg class="pf pf3 pf-' + mood + '" viewBox="-58 -54 116 104" aria-hidden="true"><g class="pf-body">' + im(mood) + (P3B[mood] ? im(mood + "_b", "pf3b") : '') + (ex ? ex[1] : '') + '</g></svg>';
+  }
+  function pumpFace2(mood) {   /* 2026-11-24 표정: base·think·cheer·worry·eat·no·dizzy·surprise·lift — 눈 깜빡임·꼬리 흔들기는 CSS(.pf-*) */
     mood = mood || "base";
     var K = "#1A1A1A", eyes, mouth = "", extra = "", face = "#E1141E";
     var dot = '<ellipse cx="-10" cy="-3" rx="3.5" ry="5" fill="' + K + '"/><ellipse cx="10" cy="-3" rx="3.5" ry="5" fill="' + K + '"/><circle cx="-8.7" cy="-5" r="1.3" fill="#fff"/><circle cx="11.3" cy="-5" r="1.3" fill="#fff"/>';

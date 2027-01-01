@@ -4881,6 +4881,14 @@ html.rv-pg .tabs a[aria-current="page"] { color: var(--seal); }
 .dg-why > div, .dg-fib > div, .dg-scale { grid-template-columns: 38px minmax(0, 1fr); }
 .dg-cv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
+/* 2027-01-01 "펌핑이 더 귀엽게 · 움직임?" — 펌핑이 3D 그림(svg.pf3): 숨쉬듯 둥실 + 눈 깜빡(눈 감은 그림 겹치기). 표정별 움직임(.pf-cheer 등)은 위 규칙 그대로 */
+svg.pf3 { overflow: visible; }
+.pf3 .pf3b { opacity: 0; animation: pf3Blink 4.4s infinite; }
+@keyframes pf3Blink { 0%, 93%, 100% { opacity: 0; } 94.5%, 97.5% { opacity: 1; } }
+.pf3.pf-base .pf-body, .pf3.pf-think .pf-body, .pf3.pf-worry .pf-body, .pf3.pf-eat .pf-body, .pf3.pf-tongue .pf-body { transform-origin: center bottom; animation: pf3Bob 2.8s ease-in-out infinite; }
+@keyframes pf3Bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-2.5px) rotate(1.5deg); } }
+@media (prefers-reduced-motion: reduce) { .pf3 .pf3b { animation: none !important; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }

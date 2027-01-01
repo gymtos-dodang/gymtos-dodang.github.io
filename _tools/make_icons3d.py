@@ -496,53 +496,135 @@ def musclemap():
     group(objs, rot=(math.radians(-8), 0, math.radians(-22)), loc=(0, 0, -0.02), scale=0.98)
 
 
-def pumping():
-    """펌핑이 3D 시안: 덤벨 몸통 + 악마 뿔 빨간 얼굴"""
-    face = grad_mat("face", "#D81424", "#FF3B45", 0.32)
-    dark = grad_mat("dark", "#17181C", "#34373F", 0.42)
+# 펌핑이 표정: 눈·입·눈썹·어두운 얼굴 (이름 끝 _b = 눈 감은 장면, 깜빡임용)
+PUMP_MOODS = {
+    "base": ("dot", "smile"), "base_b": ("shut", "smile"),
+    "think": ("up", "o"), "cheer": ("happy", "open"), "lift": ("happy", "open"),
+    "worry": ("dot", "frown", "brow"), "worry_b": ("shut", "frown", "brow"),
+    "eat": ("happy", "chew"), "no": ("dot", "flat"), "no_b": ("shut", "flat"),
+    "dizzy": ("x", "wavy", "", 1), "surprise": ("big", "bigo"), "wink": ("wink", "smile"),
+    "love": ("heart", "grin"), "tongue": ("happy", "tongue"), "sleepy": ("shut", "o"),
+}
+
+
+def pumping(mood="base"):
+    """펌핑이 3D(2027-01-01 '더 귀엽게' 확정): 큰 머리·작은 덤벨·큰 눈·통통한 뿔·하트 꼬리 + 표정 13종"""
+    spec = PUMP_MOODS[mood] + ("", 0)
+    eyes, mth, brow, dz = spec[0], spec[1], spec[2], spec[3]
+    face = grad_mat("face", "#B3101C", "#D9333C", 0.30) if dz else grad_mat("face", "#E01B2B", "#FF4A52", 0.30)
+    dark = grad_mat("dark", "#1B1C21", "#3A3D46", 0.40)
     steel = mat("steel", STEEL, 0.25, 1.0, 0)
-    horn = grad_mat("horn", "#B00F1E", "#7A0A15", 0.3)
-    black = mat("bk", "#15161A", 0.25)
-    white = mat("wh", "#FFFFFF", 0.3)
-    cheek = mat("ck", "#FF8A8F", 0.5, 0, 0)
+    horn = grad_mat("horn", "#C11426", "#8E0C19", 0.28)
+    black = mat("bk", "#17181C", 0.18, 0, 0.6)
+    white = mat("wh", "#FFFFFF", 0.25)
+    cheek = mat("ck", "#FF9BA3", 0.55, 0, 0)
+    pink = mat("tg", "#FF8FA8", 0.35)
     ry = (0, math.pi / 2, 0)
-    R = 0.62
-    objs = [finish(sphere(R, (0, 0, 0)), face, 0, subsurf=1), finish(cyl(0.10, 2.3, rot=ry), steel, 0.02)]
+    R, ZS = 0.72, 0.93
+
+    def on(x, z, lift=0.0):                          # 얼굴 겉면 위 자리
+        zz = z / ZS
+        return (x, -math.sqrt(max(0.0, R * R - x * x - zz * zz)) - lift, z)
+
+    def line(pts, r=0.028, m=None):                  # 얼굴 위에 그리는 선
+        out = []
+        for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+            n = max(2, int(math.hypot(x1 - x0, z1 - z0) / 0.012))
+            for i in range(n + 1):
+                t = i / n
+                out.append(sphere(r, on(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, 0.0), 10, 6))
+        return merge(out, m or black, voxel=0.008, smooth=3)
+
+    def arc(cx, cz, rx, rz, a0, a1, n=16):
+        return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cz + rz * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+    def blob(x, z, r, sc, m, lift=0.0, sub=1):
+        o = sphere(r, on(x, z, lift), 24, 16); o.scale = sc
+        return finish(o, m, 0, subsurf=sub)
+
+    head = sphere(R, (0, 0, 0)); head.scale = (1, 1, ZS)
+    objs = [finish(head, face, 0, subsurf=1), finish(cyl(0.085, 2.1, rot=ry), steel, 0.02)]
     for s in (-1, 1):
-        objs.append(finish(cyl(0.54, 0.24, (s * 0.80, 0, 0), ry), dark, 0.08, 6))
-        objs.append(finish(cyl(0.40, 0.20, (s * 1.02, 0, 0), ry), dark, 0.07, 6))
-        h = drop(0.15, 0.42, s * 0.16, (s * 0.30, 0, 0.50), ys=1.0)         # 뿔
-        h.rotation_euler = (0, math.radians(s * 22), 0)
+        objs.append(finish(cyl(0.44, 0.22, (s * 0.86, 0, 0), ry), dark, 0.10, 8))
+        objs.append(finish(cyl(0.32, 0.18, (s * 1.05, 0, 0), ry), dark, 0.08, 8))
+        h = drop(0.17, 0.30, s * 0.07, (s * 0.34, 0, 0.55), ys=1.0, taper=0.8)      # 통통한 뿔
+        h.rotation_euler = (0, math.radians(s * 24), 0)
         objs.append(finish(h, horn, 0, subsurf=1))
-        def on(x, z, lift=0.0):
-            return (x, -math.sqrt(max(0.0, R * R - x * x - z * z)) - lift, z)
-        e = sphere(0.085, on(s * 0.21, 0.10, -0.03), 24, 16); e.scale = (1, 0.6, 1.45)
-        objs.append(finish(e, black, 0, subsurf=1))
-        g = sphere(0.028, on(s * 0.21 + 0.03, 0.16, 0.025), 12, 8)
-        objs.append(finish(g, white, 0))
-        c = sphere(0.09, on(s * 0.36, -0.10, -0.05), 24, 12); c.scale = (1.2, 0.5, 0.8)
-        objs.append(finish(c, cheek, 0, subsurf=1))
-    mouth = []
-    for i in range(25):                                   # 웃는 입
-        a = math.radians(205 + i * 130 / 24)
-        x, z = 0.20 * math.cos(a), -0.02 + 0.20 * math.sin(a)
-        mouth.append(sphere(0.03, (x, -math.sqrt(R * R - x * x - z * z) - 0.004, z), 12, 8))
-    objs.append(merge(mouth, black, voxel=0.008, smooth=3))
+        objs.append(blob(s * 0.43, -0.16, 0.12, (1.15, 0.45, 0.72), cheek, -0.06))
+        ex, ez = s * 0.25, 0.04
+        kind = eyes
+        if kind == "wink":
+            kind = "happy" if s > 0 else "dot"
+        if kind in ("dot", "up"):
+            if kind == "up":
+                ex, ez = ex + 0.05, ez + 0.05
+            objs.append(blob(ex, ez, 0.125, (1, 0.55, 1.32), black, -0.045))
+            objs.append(finish(sphere(0.045, on(ex + 0.045, ez + 0.075, 0.035), 16, 10), white, 0))
+            objs.append(finish(sphere(0.022, on(ex - 0.03, ez - 0.06, 0.028), 12, 8), white, 0))
+        elif kind == "happy":
+            objs.append(line(arc(ex, ez - 0.05, 0.10, 0.12, 160, 20), 0.03))
+        elif kind == "shut":
+            objs.append(line(arc(ex, ez + 0.05, 0.10, 0.07, 200, 340), 0.028))
+        elif kind == "x":
+            objs.append(line([(ex - 0.08, ez + 0.09), (ex + 0.08, ez - 0.09)], 0.03))
+            objs.append(line([(ex - 0.08, ez - 0.09), (ex + 0.08, ez + 0.09)], 0.03))
+        elif kind == "big":
+            objs.append(blob(ex, ez + 0.02, 0.15, (1, 0.5, 1.1), white, -0.05))
+            objs.append(blob(ex, ez + 0.02, 0.06, (1, 0.6, 1.1), black, 0.045))
+        elif kind == "heart":
+            hp = [sphere(0.062, on(ex - 0.048, ez + 0.045, 0.0), 14, 8), sphere(0.062, on(ex + 0.048, ez + 0.045, 0.0), 14, 8),
+                  sphere(0.055, on(ex, ez - 0.01, 0.0), 14, 8), sphere(0.03, on(ex, ez - 0.075, 0.0), 10, 6)]
+            objs.append(merge(hp, black, voxel=0.01, smooth=3))
+        if brow:
+            objs.append(line([(ex + s * 0.11, ez + 0.19), (ex - s * 0.07, ez + 0.27)], 0.024))
+    mz = -0.105
+    if mth in ("smile", "tongue", "grin"):
+        objs.append(line(arc(0, mz, 0.105 if mth != "grin" else 0.13, 0.105, 215, 325), 0.026))
+        if mth == "smile":
+            f = drop(0.035, 0.07, 0, on(0.055, -0.205, 0.0), ys=0.8, taper=0.7)
+            f.rotation_euler = (0, math.pi, 0)
+            objs.append(finish(f, white, 0, subsurf=1))
+        if mth == "tongue":
+            objs.append(blob(0.03, mz - 0.155, 0.055, (0.9, 0.5, 1.25), pink, 0.0))
+    elif mth == "open":
+        m = sphere(0.14, on(0, mz - 0.07, -0.05), 32, 16)
+        for v in m.data.vertices:
+            if v.co.z > 0.02:
+                v.co.z = 0.02
+        m.scale = (1.0, 0.4, 0.95)
+        objs.append(finish(m, black, 0, subsurf=1))
+        objs.append(blob(0, mz - 0.155, 0.06, (1.1, 0.45, 0.6), pink, 0.03))
+    elif mth == "o":
+        objs.append(blob(0.02, mz - 0.03, 0.05, (1, 0.5, 1), black, 0.0))
+    elif mth == "bigo":
+        objs.append(blob(0, mz - 0.05, 0.075, (0.9, 0.45, 1.25), black, 0.0))
+    elif mth == "chew":
+        objs.append(blob(0, mz - 0.03, 0.065, (1.2, 0.45, 0.8), black, 0.0))
+    elif mth == "frown":
+        objs.append(line(arc(0, mz - 0.16, 0.09, 0.08, 35, 145), 0.026))
+    elif mth == "flat":
+        objs.append(line([(-0.085, mz - 0.06), (0.085, mz - 0.06)], 0.026))
+    elif mth == "wavy":
+        objs.append(line([(-0.12 + 0.24 * i / 16, mz - 0.07 + 0.03 * math.sin(i / 16 * 2 * math.pi)) for i in range(17)], 0.025))
     tail = []
-    for i in range(22):                                   # 꼬리
-        t = i / 21
-        a = math.radians(-80 + 150 * t)
-        tail.append(sphere(0.05 - 0.012 * t, (0.30 + 0.52 * t + 0.10 * math.sin(a), 0.15, -0.58 - 0.16 * math.sin(math.pi * t) + 0.30 * t * t), 12, 8))
-    tl = merge(tail, black, voxel=0.015, smooth=4)
-    objs.append(tl)
-    tip = drop(0.09, 0.20, 0, (0.93, 0.15, -0.30), ys=0.6); tip.rotation_euler = (0, math.radians(35), 0)
-    objs.append(finish(tip, black, 0, subsurf=1))
-    group(objs, rot=(math.radians(-4), 0, math.radians(-14)), loc=(0, 0, 0.02), scale=0.78)
+    def tp(t):                                       # 꼬리 길: 머리 뒤 아래 → 오른쪽 덤벨 밑을 돌아 바깥으로
+        return (0.40 + 0.92 * t, 0.20 - 0.30 * t, -0.55 - 0.20 * math.sin(math.pi * t) + 0.50 * t * t)
+    for i in range(46):
+        t = i / 45
+        tail.append(sphere(0.042 - 0.008 * t, tp(t), 12, 8))
+    objs.append(merge(tail, black, voxel=0.012, smooth=10))
+    hx, hy, hz = tp(1.0); hz += 0.10
+    heart = merge([sphere(0.085, (hx - 0.062, hy, hz + 0.055), 16, 10), sphere(0.085, (hx + 0.062, hy, hz + 0.055), 16, 10),
+                   sphere(0.07, (hx, hy, hz - 0.01), 16, 10), sphere(0.04, (hx, hy, hz - 0.085), 12, 8)], horn, voxel=0.012, smooth=3)
+    objs.append(heart)
+    group(objs, rot=(math.radians(-5), 0, math.radians(-12)), loc=(-0.10, 0, 0.0), scale=0.76)
 
 
 ICONS = {"dumbbell": dumbbell, "kettlebell": kettlebell, "medal": medal,
          "flame": flame, "apple": apple, "calendar": calendar,
          "chart": chart, "scale": scale, "clipboard": clipboard, "target": target, "arm": arm, "musclemap": musclemap, "pumping": pumping}
+for _m in PUMP_MOODS:
+    ICONS["pump_" + _m] = (lambda m: (lambda: pumping(m)))(_m)
 
 if __name__ == "__main__":
     names = [a for a in sys.argv[1:] if a in ICONS] or list(ICONS)
