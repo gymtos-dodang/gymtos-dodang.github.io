@@ -4,7 +4,9 @@
   function v3Part(p) { return String(p || "").replace(/\s+[A-Z]$/, ""); }   /* "하체 B" → "하체" */
   function v3Chev() { return '<svg class="v3-ch" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg>'; }
   /* 2026-12-31 장동욱 "피티노트 블렌더 활용해보자 … 적용시켜봐": 블렌더로 만든 3D 아이콘(assets/i3d/*.webp, 만드는 코드 _tools/make_icons3d.py) */
-  function v3I(n, c) { return '<img class="v3-i3' + (c ? ' ' + c : '') + '" src="' + BASE + 'i3d/' + n + '.webp" alt="" width="48" height="48">'; }
+  /* 2027-01-01 "블렌더 아이콘들도 다 움직였으면": 좌우로 살짝 돌며 둥실(불꽃은 일렁) — assets/i3d/a/<이름>.webp(움직이는 webp 20장, 만드는 법 _tools/make_icons3d.py anim <이름> → _tools/make_i3d_anim.py), 움직임 줄이기 켠 폰은 멈춘 그림 */
+  var I3D_RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function v3I(n, c) { return '<img class="v3-i3' + (c ? ' ' + c : '') + '" src="' + BASE + 'i3d/' + (I3D_RM ? '' : 'a/') + n + '.webp" alt="" width="48" height="48">'; }
   function v3Row(href, pic, t, s, dot) {
     return '<a class="v3-row" href="' + href + '"><span class="v3-ri">' + pic + '</span><span class="v3-rt"><b>' + t + (dot ? '<i class="v3-dot" aria-label="새 글"></i>' : '') + '</b><small>' + s + '</small></span>' + v3Chev() + '</a>';
   }

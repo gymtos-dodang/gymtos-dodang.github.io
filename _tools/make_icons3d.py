@@ -630,7 +630,7 @@ if __name__ == "__main__":
     names = [a for a in sys.argv[1:] if a in ICONS] or list(ICONS)
     anim = "anim" in sys.argv
     if anim:
-        SIZE, SAMPLES, N = 256, 32, 24
+        SIZE, SAMPLES, N = 160, 32, 20
         os.makedirs(os.path.join(OUT, "anim"), exist_ok=True)
     for n in names:
         for f in (range(N) if anim else [None]):

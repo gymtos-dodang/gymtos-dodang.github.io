@@ -4889,6 +4889,18 @@ svg.pf3 { overflow: visible; }
 @keyframes pf3Bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-2.5px) rotate(1.5deg); } }
 @media (prefers-reduced-motion: reduce) { .pf3 .pf3b { animation: none !important; } }
 
+/* 2027-01-01 "출석 별자리도 3d 효과" — 밤하늘 3D: 하늘이 천천히 기울고(원근), 먼 하늘·별·내 별 겹이 서로 다르게 밀려 깊이감. 손가락을 대면(.sk-hold) 그쪽으로 기울어짐. 별·달 그림은 assets/sky3d */
+@property --skx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --sky { syntax: "<number>"; inherits: true; initial-value: 0; }
+.sky2 svg { overflow: visible; touch-action: pan-y; transform-origin: 50% 55%; transform: perspective(520px) rotateX(calc(var(--sky) * -7deg)) rotateY(calc(var(--skx) * 9deg)) scale(1.04); animation: skSway 12s ease-in-out infinite; }
+.sky2 svg.sk-hold { animation: none; transition: transform .18s ease-out; }
+@keyframes skSway { 0%, 100% { --skx: -.75; --sky: .35; } 25% { --skx: .25; --sky: -.55; } 50% { --skx: .8; --sky: .3; } 75% { --skx: -.2; --sky: -.45; } }
+.sky2 .sk-L0 { transform: translate(calc(var(--skx) * -6px), calc(var(--sky) * -4px)); }
+.sky2 .sk-L1 { transform: translate(calc(var(--skx) * 3px), calc(var(--sky) * 2px)); }
+.sky2 .sk-L2 { transform: translate(calc(var(--skx) * 6px), calc(var(--sky) * 4px)); }
+.sky2 svg.sk-hold .sk-L0, .sky2 svg.sk-hold .sk-L1, .sky2 svg.sk-hold .sk-L2 { transition: transform .18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .sky2 svg { animation: none; } }
+
 /* DARK-BEGIN (make_dark.py가 만듦 — 직접 고치지 말 것) */
 @media (prefers-color-scheme: dark) {
 :where(html:not([data-theme="light"])) .num { background: var(--seal); }
