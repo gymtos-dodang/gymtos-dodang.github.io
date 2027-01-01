@@ -154,7 +154,7 @@
     var min = Math.round((Date.now() - (S.t0 || 0)) / 60000), sm = date === ymd(new Date()) && min >= 3 && min <= 240, all = done.length >= d.items.length, solo = !/·/.test(M.name || "");
     var ov = w2Open("w2f v3f", '<div class="v3-fb"><span class="w2f-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg></span><h2>' + esc(d.part) + (all ? ' 끝났어요' : ' ' + done.length + '종목 했어요') + '<br>수고했어요' + (solo ? ', ' + esc(tourName()) + '님' : '') + '</h2>' +
       '<p>' + done.length + '종목 ' + ns + '세트' + (sm ? ', ' + min + '분' : '') + (vol ? ' 동안<br>모두 ' + v3Num(vol) + 'kg를 들었어요' : ' 했어요') + '</p>' +
-      prs.map(function (p) { return '<div class="v3-pr"><b>' + esc(p[0]) + ' 최고 기록</b><span>' + p[1] + 'kg에서 ' + p[2] + 'kg</span></div>'; }).join("") +
+      prs.map(function (p) { return '<div class="v3-pr i3">' + v3I("medal") + '<b>' + esc(p[0]) + ' 최고 기록</b><span>' + p[1] + 'kg에서 ' + p[2] + 'kg</span></div>'; }).join("") +
       (d.cardio && R.cardio ? '<div class="v3-pr c"><b>마무리 유산소 ' + R.cardio.minutes + '분</b><span>' + esc(R.cardio.options || "") + '</span></div>' : '') + '</div>' +
       '<div class="v3-ff"><b>오늘 몸은 어땠어요?</b><div>' + [1, 2, 3].map(function (n) { return '<button type="button" data-w2fl="' + n + '" aria-pressed="' + (fl === n) + '">' + W2_FEEL[n] + '</button>'; }).join("") + '</div></div><button type="button" class="v3-sb" data-w2x>확인</button>');
     mxFinish(ov);
@@ -207,7 +207,7 @@
     var b = e.target.closest && e.target.closest("[data-v3gr]"); if (!b) return;
     V3G = +b.getAttribute("data-v3gr"); var s = b.closest(".v3-gr"); if (s) s.outerHTML = v3Grow();
   });
-  function v3Line(href, t, s) { return '<a class="v3-ln" href="' + href + '"><b>' + t + '</b><span>' + s + '</span>' + v3Chev() + '</a>'; }
+  function v3Line(href, t, s, ic) { return '<a class="v3-ln' + (ic ? ' i3' : '') + '" href="' + href + '">' + (ic ? v3I(ic) : '') + '<b>' + t + '</b><span>' + s + '</span>' + v3Chev() + '</a>'; }
   function v3Log() {
     var L = (LG && LG.d) || {}, now = new Date(), today = ymd(now), T = L[today] || [], att = attLoad(), dn = 0, sn = 0, B = [], mm = now.getMonth() + 1;
     for (var i = 0; i < 7; i++) {
@@ -219,10 +219,10 @@
       '<section class="v3-card v3-bars' + (sn ? '' : ' none') + '" aria-label="이번 주 운동"><div>' + B.map(function (b, i) { return '<span class="' + (b[1] ? 'on' : '') + (b[2] ? ' now' : '') + '"><em>' + (b[0] || '') + '</em><i style="height:' + (b[0] ? Math.round(18 + b[0] / mx * 82) : b[1] ? 18 : 6) + 'px"></i><small>' + "월화수목금토일"[i] + '</small></span>'; }).join("") + '</div></section>' + v3Grow();
     var past = Object.keys(L).filter(function (k) { return k < today && L[k].length; }).sort().reverse().slice(0, 7);
     var li = function (x) { return '<li><b>' + esc(x[0]) + '</b><span>' + (x[2] ? x[2] + '세트' : '') + '</span><em>' + (x[1] ? x[1] + 'kg' : '맨몸') + '</em></li>'; };
-    h += '<section class="v3-card v3-td"><h2>오늘 운동</h2>' + (T.length ? '<ul>' + T.map(li).join("") + '</ul>' : '<p>아직 오늘 한 종목이 없어요</p><a class="v3-go2" href="#routine-' + todayKey() + '">운동하러 가기</a>') +
+    h += '<section class="v3-card v3-td"><h2>오늘 운동</h2>' + (T.length ? '<ul>' + T.map(li).join("") + '</ul>' : '' + v3I("dumbbell", "e") + '<p>아직 오늘 한 종목이 없어요</p><a class="v3-go2" href="#routine-' + todayKey() + '">운동하러 가기</a>') +
       (past.length ? '<details><summary>지난 기록 보기</summary>' + past.map(function (k) { return '<h3>' + lgMd(k) + '</h3><ul>' + L[k].map(li).join("") + '</ul>'; }).join("") + '</details>' : '') + '</section>';
     var L0 = G.lifts[0];
-    return h + '<section class="v3-card v3-lns">' + v3Line("#growth", "무게 변화", L0 ? esc(L0.name) + ' +' + grKg(L0.up) + 'kg' : '처음과 비교') + v3Line("#muscle", "근육 지도", mm + "월") + (IB_ON ? v3Line("#body", "인바디", "지난달과 비교") : '') + v3Line("#report", mm + "월 리포트", "한 장으로 보기") + '</section>';
+    return h + '<section class="v3-card v3-lns">' + v3Line("#growth", "무게 변화", L0 ? esc(L0.name) + ' +' + grKg(L0.up) + 'kg' : '처음과 비교', "chart") + v3Line("#muscle", "근육 지도", mm + "월", "arm") + (IB_ON ? v3Line("#body", "인바디", "지난달과 비교", "scale") : '') + v3Line("#report", mm + "월 리포트", "한 장으로 보기", "clipboard") + '</section>';
   }
 
   /* ---- 식단 기록 */
@@ -240,7 +240,7 @@
     var t = new Date(); t.setHours(0, 0, 0, 0); var n = 0, bp = bpDday();
     if (now) { var st = jDate(now.start); st.setHours(0, 0, 0, 0); n = Math.round((t - st) / 86400000) + 1; }
     var say = !now ? '' : bp && bp.n > 0 ? '촬영까지 ' + bp.n + '일 남았어요' : now.stage.no === 1 ? '기초를 쌓는 중이에요' : now.stage.no === 2 ? '몸이 변하기 시작해요' : '혼자서도 잘할 수 있어요';
-    var h = '<h1 class="v3-hi">' + (n > 0 ? 'PT ' + v3Num(n) + '일째,<br>' + say : now ? 'PT가 곧 시작돼요<br>같이 준비해요' : '나의 목표와<br>출석을 모아 봐요') + '</h1><section class="v3-card v3-jn"><p>나의 목표</p><h2>' + esc(M.goal || "선생님과 함께 정해요") + '</h2>';
+    var h = '<h1 class="v3-hi">' + (n > 0 ? 'PT ' + v3Num(n) + '일째,<br>' + say : now ? 'PT가 곧 시작돼요<br>같이 준비해요' : '나의 목표와<br>출석을 모아 봐요') + '</h1><section class="v3-card v3-jn i3">' + v3I("target", "j") + '<p>나의 목표</p><h2>' + esc(M.goal || "선생님과 함께 정해요") + '</h2>';
     if (now) {
       var N = Math.max(1, Math.round(JT)), a = Math.round(JST[1].from), b = Math.round(JST[2].from), cur = Math.min(N, Math.max(1, now.month));
       h += '<div class="v3-jb" style="grid-template-columns:repeat(' + N + ',minmax(0,1fr))" aria-hidden="true">';

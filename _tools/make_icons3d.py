@@ -402,8 +402,83 @@ def medal():
     rim.parent = e
 
 
+# ===== v3 (2027-01-01): 기록·나 탭용 =====
+def aim(d):
+    return Vector(d).normalized().to_track_quat("Z", "Y").to_euler()
+
+
+def chart():
+    base = mat("base", "#DDE2EA", 0.4)
+    cols = [mat("b1", "#AEB6C2", 0.35), grad_mat("b2", "#1F2227", "#454B56", 0.4), grad_mat("b3", "#D81E38", "#FF5468", 0.3)]
+    objs = [finish(box(1.75, 0.62, 0.14, (0, 0, -0.78)), base, 0.06, 6)]
+    for i, h in enumerate((0.55, 0.95, 1.42)):
+        objs.append(finish(box(0.40, 0.40, h, (-0.54 + i * 0.54, 0, -0.71 + h / 2)), cols[i], 0.10, 8))
+    group(objs, rot=(math.radians(-6), 0, math.radians(-26)), loc=(0, 0, 0.02), scale=0.98)
+
+
+def scale():
+    dark = grad_mat("dark", "#1F2227", "#3D424C", 0.42)
+    top = mat("top", "#E3E8EF", 0.22, 0, 0.6)
+    scr = mat("scr", "#15171B", 0.2)
+    red = mat("red", RED)
+    objs = [finish(box(1.62, 1.62, 0.22, (0, 0, 0)), dark, 0.16, 8),
+            finish(box(1.40, 1.40, 0.08, (0, 0, 0.11)), top, 0.13, 8),
+            finish(box(0.66, 0.30, 0.06, (0, 0.38, 0.16)), scr, 0.09, 6),
+            finish(box(0.34, 0.07, 0.03, (-0.08, 0.38, 0.20)), red, 0.025, 4)]
+    for sx in (-1, 1):                                # 발 자리
+        objs.append(finish(box(0.30, 0.62, 0.03, (sx * 0.34, -0.26, 0.155)), mat("ft", "#C6CDD7", 0.3), 0.10, 6))
+    group(objs, rot=(math.radians(58), 0, math.radians(-24)), loc=(0, 0, 0.0), scale=0.98)
+
+
+def clipboard():
+    board = grad_mat("bd", "#D81E38", "#FF5468", 0.35)
+    paper = mat("pp", "#F4F6F9", 0.45, 0, 0.1)
+    steel = mat("steel", STEEL, 0.25, 1.0, 0)
+    line = mat("ln", "#B9C1CC", 0.4)
+    dark = mat("dk", DARK, 0.4)
+    objs = [finish(box(1.28, 0.14, 1.66, (0, 0, -0.04)), board, 0.10, 8),
+            finish(box(1.06, 0.06, 1.36, (0, -0.08, -0.10)), paper, 0.05, 6),
+            finish(box(0.56, 0.16, 0.22, (0, -0.10, 0.74)), steel, 0.06, 6),
+            finish(cyl(0.11, 0.18, (0, -0.10, 0.86), (math.pi / 2, 0, 0), 32), steel, 0.03, 4)]
+    for i, (w, m) in enumerate(((0.50, dark), (0.78, line), (0.78, line), (0.56, line))):
+        objs.append(finish(box(w, 0.04, 0.10, (-0.39 + w / 2, -0.12, 0.30 - i * 0.26)), m, 0.04, 5))
+    group(objs, rot=(math.radians(-8), 0, math.radians(-24)), loc=(0, 0, -0.02), scale=0.98)
+
+
+def target():
+    red, white = mat("red", RED), mat("wh", "#F4F6F9", 0.4)
+    dark, steel = mat("dk", DARK, 0.4), mat("steel", STEEL, 0.25, 1.0, 0)
+    rx = (math.pi / 2, 0, 0)
+    objs = []
+    for i, (r, m) in enumerate(((0.92, red), (0.68, white), (0.44, red), (0.19, white))):
+        objs.append(finish(cyl(r, 0.16, (0, -0.07 * i, 0), rx, 72), m, 0.05, 6))
+    d = Vector((0.55, -0.78, 0.42)).normalized()       # 꽂힌 화살
+    tip = Vector((0, -0.22, 0))
+    objs.append(finish(cyl(0.04, 1.0, tuple(tip + d * 0.5), tuple(aim(d)), 24), steel, 0.01, 2))
+    objs.append(finish(sphere(0.09, tuple(tip + d * 1.0), 24, 12), dark, 0, subsurf=1))
+    group(objs, rot=(math.radians(-4), 0, math.radians(-18)), loc=(-0.06, 0, -0.04), scale=0.92)
+
+
+def arm():
+    skin = grad_mat("arm", "#D81E38", "#FF5A6C", 0.34)
+    band = mat("band", DARK, 0.45)
+    parts = []
+    def seg(a, b, r0, r1, n=7):
+        a, b = Vector(a), Vector(b)
+        for i in range(n):
+            t = i / (n - 1)
+            parts.append(sphere(r0 + (r1 - r0) * t, tuple(a.lerp(b, t)), 32, 16))
+    seg((-0.80, 0, -0.56), (0.42, 0, -0.60), 0.31, 0.30)     # 위팔
+    seg((0.42, 0, -0.60), (0.30, 0, 0.26), 0.29, 0.23)       # 아래팔
+    bi = sphere(0.40, (-0.16, 0, -0.30), 32, 16); bi.scale = (1.3, 0.85, 0.9); parts.append(bi)     # 이두
+    fist = sphere(0.31, (0.12, 0, 0.52), 32, 16); fist.scale = (1.3, 1.0, 1.0); parts.append(fist)
+    body = merge(parts, skin, voxel=0.025, smooth=6)
+    group([body], rot=(0, 0, math.radians(-16)), loc=(0.12, 0, 0.03), scale=1.0)
+
+
 ICONS = {"dumbbell": dumbbell, "kettlebell": kettlebell, "medal": medal,
-         "flame": flame, "apple": apple, "calendar": calendar}
+         "flame": flame, "apple": apple, "calendar": calendar,
+         "chart": chart, "scale": scale, "clipboard": clipboard, "target": target, "arm": arm}
 
 if __name__ == "__main__":
     names = [a for a in sys.argv[1:] if a in ICONS] or list(ICONS)
