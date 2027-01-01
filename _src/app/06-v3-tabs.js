@@ -222,7 +222,7 @@
     h += '<section class="v3-card v3-td"><h2>오늘 운동</h2>' + (T.length ? '<ul>' + T.map(li).join("") + '</ul>' : '' + v3I("dumbbell", "e") + '<p>아직 오늘 한 종목이 없어요</p><a class="v3-go2" href="#routine-' + todayKey() + '">운동하러 가기</a>') +
       (past.length ? '<details><summary>지난 기록 보기</summary>' + past.map(function (k) { return '<h3>' + lgMd(k) + '</h3><ul>' + L[k].map(li).join("") + '</ul>'; }).join("") + '</details>' : '') + '</section>';
     var L0 = G.lifts[0];
-    return h + '<section class="v3-card v3-lns">' + v3Line("#growth", "무게 변화", L0 ? esc(L0.name) + ' +' + grKg(L0.up) + 'kg' : '처음과 비교', "chart") + v3Line("#muscle", "근육 지도", mm + "월", "arm") + (IB_ON ? v3Line("#body", "인바디", "지난달과 비교", "scale") : '') + v3Line("#report", mm + "월 리포트", "한 장으로 보기", "clipboard") + '</section>';
+    return h + '<section class="v3-card v3-lns">' + v3Line("#growth", "무게 변화", L0 ? esc(L0.name) + ' +' + grKg(L0.up) + 'kg' : '처음과 비교', "chart") + v3Line("#muscle", "근육 지도", mm + "월", "musclemap") + (IB_ON ? v3Line("#body", "인바디", "지난달과 비교", "scale") : '') + v3Line("#report", mm + "월 리포트", "한 장으로 보기", "clipboard") + '</section>';
   }
 
   /* ---- 식단 기록 */

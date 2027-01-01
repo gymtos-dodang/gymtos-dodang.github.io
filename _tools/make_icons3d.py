@@ -476,9 +476,73 @@ def arm():
     group([body], rot=(0, 0, math.radians(-16)), loc=(0.12, 0, 0.03), scale=1.0)
 
 
+def musclemap():
+    """근육 지도: 카드 위 사람 픽토그램 + 빨간 자극 부위"""
+    card = mat("card", "#E8ECF1", 0.4)
+    edge = grad_mat("edge", "#1F2227", "#3D424C", 0.42)
+    body = mat("body", "#7F8A9A", 0.45, 0, 0)
+    red = grad_mat("hot", "#D81E38", "#FF5468", 0.3)
+    rx = (math.pi / 2, 0, 0)
+    y = -0.10
+    objs = [finish(box(1.30, 0.16, 1.66, (0, 0.03, 0)), edge, 0.12, 8),
+            finish(box(1.16, 0.10, 1.52, (0, -0.04, 0)), card, 0.10, 8),
+            finish(cyl(0.155, 0.07, (0, y, 0.53), rx, 48), body, 0.03, 4),
+            finish(box(0.46, 0.07, 0.52, (0, y, 0.10)), body, 0.09, 6)]
+    for sx in (-1, 1):
+        objs.append(finish(box(0.13, 0.07, 0.50, (sx * 0.355, y, 0.12), (0, math.radians(sx * 10), 0)), body, 0.06, 6))
+        objs.append(finish(box(0.20, 0.07, 0.58, (sx * 0.125, y, -0.46)), body, 0.08, 6))
+        objs.append(finish(box(0.20, 0.06, 0.17, (sx * 0.115, y - 0.035, 0.235)), red, 0.06, 6))       # 가슴
+        objs.append(finish(box(0.16, 0.06, 0.26, (sx * 0.125, y - 0.035, -0.34)), red, 0.06, 6))       # 허벅지
+    group(objs, rot=(math.radians(-8), 0, math.radians(-22)), loc=(0, 0, -0.02), scale=0.98)
+
+
+def pumping():
+    """펌핑이 3D 시안: 덤벨 몸통 + 악마 뿔 빨간 얼굴"""
+    face = grad_mat("face", "#D81424", "#FF3B45", 0.32)
+    dark = grad_mat("dark", "#17181C", "#34373F", 0.42)
+    steel = mat("steel", STEEL, 0.25, 1.0, 0)
+    horn = grad_mat("horn", "#B00F1E", "#7A0A15", 0.3)
+    black = mat("bk", "#15161A", 0.25)
+    white = mat("wh", "#FFFFFF", 0.3)
+    cheek = mat("ck", "#FF8A8F", 0.5, 0, 0)
+    ry = (0, math.pi / 2, 0)
+    R = 0.62
+    objs = [finish(sphere(R, (0, 0, 0)), face, 0, subsurf=1), finish(cyl(0.10, 2.3, rot=ry), steel, 0.02)]
+    for s in (-1, 1):
+        objs.append(finish(cyl(0.54, 0.24, (s * 0.80, 0, 0), ry), dark, 0.08, 6))
+        objs.append(finish(cyl(0.40, 0.20, (s * 1.02, 0, 0), ry), dark, 0.07, 6))
+        h = drop(0.15, 0.42, s * 0.16, (s * 0.30, 0, 0.50), ys=1.0)         # 뿔
+        h.rotation_euler = (0, math.radians(s * 22), 0)
+        objs.append(finish(h, horn, 0, subsurf=1))
+        def on(x, z, lift=0.0):
+            return (x, -math.sqrt(max(0.0, R * R - x * x - z * z)) - lift, z)
+        e = sphere(0.085, on(s * 0.21, 0.10, -0.03), 24, 16); e.scale = (1, 0.6, 1.45)
+        objs.append(finish(e, black, 0, subsurf=1))
+        g = sphere(0.028, on(s * 0.21 + 0.03, 0.16, 0.025), 12, 8)
+        objs.append(finish(g, white, 0))
+        c = sphere(0.09, on(s * 0.36, -0.10, -0.05), 24, 12); c.scale = (1.2, 0.5, 0.8)
+        objs.append(finish(c, cheek, 0, subsurf=1))
+    mouth = []
+    for i in range(25):                                   # 웃는 입
+        a = math.radians(205 + i * 130 / 24)
+        x, z = 0.20 * math.cos(a), -0.02 + 0.20 * math.sin(a)
+        mouth.append(sphere(0.03, (x, -math.sqrt(R * R - x * x - z * z) - 0.004, z), 12, 8))
+    objs.append(merge(mouth, black, voxel=0.008, smooth=3))
+    tail = []
+    for i in range(22):                                   # 꼬리
+        t = i / 21
+        a = math.radians(-80 + 150 * t)
+        tail.append(sphere(0.05 - 0.012 * t, (0.30 + 0.52 * t + 0.10 * math.sin(a), 0.15, -0.58 - 0.16 * math.sin(math.pi * t) + 0.30 * t * t), 12, 8))
+    tl = merge(tail, black, voxel=0.015, smooth=4)
+    objs.append(tl)
+    tip = drop(0.09, 0.20, 0, (0.93, 0.15, -0.30), ys=0.6); tip.rotation_euler = (0, math.radians(35), 0)
+    objs.append(finish(tip, black, 0, subsurf=1))
+    group(objs, rot=(math.radians(-4), 0, math.radians(-14)), loc=(0, 0, 0.02), scale=0.78)
+
+
 ICONS = {"dumbbell": dumbbell, "kettlebell": kettlebell, "medal": medal,
          "flame": flame, "apple": apple, "calendar": calendar,
-         "chart": chart, "scale": scale, "clipboard": clipboard, "target": target, "arm": arm}
+         "chart": chart, "scale": scale, "clipboard": clipboard, "target": target, "arm": arm, "musclemap": musclemap, "pumping": pumping}
 
 if __name__ == "__main__":
     names = [a for a in sys.argv[1:] if a in ICONS] or list(ICONS)

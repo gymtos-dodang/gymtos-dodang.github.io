@@ -1,7 +1,10 @@
   /* ---------------- 식단 */
   /* M.diet: null = 준비 중 / 문자열 = 그대로 / 객체 = 종이 다이어트 식단표(2026-10-21 표준 틀)와 같은 구성 (2026-11-05) */
+  /* 2027-01-01 장동욱 "1,2 ㄱㄱ"(음식 그림 31종을 블렌더 3D로) — assets/food3d/<id>.webp(만드는 코드 _tools/make_food3d.py → fpost), 예전 그림 assets/food/<id>.png는 그대로 둠(F3D에서 빼면 예전 그림) */
+  var F3D = {}; "rice_white rice_brown rice_mixed sweet_potato potato pumpkin oatmeal bagel bread banana pasta tteok chicken tender thigh beef pork fish salmon mackerel shrimp squid tofu egg egg_white shaker almond walnut avocado olive_oil peanut_butter".split(" ").forEach(function (k) { F3D[k] = 1; });
+  function food3(key) { return F3D[key] ? BASE + "food3d/" + key + ".webp" : BASE + "food/" + key + ".png"; }
   function foodImg(key, cls) {
-    var src = /^ic_/.test(key) ? BASE + "food/" + THEME + "/" + key + ".png" : BASE + "food/" + key + ".png";
+    var src = /^ic_/.test(key) ? BASE + "food/" + THEME + "/" + key + ".png" : food3(key);
     return '<img class="' + (cls || "fd-img") + '" src="' + src + '" alt="" loading="lazy">';
   }
   /* ===== 내 식단 짜기 (2026-11-18 장동욱 "식단 항목 리메이크 — 인바디 올리면 계산해서 식단 항목을 골라 주고, 회원이 선택해서 자율적으로 짜게, 목적은 다이어트·벌크·유지로 칼로리 기준")
@@ -104,7 +107,7 @@
     fill(DB_F, 2, o.fn, "f", o.fs);
     return o;
   }
-  function dbIcon(id) { var f = dbFind(DB_P, id); return '<img src="' + BASE + 'food/' + (f && f.img || id) + '.png" alt="" loading="lazy">'; }
+  function dbIcon(id) { var f = dbFind(DB_P, id); return '<img src="' + food3(f && f.img || id) + '" alt="" loading="lazy">'; }
   function dbBuilder() {
     if (IB_ON && !ibData && !DB_IBSYNC) { DB_IBSYNC = 1; try { ibData = JSON.parse(localStorage.getItem(IB_KEY) || "null"); } catch (e) {} ibSync(); }
     DB_IBDRAWN = dbIbSig();
