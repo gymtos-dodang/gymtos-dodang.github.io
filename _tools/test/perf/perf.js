@@ -30,7 +30,7 @@
     try { Object.defineProperty(w.navigator, "serviceWorker", { value: { register: function () { return Promise.resolve(); }, addEventListener: function () {}, controller: null }, configurable: true }); } catch (e) {}
     w.__err = []; w.addEventListener("error", function (e) { w.__err.push(String(e.message || e.target && (e.target.src || e.target.href)).slice(0, 160)); }, true);
     w.__lt = []; try { new w.PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { w.__lt.push([e.startTime, e.duration]); }); }).observe({ entryTypes: ["longtask"] }); } catch (e) {}
-    w.__P = P;
+    w.__P = P; w.__mk = []; w.__MK = function (n) { w.__mk.push(n.slice(0, 2) + "@" + Math.round(w.performance.now() - w.__a0)); };
   }
   var DAYS = (function () { var o = {}, n = new Date(); for (var i = 0; i < 200; i++) { var d = new Date(n.getFullYear(), n.getMonth(), n.getDate() - i); if (i && d.getDay() % 6) o[ymd(d)] = "19:30"; } return o; })();
   var ALL = [];
@@ -83,8 +83,8 @@
     var A = V ? location.origin + "/_tools/test/perf/" + V + "/" : location.origin + "/assets/", html, ls, path;
     if (kind === "m") {
       var ww = {}; new Function("window", await get("/coach-tqqnlh/members.js"))(ww);   /* 목록 첫 회원 노트의 루틴·복습지 모양만 빌림(이름은 가림) */
-      var base = "/m/" + ww.COACH_MEMBERS[0] + "/"; html = await get(base + "index.html"); path = "/m/bench-000000/" + (Q.get("h") || "#home");
-      var data = await get(base + "data.js"), nm = new Function("window", data + ";return window.MEMBER")({}).name, hide = function (x) { return x.split(nm).join("홍길동").split(nm.slice(1) + "님").join("길동님"); };
+      var base = "/m/" + ww.COACH_MEMBERS[0] + "/"; html = await get(V && V_HAS.m ? "/_tools/test/perf/" + V + "/m.html" : base + "index.html"); path = "/m/bench-000000/" + (Q.get("h") || "#home");
+      var data = await get(base + "data.js"), nm = new Function("window", data + ";return window.MEMBER")({}).name, hide = function (x) { return x.split(nm).join("홍길동").split(nm.slice(1) + "님").join("길동님").replace(/"media\//g, '"' + base + "media/"); };
       html = hide(html).replace('<script src="data.js"></script>', "<script>" + hide(data).replace(/<\/script/g, "<\\/script") + ";" + (SEX ? "window.MEMBER.sex='" + (SEX === "F" ? "F" : "M") + "';document.documentElement.setAttribute('data-sex',window.MEMBER.sex);" : "") + "</scr" + "ipt>");
       html = html.replace(/\.\.\/\.\.\/assets\//g, "/assets/");
       ls = mem({ "ptnote:tour": "done", "ptnote:bench-000000:tour": "done", "ptnote:bench-000000:instx": "1", "ptnote:bench-000000:wn": "9999", "ptnote:theme": DARK ? "dark" : "light" });
@@ -97,6 +97,7 @@
       html = html.replace('<script src="members.js"></script>', '<script src="/coach-tqqnlh/members.js"></script>').replace(/url\(\.\.\/assets/g, "url(/assets");
       ls = R.ls || mem({ "ptnote:theme": DARK ? "dark" : "light" }); R.ls = ls;
     }
+    if (kind === "m" && Q.get("co") === "1") CO = 1;
     if (V) html = html.replace(/\/assets\/(app\.js|style\.css|v3\.css|memo\.js|site\.js|exicons\.js)\?v=\w+/g, function (m, n) { return (V_HAS[n] ? A + n : "/assets/" + n) + "?v=" + V; });
     /* app.js는 글자로 받아 안에 넣어 돌림(시험용 파일도 그림·글꼴은 진짜 /assets/ 것을 쓰게) */
     html = html.replace(/<script src="([^"]*\/app\.js[^"]*)"><\/script>/, function () { return "<script>window.__a0=performance.now();window.__SRC();window.__a1=performance.now()</scr" + "ipt>"; });
@@ -104,7 +105,7 @@
       var D = "/_tools/test/perf/" + V + "/", src;
       if (PROF) {
         var list = ["00-core", "01-pet", "02-journey-attend", "03-body-inbody-eyebody", "04-badge-musclemap-report", "05-growth-log-rank", "06-home-sticker-notice", "06-v3-home", "06-v3-tabs", "07-forms", "08-routine-wk2", "09-class-mode-wk2edit", "10-diet", "11-routine-edit", "12-usage", "12-yearend", "13-router-tour-start"];
-        src = instr((await Promise.all(list.map(function (n) { return get((V && V_HAS.src ? D + "src/" : "/_src/app/") + n + ".js"); }))).join(""));
+        src = instr((await Promise.all(list.map(function (n) { return get((V && V_HAS.src ? D + "src/" : "/_src/app/") + n + ".js").then(function (t) { return n === "00-core" ? t : ";window.__MK('" + n + "');\n" + t; }); }))).join(""));
       } else src = await get(V && V_HAS["app.js"] ? D + "app.js" : "/assets/app.js");
       src = src.replace("document.currentScript", '({src:"' + location.origin + '/assets/app.js?v=' + (V || "live") + '"})');
       if (V && V_HAS["v3.css"]) src = src.replace('"v3.css"', '"../_tools/test/perf/' + V + '/v3.css"');
@@ -113,19 +114,21 @@
     var nf = document.createElement("iframe"); nf.id = "f"; nf.src = "blank.html"; f.replaceWith(nf); f = nf;
     await new Promise(function (r) { nf.onload = r; }); nf.onload = null;
     W = nf.contentWindow; var doc = W.document; doc.open(); W = nf.contentWindow; W.history.replaceState(null, "", path); prep(W, ls);
+    if (CO) { W.sessionStorage.setItem("ptcoach", "/coach-tqqnlh/"); ls.setItem("ptcoach", "/coach-tqqnlh/"); }
     W.__SRC = function () { var s = W.document.createElement("script"); s.textContent = R.src; W.document.head.appendChild(s); };
     var t0 = W.performance.now(), b = {}; W.__t0 = t0; W.__lt.length = 0;
     doc.write(html); doc.close();
     var ready = kind === "m" ? function () { return W.__a1 && q("#view") && q("#view").firstElementChild; } : function () { return q(".mcard"); };
     while (!ready()) { if (W.performance.now() - t0 > 20000) break; await sleep(4); }
     await paint(W); b["첫 화면"] = Math.round(W.performance.now() - t0);
-    if (kind === "m") { b["app.js 돌리기"] = Math.round(W.__a1 - W.__a0); b["app.js 시작"] = Math.round(W.__a0 - t0); if (PROF) b["함수"] = diffP({}); }
+    if (kind === "m") { b["app.js 돌리기"] = Math.round(W.__a1 - W.__a0); b["app.js 시작"] = Math.round(W.__a0 - t0); if (PROF) { b["함수"] = diffP({}); b["파일"] = W.__mk.join(" "); } }
     await sleep(2500 + NET);
+    if (kind === "m") { await sleep(700); Array.prototype.forEach.call(W.document.querySelectorAll(".bgpop-wrap, .npop-wrap, .npop"), function (x) { x.remove(); }); }
     var s = 0, m = 0; W.__lt.forEach(function (x) { s += x[1]; m = Math.max(m, x[1]); }); b["긴 일 합"] = Math.round(s); b["긴 일 최대"] = Math.round(m); b["긴 일"] = W.__lt.map(function (x) { return Math.round(x[0] - t0) + "+" + Math.round(x[1]); }).join(" ");
     var byt = 0, n = 0; W.performance.getEntriesByType("resource").forEach(function (e) { byt += e.transferSize || e.encodedBodySize || 0; n++; }); b["받은 파일"] = n + "개"; b["칸 수"] = W.document.getElementsByTagName("*").length;
     return b;
   }
-  var V_HAS = {};
+  var V_HAS = {}, CO = 0;
   async function member() {
     R.boot = await open("m"); show();
     if (Q.get("h")) { await idle(Q.get("h")); return; }
@@ -158,7 +161,7 @@
   (async function () {
     try {
       R.cal = calib() + "/" + calib() + "ms";
-      if (V) { var hv = await Promise.all(["app.js", "style.css", "v3.css", "src/00-core.js"].map(function (n) { return fetch(V + "/" + n, { method: "HEAD" }).then(function (r) { return r.ok; }); })); V_HAS = { "app.js": hv[0], "style.css": hv[1], "v3.css": hv[2], src: hv[3] }; }
+      if (V) { var hv = await Promise.all(["app.js", "style.css", "v3.css", "src/00-core.js", "m.html"].map(function (n) { return fetch(V + "/" + n, { method: "HEAD" }).then(function (r) { return r.ok; }); })); V_HAS = { "app.js": hv[0], "style.css": hv[1], "v3.css": hv[2], src: hv[3], m: hv[4] }; }
       if (T === "c") await coach(); else await member();
     } catch (e) { R.ops.push(["멈춤: " + (e && e.stack || e)]); }
     R.end = 1; show();
