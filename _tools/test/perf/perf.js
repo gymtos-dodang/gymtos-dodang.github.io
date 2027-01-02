@@ -42,7 +42,7 @@
     return { ok: true, days: DAYS, kv: { "x": 1 }, routine: null };
   }
   var ROS = []; for (var ri = 0; ri < 12; ri++) ROS.push({ slug: "bench" + ri, name: "가나" + "다라마바사아자차카타파하".charAt(ri), sex: ri % 2 ? "F" : "M", goal: "체력 향상", start: "2026-0" + (ri % 9 + 1) + "-15" });
-  function paint(w) { return new Promise(function (r) { w.requestAnimationFrame(function () { var c = new MessageChannel(); c.port1.onmessage = function () { r(w.performance.now()); }; c.port2.postMessage(0); }); }); }
+  function paint(w) { return new Promise(function (r) { w.requestAnimationFrame(function () { if (Q.get("ff")) { w.document.body.offsetHeight; return r(w.performance.now()); } /* ff=1: 첫 그림(배치까지)만 */ var c = new MessageChannel(); c.port1.onmessage = function () { r(w.performance.now()); }; c.port2.postMessage(0); }); }); }
   function get(u) { return fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.text(); }); }
   function instr(src) {   /* 맨 위 함수마다 걸린 시간(안에서 부른 것 포함) */
     return src.replace(/^  (async )?function (\w+)\(([^)]*)\) \{/gm, function (m, a, n) {
@@ -137,6 +137,7 @@
     await idle("홈");
     var tabs = Array.prototype.map.call(W.document.querySelectorAll(".tabs a"), function (a) { return a.getAttribute("href"); });
     for (var r = 1; r <= 2; r++) for (var i = 1; i <= tabs.length; i++) { var h = tabs[i % tabs.length]; await op("탭 " + h + " " + r + "번째", clk('.tabs a[href="' + h + '"]'), { nav: 1 }); if (r === 1) await idle(h); }
+    if (Q.get("tabs")) return;
     await op("홈 → 출석하기", clk("#attBtn")); await op("출석 빼기", clk("#attBtn"));
     await op("펌핑이 열기", clk(".pump-fab")); await op("펌핑이 닫기", clk(".pump-fab"));
     await op("운동 탭으로", clk('.tabs a[data-tab="routine"]'), { nav: 1 });
