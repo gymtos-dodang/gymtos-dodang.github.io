@@ -1166,9 +1166,9 @@
   window.addEventListener("hashchange", function () { route(); tourMaybe(); wnMaybe(); });
   route(); tourMaybe(); wnMaybe();
   cmemoFill();
-  (function () {   /* 로딩 화면 걷기 — 앱 아이콘으로 열었을 때 0.6초는 보이게, 그 밖(아이패드 칸 안·안내서 데모)은 바로 */
+  (function () {   /* 로딩 화면 걷기 — 앱 아이콘으로 열었을 때 0.3초는 보이게(2027-01-02 장동욱 "0.3초로 줄이기", 전엔 1초), 그 밖(아이패드 칸 안·안내서 데모)은 바로 */
     var t0 = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now();
-    var wait = window.self !== window.top || DEMO ? 0 : Math.max(0, 1000 - (Date.now() - t0));
+    var wait = window.self !== window.top || DEMO ? 0 : Math.max(0, 300 - (Date.now() - t0));
     setTimeout(function () { document.body.classList.add("ready"); }, wait);
   })();
   nDot();

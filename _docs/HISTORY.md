@@ -756,4 +756,4 @@ _tools/anatomy_v4.py  인체모형 v4 (자극 부위 그림, 2026-11-16 — v3 �
 - 통합노트: 12/18에 회색 뼈대를 넣은 뒤 `list.children.length` 조건 때문에 기억해 둔 화면이 한 번도 안 떴음 → `.mcard`가 없으면 띄움. 옛 출석으로 순위를 창고에 올리지 않게 rankPub은 다 받은 뒤(final)에만. 회원 노트 첫 화면을 미리 저장(warmNotes, 회원당 5KB쯤).
 - 회원 노트: wkMon 하루 기억, 복습지 이름 표 formIx, rMemo(한 번 그리는 동안만), alignText 모아서 재기, 나 탭 두 번에 나눠 그리기(LATER → laterSet, #goal-badges·#goal-rank·뒤로 가기는 한 번에), 종목 사전 아이콘은 보이는 줄만, v3.css를 html에 직접, 구글 글꼴은 화면을 막지 않게.
 - app.js 압축은 이번에 esbuild 대신 terser로 함(결과 형식 같음, .built도 맞춤). 다음에 build_app.py를 돌리면 평소대로 esbuild.
-- 안 바꾼 것: 앱으로 열 때 로고 화면 최소 1초(일부러 넣은 것).
+- 로고 화면(앱으로 열 때): 최소 1초 → 0.3초(같은 날 장동욱 "0.3초로 줄이기"). 13-router의 300, 아이콘·글자 등장 움직임도 0.6~0.8초 → 0.25초(style.css spIcon·spTxt)로 맞춰 중간에 끊기지 않게.
