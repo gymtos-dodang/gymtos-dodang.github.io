@@ -1,0 +1,166 @@
+/* PT노트 속도 재기 (2027-01-02, 개발용) — 진짜 기록은 안 건드림: 저장소(localStorage)는 메모리 가짜, 창고(script.google.com)는 가짜 대답, 회원 이름은 가림.
+   주소: ?t=m 회원 노트 / ?t=c 선생님 페이지 · &v=<폴더> 시험용 파일(이 폴더 아래) · &prof=1 함수별 시간 · &net=300 창고 대답 ms · &snap=0 저장본 없이 · &go=<화면> 한 곳만 · &sex=F */
+(function () {
+  "use strict";
+  var Q = new URLSearchParams(location.search), T = Q.get("t") || "m", V = Q.get("v") || "", PROF = Q.get("prof") === "1", NET = +(Q.get("net") || 300), SEX = Q.get("sex") || "";
+  var DARK = Q.get("dark") === "1", SHOT = Q.get("shot") || "";
+  if (!/^[\w-]*$/.test(V)) V = "";
+  var out = document.getElementById("out"), f = document.getElementById("f"), W, R = { ops: [] }, P = {};
+  function log(x) { out.textContent = x; }
+  function ymd(d) { var p = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+  function calib() { var t = performance.now(), x = 0; for (var i = 0; i < 2e7; i++) x = (x * 31 + i) | 0; return Math.round(performance.now() - t) + (x === 1 ? 1 : 0); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function mem(init) {
+    var m = Object.assign(Object.create(null), init);
+    return { getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; }, clear: function () { m = Object.create(null); }, key: function (i) { return Object.keys(m)[i] || null; }, get length() { return Object.keys(m).length; }, _m: function () { return m; } };
+  }
+  function prep(w, ls) {   /* 앱보다 먼저: 가짜 저장소·가짜 창고 */
+    Object.defineProperty(w, "localStorage", { value: ls, configurable: true });
+    Object.defineProperty(w, "sessionStorage", { value: mem({}), configurable: true });
+    var real = w.fetch.bind(w);
+    w.fetch = function (u, o) {
+      var s = String(u && u.url || u);
+      if (/script\.google\.com/.test(s)) return sleep(NET).then(function () {
+        var b = store(s, o && o.body); return { ok: true, status: 200, json: function () { return Promise.resolve(JSON.parse(JSON.stringify(b))); }, text: function () { return Promise.resolve(JSON.stringify(b)); } };
+      });
+      if (!/^(https?:)?\/\//.test(s) || s.indexOf(location.origin) === 0) return real(u, o);
+      return Promise.reject(new Error("blocked"));
+    };
+    w.navigator.sendBeacon = function () { return true; };
+    try { Object.defineProperty(w.navigator, "serviceWorker", { value: { register: function () { return Promise.resolve(); }, addEventListener: function () {}, controller: null }, configurable: true }); } catch (e) {}
+    w.__err = []; w.addEventListener("error", function (e) { w.__err.push(String(e.message || e.target && (e.target.src || e.target.href)).slice(0, 160)); }, true);
+    w.__lt = []; try { new w.PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { w.__lt.push([e.startTime, e.duration]); }); }).observe({ entryTypes: ["longtask"] }); } catch (e) {}
+    w.__P = P;
+  }
+  var DAYS = (function () { var o = {}, n = new Date(); for (var i = 0; i < 200; i++) { var d = new Date(n.getFullYear(), n.getMonth(), n.getDate() - i); if (i && d.getDay() % 6) o[ymd(d)] = "19:30"; } return o; })();
+  var ALL = [];
+  function store(u, body) {
+    if (body) { var b = {}; try { b = JSON.parse(body); } catch (e) {} return { ok: true, kv: {} }; }
+    if (/[?&]a=all/.test(u)) { var a = {}; ALL.forEach(function (s, i) { var dd = {}; Object.keys(DAYS).forEach(function (k, j) { if ((j + i) % 3) dd[k] = DAYS[k]; }); a[s] = { days: dd, routine: null, kv: {}, st: { ml: {}, md: {}, eb: [], ib: [] } }; }); return { ok: true, all: a }; }
+    if (/m=roster-list/.test(u)) return { ok: true, kv: { "pub:m:roster-list:members": ROS } };
+    return { ok: true, days: DAYS, kv: { "x": 1 }, routine: null };
+  }
+  var ROS = []; for (var ri = 0; ri < 12; ri++) ROS.push({ slug: "bench" + ri, name: "가나" + "다라마바사아자차카타파하".charAt(ri), sex: ri % 2 ? "F" : "M", goal: "체력 향상", start: "2026-0" + (ri % 9 + 1) + "-15" });
+  function paint(w) { return new Promise(function (r) { w.requestAnimationFrame(function () { var c = new MessageChannel(); c.port1.onmessage = function () { r(w.performance.now()); }; c.port2.postMessage(0); }); }); }
+  function get(u) { return fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.text(); }); }
+  function instr(src) {   /* 맨 위 함수마다 걸린 시간(안에서 부른 것 포함) */
+    return src.replace(/^  (async )?function (\w+)\(([^)]*)\) \{/gm, function (m, a, n) {
+      if (n === "instr") return m;
+      return "  function " + n + "() { var _t = performance.now(), _p = window.__P; try { return " + n + "__.apply(this, arguments); } finally { var _e = _p[" + JSON.stringify(n) + "] || (_p[" + JSON.stringify(n) + "] = [0, 0]); _e[0] += performance.now() - _t; _e[1]++; } }\n" + m.replace("function " + n + "(", "function " + n + "__(");
+    });
+  }
+  function snapP() { var o = {}; Object.keys(P).forEach(function (k) { o[k] = P[k].slice(); }); return o; }
+  function diffP(a) { return Object.keys(P).map(function (k) { var z = a[k] || [0, 0]; return [k, P[k][0] - z[0], P[k][1] - z[1]]; }).filter(function (x) { return x[1] >= 2; }).sort(function (x, y) { return y[1] - x[1]; }).slice(0, 14).map(function (x) { return x[0] + " " + x[1].toFixed(0) + "ms×" + x[2]; }).join(", "); }
+
+  async function op(name, fn, o) {   /* 누른 순간 → 바뀐 화면이 그려질 때까지(resp), 그 뒤 1초 안의 긴 일(late) */
+    o = o || {}; var w = W, p0 = PROF && snapP(), t0 = w.performance.now(), h0 = w.location.hash, hp = null;
+    if (o.nav) hp = new Promise(function (r) { var k = setTimeout(r, 1500); w.addEventListener("hashchange", function h() { w.removeEventListener("hashchange", h); clearTimeout(k); r(); }); });
+    var ok = fn(); var sync = w.performance.now() - t0;
+    if (ok === false) { R.ops.push([name, "없음"]); return; }
+    if (hp) await hp; var js = w.performance.now() - t0;
+    var t1 = await paint(w), pr = PROF ? diffP(p0) : "";
+    await sleep(o.wait || 1000);
+    var late = w.__lt.filter(function (x) { return x[0] > t1 - 5; }), sum = 0, mx = 0; late.forEach(function (x) { sum += x[1]; mx = Math.max(mx, x[1]); });
+    R.ops.push([name, Math.round(js), Math.round(t1 - t0), Math.round(mx), Math.round(sum), w.document.getElementsByTagName("*").length]);
+    if (pr) R.ops.push(["   ↳ " + pr]);
+    show();
+  }
+  function q(s) { return W.document.querySelector(s); }
+  function clk(s, n) { return function () { var e = typeof s === "string" ? W.document.querySelectorAll(s)[n || 0] : s; if (!e) return false; e.click(); }; }
+  function hash(h) { return function () { if (W.location.hash === h) return false; W.location.hash = h; }; }
+  async function idle(name) {
+    var w = W, n = 0, last = w.performance.now(), t0 = last, mx = 0; w.__lt.length = 0;
+    await new Promise(function (r) { w.requestAnimationFrame(function k(t) { var x = w.performance.now(); mx = Math.max(mx, x - last); last = x; n++; if (x - t0 < 2000) w.requestAnimationFrame(k); else r(); }); });
+    var an = w.document.getAnimations ? w.document.getAnimations() : [], run = an.filter(function (a) { return a.playState === "running"; }), by = {};
+    run.forEach(function (a) { var k = a.animationName || "transition"; by[k] = (by[k] || 0) + 1; });
+    var bf = 0, fl = 0; Array.prototype.forEach.call(w.document.querySelectorAll("body *"), function (e) { var c = w.getComputedStyle(e); if ((c.backdropFilter || c.webkitBackdropFilter || "none") !== "none") bf++; if (c.filter !== "none") fl++; });
+    R.ops.push([name + " 가만히: 초당 " + Math.round(n / 2) + "장, 제일 긴 멈춤 " + Math.round(mx) + "ms, 움직임 " + run.length + "개 " + JSON.stringify(by) + ", 블러 " + bf + " 필터 " + fl]); show();
+  }
+  function show() {
+    log("기계 " + R.cal + " · " + T + " v=" + (V || "live") + " net=" + NET + "\n열기: " + JSON.stringify(R.boot) + "\n[이름, 코드ms, 화면ms, 뒤 긴 일 최대, 뒤 긴 일 합, 칸 수]\n" + R.ops.map(function (x) { return x.length > 1 ? JSON.stringify(x) : x[0]; }).join("\n") + "\n오류: " + JSON.stringify(W && W.__err) + (R.end ? "\n== 끝 ==" : "\n…"));
+  }
+  async function open(kind) {
+    var A = V ? location.origin + "/_tools/test/perf/" + V + "/" : location.origin + "/assets/", html, ls, path;
+    if (kind === "m") {
+      var ww = {}; new Function("window", await get("/coach-tqqnlh/members.js"))(ww);   /* 목록 첫 회원 노트의 루틴·복습지 모양만 빌림(이름은 가림) */
+      var base = "/m/" + ww.COACH_MEMBERS[0] + "/"; html = await get(base + "index.html"); path = "/m/bench-000000/" + (Q.get("h") || "#home");
+      var data = await get(base + "data.js"), nm = new Function("window", data + ";return window.MEMBER")({}).name, hide = function (x) { return x.split(nm).join("홍길동").split(nm.slice(1) + "님").join("길동님"); };
+      html = hide(html).replace('<script src="data.js"></script>', "<script>" + hide(data).replace(/<\/script/g, "<\\/script") + ";" + (SEX ? "window.MEMBER.sex='" + (SEX === "F" ? "F" : "M") + "';document.documentElement.setAttribute('data-sex',window.MEMBER.sex);" : "") + "</scr" + "ipt>");
+      html = html.replace(/\.\.\/\.\.\/assets\//g, "/assets/");
+      ls = mem({ "ptnote:tour": "done", "ptnote:bench-000000:tour": "done", "ptnote:bench-000000:instx": "1", "ptnote:bench-000000:wn": "9999", "ptnote:theme": DARK ? "dark" : "light" });
+      R.M = new Function("window", data + ";return window.MEMBER")({});
+      var d = {}, k = Object.keys(DAYS), rd = R.M.routine && R.M.routine.days || [];
+      k.forEach(function (x, i) { var it = (rd[i % Math.max(1, rd.length)] || {}).items || []; if (it.length) d[x] = it.map(function (t) { var kg = 0; (t.sets || []).forEach(function (s) { if (+s[1] > kg) kg = +s[1]; }); return [t.name, Math.round(kg * (1 - i / 500)) || null, (t.sets || []).length]; }); });
+      ls.setItem("ptnote:bench-000000:log", JSON.stringify({ d: d, f: {} })); ls.setItem("ptnote:bench-000000:att", JSON.stringify(k)); ls.setItem("ptnote:bench-000000:attT", JSON.stringify(DAYS));
+    } else {
+      html = await get(V ? "/_tools/test/perf/" + V + "/coach.html" : "/coach-tqqnlh/index.html"); path = "/coach-tqqnlh/";
+      html = html.replace('<script src="members.js"></script>', '<script src="/coach-tqqnlh/members.js"></script>').replace(/url\(\.\.\/assets/g, "url(/assets");
+      ls = R.ls || mem({ "ptnote:theme": DARK ? "dark" : "light" }); R.ls = ls;
+    }
+    if (V) html = html.replace(/\/assets\/(app\.js|style\.css|v3\.css|memo\.js|site\.js|exicons\.js)\?v=\w+/g, function (m, n) { return (V_HAS[n] ? A + n : "/assets/" + n) + "?v=" + V; });
+    /* app.js는 글자로 받아 안에 넣어 돌림(시험용 파일도 그림·글꼴은 진짜 /assets/ 것을 쓰게) */
+    html = html.replace(/<script src="([^"]*\/app\.js[^"]*)"><\/script>/, function () { return "<script>window.__a0=performance.now();window.__SRC();window.__a1=performance.now()</scr" + "ipt>"; });
+    if (kind === "m") {
+      var D = "/_tools/test/perf/" + V + "/", src;
+      if (PROF) {
+        var list = ["00-core", "01-pet", "02-journey-attend", "03-body-inbody-eyebody", "04-badge-musclemap-report", "05-growth-log-rank", "06-home-sticker-notice", "06-v3-home", "06-v3-tabs", "07-forms", "08-routine-wk2", "09-class-mode-wk2edit", "10-diet", "11-routine-edit", "12-usage", "12-yearend", "13-router-tour-start"];
+        src = instr((await Promise.all(list.map(function (n) { return get((V && V_HAS.src ? D + "src/" : "/_src/app/") + n + ".js"); }))).join(""));
+      } else src = await get(V && V_HAS["app.js"] ? D + "app.js" : "/assets/app.js");
+      src = src.replace("document.currentScript", '({src:"' + location.origin + '/assets/app.js?v=' + (V || "live") + '"})');
+      if (V && V_HAS["v3.css"]) src = src.replace('"v3.css"', '"../_tools/test/perf/' + V + '/v3.css"');
+      R.src = src;
+    }
+    var nf = document.createElement("iframe"); nf.id = "f"; nf.src = "blank.html"; f.replaceWith(nf); f = nf;
+    await new Promise(function (r) { nf.onload = r; }); nf.onload = null;
+    W = nf.contentWindow; var doc = W.document; doc.open(); W = nf.contentWindow; W.history.replaceState(null, "", path); prep(W, ls);
+    W.__SRC = function () { var s = W.document.createElement("script"); s.textContent = R.src; W.document.head.appendChild(s); };
+    var t0 = W.performance.now(), b = {}; W.__t0 = t0; W.__lt.length = 0;
+    doc.write(html); doc.close();
+    var ready = kind === "m" ? function () { return W.__a1 && q("#view") && q("#view").firstElementChild; } : function () { return q(".mcard"); };
+    while (!ready()) { if (W.performance.now() - t0 > 20000) break; await sleep(4); }
+    await paint(W); b["첫 화면"] = Math.round(W.performance.now() - t0);
+    if (kind === "m") { b["app.js 돌리기"] = Math.round(W.__a1 - W.__a0); b["app.js 시작"] = Math.round(W.__a0 - t0); if (PROF) b["함수"] = diffP({}); }
+    await sleep(2500 + NET);
+    var s = 0, m = 0; W.__lt.forEach(function (x) { s += x[1]; m = Math.max(m, x[1]); }); b["긴 일 합"] = Math.round(s); b["긴 일 최대"] = Math.round(m); b["긴 일"] = W.__lt.map(function (x) { return Math.round(x[0] - t0) + "+" + Math.round(x[1]); }).join(" ");
+    var byt = 0, n = 0; W.performance.getEntriesByType("resource").forEach(function (e) { byt += e.transferSize || e.encodedBodySize || 0; n++; }); b["받은 파일"] = n + "개"; b["칸 수"] = W.document.getElementsByTagName("*").length;
+    return b;
+  }
+  var V_HAS = {};
+  async function member() {
+    R.boot = await open("m"); show();
+    if (Q.get("h")) { await idle(Q.get("h")); return; }
+    await idle("홈");
+    var tabs = Array.prototype.map.call(W.document.querySelectorAll(".tabs a"), function (a) { return a.getAttribute("href"); });
+    for (var r = 1; r <= 2; r++) for (var i = 1; i <= tabs.length; i++) { var h = tabs[i % tabs.length]; await op("탭 " + h + " " + r + "번째", clk('.tabs a[href="' + h + '"]'), { nav: 1 }); if (r === 1) await idle(h); }
+    await op("홈 → 출석하기", clk("#attBtn")); await op("출석 빼기", clk("#attBtn"));
+    await op("펌핑이 열기", clk(".pump-fab")); await op("펌핑이 닫기", clk(".pump-fab"));
+    await op("운동 탭으로", clk('.tabs a[data-tab="routine"]'), { nav: 1 });
+    await op("종목 열기", clk(".w2c[data-w2i]"), { wait: 1300 }); await op("종목 닫기", clk(".w2ov [data-w2x]"), { wait: 1300 });
+    await op("종목 ✓", clk(".exchk"), { wait: 1500 }); await op("종목 ✓ 풀기", clk(".exchk"), { wait: 1500 });
+    await op("운동 시작", clk('[data-w2go="run"]'), { wait: 1300 });
+    await op("무게 +", clk('[data-v3e="k+"]')); await op("세트 끝냈어요 1", clk("[data-v3n]"), { wait: 1500 }); await op("세트 끝냈어요 2", clk("[data-v3n]"), { wait: 1500 });
+    await op("순서 열기", clk("[data-v3o]")); await op("순서 닫기", clk("[data-v3sx]")); await op("나가기", clk(".w2ov [data-w2x]"), { wait: 1300 });
+    var fm = R.M.forms && R.M.forms[0];
+    var hs = ["#forms", fm ? "#form-" + fm.id : "#forms", "#log", "#growth", "#log", "#muscle", "#body", "#notice", "#diet-guide", "#goal-badges", "#routine-mon", "#routine-tue", "#home"];
+    for (var j = 0; j < hs.length; j++) await op("화면 " + hs[j].replace(/form-.*/, "form-(첫 복습지)"), hash(hs[j]), { nav: 1, wait: 1200 });
+  }
+  async function coach() {
+    var ms = await get("/coach-tqqnlh/members.js"); var ww = {}; new Function("window", ms)(ww); ALL = ww.COACH_MEMBERS.concat(ROS.map(function (r) { return r.slug; }));
+    R.boot = { "처음": await open("c") }; show(); R.boot["다시 열기"] = await open("c"); show();
+    await idle("통합노트 오늘");
+    for (var r = 1; r <= 2; r++) for (var k of ["list", "rec", "more", "today"]) { await op("탭 " + k + " " + r, clk('.c6-nav [data-tab="' + k + '"]')); if (r === 1) await idle(k); }
+    await op("회원 탭", clk('.c6-nav [data-tab="list"]')); await op("회원 정보 열기", clk(".mcard [data-info]")); await op("회원 정보 닫기", clk(".msh-bg"));
+    await op("회원 찾기 글자", function () { var i = q("#q"); i.value = "가"; i.dispatchEvent(new W.Event("input", { bubbles: true })); }); await op("찾기 지우기", clk("#qclear"));
+    await op("거르기 출석", clk(".fchips button", 1)); await op("거르기 전체", clk(".fchips button", 0)); await op("줄로 보기", clk("#vw")); await op("아이콘으로", clk("#vw"));
+    await op("기록 탭", clk('.c6-nav [data-tab="rec"]')); await op("출석 순위", clk('[data-rec="rank"]')); await op("기능 사용", clk('[data-rec="use"]')); await op("식단 인바디", clk('[data-rec="rep"]'));
+    await op("더보기", clk('.c6-nav [data-tab="more"]')); await op("전체 공지 창", clk('[data-sh="bn"]'));
+  }
+  (async function () {
+    try {
+      R.cal = calib() + "/" + calib() + "ms";
+      if (V) { var hv = await Promise.all(["app.js", "style.css", "v3.css", "src/00-core.js"].map(function (n) { return fetch(V + "/" + n, { method: "HEAD" }).then(function (r) { return r.ok; }); })); V_HAS = { "app.js": hv[0], "style.css": hv[1], "v3.css": hv[2], src: hv[3] }; }
+      if (T === "c") await coach(); else await member();
+    } catch (e) { R.ops.push(["멈춤: " + (e && e.stack || e)]); }
+    R.end = 1; show();
+  })();
+})();
