@@ -54,12 +54,13 @@
   function diffP(a) { return Object.keys(P).map(function (k) { var z = a[k] || [0, 0]; return [k, P[k][0] - z[0], P[k][1] - z[1]]; }).filter(function (x) { return x[1] >= 2; }).sort(function (x, y) { return y[1] - x[1]; }).slice(0, 14).map(function (x) { return x[0] + " " + x[1].toFixed(0) + "ms×" + x[2]; }).join(", "); }
 
   async function op(name, fn, o) {   /* 누른 순간 → 바뀐 화면이 그려질 때까지(resp), 그 뒤 1초 안의 긴 일(late) */
-    o = o || {}; var w = W, p0 = PROF && snapP(), t0 = w.performance.now(), h0 = w.location.hash, hp = null;
+    o = o || {}; var w = W, p0 = PROF && snapP(), t0 = w.performance.now(), h0 = w.location.hash, hp = null, fp = null;   /* fp: 앱보다 먼저 줄 서서 첫 그림 순간만 잼(뒤에 이어 붙이는 몫은 빼고) */
+    if (o.nav) w.addEventListener("hashchange", function c() { w.removeEventListener("hashchange", c, true); fp = paint(w); }, true); else fp = paint(w);
     if (o.nav) hp = new Promise(function (r) { var k = setTimeout(r, 1500); w.addEventListener("hashchange", function h() { w.removeEventListener("hashchange", h); clearTimeout(k); r(); }); });
     var ok = fn(); var sync = w.performance.now() - t0;
     if (ok === false) { R.ops.push([name, "없음"]); return; }
     if (hp) await hp; var js = w.performance.now() - t0;
-    var t1 = await paint(w), pr = PROF ? diffP(p0) : "";
+    var t1 = await (fp || paint(w)), pr = PROF ? diffP(p0) : "";
     await sleep(QK ? Math.min(600, o.wait || 500) : o.wait || 1000);
     var late = w.__lt.filter(function (x) { return x[0] > t1 - 5; }), sum = 0, mx = 0; late.forEach(function (x) { sum += x[1]; mx = Math.max(mx, x[1]); });
     R.ops.push([name, Math.round(js), Math.round(t1 - t0), Math.round(mx), Math.round(sum), w.document.getElementsByTagName("*").length]);
