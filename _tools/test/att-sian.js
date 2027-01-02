@@ -10,7 +10,7 @@
   function mem(o) { var m = Object.assign(Object.create(null), o); return { getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; }, clear: function () { m = Object.create(null); }, key: function (i) { return Object.keys(m)[i] || null; }, get length() { return Object.keys(m).length; } }; }
   function get(u) { return fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(u); return r.text(); }); }
   var DAYS = {}, left = ME; for (var i = 0; i < 90; i++) { var d = new Date(NOW - i * 864e5), jan = d.getMonth() === 0; if (d.getDay() === 0 || (jan && (left <= 0 || (ME < 18 && d.getDay() === 3)))) continue; if (!jan && d.getDay() % 2 === 0) continue; if (jan) left--; DAYS[ymd(d)] = "19:30"; }
-  var OT = [["김O수", 16], ["이O영", 14], ["박O준", 14], ["최O희", 11], ["정O우", 10], ["강O민", 10], ["윤O아", 9], ["조O현", 8], ["한O정", 7], ["오O석", 5], ["서O진", 4]];
+  var OT = [["김O수", 16], ["이O영", 14], ["박O준", 13], ["최O희", 11], ["정O우", 10], ["강O민", 10], ["윤O아", 9], ["조O현", 8], ["한O정", 7], ["오O석", 5], ["서O진", 4]];
   if (ST === "new") OT = [["김O수", 2], ["이O영", 1], ["박O준", 1]];
   var RANK = { ym: ymd(new Date(NOW)).slice(0, 7), at: NOW, list: OT.map(function (x, i) { return { s: "x" + i, n: x[0], c: x[1] }; }) };
   function calc() {
@@ -38,17 +38,18 @@
 
   /* ---------- B 이번 달 레이스 */
   function B(R) {
-    var b = up(R), mx = Math.max(R.L[0].c, 4), W = 318, x0 = 18, x1 = W - 20, C = {}, s = "", top = 0;
-    R.L.forEach(function (x) { (C[x.c] = C[x.c] || []).push(x); });
-    var base = 150; Object.keys(C).forEach(function (k) {
-      var X = x0 + (x1 - x0) * k / mx, G = C[k].sort(function (a, b) { return (b.me ? 1 : 0) - (a.me ? 1 : 0); });
-      G.forEach(function (x, i) { var y = base - 24 - i * 33 - (G[0].me && i ? 10 : 0), r = x.me ? 21 : 14.5; if (x.me) y -= 5; top = Math.max(top, i);
-        s += '<g class="' + (x.me ? "me" : x.r === 1 ? "one" : "") + '"><circle cx="' + X.toFixed(1) + '" cy="' + y + '" r="' + r + '"/><text x="' + X.toFixed(1) + '" y="' + (y + (x.me ? 6 : 5)) + '">' + (x.me ? "나" : esc(x.n.charAt(0))) + '</text></g>';
-        if (x.r === 1 && !x.me && !i) s += '<image href="/assets/i3d/medal.webp" x="' + (X - 17) + '" y="' + (y - 52) + '" width="34" height="34"/>'; });
-      s += '<text class="n' + (G[0].me ? " me" : "") + '" x="' + X.toFixed(1) + '" y="' + (base + 26) + '">' + k + '</text>';
+    var mx = Math.max(R.L[0].c, 4), x0 = 20, x1 = 296, base = 128, s = "", P = [];
+    /* 이름(성)은 지금 순위표에 나오는 5등까지와 나만, 나머지는 이름 없는 점 */
+    R.L.slice().sort(function (a, b) { return (b.me ? 1 : 0) - (a.me ? 1 : 0); }).forEach(function (x) {
+      var i = R.L.indexOf(x), nm = x.me || i < 5, rr = x.me ? 22 : nm ? 15 : 8, X = x0 + (x1 - x0) * x.c / mx, y = base - 9 - rr;
+      for (var g = 0; g < 60 && P.some(function (q) { var a = q[0] - X, b = q[1] - y; return a * a + b * b < (q[2] + rr + 2.5) * (q[2] + rr + 2.5); }); g++) y -= 2;
+      P.push([X, y, rr]);
+      s += '<g class="' + (x.me ? "me" : x.r === 1 ? "one" : "") + '"><circle cx="' + X.toFixed(1) + '" cy="' + y + '" r="' + rr + '"/>' + (nm ? '<text x="' + X.toFixed(1) + '" y="' + (y + (x.me ? 6 : 5)) + '">' + (x.me ? "나" : esc(x.n.charAt(0))) + '</text>' : '') + '</g>';
+      if (x.r === 1 && !x.me) s += '<image href="/assets/i3d/medal.webp" x="' + (X - 20) + '" y="' + (y - 57) + '" width="40" height="40"/>';
     });
     var mX = x0 + (x1 - x0) * R.mine / mx, t = R.my === 1 ? "맨 앞에서 달리고 있어요" : "1등까지 " + (R.L[0].c - R.mine) + "번 남았어요";
-    return hd("1월 출석 레이스", "순위표로 보기") + '<div class="v3-card rc"><h3>' + t + '</h3><p>' + R.L.length + '명 중 ' + R.my + '등으로 달리고 있어요</p><svg viewBox="0 0 318 186"><path class="t" d="M8 ' + base + 'H310"/><path class="g" d="M8 ' + base + 'H' + mX.toFixed(1) + '"/>' + s + '</svg><p class="f">숫자는 이번 달 출석 횟수예요</p></div>';
+    s += '<text class="n me" x="' + mX.toFixed(1) + '" y="' + (base + 28) + '">' + R.mine + '회</text>' + (R.my > 1 ? '<text class="n" x="' + x1 + '" y="' + (base + 28) + '">' + R.L[0].c + '회</text>' : '');
+    return hd("1월 출석 레이스", "순위표로 보기") + '<div class="v3-card rc"><h3>' + t + '</h3><p>' + R.L.length + '명 중 ' + R.my + '등으로 달리고 있어요</p><svg viewBox="0 0 318 162"><path class="t" d="M8 ' + base + 'H310"/><path class="g" d="M8 ' + base + 'H' + mX.toFixed(1) + '"/>' + s + '</svg></div>';
   }
   var CB = '.rc{padding:22px 16px 18px!important}.rc h3,.rc p{padding:0 4px}.rc svg{display:block;width:100%;height:auto;margin-top:14px;overflow:visible}.rc path{fill:none;stroke-width:10;stroke-linecap:round}.rc .t{stroke:var(--v-fill)}.rc .g{stroke:var(--v-red)}.rc circle{fill:var(--v-off);stroke:var(--v-card);stroke-width:2.5}.rc text{fill:var(--v-ink);font-size:13px;font-weight:600;text-anchor:middle}.rc .one circle{fill:#FFCF4D}.rc .one text{fill:#3D2A00}.rc .me circle{fill:var(--v-btn)}.rc g.me text{fill:#fff;font-size:16px;font-weight:700}.rc text.n{fill:var(--v-sub);font-size:13px;font-weight:500}.rc text.n.me{fill:var(--v-red);font-weight:700}.rc p.f{font-size:14px}';
 
@@ -61,14 +62,14 @@
     function side(d) { var o = '', A = P.map(function (b, j) { return { b: b, w: (b ? 15 : 9) * f, last: j === P.length - 1 }; }), x = d > 0 ? c + in0 + 8 : c - in0 - 8, L = [];
       A.forEach(function (p) { if (d > 0) { L.push([x, p]); x += p.w + gap * f; } else { x -= p.w; L.push([x, p]); x -= gap * f; } });
       if (d < 0) L.reverse(); L.forEach(function (q) { o += disc(+q[0].toFixed(1), +q[1].w.toFixed(1), q[1].b ? 60 : 38, (q[1].b ? "b" : "m") + (q[1].last ? " new" : "")); }); return o; }
-    s = '<rect class="bar" x="10" y="' + (cy - 4.5) + '" width="298" height="9" rx="4.5"/>' + side(-1) + '<rect class="col" x="' + (c - in0 - 6) + '" y="' + (cy - 11) + '" width="8" height="22" rx="3"/><rect class="bar" x="' + (c - in0) + '" y="' + (cy - 3.5) + '" width="' + in0 * 2 + '" height="7"/>' + '<rect class="col" x="' + (c + in0 - 2) + '" y="' + (cy - 11) + '" width="8" height="22" rx="3"/>' + side(1);
+    s = '<rect class="bar" x="10" y="' + (cy - 4.5) + '" width="298" height="9" rx="4.5"/>' + side(-1) + '<rect class="col" x="' + (c - in0 - 10) + '" y="' + (cy - 11) + '" width="10" height="22" rx="3"/><rect class="bar" x="' + (c - in0) + '" y="' + (cy - 3.5) + '" width="' + in0 * 2 + '" height="7"/>' + '<rect class="col" x="' + (c + in0 - 2) + '" y="' + (cy - 11) + '" width="8" height="22" rx="3"/>' + side(1);
     var end = c + in0 + 8 + k * f; s += '<rect class="bar" x="' + end.toFixed(1) + '" y="' + (cy - 4.5) + '" width="' + Math.max(6, 308 - end).toFixed(1) + '" height="9" rx="4.5"/>';
     return '<svg viewBox="0 0 318 152"><defs><linearGradient id="bbM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8F96A3"/><stop offset=".35" stop-color="#F3F5F8"/><stop offset="1" stop-color="#7C8390"/></linearGradient>' +
       '<linearGradient id="bbB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="b0"/><stop offset=".22" class="b1"/><stop offset="1" class="b2"/></linearGradient><linearGradient id="bbK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="k0"/><stop offset=".22" class="k1"/><stop offset="1" class="k2"/></linearGradient>' +
       '<linearGradient id="bbF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="b1"/><stop offset="1" class="b3"/></linearGradient><linearGradient id="bbG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="k1"/><stop offset="1" class="k3"/></linearGradient></defs><ellipse class="sh" cx="159" cy="143" rx="120" ry="6"/>' + s + '</svg>';
   }
   function Cc(R) {
-    var n = R.mine, to = 5 - n % 5, t = n ? "이번 달 " + n + "번 들어 올렸어요" : "첫 도장을 찍으면<br>원판이 걸려요";
+    var n = R.mine, to = 5 - n % 5, t = n ? "이번 달 " + n + "번 왔어요" : "첫 도장을 찍으면<br>원판이 걸려요";
     return hd("1월의 출석 바벨", "순위표로 보기") + '<div class="v3-card bb"><h3>' + t + '</h3><p>' + (n && n % 5 === 0 ? "방금 큰 원판이 하나 더 걸렸어요" : to + "번 더 오면 큰 원판이 하나 늘어요") + '</p>' + bell(n) +
       '<div class="bb-k"><span><i class="m"></i>출석 1번</span><span><i class="b"></i>출석 5번</span></div>' +
       '<div class="bb-r"><b>지금 ' + R.my + '등</b><span>' + (R.my === 1 ? R.L.length + "명 중 가장 무거워요" : "1등까지 " + (R.L[0].c - n) + "번") + '</span></div></div>';
@@ -96,7 +97,7 @@
     await sleep(1500); var R = W.document, sec = R.getElementById("rank");
     R.querySelectorAll(".bgpop-wrap, .npop-wrap, .npop").forEach(function (x) { x.remove(); });
     if (D !== "now") { var css = R.createElement("style"); css.textContent = CA + CB + CC; R.head.appendChild(css); var n = sec.cloneNode(false); n.innerHTML = D === "a" ? A(calc()) : D === "b" ? B(calc()) : Cc(calc()); sec.replaceWith(n); sec = n; }
-    await sleep(900); W.scrollTo(0, sec.getBoundingClientRect().top + W.scrollY - +(Q.get("y") || 190)); await sleep(1200);
+    var c2 = R.createElement('style'); c2.textContent = 'html{scrollbar-width:none}.v3-isl .pump-tip{display:none!important}'; R.head.appendChild(c2); await sleep(900); R.querySelectorAll('.bgpop-wrap').forEach(function (x) { x.remove(); }); W.scrollTo(0, sec.getBoundingClientRect().top + W.scrollY - +(Q.get("y") || 190)); await sleep(1200);
     return W.__err;
   }
   (async function () { var o = document.createElement("div"); o.id = "out"; try { var e = []; for (var t of TH ? [TH] : ["light", "dark"]) e = e.concat(await phone(t)); if (e.length) { o.textContent = "err " + e.join(" | ").slice(0, 300); document.body.appendChild(o); } document.title = "ok"; } catch (x) { o.textContent = String(x && x.stack || x); document.body.appendChild(o); } })();
