@@ -265,9 +265,14 @@
     var attSec = '<section id="att" class="g4">' + head("", "출석 달력", "도장을 찍은 날이 채워져요") + '<div class="panel attcard">' + attGauge() + attCalendar() + '</div></section>';
     if (V3) h = meSeg("goal") + v3Me(now);
     if (!now) {
-      return h + attSec + rankSection("02") + badgeSection("03") + '<div class="panel empty"><h3>PT 여정 준비 중이에요</h3><p>선생님이 시작일을 넣으면 12개월 여정이 나와요</p></div>' + remember();
+      LATER = function () { return rankSection("02") + badgeSection("03") + '<div class="panel empty"><h3>PT 여정 준비 중이에요</h3><p>선생님이 시작일을 넣으면 12개월 여정이 나와요</p></div>' + remember(); };
+      return h + attSec;
     }
-    h += V3 ? attSec + badgeSection("03") + rankSection("02") : attSec + rankSection("02") + badgeSection("03");
+    LATER = function () { return renderGoal2(now); };   /* 2027-01-02 최적화: 배지·순위·여정은 첫 화면 아래라 route()가 한 박자 뒤에 이어 붙임(등장 효과로 안 보이는 동안) */
+    return h + attSec;
+  }
+  function renderGoal2(now) {
+    var h = V3 ? badgeSection("03") + rankSection("02") : rankSection("02") + badgeSection("03");
     /* 2026-11-13 "한눈에 보는 12개월 그래프 + 단계별 목표 합치기" — 그래프 아래 1·2·3단계 줄(눌러서 바꾸기) + 고른 단계 목표 카드 */
     h += '<section id="goal-journey" class="g4">' + head("", BP ? "바프까지 " + JTN + "개월 여정" : "나의 12개월 여정", "지금 어디쯤, 무엇을 할지 한눈에") + '<div class="panel jpanel jmerge' + (BP ? ' bp">' + bpStrip() : '">') + journeyChart(now) +
       '<div class="jsel">' + stageStepper(now) + '<div class="jdet" id="jdet">' + stageCard(now.stage, now, false) + '</div></div></div></section>';
@@ -394,7 +399,7 @@
   }, true);
   function attRefresh() {   /* 출석이 바뀌면 화면의 출석 부분만 다시 그림 */
     if (V3 && PUMP && PUMP.sync) PUMP.sync();
-    rMemoOn();
+    laterRun(); rMemoOn();
     var b = document.getElementById("attBtn");
     if (b) { b.outerHTML = attCheckStrip(); setupAttCheck(); }
     var hw = document.getElementById("hwid"); if (hw) hw.outerHTML = homeWidgets();

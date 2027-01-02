@@ -262,7 +262,13 @@
       setTimeout(function () { if (location.hash === was) location.hash = want; }, 350);
     });
   }
+  /* 2027-01-02 최적화(장동욱 "0.1초 만에 반응하게"): 화면을 두 번에 나눠 그리기 — 그리는 함수가 LATER에 나머지를 만드는 함수를 넣으면,
+     다른 화면에서 들어올 때는 윗부분을 먼저 보여 주고 바로 다음 박자에 이어 붙임. 뒤로 가기·바로 가기(#goal-badges)·같은 화면 다시 그리기는 한 번에 */
+  var LATER = null, LATER_P = null;
+  function laterRun() { var p = LATER_P; if (!p) return; LATER_P = null; clearTimeout(p.t); p.f(); }
+  function laterSet(f) { var p = LATER_P = { f: f, t: setTimeout(laterRun, 150) }; requestAnimationFrame(function () { setTimeout(function () { if (LATER_P === p) laterRun(); }, 0); }); }
   function tabInd() {   /* 아래 탭 밑 빨간 막대 — 고른 탭으로 미끄러져 감 (D안) */
+    if (V3) return;   /* 새 디자인은 빨간 막대를 안 씀(v3.css .tind 숨김) */
     var tin = document.querySelector(".tabs-in"); if (!tin) return;
     var bar = tin.querySelector(".tind"); if (!bar) { bar = document.createElement("i"); bar.className = "tind"; bar.setAttribute("aria-hidden", "true"); tin.appendChild(bar); }
     var a = tin.querySelector('a[aria-current="page"]');
@@ -964,6 +970,7 @@
   }
 
   function route() {
+    laterRun(); LATER = null;
     if (zoomRun.on) { zoomRun.on = 0; zoomReset(); }   /* 2027-01-02 최적화: 커지는 효과가 돈 적 있을 때만(재기만 해도 화면 배치를 다시 함) */
     var hsh = (location.hash || "").replace(/^#/, "");
     document.documentElement.classList.toggle("rv-pg", /^form-/.test(hsh) && !!findForm(hsh.slice(5)));   /* 2026-12-22 복습지 한 장: 아래 메뉴를 바닥에 붙이고 펫 줄은 숨김 */
@@ -1043,10 +1050,12 @@
     else { html = renderHome(); }
     var wasRoutine = view.getAttribute("data-tab") === "routine";
     if (tab !== "routine") view.removeAttribute("data-day");
-    rMemoOff();
     var curH = location.hash || "#home", soft = SOFT && Date.now() - SOFT < 1500; SOFT = 0;
     var ent = route.lastH !== undefined && route.lastH !== curH && !soft && !goingBack && !(ZOOM && Date.now() - ZOOM.at < 1500);
     if (ent) view.classList.remove("enter");   /* 2027-01-02 최적화: 칸이 새로 생기니 등장 효과는 저절로 처음부터 — 예전처럼 중간에 화면 배치를 강제로 하지 않음 */
+    var rest = LATER; LATER = null;
+    if (rest && !(ent && !jumpTo && !RT_EDIT)) { html += rest(); rest = null; }
+    rMemoOff();
     view.innerHTML = html + rtSaveBar();
     view.setAttribute("data-tab", tab);
     /* 화면 넘어갈 때 효과 D안 (2026-11-12 "D안으로 가자"): 칸들이 위에서부터 차례로 톡톡 올라옴 — 주소가 바뀔 때만(같은 화면 다시 그리기는 X) */
@@ -1093,6 +1102,10 @@
     } else {
       window.scrollTo(0, 0);
     }
+    if (rest) laterSet(function () {
+      rMemoOn(); var h2 = rest(); rMemoOff();
+      view.insertAdjacentHTML("beforeend", h2); setupFold(tab); setupBadges(); alignText(view);
+    });
     if (ZOOM) { if (hashChanged) zoomRun(view); else ZOOM = null; }
     if (soft && hashChanged) {
       var dEl = document.getElementById("day");

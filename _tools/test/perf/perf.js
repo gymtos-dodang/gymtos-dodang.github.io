@@ -30,6 +30,7 @@
     try { Object.defineProperty(w.navigator, "serviceWorker", { value: { register: function () { return Promise.resolve(); }, addEventListener: function () {}, controller: null }, configurable: true }); } catch (e) {}
     w.__err = []; w.addEventListener("error", function (e) { w.__err.push(String(e.message || e.target && (e.target.src || e.target.href)).slice(0, 160)); }, true);
     w.__lt = []; try { new w.PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { w.__lt.push([e.startTime, e.duration]); }); }).observe({ entryTypes: ["longtask"] }); } catch (e) {}
+    if (Q.get("cmp")) { var sd = 7; w.Math.random = function () { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }; }
     w.__P = P; w.__mk = []; w.__MK = function (n) { w.__mk.push(n.slice(0, 2) + "@" + Math.round(w.performance.now() - w.__a0)); };
   }
   var DAYS = (function () { var o = {}, n = new Date(); for (var i = 0; i < 200; i++) { var d = new Date(n.getFullYear(), n.getMonth(), n.getDate() - i); if (i && d.getDay() % 6) o[ymd(d)] = "19:30"; } return o; })();
@@ -164,10 +165,50 @@
     V = v === "live" ? "" : v; V_HAS = {}; if (!V) return;
     var hv = await Promise.all(["app.js", "style.css", "v3.css", "src/00-core.js", "m.html"].map(function (n) { return fetch(V + "/" + n, { method: "HEAD" }).then(function (r) { return r.ok; }); })); V_HAS = { "app.js": hv[0], "style.css": hv[1], "v3.css": hv[2], src: hv[3], m: hv[4] };
   }
+  /* &slow=4: 다른 일꾼(Worker)을 잔뜩 돌려 느린 폰처럼 만듦 */
+  var WK = [];
+  function slow(k) { var n = Math.round((navigator.hardwareConcurrency || 4) * (k - 1)); for (var i = 0; i < n; i++) WK.push(new Worker(URL.createObjectURL(new Blob(["var x=0;function b(){var t=Date.now();while(Date.now()-t<200)x=(x*31+1)|0;setTimeout(b,0)}b()"])))); return n; }
+  /* &cmp=1: 두 판의 화면이 같은지 — 화면마다 모든 칸의 자리·크기·색·글자를 비교 */
+  function shot() {
+    W.document.getAnimations().forEach(function (a) { try { var it = a.effect.getTiming().iterations; if (it === Infinity) { a.pause(); a.currentTime = 0; } else a.finish(); } catch (e) {} });
+    var o = [], y = W.scrollY; Array.prototype.forEach.call(W.document.querySelectorAll("body, body *"), function (e) {
+      if (/^(SCRIPT|STYLE|DEFS|LINEARGRADIENT|STOP|ANIMATE)$/i.test(e.tagName) || e.closest(".pump-fab, .petwalk, .v3-isl, .atttoast")) return;
+      var r = e.getBoundingClientRect(), c = W.getComputedStyle(e), t = ""; for (var n = e.firstChild; n; n = n.nextSibling) if (n.nodeType === 3) t += n.data.trim();
+      if (!r.width && !r.height && !t) return;
+      o.push([e.tagName.toLowerCase() + "." + String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className), [r.left, r.top + y, r.width, r.height].map(function (x) { return Math.round(x); }).join(","), [c.color, c.backgroundColor, c.opacity, c.filter, c.boxShadow, c.fontSize, c.fontWeight, c.fontFamily.slice(0, 20), c.visibility, c.borderRadius, c.fill].join("|").replace(/#ex[gh]\d+/g, ""), t.slice(0, 60)]);
+    }); return o;
+  }
+  async function shots(v) {
+    R = { ops: [], cal: "" }; await setV(v); var out = {};
+    async function s(n, fn, w) { if (fn && fn() === false) { out[n] = []; return; } await sleep(w || 1300); out[n] = shot(); log(v + " " + n); }
+    if (T === "c") {
+      ALL = ALL.length ? ALL : await (async function () { var ww = {}; new Function("window", await get("/coach-tqqnlh/members.js"))(ww); return ww.COACH_MEMBERS.concat(ROS.map(function (r) { return r.slug; })); })(); R.ls = null;
+      await open("c"); await s("오늘"); for (var k of ["list", "rec", "more"]) await s(k, clk('.c6-nav [data-tab="' + k + '"]')); await s("rank", function () { clk('.c6-nav [data-tab="rec"]')(); return clk('[data-rec="rank"]')(); });
+      return out;
+    }
+    await open("m"); await sleep(800);
+    await s("#home");
+    for (var h of ["#routine", "#routine-mon", "#diet", "#diet-log", "#diet-guide", "#diet-supp", "#log", "#muscle", "#growth", "#report-2026-12", "#goal", "#notice", "#body", "#app", "#forms", "#form-" + R.M.forms[0].id, "#form-" + R.M.forms[5].id, "#goal-badges", "#goal-rank", "#home"]) await s(h + (out[h] ? " 다시" : ""), hash(h), 1500);
+    await s("탭 forms", hash("#forms"), 1500); await s("사전 등", clk('.exfc[data-fs="dict"] button', 1)); await s("사전 찾기", function () { var i = q("#exq"); i.value = "프레스"; i.dispatchEvent(new W.Event("input", { bubbles: true })); });
+    await s("탭 나", clk('.tabs a[href="#goal"]'), 1500); await s("탭 운동", clk('.tabs a[data-tab="routine"]'), 1500); await s("탭 나 다시", clk('.tabs a[href="#goal"]'), 1500); await s("탭 운동 다시", clk('.tabs a[data-tab="routine"]'), 1500);
+    await s("종목", clk(".w2c[data-w2i]"), 1500); await s("닫기", clk(".w2ov [data-w2x]"), 1500); await s("✓", clk(".exchk"), 1500); await s("운동 시작", clk('[data-w2go="run"]'), 1500);
+    return out;
+  }
+  async function cmp(VS) {
+    var A = await shots(VS[0]), ea = W.__err, B = await shots(VS[1]), eb = W.__err, L = [], tot = 0;
+    Object.keys(A).forEach(function (k) {
+      var a = A[k], b = B[k] || [], bad = [], i; tot += a.length;
+      for (i = 0; i < Math.max(a.length, b.length); i++) { var x = a[i], y = b[i]; if (!x || !y || x[0] !== y[0] || x[1] !== y[1] || x[2] !== y[2] || x[3] !== y[3]) bad.push((x ? x.join(" ") : "없음") + " ⟶ " + (y ? y.join(" ") : "없음")); }
+      L.push(k + ": " + a.length + "/" + b.length + " 다름 " + bad.length + (bad.length ? " 예) " + bad[0].slice(0, 420) + (bad[1] ? " ;; " + bad[1].slice(0, 260) : "") : ""));
+    });
+    f.remove(); log("비교 " + VS.join(" ↔ ") + " " + T + " sex=" + SEX + " dark=" + DARK + " 칸 " + tot + "\n" + L.join("\n") + "\n오류 " + JSON.stringify([ea, eb]).slice(0, 600) + "\n== 끝 ==");
+  }
   (async function () {
     var VS = (Q.get("vs") || "").split(",").filter(function (x) { return /^[\w-]+$/.test(x); }), N = Math.min(9, +(Q.get("n") || 1)), cal = calib() + "/" + calib() + "ms";
     try {
+      var K = Math.min(6, +(Q.get("slow") || 1)); if (K > 1) { slow(K); await sleep(1500); cal += " → 느리게 " + calib() + "/" + calib() + "ms"; }
       R.cal = cal;
+      if (Q.get("cmp") && VS.length === 2) { await cmp(VS); return; }
       if (!VS.length) { await setV(V || "live"); if (T === "c") await coach(); else await member(); }
       else {
         var RES = {}, names = [], errs = {};
@@ -180,7 +221,7 @@
           R.ops.forEach(function (x) { if (x.length === 1 && /가만히/.test(x[0])) { var k = x[0].split(":")[0], m = /초당 (\d+)장.*멈춤 (\d+)/.exec(x[0]); put(k + " [0, 초당 그림, 긴 멈춤]", [0, +m[1], +m[2]]); } });
           (W.__err || []).filter(function (e) { return !/media\/|\.jpg|\.mp4/.test(e); }).forEach(function (e) { errs[VS[i] + ": " + e] = 1; });
         }
-        f.remove();
+        WK.forEach(function (w) { w.terminate(); }); f.remove();
         log("기계 " + cal + " · " + T + " net=" + NET + " n=" + N + " " + VS.join(" → ") + "\n" + names.map(function (n) { return n + ": " + VS.map(function (v) { var a = RES[n][v]; return a ? [0, 1, 2].map(function (j) { return med(a.map(function (x) { return x[j]; })); }).join("/") : "-"; }).join(" → "); }).join("\n") + "\n오류: " + JSON.stringify(Object.keys(errs)) + "\n== 끝 =="); return;
       }
     } catch (e) { R.ops.push(["멈춤: " + (e && e.stack || e)]); }
