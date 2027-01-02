@@ -59,7 +59,7 @@
     if (ok === false) { R.ops.push([name, "없음"]); return; }
     if (hp) await hp; var js = w.performance.now() - t0;
     var t1 = await paint(w), pr = PROF ? diffP(p0) : "";
-    await sleep(o.wait || 1000);
+    await sleep(QK ? Math.min(600, o.wait || 500) : o.wait || 1000);
     var late = w.__lt.filter(function (x) { return x[0] > t1 - 5; }), sum = 0, mx = 0; late.forEach(function (x) { sum += x[1]; mx = Math.max(mx, x[1]); });
     R.ops.push([name, Math.round(js), Math.round(t1 - t0), Math.round(mx), Math.round(sum), w.document.getElementsByTagName("*").length]);
     if (pr) R.ops.push(["   ↳ " + pr]);
@@ -128,7 +128,7 @@
     var byt = 0, n = 0; W.performance.getEntriesByType("resource").forEach(function (e) { byt += e.transferSize || e.encodedBodySize || 0; n++; }); b["받은 파일"] = n + "개"; b["칸 수"] = W.document.getElementsByTagName("*").length;
     return b;
   }
-  var V_HAS = {}, CO = 0;
+  var V_HAS = {}, CO = 0, QK = Q.get("vs");
   async function member() {
     R.boot = await open("m"); show();
     if (Q.get("h")) { await idle(Q.get("h")); return; }
@@ -158,12 +158,32 @@
     await op("기록 탭", clk('.c6-nav [data-tab="rec"]')); await op("출석 순위", clk('[data-rec="rank"]')); await op("기능 사용", clk('[data-rec="use"]')); await op("식단 인바디", clk('[data-rec="rep"]'));
     await op("더보기", clk('.c6-nav [data-tab="more"]')); await op("전체 공지 창", clk('[data-sh="bn"]'));
   }
+  /* &vs=live,c1&n=3: 번갈아 여러 번 재서 가운데 값만 나란히 [코드ms, 화면ms, 뒤 긴 일] */
+  function med(a) { a = a.slice().sort(function (x, y) { return x - y; }); return a[a.length >> 1]; }
+  async function setV(v) {
+    V = v === "live" ? "" : v; V_HAS = {}; if (!V) return;
+    var hv = await Promise.all(["app.js", "style.css", "v3.css", "src/00-core.js", "m.html"].map(function (n) { return fetch(V + "/" + n, { method: "HEAD" }).then(function (r) { return r.ok; }); })); V_HAS = { "app.js": hv[0], "style.css": hv[1], "v3.css": hv[2], src: hv[3], m: hv[4] };
+  }
   (async function () {
+    var VS = (Q.get("vs") || "").split(",").filter(function (x) { return /^[\w-]+$/.test(x); }), N = Math.min(9, +(Q.get("n") || 1)), cal = calib() + "/" + calib() + "ms";
     try {
-      R.cal = calib() + "/" + calib() + "ms";
-      if (V) { var hv = await Promise.all(["app.js", "style.css", "v3.css", "src/00-core.js", "m.html"].map(function (n) { return fetch(V + "/" + n, { method: "HEAD" }).then(function (r) { return r.ok; }); })); V_HAS = { "app.js": hv[0], "style.css": hv[1], "v3.css": hv[2], src: hv[3], m: hv[4] }; }
-      if (T === "c") await coach(); else await member();
+      R.cal = cal;
+      if (!VS.length) { await setV(V || "live"); if (T === "c") await coach(); else await member(); }
+      else {
+        var RES = {}, names = [], errs = {};
+        for (var r = 0; r < N; r++) for (var i = 0; i < VS.length; i++) {
+          R = { ops: [], cal: cal }; await setV(VS[i]); if (T === "c") await coach(); else await member();
+          var put = function (n, a) { if (names.indexOf(n) < 0) names.push(n); var o = RES[n] = RES[n] || {}; (o[VS[i]] = o[VS[i]] || []).push(a); };
+          var B = T === "c" ? { "처음 열기": R.boot["처음"], "다시 열기": R.boot["다시 열기"] } : { "열기": R.boot };
+          Object.keys(B).forEach(function (k) { put(k, [B[k]["app.js 돌리기"] || 0, B[k]["첫 화면"], B[k]["긴 일 합"]]); });
+          var seen = {}; R.ops.forEach(function (x) { if (x.length < 5) return; var n = x[0]; seen[n] = (seen[n] || 0) + 1; if (seen[n] > 1) n += " (" + seen[n] + ")"; put(n, [x[1], x[2], x[4]]); });
+          R.ops.forEach(function (x) { if (x.length === 1 && /가만히/.test(x[0])) { var k = x[0].split(":")[0], m = /초당 (\d+)장.*멈춤 (\d+)/.exec(x[0]); put(k + " [0, 초당 그림, 긴 멈춤]", [0, +m[1], +m[2]]); } });
+          (W.__err || []).filter(function (e) { return !/media\/|\.jpg|\.mp4/.test(e); }).forEach(function (e) { errs[VS[i] + ": " + e] = 1; });
+        }
+        f.remove();
+        log("기계 " + cal + " · " + T + " net=" + NET + " n=" + N + " " + VS.join(" → ") + "\n" + names.map(function (n) { return n + ": " + VS.map(function (v) { var a = RES[n][v]; return a ? [0, 1, 2].map(function (j) { return med(a.map(function (x) { return x[j]; })); }).join("/") : "-"; }).join(" → "); }).join("\n") + "\n오류: " + JSON.stringify(Object.keys(errs)) + "\n== 끝 =="); return;
+      }
     } catch (e) { R.ops.push(["멈춤: " + (e && e.stack || e)]); }
-    R.end = 1; show();
+    R.end = 1; show(); if (Q.get("keep") !== "1") f.remove();
   })();
 })();
