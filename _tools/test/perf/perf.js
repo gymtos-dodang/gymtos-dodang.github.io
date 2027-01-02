@@ -111,6 +111,7 @@
       } else src = await get(V && V_HAS["app.js"] ? D + "app.js" : "/assets/app.js");
       src = src.replace("document.currentScript", '({src:"' + location.origin + '/assets/app.js?v=' + (V || "live") + '"})');
       if (V && V_HAS["v3.css"]) src = src.replace('"v3.css"', '"../_tools/test/perf/' + V + '/v3.css"');
+      if (Q.get("splash")) src = src.replace(/window\.self!==window\.top(\|\|\w+\?0:Math\.max\(0,300)/, "window!==window$1");   /* splash=1: 칸 안이어도 로고 화면이 걷히는 때를 잼 */
       R.src = src;
     }
     var nf = document.createElement("iframe"); nf.id = "f"; nf.src = "blank.html"; f.replaceWith(nf); f = nf;
@@ -118,6 +119,7 @@
     W = nf.contentWindow; var doc = W.document; doc.open(); W = nf.contentWindow; W.history.replaceState(null, "", path); prep(W, ls);
     if (CO) { W.sessionStorage.setItem("ptcoach", "/coach-tqqnlh/"); ls.setItem("ptcoach", "/coach-tqqnlh/"); }
     W.__SRC = function () { var s = W.document.createElement("script"); s.textContent = R.src; W.document.head.appendChild(s); };
+    if (Q.get("splash")) { var iv = setInterval(function () { if (W.document.body && W.document.body.classList.contains("ready")) { clearInterval(iv); R.ops.push(["로고 걷힘(열기 시작부터)", Math.round(W.performance.now())]); show(); } }, 2); }
     var t0 = W.performance.now(), b = {}; W.__t0 = t0; W.__lt.length = 0;
     doc.write(html); doc.close();
     var ready = kind === "m" ? function () { return W.__a1 && q("#view") && q("#view").firstElementChild; } : function () { return q(".mcard"); };
@@ -133,6 +135,7 @@
   var V_HAS = {}, CO = 0, QK = Q.get("vs");
   async function member() {
     R.boot = await open("m"); show();
+    if (Q.get("splash")) return;
     if (Q.get("h")) { await idle(Q.get("h")); return; }
     await idle("홈");
     var tabs = Array.prototype.map.call(W.document.querySelectorAll(".tabs a"), function (a) { return a.getAttribute("href"); });
