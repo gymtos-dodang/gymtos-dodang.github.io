@@ -207,6 +207,57 @@
     var b = e.target.closest && e.target.closest("[data-v3gr]"); if (!b) return;
     V3G = +b.getAttribute("data-v3gr"); var s = b.closest(".v3-gr"); if (s) s.outerHTML = v3Grow();
   });
+  /* 2027-01-02 장동욱 "ㅇㅇ ㄱㄱ"(다음 개선 1순위): 기록 → 무게 변화(#growth) 새 화면 — 한 문장 → 고른 종목 그래프 → 부위 칩 + 종목 목록(누르면 위 그래프가 바뀜) → 공유 그림(grCard 그대로, 접어 둠).
+     처음 무게 = grBase(선생님이 넣은 것 · 첫 ✓), 최고 = ✓한 기록 중 제일 무거운 것(기록이 없으면 지금 루틴 무게). 저장하는 건 없음 */
+  var V3L = "", V3P = "";
+  function v3Lift() {
+    var nw = grNowW(), bw = grBase(), L = (LG && LG.d) || {}, H = {}, out = [], k;
+    Object.keys(L).sort().forEach(function (d) { L[d].forEach(function (x) { if (x[1] > 0) (H[x[0]] = H[x[0]] || []).push([d, +x[1]]); }); });
+    for (k in nw) if (!H[k]) H[k] = [];
+    for (k in H) {
+      var hs = H[k], a = bw[k] > 0 ? bw[k] : hs.length ? hs[0][1] : 0, b = hs.length ? Math.max.apply(null, hs.map(function (x) { return x[1]; })) : nw[k], up = a > 0 ? Math.round((b - a) * 10) / 10 : 0;
+      out.push({ n: k, h: hs, a: a, b: b, up: up, pct: up > 0 ? up / a : 0, on: nw[k] > 0, c: w2Cat(k) || "기타" });
+    }
+    return out.sort(function (x, y) { return y.up - x.up || y.pct - x.pct || y.h.length - x.h.length || y.b - x.b; });
+  }
+  function v3LiftG(l) {   /* 고른 종목 한 장: 점선 = 처음 무게, 마지막 점 = 가장 최근 */
+    var hs = l.h.slice(-12), h = '<section class="v3-card v3-gr v3-lg" id="v3lg" data-n="' + esc(l.n) + '"><div class="v3-lh"><div><h2>' + esc(l.n) + '</h2><p>' + (l.up > 0 ? '처음 ' + grKg(l.a) + 'kg, 최고 ' + grKg(l.b) + 'kg' : hs.length ? '최고 ' + grKg(l.b) + 'kg' : '지금 루틴 ' + grKg(l.b) + 'kg') + '</p></div>' + (l.up > 0 ? '<b>+' + grKg(l.up) + 'kg</b>' : '') + '</div>';
+    if (!hs.length) return h + '<p class="v3-ln0">운동을 끝내면 여기에 그래프가 그려져요</p></section>';
+    var v = hs.map(function (x) { return x[1]; }), all = l.a > 0 ? v.concat([l.a]) : v, lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), Y = function (y) { return hi === lo ? 70 : 104 - (y - lo) / (hi - lo) * 70; }, md = function (d) { return d.slice(5).split("-").map(Number).join("/"); };
+    var P = v.map(function (y, i) { return [v.length < 2 ? 155 : 20 + i * (270 / (v.length - 1)), Y(y)]; }), e = P.length - 1, by = Y(l.a), anc = function (x) { return x < 40 ? "start" : x > 270 ? "end" : "middle"; }, px = function (x) { return (x < 40 ? x - 8 : x > 270 ? x + 8 : x).toFixed(1); };
+    return h + '<svg viewBox="0 0 310 148" role="img" aria-label="' + esc(l.n) + ' ' + v.map(grKg).join(", ") + 'kg">' + (l.a > 0 ? '<line x1="12" x2="298" y1="' + by.toFixed(1) + '" y2="' + by.toFixed(1) + '"/>' : '') +
+      '<path d="M' + P.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L") + '"/>' + P.map(function (p, i) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (i === e ? 7 : 4) + '"' + (i === e ? ' class="e"' : '') + '/>'; }).join("") +
+      '<text class="e" style="text-anchor:' + anc(P[e][0]) + '" x="' + px(P[e][0]) + '" y="' + (P[e][1] - 15).toFixed(1) + '">' + grKg(v[e]) + 'kg</text>' +
+      (e ? '<text style="text-anchor:start" x="12" y="142">' + md(hs[0][0]) + '</text>' : '') + '<text style="text-anchor:' + anc(P[e][0]) + '" x="' + px(P[e][0]) + '" y="142">' + md(hs[e][0]) + '</text></svg>' +
+      '<p class="v3-lk">' + (l.a > 0 ? '<i aria-hidden="true"></i>점선은 처음 무게예요. ' : '') + '점은 그날 제일 무거운 세트예요.</p></section>';
+  }
+  function v3LiftL(A, cn) {
+    var cs = FCATS.map(function (c) { return c[0]; }).concat(["기타"]).filter(function (c) { return A.some(function (l) { return l.c === c; }); });
+    if (V3P && cs.indexOf(V3P) < 0) V3P = "";
+    var chip = function (c, t, n) { return '<button type="button" role="tab" data-v3gp="' + c + '" aria-selected="' + (V3P === c) + '">' + t + ' <b>' + n + '</b></button>'; };
+    var row = function (l) { return '<button type="button" class="v3-gl" data-v3gl="' + esc(l.n) + '" aria-pressed="' + (l.n === cn) + '"><span><b>' + esc(l.n) + '</b><small>' + (l.up > 0 ? '처음 ' + grKg(l.a) + 'kg' : l.h.length ? '기록 ' + l.h.length + '번' : '아직 기록 없음') + '</small></span><em>' + grKg(l.b) + 'kg' + (l.up > 0 ? '<u>+' + grKg(l.up) + '</u>' : '') + '</em></button>'; };
+    var B = A.filter(function (l) { return !V3P || l.c === V3P; }), on = B.filter(function (l) { return l.on; }), off = B.filter(function (l) { return !l.on; });
+    return '<section class="f3 v3-gls" id="v3gls"><div class="exh"><h3>종목별 무게</h3><small>' + (A[0].up > 0 ? '많이 늘어난' : '무거운') + ' 순서</small></div>' + (cs.length > 1 ? '<div class="fcat exfc" role="tablist">' + chip("", "전체", A.length) + cs.map(function (c) { return chip(c, c, A.filter(function (l) { return l.c === c; }).length); }).join("") + '</div>' : '') +
+      (on.length ? '<div class="v3-card v3-glc">' + on.map(row).join("") + '</div>' : '') + (off.length ? '<h4>지금 루틴에 없는 종목</h4><div class="v3-card v3-glc">' + off.map(row).join("") + '</div>' : '') + '</section>';
+  }
+  function v3Growth() {
+    var A = v3Lift(), t = A[0], coach = COACH_MODE && !DEMO, cur = A.filter(function (l) { return l.n === V3L; })[0] || t;
+    var h = '<div class="g5 r9p v3-gw"><a class="back" href="#log">← 기록</a><div class="w2-top"><h1>' + (t && t.up > 0 ? esc(t.n) + ',<br>' + grKg(t.up) + 'kg 늘었어요' : '운동할 때마다<br>무게가 쌓여요') + '</h1><span>무게 변화</span></div>';
+    if (!t) h += '<section class="v3-card v3-td">' + v3I("dumbbell", "e") + '<p>운동을 끝내면 종목마다 무게가 여기에 모여요</p>' + (M.routine ? '<a class="v3-go2" href="#routine-' + todayKey() + '">운동하러 가기</a>' : '') + '</section>';
+    else h += v3LiftG(cur) + v3LiftL(A, cur.n);
+    return h + '<details class="v3-card v3-shr"><summary><b>자랑할 이미지 만들기</b>' + v3Chev() + '</summary><div class="rp-frame r9f" id="rpFrame">' + grCard(grData()) + '</div><button type="button" class="v3-go rp-save" id="rpSave">이미지로 저장</button></details>' +
+      (coach ? '<div class="r9p-act"><button type="button" class="btn gr-edit" id="grEdit">✎ 처음 무게 · 선생님 한마디 넣기</button><p class="rp-hint">선생님 보기에만 보여요. 첫날 무게를 넣으면 처음과 비교돼요.</p></div>' : '') + remember() + '</div>';
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-v3gl], [data-v3gp]"); if (!b) return;
+    var A = v3Lift(), g = document.getElementById("v3lg"), ls = document.getElementById("v3gls"); if (!g || !ls) return;
+    if (b.hasAttribute("data-v3gp")) { var x = (b.parentNode || {}).scrollLeft || 0; V3P = b.getAttribute("data-v3gp"); ls.outerHTML = v3LiftL(A, g.getAttribute("data-n")); var f = document.querySelector("#v3gls .fcat"); if (f) f.scrollLeft = x; return; }
+    V3L = b.getAttribute("data-v3gl"); var l = A.filter(function (y) { return y.n === V3L; })[0]; if (!l) return;
+    Array.prototype.forEach.call(ls.querySelectorAll("[data-v3gl]"), function (y) { y.setAttribute("aria-pressed", String(y === b)); });
+    g.outerHTML = v3LiftG(l); g = document.getElementById("v3lg");
+    if (g.getBoundingClientRect().top < 76) window.scrollTo({ top: Math.max(0, window.pageYOffset + g.getBoundingClientRect().top - 84), behavior: I3D_RM ? "auto" : "smooth" });
+  });
+  document.addEventListener("toggle", function (e) { if (e.target.classList && e.target.classList.contains("v3-shr") && e.target.open) rpFit(); }, true);
   function v3Line(href, t, s, ic) { return '<a class="v3-ln' + (ic ? ' i3' : '') + '" href="' + href + '">' + (ic ? v3I(ic) : '') + '<b>' + t + '</b><span>' + s + '</span>' + v3Chev() + '</a>'; }
   function v3Log() {
     var L = (LG && LG.d) || {}, now = new Date(), today = ymd(now), T = L[today] || [], att = attLoad(), dn = 0, sn = 0, B = [], mm = now.getMonth() + 1;
@@ -221,8 +272,8 @@
     var li = function (x) { return '<li><b>' + esc(x[0]) + '</b><span>' + (x[2] ? x[2] + '세트' : '') + '</span><em>' + (x[1] ? x[1] + 'kg' : '맨몸') + '</em></li>'; };
     h += '<section class="v3-card v3-td"><h2>오늘 운동</h2>' + (T.length ? '<ul>' + T.map(li).join("") + '</ul>' : '' + v3I("dumbbell", "e") + '<p>아직 오늘 한 종목이 없어요</p><a class="v3-go2" href="#routine-' + todayKey() + '">운동하러 가기</a>') +
       (past.length ? '<details><summary>지난 기록 보기</summary>' + past.map(function (k) { return '<h3>' + lgMd(k) + '</h3><ul>' + L[k].map(li).join("") + '</ul>'; }).join("") + '</details>' : '') + '</section>';
-    var L0 = G.lifts[0];
-    return h + '<section class="v3-card v3-lns">' + v3Line("#growth", "무게 변화", L0 ? esc(L0.name) + ' +' + grKg(L0.up) + 'kg' : '처음과 비교', "chart") + v3Line("#muscle", "근육 지도", mm + "월", "musclemap") + (IB_ON ? v3Line("#body", "인바디", "지난달과 비교", "scale") : '') + v3Line("#report", mm + "월 리포트", "한 장으로 보기", "clipboard") + '</section>';
+    var L0 = v3Lift()[0]; if (L0 && !(L0.up > 0)) L0 = null;
+    return h + '<section class="v3-card v3-lns">' + v3Line("#growth", "무게 변화", L0 ? esc(L0.n) + ' +' + grKg(L0.up) + 'kg' : '처음과 비교', "chart") + v3Line("#muscle", "근육 지도", mm + "월", "musclemap") + (IB_ON ? v3Line("#body", "인바디", "지난달과 비교", "scale") : '') + v3Line("#report", mm + "월 리포트", "한 장으로 보기", "clipboard") + '</section>';
   }
 
   /* ---- 식단 기록 */

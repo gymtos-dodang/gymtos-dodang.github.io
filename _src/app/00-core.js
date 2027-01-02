@@ -240,8 +240,12 @@
   ];
   function wnDate(w) { var m = String(w.id).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[1] + ". " + +m[2] + ". " + +m[3] : ""; }
   function nYmd(n) { var m = String(n.date || "").match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? +m[1] * 10000 + +m[2] * 100 + +m[3] : 0; }
+  function nFix(s) {   /* 2027-01-02 전체 공지 날짜가 "Wed Nov 18 2026 00:00:00 GMT+0900 …"로 나오고 맨 아래로 내려가던 것(시트가 글자를 날짜로 바꿈) → "2026. 11. 18" */
+    var m = String(s || "").match(/^[A-Z][a-z]{2} ([A-Z][a-z]{2}) (\d{1,2}) (\d{4})/), i = m ? "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[1]) : -1;
+    return i < 0 ? s : m[3] + ". " + (i / 3 + 1) + ". " + +m[2];
+  }
   function nBuild() {   /* data.js 공지 + 전체 공지 + 폰에서 고친 루틴 공지 → 날짜 최신순(같은 날은 원래 순서) */
-    var extra = BN.map(function (b) { return { date: b.date, title: b.title, body: b.body, link: b.link || "", all: 1 }; });
+    var extra = BN.map(function (b) { return { date: nFix(b.date), title: b.title, body: b.body, link: b.link || "", all: 1 }; });
     WN.forEach(function (w) { if (w.need && !w.need()) return; extra.push({ date: wnDate(w), title: w.t, body: (w.items || []).join("\n"), wn: w.id }); });   /* 업데이트 소식 = 공지 (2026-11-20) */
     var nt = RT_REC && RT_REC.notice;
     if (nt && nt.title) extra.push(nt);

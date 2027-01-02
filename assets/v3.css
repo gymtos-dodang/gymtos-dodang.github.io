@@ -355,3 +355,20 @@ html.v3 .view .v3-attc.v3-attc { padding-left: 14px; }
 html.v3 .view .v3-jn.i3 { position: relative; padding-right: 84px; } .v3-i3.j { position: absolute; top: 14px; right: 14px; width: 60px; height: 60px; }
 html.v3 .view .v3-jn.i3 .v3-jb, html.v3 .view .v3-jn.i3 .v3-js { margin-right: -64px; }
 .v3-pr.i3 { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-items: center; } .v3-pr.i3 > .v3-i3 { grid-row: 1 / 3; }
+
+/* ===== 2027-01-02 무게 변화(#growth) 새 화면: v3Growth — 문장 제목 → 종목 그래프(.v3-lg) → 부위 칩 + 종목 목록(.v3-gls) → 공유 그림(.v3-shr 접힘) ===== */
+html.v3 .view .v3-gw { display: block; } html.v3 .view .v3-gw > .back { display: inline-block; margin: 0 8px 12px; } html.v3 .view .v3-gw > .w2-top { margin: 0 8px 20px; } html.v3 .view .v3-gw > .w2-top h1 { word-break: keep-all; }
+html.v3 .view .v3-gw .v3-gls { display: block; margin: 28px 0 12px; } html.v3 .view .v3-gw .v3-gls .exh { margin: 0 8px 12px; } html.v3 .view .v3-gw .v3-gls .fcat { margin: 0 0 12px; } html.v3 .view .v3-gw .r9p-act { margin: 20px 0; }
+.v3-lh { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; } .v3-lh > div { min-width: 0; } .v3-lh > b { flex: none; color: var(--v-red); font-size: 20px; line-height: 1.35; font-weight: 700; }
+.v3-lg line { stroke: var(--v-ch); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
+html.v3 .view .v3-lg .v3-lk { margin: 8px 0 0; font-size: 14px; } .v3-lk i { display: inline-block; width: 18px; margin-right: 6px; border-top: 2px dotted var(--v-ch); vertical-align: middle; }
+html.v3 .view .v3-lg .v3-ln0 { margin: 18px 0 4px; }
+.v3-gls { min-width: 0; } .v3-gls h4 { margin: 22px 8px 10px; color: var(--v-sub); font-size: 15px; font-weight: 600; }
+html.v3 .view .v3-glc.v3-glc { padding: 8px; }
+.v3-gl { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 62px; padding: 8px 12px; border: 0; border-radius: 14px; background: none; color: var(--v-ink); font: inherit; text-align: left; cursor: pointer; }
+.v3-gl > span { min-width: 0; } .v3-gl b { display: block; font-size: 16px; font-weight: 600; line-height: 1.35; word-break: keep-all; } .v3-gl small { display: block; color: var(--v-sub); font-size: 14px; line-height: 1.35; }
+.v3-gl em { flex: none; font-style: normal; font-size: 16px; font-weight: 700; text-align: right; } .v3-gl u { display: block; color: var(--v-red); font-size: 14px; font-weight: 600; text-decoration: none; }
+.v3-gl[aria-pressed="true"] { background: var(--v-fill); }
+html.v3 .view .v3-shr { padding: 0 20px; } .v3-shr summary { display: flex; align-items: center; justify-content: space-between; min-height: 62px; color: var(--v-ink); font-size: 16px; cursor: pointer; list-style: none; } .v3-shr summary::-webkit-details-marker { display: none; } .v3-shr summary b { font-weight: 600; }
+.v3-shr summary .v3-ch { width: 8px; height: 14px; color: var(--v-ch); transition: transform .2s ease; } .v3-shr[open] summary .v3-ch { transform: rotate(90deg); } .v3-shr[open] { padding-bottom: 20px !important; } html.v3 .view .v3-shr .v3-go { margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) { .v3-shr summary .v3-ch { transition: none; } }

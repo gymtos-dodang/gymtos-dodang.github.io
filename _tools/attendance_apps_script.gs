@@ -346,7 +346,7 @@ function bnList_() {
   for (let i = v.length - 1; i >= 1; i--) {
     const at = v[i][5] instanceof Date ? v[i][5].getTime() : Date.now();
     if (at < lim) continue;
-    out.push({ id: String(v[i][0]), date: String(v[i][1]), title: String(v[i][2]), body: String(v[i][3]), link: String(v[i][4] || '') });
+    out.push({ id: String(v[i][0]), date: v[i][1] instanceof Date ? Utilities.formatDate(v[i][1], 'Asia/Seoul', 'yyyy. M. d') : String(v[i][1]), title: String(v[i][2]), body: String(v[i][3]), link: String(v[i][4] || '') });
     if (out.length >= 20) break;
   }
   return out;

@@ -106,7 +106,7 @@
     LG = S; LG_SNAP = JSON.parse(JSON.stringify(S.d));
     try { localStorage.setItem(LG_LS, JSON.stringify(S)); } catch (e) {}
     if (Object.keys(LG_Q).length) lgPush();
-    if (!quiet && before !== JSON.stringify({ d: LG.d, f: LG.f }) && /^#(log|routine|muscle)/.test(location.hash)) rerender();
+    if (!quiet && before !== JSON.stringify({ d: LG.d, f: LG.f }) && /^#(log|growth|routine|muscle)/.test(location.hash)) rerender();
   }
   function lgMigrateLocal(S) {
     var L = LG; LG_PEND = false; delete L.pend;
@@ -342,7 +342,8 @@
       if (bw[k] > 0 && nw[k] > bw[k]) lifts.push({ name: k, a: bw[k], b: nw[k], up: nw[k] - bw[k], pct: (nw[k] - bw[k]) / bw[k] });
       top.push({ name: k, b: nw[k] });
     });
-    lifts.sort(function (x, y) { return y.pct - x.pct || y.up - x.up; });
+    if (V3) { lifts = []; top = []; v3Lift().forEach(function (l) { if (l.up > 0) lifts.push({ name: l.n, a: l.a, b: l.b, up: l.up, pct: l.pct }); if (l.on) top.push({ name: l.n, b: l.b }); }); }   /* 2027-01-02 공유 그림·여정도 무게 변화 화면과 같은 숫자(✓한 최고 무게) */
+    else lifts.sort(function (x, y) { return y.pct - x.pct || y.up - x.up; });
     top.sort(function (x, y) { return y.b - x.b; });
     var ib = null;
     if (IB_ON && ibData && ibData.length > 1) { var r = ibData.slice().sort(function (x, y) { return x.d < y.d ? -1 : 1; }); ib = { a: r[0], b: r[r.length - 1] }; }
@@ -359,7 +360,7 @@
   function grCard(G) {
     var lifts;
     if (G.lifts.length) {
-      lifts = '<div class="r9-sec"><h4>처음 무게에서 지금 무게로</h4>' + G.lifts.slice(0, 3).map(function (l) {
+      lifts = '<div class="r9-sec"><h4>처음 무게에서 ' + (V3 ? '최고' : '지금') + ' 무게로</h4>' + G.lifts.slice(0, 3).map(function (l) {
         return '<div class="r9-lift"><span>' + esc(l.name) + '</span><i>' + grKg(l.a) + ' →</i><b>' + grKg(l.b) + 'kg</b><u>+' + grKg(l.up) + '</u></div>';
       }).join("") + '</div>';
     } else {
@@ -396,6 +397,7 @@
       r9Quote(qwho, quote) + r9Foot() + '</div>';
   }
   function renderGrowth() {
+    if (V3) return v3Growth();   /* 2027-01-02 무게 변화 새 화면(06-v3-tabs.js) */
     var G = grData(), coach = COACH_MODE && !DEMO;
     return '<div class="g5 r9p"><a class="back" href="#log">← 기록</a>' + g5Top("성장 기록", "처음 왔던 날과 비교해요 · 숫자는 자동으로 바뀌어요") +
       '<div class="rp-frame r9f" id="rpFrame">' + grCard(G) + '</div>' +
@@ -460,6 +462,7 @@
     if (!st || ymOf(st) > ym) return "";
     var R = reportData(ym);
     if (!R.done) return "";
+    if (V3) return '<section class="v3-card v3-rows"><a class="v3-row" href="#report-' + ym + '"><span class="v3-ri v3-r3">' + v3I("clipboard") + '</span><span class="v3-rt"><b>' + R.mo + '월 리포트가 도착했어요</b><small>출석 ' + R.done + '번' + (R.badges.length ? ', 새 배지 ' + R.badges.length + '개' : '') + '</small></span>' + v3Chev() + '</a></section>';   /* 2027-01-02 새 홈에 맞춤(예전 검은 MONTHLY REPORT 띠 대신) */
     return '<a class="rp-home" href="#report-' + ym + '"><span class="rh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>' +
       '<span class="rh-t"><small>MONTHLY REPORT</small><b>' + R.mo + '월 리포트가 도착했어요</b><em>출석 ' + R.done + '회 · 출석률 ' + R.rate + '%' + (R.badges.length ? ' · 새 배지 ' + R.badges.length + '개' : '') + '</em></span>' +
       '<span class="rh-go" aria-hidden="true">›</span></a>';
