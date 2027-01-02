@@ -13,7 +13,8 @@
   function yrYear() { var d = new Date(); return d.getMonth() === 11 && d.getDate() >= 20 ? d.getFullYear() : d.getFullYear() - 1; }
   function yrSeason() { var d = new Date(); return (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 10); }
   function yrFd(s) { var m = String(s || "").match(/\d+/g) || []; return [+m[0] || 0, +m[1] || 0, +m[2] || 0]; }
-  function yrData() {
+  function yrData() { return rMemo("yr", yrData0); }
+  function yrData0() {
     var Y = yrYear(), F = (M.forms || []).filter(function (f) { return yrFd(f.date)[0] === Y && f.dir; }).slice();
     F.sort(function (a, b) { var x = yrFd(a.date), y = yrFd(b.date); return x[1] * 31 + x[2] - y[1] * 31 - y[2]; });
     var D = { y: Y, F: F, days: {}, part: {}, good: [], c: YR_T.map(function () { return 0; }), kg: 0 };

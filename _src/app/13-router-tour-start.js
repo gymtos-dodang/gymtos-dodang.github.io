@@ -67,6 +67,7 @@
     var ox = -vr.left, oy = -vr.top;
     var clip0 = "inset(" + Math.max(0, oy) + "px " + Math.max(0, vr.width - (W - vr.left)) + "px " + Math.max(0, vr.height - (H - vr.top)) + "px " + Math.max(0, ox) + "px round ";
     view.style.transformOrigin = ox + "px " + oy + "px";
+    zoomRun.on = 1;
     var an = view.animate([
       { transform: "translate(" + z.l + "px," + z.t + "px) scale(" + (z.w / W).toFixed(4) + "," + (z.h / H).toFixed(4) + ")", clipPath: clip0 + "60px)", opacity: 0.35 },
       { opacity: 1, offset: 0.45 },
@@ -254,21 +255,38 @@
     var top = NAVS[NAVS.length - 1], bar = document.querySelector(".bar");
     view.insertAdjacentHTML("afterbegin", '<button type="button" class="navback" id="navBack" aria-label="' + navName(top.h) + '(으)로 돌아가기"><span aria-hidden="true">‹</span> 뒤로 <b>· ' + navName(top.h) + '</b></button>');
     var nb = document.getElementById("navBack");
-    if (bar) nb.style.top = (Math.round(bar.getBoundingClientRect().height) + 8) + "px";
+    if (bar) nb.style.top = (barH() + 8) + "px";
     nb.addEventListener("click", function () {
       var want = NAVS[NAVS.length - 1].h, was = location.hash;
       history.back();
       setTimeout(function () { if (location.hash === was) location.hash = want; }, 350);
     });
   }
+  /* 2027-01-02 최적화(장동욱 "0.1초 만에 반응하게"): 화면을 두 번에 나눠 그리기 — 그리는 함수가 LATER에 나머지를 만드는 함수를 넣으면,
+     다른 화면에서 들어올 때는 윗부분을 먼저 보여 주고 바로 다음 박자에 이어 붙임. 뒤로 가기·바로 가기(#goal-badges)·같은 화면 다시 그리기는 한 번에 */
+  var LATER = null, LATER_P = null;
+  function laterRun() { var p = LATER_P; if (!p) return; LATER_P = null; clearTimeout(p.t); p.f(); }
+  function laterSet(f) { var p = LATER_P = { f: f, t: setTimeout(laterRun, 150) }; requestAnimationFrame(function () { setTimeout(function () { if (LATER_P === p) laterRun(); }, 0); }); }
   function tabInd() {   /* 아래 탭 밑 빨간 막대 — 고른 탭으로 미끄러져 감 (D안) */
+    if (V3) return;   /* 새 디자인은 빨간 막대를 안 씀(v3.css .tind 숨김) */
     var tin = document.querySelector(".tabs-in"); if (!tin) return;
     var bar = tin.querySelector(".tind"); if (!bar) { bar = document.createElement("i"); bar.className = "tind"; bar.setAttribute("aria-hidden", "true"); tin.appendChild(bar); }
     var a = tin.querySelector('a[aria-current="page"]');
     if (!a) { bar.style.opacity = "0"; return; }
-    bar.style.opacity = "1"; bar.style.transform = "translateX(" + Math.round(a.offsetLeft + a.offsetWidth / 2 - 11) + "px)";
+    /* 2027-01-02 최적화: 탭 자리는 처음·폭이 바뀔 때만 잼(재기만 해도 새 화면 전체 배치를 미리 하게 됨) */
+    var k = tabKey(), x = a._tk === k ? a._tx : null; if (x == null) { x = Math.round(a.offsetLeft + a.offsetWidth / 2 - 11); if (a.offsetWidth) { a._tx = x; a._tk = k; } }
+    bar.style.opacity = "1"; bar.style.transform = "translateX(" + x + "px)";
   }
-  window.addEventListener("resize", function () { tabInd(); });
+  function tabKey() { var h = document.documentElement; return (tabKey.n || 0) + (h.classList.contains("rv-pg") ? "r" : "") + (h.classList.contains("v3-tab") ? "t" : ""); }   /* 복습지 한 장(rv-pg)은 아래 메뉴 모양이 달라 따로 기억 */
+  function barH() {   /* 위 막대 높이 — 같은 까닭으로 기억해 둠 */
+    var bar = document.querySelector(".bar"), k = tabKey(); if (!bar) return 0;
+    if (barH.k !== k || !barH.v) { barH.v = Math.round(bar.getBoundingClientRect().height); barH.k = k; }
+    return barH.v;
+  }
+  function tabIndRe() { tabKey.n = (tabKey.n || 0) + 1; tabInd(); }
+  window.addEventListener("resize", tabIndRe);
+  window.addEventListener("load", tabIndRe);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(tabIndRe);
   /* ---------------- 처음 쓰는 회원 둘러보기(튜토리얼) (2026-11-13 장동욱 "처음 들어가면 튜토리얼, 다시 필요하면 옵션 칸에서")
      처음 연 폰에서 홈 화면일 때 한 번 — 실제 화면의 그 자리를 동그랗게 비춰 주며 차례로 설명. 끝나면 기억(ptnote:<주소>:tour).
      '나' 탭 맨 아래 "설정" 칸의 "앱 사용법 다시 보기"로 언제든 다시. 선생님 보기·안내서 데모·아이패드 칸 안에선 저절로 안 뜸. */
@@ -952,7 +970,8 @@
   }
 
   function route() {
-    zoomReset();
+    laterRun(); LATER = null;
+    if (zoomRun.on) { zoomRun.on = 0; zoomReset(); }   /* 2027-01-02 최적화: 커지는 효과가 돈 적 있을 때만(재기만 해도 화면 배치를 다시 함) */
     var hsh = (location.hash || "").replace(/^#/, "");
     document.documentElement.classList.toggle("rv-pg", /^form-/.test(hsh) && !!findForm(hsh.slice(5)));   /* 2026-12-22 복습지 한 장: 아래 메뉴를 바닥에 붙이고 펫 줄은 숨김 */
     useRoute();   /* 2026-12-06 기능 사용 기록 */
@@ -977,7 +996,7 @@
     if (hit && tabRet && hit.sig2 !== vSig2()) { delete VCACHE[curH0]; hit = null; goingBack = false; }
     if (hit) {
       delete VCACHE[curH0];
-      view.appendChild(hit.fr);
+      view.classList.remove("enter"); view.appendChild(hit.fr);
       Array.prototype.forEach.call(view.querySelectorAll('video[data-was="1"]'), function (v) { try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} });
       var ob = view.querySelector("#navBack"); if (ob) ob.remove();
       view.setAttribute("data-tab", hit.tab || "home");
@@ -986,7 +1005,7 @@
       view.classList.remove("enter"); view.classList.add("back");
       /* 2026-11-18 장동욱 "하단 탭 누르다 보면 전환효과 없어짐": 아래 탭으로 3분 안에 본 화면에 가면(TABRET) 떼어 둔 화면을 붙이느라 D안 차례 등장이 빠졌음
          → 아래 탭으로 돌아올 땐 붙인 화면에도 차례 등장을 다시 켬(그래프 그리기 같은 처음 움직임은 .back으로 계속 꺼 둠). 뒤로 버튼·밀어서 뒤로는 그대로 효과 없음 */
-      if (tabRet) { void view.offsetWidth; view.classList.add("enter"); clearTimeout(route.enterT); route.enterT = setTimeout(function () { view.classList.remove("enter"); }, 900); }
+      if (tabRet) { view.classList.add("enter"); clearTimeout(route.enterT); route.enterT = setTimeout(function () { view.classList.remove("enter"); }, 900); }
       var t0 = tabOf(hit.tab);
       Array.prototype.forEach.call(document.querySelectorAll(".tabs a"), function (a) {
         if (a.getAttribute("data-tab") === t0) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -998,6 +1017,7 @@
       return;
     }
     var html, tab = "home", after = null, scrollDay = false, jumpTo = null;
+    rMemoOn();
     if (!hsh || hsh === "home") { html = renderHome(); }
     else if (hsh === "forms") { html = renderForms(); tab = "forms"; after = setupForms; }
     else if (hsh.indexOf("ex-") === 0) {   /* 2026-11-28 종목 사전 */
@@ -1030,14 +1050,18 @@
     else { html = renderHome(); }
     var wasRoutine = view.getAttribute("data-tab") === "routine";
     if (tab !== "routine") view.removeAttribute("data-day");
+    var curH = location.hash || "#home", soft = SOFT && Date.now() - SOFT < 1500; SOFT = 0;
+    var ent = route.lastH !== undefined && route.lastH !== curH && !soft && !goingBack && !(ZOOM && Date.now() - ZOOM.at < 1500);
+    if (ent) view.classList.remove("enter");   /* 2027-01-02 최적화: 칸이 새로 생기니 등장 효과는 저절로 처음부터 — 예전처럼 중간에 화면 배치를 강제로 하지 않음 */
+    var rest = LATER; LATER = null;
+    if (rest && !(ent && !jumpTo && !RT_EDIT)) { html += rest(); rest = null; }
+    rMemoOff();
     view.innerHTML = html + rtSaveBar();
     view.setAttribute("data-tab", tab);
     /* 화면 넘어갈 때 효과 D안 (2026-11-12 "D안으로 가자"): 칸들이 위에서부터 차례로 톡톡 올라옴 — 주소가 바뀔 때만(같은 화면 다시 그리기는 X) */
-    var curH = location.hash || "#home";
     var hashChanged = route.lastH !== undefined && route.lastH !== curH;
-    var soft = SOFT && Date.now() - SOFT < 1500; SOFT = 0;
-    if (route.lastH !== undefined && route.lastH !== curH && !soft && !goingBack && !(ZOOM && Date.now() - ZOOM.at < 1500)) {
-      view.classList.remove("enter"); void view.offsetWidth; view.classList.add("enter");
+    if (ent) {
+      view.classList.add("enter");
       clearTimeout(route.enterT); route.enterT = setTimeout(function () { view.classList.remove("enter"); }, 900);
     }
     route.lastH = curH; route.at = Date.now();
@@ -1046,12 +1070,12 @@
       if (a.getAttribute("data-tab") === tabOf(tab)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     tabInd();
-    alignText(document);
     if (/^form-/.test(hsh) && !DEMO) { if (findForm(hsh.slice(5))) fvMark(hsh.slice(5)); lsAdd(FOPEN_KEY, [hsh.slice(5)]); }
     litApply(tab);
     setupFold(tab, jumpTo || (scrollDay ? "day" : null));
     setupAttCheck(); setupCal(); setupIb(); setupEb(); setupBadges(); setupMuscle(); setupLgTabs(); setupRtEdit();
     if (after) after();
+    alignText(document);
     var flashEl = null;
     if (tab === "notice") {
       nMarkSeen();
@@ -1078,6 +1102,10 @@
     } else {
       window.scrollTo(0, 0);
     }
+    if (rest) laterSet(function () {
+      rMemoOn(); var h2 = rest(); rMemoOff();
+      view.insertAdjacentHTML("beforeend", h2); setupFold(tab); setupBadges(); alignText(view);
+    });
     if (ZOOM) { if (hashChanged) zoomRun(view); else ZOOM = null; }
     if (soft && hashChanged) {
       var dEl = document.getElementById("day");

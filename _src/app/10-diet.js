@@ -705,6 +705,8 @@
     try {
       mctx = mctx || document.createElement("canvas").getContext("2d");
       if (!mctx || !("actualBoundingBoxAscent" in mctx.measureText("1"))) return;
+      /* 2027-01-02 최적화: 글자마다 쓰고-재고를 되풀이해 화면 배치를 수십 번 다시 했음 → 모두 쓰기 → 모두 재기 → 모두 고치기. 결과는 같음 */
+      var A = [];
       Array.prototype.forEach.call((root || document).querySelectorAll(ALIGN_SEL), function (el) {
         var sp = null;
         for (var n = el.firstChild; n; n = n.nextSibling) {
@@ -716,19 +718,21 @@
         }
         if (!sp) return;
         sp.style.top = "0px";
-        var txt = sp.textContent.trim(), cs = getComputedStyle(sp);
-        var probe = document.createElement("span");
+        var txt = sp.textContent.trim(), probe = document.createElement("span");
         probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
         sp.insertBefore(probe, sp.firstChild);
-        var base = probe.getBoundingClientRect().top;
-        sp.removeChild(probe);
-        mctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
-        var m = mctx.measureText(txt);
-        var ink = base + (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2;
-        var r = el.getBoundingClientRect();
-        if (!r.height) return;
-        var off = ink - (r.top + r.height / 2);
-        if (Math.abs(off) > 0.3 && Math.abs(off) < 6) sp.style.top = (-Math.round(off * 2) / 2) + "px";
+        A.push({ el: el, sp: sp, t: txt, p: probe });
+      });
+      A.forEach(function (o) {
+        var cs = getComputedStyle(o.sp); o.b = o.p.getBoundingClientRect().top;
+        mctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; o.m = mctx.measureText(o.t);
+      });
+      A.forEach(function (o) { o.sp.removeChild(o.p); });
+      A.forEach(function (o) { o.r = o.el.getBoundingClientRect(); });
+      A.forEach(function (o) {
+        if (!o.r.height) return;
+        var off = o.b + (o.m.actualBoundingBoxDescent - o.m.actualBoundingBoxAscent) / 2 - (o.r.top + o.r.height / 2);
+        if (Math.abs(off) > 0.3 && Math.abs(off) < 6) o.sp.style.top = (-Math.round(off * 2) / 2) + "px";
       });
     } catch (e) {}
   }

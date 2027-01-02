@@ -296,9 +296,9 @@
   function exFormOf(n) {   /* 이 종목 복습지(배운 종목) — 이름·also·별명이 같으면 */
     var f = itemForm({ name: n }); if (f) return f;
     var k = exKey(n); if (!k) return null;
-    var fs = M.forms || [];
-    for (var i = 0; i < fs.length; i++) if (exKey(fs[i].exercise) === k) return fs[i];
-    return null;
+    var ix = formIx();
+    if (!ix.x) { ix.x = Object.create(null); ix.F.forEach(function (x) { var q = exKey(x.exercise); if (q && !ix.x[q]) ix.x[q] = x; }); }
+    return ix.x[k] || null;
   }
   function exAlts(n) {
     var e = exGet(n), out = e ? e.alts.slice() : [];
@@ -319,10 +319,14 @@
     return '<div class="exbar">' + (e ? '<a class="exbar-d" href="' + exHref(n) + '">운동 사전</a>' : '') +
       '<button type="button" class="exbar-a" data-exalt="' + esc(n) + '"' + (k ? ' data-exk="' + esc(k) + '"' : '') + '>' + EX_SWAP_IC + '<span><b>기구 사용 중이에요</b><small>비슷한 종목으로 대신하기</small></span><i aria-hidden="true">›</i></button></div>';
   }
+  function exRowIc(a) {   /* 운동 사전 아이콘은 그 줄이 보일 때 그림(2027-01-02 최적화 — 75개를 한꺼번에 그려 느렸음). setupForms apply가 부름 */
+    var c = a.querySelector(".exr-c[data-ic]"); if (!c) return;
+    c.insertAdjacentHTML("afterbegin", img(c.getAttribute("data-ic"), "icn exr-i")); c.removeAttribute("data-ic");
+  }
   function exRow(n) {
     var e = exGet(n), f = exFormOf(n);
     return '<a class="exr' + (f ? ' on' : '') + '" data-cat="' + esc(e.cat) + '" data-q="' + esc(fnorm(n + " " + e.en + " " + e.main + " " + e.gear + " " + e.cat)) + '" href="' + exHref(n) + '">' +
-      '<span class="exr-c">' + img(iconOf({ name: n }), "icn exr-i") + (f ? '<i class="exr-tag">복습지</i>' : '') + '</span><b>' + esc(n) + '</b><small>' + esc(e.main) + '</small></a>';   /* 2026-11-28 "너무 길다" → 3칸 격자 */
+      '<span class="exr-c" data-ic="' + esc(iconOf({ name: n })) + '">' + (f ? '<i class="exr-tag">복습지</i>' : '') + '</span><b>' + esc(n) + '</b><small>' + esc(e.main) + '</small></a>';   /* 2026-11-28 "너무 길다" → 3칸 격자 */
   }
   function renderEx(n) {   /* 2026-12-11 개편 시안 적용 7단계: 큰 제목 + 근육 칩 · 성공/멈춤은 ✓·X 줄 · 동작은 번호 줄 */
     var e = exGet(n), f = exFormOf(e.n);

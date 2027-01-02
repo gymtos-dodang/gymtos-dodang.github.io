@@ -1466,7 +1466,14 @@
      창고 저장소 mw:<주소>:mv = { w: 이번 주 월요일, m: { 요일: 가져온 요일 | "-"(이번 주 쉼) }, at } — 다음 주 월요일이면 저절로 원래대로 */
   var MV_LS = null, MV = null;
   function mvGet() { if (MV_LS === null) { MV_LS = "ptnote:" + SLUG + ":mv"; try { MV = JSON.parse(localStorage.getItem(MV_LS) || "null"); } catch (e) {} } return MV; }
-  function wkMon(d) { d = d || new Date(); return ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)); }
+  function wkMon(d) {
+    if (!d) {   /* 이번 주 월요일은 하루에 한 번만 계산(2027-01-02 최적화 — 한 화면에 수천 번 불렸음) */
+      var t = Date.now(), c = wkMon.c; if (c && t >= c[0] && t < c[1]) return c[2];
+      var n = new Date(t), y = n.getFullYear(), m = n.getMonth(), q = n.getDate(), v = wkMon(n);
+      wkMon.c = [new Date(y, m, q).getTime(), new Date(y, m, q + 1).getTime(), v]; return v;
+    }
+    return ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7));
+  }
   function mvMap() { mvGet(); return (!ROT && MV && MV.w === wkMon() && MV.m) || {}; }
   function dayByKey(k) {   /* 2026-11-28 오늘만 바꾼 종목(TSW, 종목 사전 '기구 사용 중이에요') 적용 */
     var d = dayByKey0(k), s = d && !RT_EDIT && d.items && tswMap(k);
@@ -1517,12 +1524,16 @@
     if (!it || it.form === "-") return null;
     var f = it.form && findForm(it.form);
     if (f) return f;
-    var n = fnorm(it.name);
-    for (var i = 0; n && i < (M.forms || []).length; i++) {   /* 복습지 also:[다른 이름] — 루틴 이름이 조금 달라도 연결 (예: 리버스 펙덱 플라이 ↔ 리버스 펙덱) */
-      var fm = M.forms[i], nm = [fm.exercise].concat(fm.also || []);
-      for (var j = 0; j < nm.length; j++) if (fnorm(nm[j]) === n) return fm;
-    }
-    return null;
+    var n = fnorm(it.name); return (n && formIx().n[n]) || null;
+  }
+  function formIx() {   /* 이름 → 복습지 찾아보기 표(먼저 나온 복습지가 이김). 복습지 목록이 바뀌면 다시 만듦 — 2027-01-02 최적화(전엔 종목마다 전체를 훑음) */
+    var F = M.forms || [], c = formIx.c, k = F.length + "|" + (F[0] && F[0].id) + "|" + (F.length && F[F.length - 1].id);
+    if (c && c.F === F && c.k === k) return c;
+    c = formIx.c = { F: F, k: k, n: Object.create(null), x: null };
+    F.forEach(function (fm) {   /* 복습지 also:[다른 이름] — 루틴 이름이 조금 달라도 연결 (예: 리버스 펙덱 플라이 ↔ 리버스 펙덱) */
+      [fm.exercise].concat(fm.also || []).forEach(function (x) { var q = fnorm(x); if (q && !c.n[q]) c.n[q] = fm; });
+    });
+    return c;
   }
   function remember() {
     var q = QUOTES[Math.floor(Math.random() * QUOTES.length)];

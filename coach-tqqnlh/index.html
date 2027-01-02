@@ -15,11 +15,11 @@
 <link rel="apple-touch-icon" href="/assets/icon-coach-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
 <script>/* 페이지 넘어갈 때 부드럽게 (2026-11-12) */try{if(localStorage.getItem("ptcoach")||sessionStorage.getItem("ptcoach"))document.documentElement.classList.add("nosp")}catch(e){}addEventListener("pagereveal",function(e){if(!e.viewTransition)return;var d=null;try{d=sessionStorage.getItem("vtdir");sessionStorage.removeItem("vtdir")}catch(x){}var n=window.navigation&&navigation.activation;if(d==="back"||(d!=="fwd"&&n&&n.navigationType==="traverse"))document.documentElement.classList.add("vt-back");e.viewTransition.finished.then(function(){document.documentElement.classList.remove("vt-back")},function(){})});</script>
 <script>try{var _t=localStorage.getItem("ptnote:theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
-<link rel="stylesheet" href="/assets/style.css?v=2701020819">
-<script src="/assets/site.js?v=2701020819"></script>
+<link rel="stylesheet" href="/assets/style.css?v=2701020921">
+<script src="/assets/site.js?v=2701020921"></script>
 <style>
 .wrap { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
 .sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -956,7 +956,7 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
   </div>
 </aside>
 <script src="members.js"></script>
-<script src="/assets/memo.js?v=2701020819"></script>
+<script src="/assets/memo.js?v=2701020921"></script>
 <script>
 (function () {
   "use strict";
@@ -1016,7 +1016,7 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
     for (var i = 0; i < R.days.length; i++) if (R.days[i].day === key) return !!R.days[i].rest;
     return false;
   }
-  /* 회원 메모 (2026-11-12): 카드마다 📝 한 줄(고정 또는 최신 메모) — 누르면 메모 창(assets/memo.js?v=2701020819) */
+  /* 회원 메모 (2026-11-12): 카드마다 📝 한 줄(고정 또는 최신 메모) — 누르면 메모 창(assets/memo.js?v=2701020921) */
   var MEMO = null;
   function memoRow(slug, name) {
     if (!window.PTMemo || !bnKey()) return "";
@@ -1670,6 +1670,7 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
      오늘 출석 도장 찍은 회원을 늦게 찍은 순으로 맨 위에 — 루틴 고치기·메모·노트로 바로 (노트 최신화용) */
   function fname(M) { var n = String(M.name || ""); return /·/.test(n) ? n : (n.length >= 3 ? n.slice(1) : n); }
   function renderToday(rows) {
+    if (rows.length && !rows.some(function (r) { return r.days; })) return;   /* 출석을 아직 못 받음 → 뼈대 그대로 */
     var list = rows.filter(function (r) { return r.days && r.days[today] != null; })
       .sort(function (a, b) { return String(b.days[today] || "").localeCompare(String(a.days[today] || "")); });
 
@@ -1840,16 +1841,16 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
       if (r.days[today] != null) onN += ppl(r); else if (isRestToday(r.M)) restN += ppl(r);
       Object.keys(r.days).forEach(function (k) { if (k.slice(0, 7) === ym) mon += ppl(r); });
     });
-    document.getElementById("sOn").textContent = onN;
+    document.getElementById("sOn").textContent = have ? onN : "–";
     document.getElementById("sWait").textContent = final || have === rows.length ? (total - onN - restN) : "…";
-    document.getElementById("sRest").textContent = restN;
-    document.getElementById("sMon").textContent = mon;
+    document.getElementById("sRest").textContent = have ? restN : "–";
+    document.getElementById("sMon").textContent = have ? mon : "–";
     document.getElementById("sub").textContent = "담당 회원 " + total + "명";
     document.getElementById("gOn").style.width = (total ? onN / total * 100 : 0) + "%"; document.getElementById("gRest").style.width = (total ? restN / total * 100 : 0) + "%";
     renderToday(rows); todoDraw();
     if (have) renderRank(rows);
     renderRep(rows, final || have === rows.length);
-    if (have === rows.length && rows.length) rankPub(rows);
+    if (final && rows.length) rankPub(rows);   /* 2027-01-02 기억해 둔(옛) 출석으로는 창고 순위를 올리지 않음 — 이번에 다 받은 뒤에만 */
     paneMark();
     applyFilter();
   }
@@ -1872,12 +1873,19 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
         return ok ? j.all : null;
       }).catch(function () { return null; });
   }
+  /* 2027-01-02 최적화: 이 폰에서 아직 안 연 회원 노트의 첫 화면을 미리 저장해 둠(회원당 5KB쯤) → 처음 눌러도 바로 열림. 이미 있으면 안 받음 */
+  function warmNotes() {
+    if (warmNotes.on || !window.caches || !navigator.serviceWorker || !navigator.serviceWorker.controller) return; warmNotes.on = 1;
+    caches.open("ptnote-v1").then(function (c) {
+      LIST.forEach(function (slug) { var u = location.origin + "/m/" + slug + "/"; c.match(u).then(function (h) { if (!h) return fetch(u); }).catch(function () {}); });
+    }).catch(function () {});
+  }
   function render(force) {
     if (RENDERING) return; RENDERING = 1; LAST_R = Date.now();
     if (window.PTMemo) window.PTMemo.load().then(function (o) { if (o) { MEMO = o; memoRefresh(); } });
     /* ① 기억해 둔 화면 먼저 (오늘 날짜 기록이면 출석까지, 어제 것이면 회원 칸만) */
     var snap = snapLoad();
-    if (snap && !document.getElementById("list").children.length) {
+    if (snap && !document.querySelector("#list .mcard")) {   /* 2027-01-02 최적화: 12/18 회색 뼈대를 넣은 뒤로 "목록이 비었을 때만" 조건에 걸려 기억해 둔 화면이 안 떴음(열 때마다 창고를 기다림) → 회원 칸이 아직 없으면 */
       var srows = snap.rows.map(function (x) { return { slug: x.slug, M: x.M, days: snap.d === today ? x.days : null, st: x.st || null, _snap: 1 }; });
       drawAll(srows, false);
       if (isPad() && !paneSlug) { var last0 = ""; try { last0 = sessionStorage.getItem("ptpane") || ""; } catch (e) {} if (last0) paneOpen(last0); }
@@ -1914,7 +1922,7 @@ html[data-theme="dark"] .c5 .mt .av i { border-color: var(--paper); }
         attFor(r.slug).then(function (j) {
           applyAtt(r, j);
           left--; redraw();
-          if (left === 0) { snapSave(rows); RENDERING = 0; }
+          if (left === 0) { snapSave(rows); RENDERING = 0; setTimeout(warmNotes, 2500); }
         });
       });
       if (!rows.length) RENDERING = 0;

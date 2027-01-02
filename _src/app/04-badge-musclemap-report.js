@@ -203,7 +203,8 @@
   }
 
 
-  function badgeList() {
+  function badgeList() { return rMemo("bl", badgeList0).slice(); }
+  function badgeList0() {
     var wkCh = bgWeek();
     var a = attLoad().slice().sort().filter(function (k, i, z) { return i === 0 || z[i - 1] !== k; }), hs = attHistory(), cur = attStreak(attLoad()), L = [], today = ymd(new Date());
     var S = bgSync(), o = bgsObj(), T = S.tot, LGd = (LG && LG.d) || {}, lgKeys = Object.keys(LGd).filter(function (k) { return LGd[k] && LGd[k].length; }).sort();

@@ -135,7 +135,7 @@
       Array.prototype.forEach.call(view.querySelectorAll(".exrow > a, .exlist > a"), function (a) {
         var k = a.parentNode === row ? "row" : "dict", c = cur[k];
         var ok = t ? (a.getAttribute("data-q") || "").indexOf(t) >= 0 : (!c || (" " + a.getAttribute("data-cat") + " ").indexOf(" " + c + " ") >= 0);
-        a.hidden = !ok; if (ok) { if (k === "row") nr++; else nl++; }
+        a.hidden = !ok; if (ok) { if (k === "row") nr++; else { nl++; exRowIc(a); } }
       });
       if (row) row.hidden = !nr;
       if (none) none.hidden = !!nl;
@@ -477,7 +477,7 @@
     var root = v.closest(".rvw"), pl = v.parentNode, playBtn = $("playBtn"), tap = $("tap"), slow = $("fmSlow"), allB = $("fmAll"), on = $("fmOn"), pin = $("fmPin"), cue = $("fmCue"), bg = $("fmBg"), bx = bg.getContext("2d");
     var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     var started = false, touched = false, swapped = false, vw = "form", j = 0, only = -1, whole = false, rate = 1, pinI = -1, ph = 0, last = 0, bt = 0, raf = 0;
-    var bar = document.querySelector(".bar"); if (bar) root.style.setProperty("--rvb", Math.round(bar.getBoundingClientRect().height) + "px");
+    var bar = document.querySelector(".bar"); if (bar) root.style.setProperty("--rvb", barH() + "px");
     function S() { return !whole && f.tm && f.tm[vw]; }
     function seek(t) { try { last = t; v.currentTime = t; } catch (e) {} }
     function press(q, n) { all$(q).forEach(function (b, i) { b.setAttribute("aria-pressed", String(i === n)); }); }

@@ -265,9 +265,14 @@
     var attSec = '<section id="att" class="g4">' + head("", "출석 달력", "도장을 찍은 날이 채워져요") + '<div class="panel attcard">' + attGauge() + attCalendar() + '</div></section>';
     if (V3) h = meSeg("goal") + v3Me(now);
     if (!now) {
-      return h + attSec + rankSection("02") + badgeSection("03") + '<div class="panel empty"><h3>PT 여정 준비 중이에요</h3><p>선생님이 시작일을 넣으면 12개월 여정이 나와요</p></div>' + remember();
+      LATER = function () { return rankSection("02") + badgeSection("03") + '<div class="panel empty"><h3>PT 여정 준비 중이에요</h3><p>선생님이 시작일을 넣으면 12개월 여정이 나와요</p></div>' + remember(); };
+      return h + attSec;
     }
-    h += V3 ? attSec + badgeSection("03") + rankSection("02") : attSec + rankSection("02") + badgeSection("03");
+    LATER = function () { return renderGoal2(now); };   /* 2027-01-02 최적화: 배지·순위·여정은 첫 화면 아래라 route()가 한 박자 뒤에 이어 붙임(등장 효과로 안 보이는 동안) */
+    return h + attSec;
+  }
+  function renderGoal2(now) {
+    var h = V3 ? badgeSection("03") + rankSection("02") : rankSection("02") + badgeSection("03");
     /* 2026-11-13 "한눈에 보는 12개월 그래프 + 단계별 목표 합치기" — 그래프 아래 1·2·3단계 줄(눌러서 바꾸기) + 고른 단계 목표 카드 */
     h += '<section id="goal-journey" class="g4">' + head("", BP ? "바프까지 " + JTN + "개월 여정" : "나의 12개월 여정", "지금 어디쯤, 무엇을 할지 한눈에") + '<div class="panel jpanel jmerge' + (BP ? ' bp">' + bpStrip() : '">') + journeyChart(now) +
       '<div class="jsel">' + stageStepper(now) + '<div class="jdet" id="jdet">' + stageCard(now.stage, now, false) + '</div></div></div></section>';
@@ -297,9 +302,9 @@
   function attHas(a, key) { return a.indexOf(key) >= 0; }
   function isWorkoutDay(d) {   /* 루틴에서 운동하는 요일인지 (순환 루틴은 어느 날이든 운동할 수 있음) */
     if (ROT) return true;
-    var wk = wkMon(d), sn = BGS && BGS.wk && wk < wkMon() ? BGS.wk[wk] : null;   /* 2026-12-26 지난 주는 그 주에 쓰던 요일(옮긴 요일 포함)로 — 나중에 루틴을 고쳐도 연속·개근이 안 바뀜 */
+    var wk = wkMon(d), nw = wkMon(), sn = BGS && BGS.wk && wk < nw ? BGS.wk[wk] : null;   /* 2026-12-26 지난 주는 그 주에 쓰던 요일(옮긴 요일 포함)로 — 나중에 루틴을 고쳐도 연속·개근이 안 바뀜 */
     if (typeof sn === "number") return !!(sn >> ((d.getDay() + 6) % 7) & 1);
-    var day = dayAt(d);
+    var dk = DAY_KEYS[d.getDay()], day = wk === nw ? dayByKey(dk) : dayByKeyRaw(dk);   /* = dayAt(d) */
     return !!(day && !day.rest);
   }
   var ATT_SINCE = new Date(2026, 10, 4);   /* 출석 체크를 시작한 날 (이 전 날짜는 결석으로 세지 않음) */
@@ -394,6 +399,7 @@
   }, true);
   function attRefresh() {   /* 출석이 바뀌면 화면의 출석 부분만 다시 그림 */
     if (V3 && PUMP && PUMP.sync) PUMP.sync();
+    laterRun(); rMemoOn();
     var b = document.getElementById("attBtn");
     if (b) { b.outerHTML = attCheckStrip(); setupAttCheck(); }
     var hw = document.getElementById("hwid"); if (hw) hw.outerHTML = homeWidgets();
@@ -403,7 +409,7 @@
     var c = document.querySelector(".cal"); if (c) { c.outerHTML = attCalendar(); setupCal(); }
     var bs = document.getElementById("badges"); if (bs) { bs.outerHTML = badgeSection(bs.getAttribute("data-num")); setupBadges(); setupFold(view.getAttribute("data-tab") || "goal"); }
     var mb = document.querySelector(".mm-body"); if (mb) mb.innerHTML = muscleBody();
-    rkRefresh();
+    rMemoOff(); rkRefresh();
     alignText(document);
   }
   /* 2026-12-19 빠른 저장: 못 올라간 출석 도장 {날짜: {a: check|uncheck, t}} — 창고에서 받을 때 위에 다시 얹고, 연결되면 하나씩 올림 */

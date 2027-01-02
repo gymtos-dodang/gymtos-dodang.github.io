@@ -31,13 +31,18 @@
   var V3 = !TRY && (function () {
     try { var q = /[?&]v3(?:=(\w*))?(?:&|$)/.exec(location.search); if (q) { localStorage.setItem("ptnote:v3", q[1] === "0" ? "0" : "1"); } var s = localStorage.getItem("ptnote:v3"); return s === "0" ? false : !!SITE.v3 || s === "1"; } catch (e) { return !!SITE.v3; }
   })();
-  if (V3) { document.documentElement.classList.add("v3"); (function () { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = BASE + "v3.css" + (/\?.*$/.exec(SCRIPT ? SCRIPT.src : "") || [""])[0]; document.head.appendChild(l); })(); }
+  if (V3) { document.documentElement.classList.add("v3"); (function () { if (document.querySelector('link[href*="/v3.css"]')) return;   /* 2027-01-02부터 html에 이미 있음(늦게 입혀지는 것 방지) */ var l = document.createElement("link"); l.rel = "stylesheet"; l.href = BASE + "v3.css" + (/\?.*$/.exec(SCRIPT ? SCRIPT.src : "") || [""])[0]; document.head.appendChild(l); })(); }
   var TRN = SITE.trainer || "장동욱", BRAND = SITE.brand || "JANG KAREDO", BRANCH = SITE.branch || "PT노트", BRN = BRAND + (BRANCH ? " " + BRANCH : "");
   /* 루틴 고치기 (2026-11-10): 선생님이 폰에서 고친 루틴은 출석 창고(시트 "루틴")에 저장되고,
      회원 휴대폰에는 ptnote:<주소>:routine 으로 기억해 둠 → 열자마자 고친 루틴으로 보임.
      기준(base) = data.js 루틴의 version|updated. data.js 루틴이 새로 올라오면(기준이 달라지면) data.js가 이김 */
   var RT_SLUG = window.ATT_SLUG || (location.pathname.match(/\/m\/([^\/]+)\//) || [, M.name])[1];
   var RT_LS = "ptnote:" + RT_SLUG + ":routine";
+  /* 2027-01-02 장동욱 "0.1초 만에 반응하게 최적화": 화면 한 번 그리는 동안(같은 순간) 똑같은 계산(배지·연말결산)은 한 번만. rMemoOn()부터 rMemoOff()까지, 오류가 나도 그 순간이 끝나면 저절로 꺼짐 */
+  var RMEMO = null;
+  function rMemoOn() { var m = RMEMO = {}; if (window.Promise) Promise.resolve().then(function () { if (RMEMO === m) RMEMO = null; }); }
+  function rMemoOff() { RMEMO = null; }
+  function rMemo(k, f) { return !RMEMO ? f() : k in RMEMO ? RMEMO[k] : (RMEMO[k] = f()); }
   function rtBase(r) { return r ? String(r.version || "") + "|" + String(r.updated || "") : ""; }
   function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
   var RT_ORIG = clone(M.routine || null), RT_BASE = rtBase(M.routine), NT_ORIG = (M.notices || []).slice();
